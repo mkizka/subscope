@@ -361,34 +361,46 @@ describe("IndexCommitUseCase", () => {
       },
     );
 
-    test("index-20: メンバーがいいねした投稿は、保存していなければPDSから取得する", async () => {
-      // arrange
-      const liker = accountFactory();
-      registrationQuery.add(liker.did);
-      const likedPostUri = "at://did:plc:author/app.bsky.feed.post/liked";
-      const uri = new AtUri(`at://${liker.did}/app.bsky.feed.like/123`);
-      const record = {
-        uri,
-        cid: "cid123",
-        json: {
-          $type: "app.bsky.feed.like",
-          subject: { uri: likedPostUri, cid: fakeCid() },
-          createdAt: "2020-01-01T00:00:00.000Z",
-        },
-        indexedAt: new Date(),
-      };
+    test.each([
+      { name: "29日前のいいね", days: 29, fetched: true },
+      { name: "31日前のいいね", days: 31, fetched: false },
+    ])(
+      "index-20: メンバーが直近30日にいいねした投稿は、保存していなければPDSから取得する($name)",
+      async ({ days, fetched }) => {
+        // arrange
+        const indexedAt = new Date();
+        const liker = accountFactory();
+        registrationQuery.add(liker.did);
+        const likedPostUri = "at://did:plc:author/app.bsky.feed.post/liked";
+        const uri = new AtUri(`at://${liker.did}/app.bsky.feed.like/123`);
+        const record = {
+          uri,
+          cid: "cid123",
+          json: {
+            $type: "app.bsky.feed.like",
+            subject: { uri: likedPostUri, cid: fakeCid() },
+            createdAt: new Date(
+              indexedAt.getTime() - days * 24 * 60 * 60 * 1000,
+            ).toISOString(),
+          },
+          indexedAt,
+        };
 
-      // act
-      await indexCommitUseCase.execute({
-        commit: { operation: "create", uri, rev: "3aaaaaaaaaaaa", record },
-        live: false,
-      });
+        // act
+        await indexCommitUseCase.execute({
+          commit: { operation: "create", uri, rev: "3aaaaaaaaaaaa", record },
+          live: false,
+        });
 
-      // assert
-      expect(
-        jobScheduler.getFetchRecordJobs().map((job) => job.uri.toString()),
-      ).toContain(likedPostUri);
-    });
+        // assert
+        expect(
+          jobScheduler
+            .getFetchRecordJobs()
+            .map((job) => job.uri.toString())
+            .filter((u) => u === likedPostUri),
+        ).toEqual(fetched ? [likedPostUri] : []);
+      },
+    );
 
     const memberPost = (did: string) => ({
       uri: `at://${did}/app.bsky.feed.post/1`,

@@ -18,6 +18,8 @@ type Addressed = {
   reachesFollowers: boolean;
 };
 
+const LIKE_FETCH_PERIOD_MS = 30 * 24 * 60 * 60 * 1000;
+
 type Saved =
   Post | Repost | Like | Follow | ListItem | Profile | { accountDid: Did };
 
@@ -82,7 +84,12 @@ export class StoragePolicy {
         ctx,
         record.accountDid,
       );
-      return record.likesPost && likerIsMember ? [record.subject] : [];
+      const isRecent =
+        record.indexedAt.getTime() - record.createdAt.getTime() <=
+        LIKE_FETCH_PERIOD_MS;
+      return record.likesPost && likerIsMember && isRecent
+        ? [record.subject]
+        : [];
     }
     return [];
   }
