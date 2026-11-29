@@ -12,12 +12,13 @@ export type CounterKey =
   | "fetch_record_request_total"
   | "fetch_record_error_total";
 
-export type GaugeKey = "worker_jetstream_last_event_time_seconds";
+export type GaugeKey =
+  "worker_jetstream_last_event_time_seconds" | "worker_account_roster_size";
 
 export type LabelsValue = Record<string, string | number>;
 
 export interface IMetricReporter {
   increment: (key: CounterKey, labels?: LabelsValue) => void;
-  set: (key: GaugeKey, value: number) => void;
+  set: (key: GaugeKey, params: { value: number; labels?: LabelsValue }) => void;
   getMetrics: () => Promise<string>;
 }

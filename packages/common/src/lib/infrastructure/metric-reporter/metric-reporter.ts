@@ -80,11 +80,23 @@ export class MetricReporter implements IMetricReporter {
         name: "worker_jetstream_last_event_time_seconds",
         help: "Unix time of the last event received from Jetstream",
       }),
+      worker_account_roster_size: new client.Gauge({
+        name: "worker_account_roster_size",
+        labelNames: ["kind"],
+        help: "Number of accounts in the account roster",
+      }),
     };
   }
 
-  set(key: GaugeKey, value: number): void {
-    this.gauges[key].set(value);
+  set(
+    key: GaugeKey,
+    { value, labels }: { value: number; labels?: LabelsValue },
+  ): void {
+    if (labels) {
+      this.gauges[key].set(labels, value);
+    } else {
+      this.gauges[key].set(value);
+    }
   }
 
   increment(key: CounterKey, labels?: LabelsValue): void {

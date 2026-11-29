@@ -103,9 +103,9 @@ export class JetstreamSubscriber {
   }
 
   async start() {
-    await this.deps.refreshAccountRosterUseCase.execute();
+    await this.refreshRoster();
     setInterval(() => {
-      this.deps.refreshAccountRosterUseCase.execute().catch((err: unknown) => {
+      this.refreshRoster().catch((err: unknown) => {
         this.logger.error({ err }, "Failed to refresh account roster");
       });
     }, ROSTER_REFRESH_INTERVAL_MS).unref();
@@ -119,6 +119,16 @@ export class JetstreamSubscriber {
         this.logger.error({ err }, "Jetstream error occurred");
       }
       await sleep(RECONNECT_DELAY_MS);
+    }
+  }
+
+  private async refreshRoster() {
+    await this.deps.refreshAccountRosterUseCase.execute();
+    for (const [kind, size] of Object.entries(this.deps.accountRoster.size)) {
+      this.deps.metricReporter.set("worker_account_roster_size", {
+        value: size,
+        labels: { kind },
+      });
     }
   }
 
@@ -149,10 +159,9 @@ export class JetstreamSubscriber {
           collection: event.kind === "commit" ? event.commit.collection : "",
         },
       );
-      this.deps.metricReporter.set(
-        "worker_jetstream_last_event_time_seconds",
-        new Date(event.time).getTime() / 1000,
-      );
+      this.deps.metricReporter.set("worker_jetstream_last_event_time_seconds", {
+        value: new Date(event.time).getTime() / 1000,
+      });
       if (gap.detected && cursor !== undefined) {
         gap.detected = false;
         this.reportGap(cursor, event.time);
