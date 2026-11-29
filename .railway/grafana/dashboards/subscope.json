@@ -416,7 +416,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "time() - max(worker_jetstream_last_event_time_seconds)",
+          "expr": "time() - max(worker_jetstream_last_event_time_seconds > 0)",
           "legendFormat": "遅れ",
           "refId": "A"
         }
