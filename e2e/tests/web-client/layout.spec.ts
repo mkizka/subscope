@@ -58,6 +58,17 @@ test.describe("レイアウト", () => {
     await expect(page).toHaveURL("/alice.test");
   });
 
+  test("layout-e8: PCでは、中央カラムを画面の左右中央に置く", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await page.goto("/");
+
+    const main = await page.getByRole("main").boundingBox();
+    const pageWidth = await page.evaluate(() => document.body.clientWidth);
+    expect((main?.x ?? 0) + (main?.width ?? 0) / 2).toBe(pageWidth / 2);
+  });
+
   test("layout-e2: ページの読み込み中は、画面上部にプログレスバーを表示する", async ({
     page,
   }) => {
