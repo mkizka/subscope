@@ -102,7 +102,20 @@ export class JetstreamSubscriber {
     this.logger = deps.loggerManager.createLogger("JetstreamSubscriber");
   }
 
+  private initializeMetrics() {
+    for (const collection of Object.keys(SUPPORTED_COLLECTION_SCHEMAS)) {
+      for (const operation of ["create", "update", "delete"]) {
+        this.deps.metricReporter.initialize("worker_records_indexed_total", {
+          source: "jetstream",
+          collection,
+          operation,
+        });
+      }
+    }
+  }
+
   async start() {
+    this.initializeMetrics();
     await this.refreshRoster();
     setInterval(() => {
       this.refreshRoster().catch((err: unknown) => {

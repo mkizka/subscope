@@ -19,6 +19,7 @@ export type LabelsValue = Record<string, string | number>;
 
 export interface IMetricReporter {
   increment: (key: CounterKey, labels?: LabelsValue) => void;
+  initialize: (key: CounterKey, labels: LabelsValue) => void;
   set: (key: GaugeKey, params: { value: number; labels?: LabelsValue }) => void;
   getMetrics: () => Promise<string>;
 }
