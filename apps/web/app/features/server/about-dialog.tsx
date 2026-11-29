@@ -66,10 +66,40 @@ export function AboutDialog({ children }: Props) {
               。Blueskyを離れたくなったときに、現実的な範囲の費用で、誰でも自分のサーバーを持てることを目指しています。
             </p>
           </section>
+          <section className="space-y-1">
+            <h3 className="font-bold">表示ルール</h3>
+            <p>以下の条件を満たすデータのみ表示します</p>
+            <dl className="divide-y divide-line rounded-xl border border-line">
+              <div className="flex gap-2 px-3 py-2">
+                <dt className="w-20 shrink-0 font-bold">メンバー</dt>
+                <dd>
+                  登録前も含む全データ
+                  <sup>
+                    <a
+                      href="#about-note-2"
+                      className="
+                        text-brand
+                        hover:underline
+                      "
+                    >
+                      [2]
+                    </a>
+                  </sup>
+                </dd>
+              </div>
+              <div className="flex gap-2 px-3 py-2">
+                <dt className="w-20 shrink-0 font-bold">それ以外</dt>
+                <dd>宛先がメンバーのデータ</dd>
+              </div>
+            </dl>
+          </section>
           <ol className="border-t border-line pt-3 text-caption text-muted">
             <li id="about-note-1">
               1.
               今はリレー、plc.directory、モデレーションについてBlueskyのものを使っています。詳しい人なら自前のものに置き換えられるはずです。
+            </li>
+            <li id="about-note-2">
+              2. いいね欄に出るのは、登録日の30日前以降にいいねした投稿です
             </li>
           </ol>
         </div>
