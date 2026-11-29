@@ -414,6 +414,20 @@ describe("Jetstreamからのイベント受信", () => {
     );
   });
 
+  test("jetstream-13: メンバーと追跡アカウントの数を、メトリクスに出す", async () => {
+    // arrange
+    await createTracked();
+    await createMember();
+
+    // act
+    await connect();
+
+    // assert
+    const metrics = await services.metricReporter.getMetrics();
+    expect(metrics).toContain('worker_account_roster_size{kind="member"} 2');
+    expect(metrics).toContain('worker_account_roster_size{kind="tracked"} 1');
+  });
+
   test("Jetstreamから受け取ったレコードでは、アカウントのrevを記録しない", async () => {
     // arrange
     const { tracked } = await createTracked();

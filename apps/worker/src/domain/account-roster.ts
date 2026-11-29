@@ -47,6 +47,10 @@ export class AccountRoster {
     this.tracked = new Set(trackedDids);
   }
 
+  get size() {
+    return { member: this.members.size, tracked: this.tracked.size };
+  }
+
   set(did: Did, kind: AccountKind) {
     this.members.delete(did);
     this.tracked.delete(did);
