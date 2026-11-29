@@ -22,12 +22,18 @@ export const ThreeColumnLayout = ({
   hideCompose,
 }: Props) => {
   return (
-    <div className="flex min-h-screen justify-center bg-surface text-ink">
+    <div
+      className="
+        flex min-h-screen justify-center bg-surface text-ink
+        lg:grid
+        lg:grid-cols-[minmax(15rem,1fr)_minmax(0,var(--container-main))_minmax(20rem,1fr)]
+      "
+    >
       <SplashContainer />
       <aside
         className="
           hidden w-60 shrink-0 border-r border-line
-          lg:sticky lg:top-0 lg:block lg:h-screen
+          lg:sticky lg:top-0 lg:block lg:h-screen lg:justify-self-end
         "
       >
         <SideNavContainer />
@@ -55,7 +61,8 @@ export const ThreeColumnLayout = ({
       <aside
         className="
           hidden flex-col gap-4 border-line p-4
-          lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-80 lg:shrink-0 lg:border-l
+          lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-80 lg:shrink-0
+          lg:justify-self-start lg:border-l
         "
       >
         {!hideSearch && <SidebarSearchContainer />}
