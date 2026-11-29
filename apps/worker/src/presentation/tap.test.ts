@@ -389,8 +389,19 @@ describe("Tapからのイベント受信", () => {
     expect(metrics).toContain(
       'worker_records_indexed_total{source="tap",collection="app.bsky.feed.like",operation="create"} 1',
     );
-    expect(metrics).not.toContain(
-      'worker_records_indexed_total{source="tap",collection="app.bsky.feed.like",operation="delete"}',
+    expect(metrics).toContain(
+      'worker_records_indexed_total{source="tap",collection="app.bsky.feed.like",operation="delete"} 0',
+    );
+  });
+
+  test("channel-8: まだ保存・削除していないコレクションと操作の件数も、起動時から0件としてメトリクスに出す", async () => {
+    // act
+    await connect();
+
+    // assert
+    const metrics = await services.metricReporter.getMetrics();
+    expect(metrics).toContain(
+      'worker_records_indexed_total{source="tap",collection="app.bsky.graph.listitem",operation="update"} 0',
     );
   });
 });

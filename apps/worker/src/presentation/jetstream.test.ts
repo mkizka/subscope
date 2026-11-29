@@ -428,6 +428,17 @@ describe("Jetstreamからのイベント受信", () => {
     expect(metrics).toContain('worker_account_roster_size{kind="tracked"} 1');
   });
 
+  test("jetstream-14: まだ保存・削除していないコレクションと操作の件数も、起動時から0件としてメトリクスに出す", async () => {
+    // act
+    await connect();
+
+    // assert
+    const metrics = await services.metricReporter.getMetrics();
+    expect(metrics).toContain(
+      'worker_records_indexed_total{source="jetstream",collection="app.bsky.graph.listitem",operation="update"} 0',
+    );
+  });
+
   test("Jetstreamから受け取ったレコードでは、アカウントのrevを記録しない", async () => {
     // arrange
     const { tracked } = await createTracked();

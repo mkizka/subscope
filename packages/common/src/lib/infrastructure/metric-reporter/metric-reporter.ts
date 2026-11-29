@@ -107,6 +107,10 @@ export class MetricReporter implements IMetricReporter {
     }
   }
 
+  initialize(key: CounterKey, labels: LabelsValue): void {
+    this.counters[key].inc(labels, 0);
+  }
+
   getMetrics() {
     return client.register.metrics();
   }

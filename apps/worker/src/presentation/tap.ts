@@ -8,6 +8,7 @@ import type {
 } from "@atproto/tap";
 import { Tap } from "@atproto/tap";
 import type { ILoggerManager, IMetricReporter } from "@repo/common/interface";
+import { SUPPORTED_COLLECTION_SCHEMAS } from "@repo/common/utils";
 
 import type { IndexCommitCommand } from "../application/use-cases/commit/index-commit-command.js";
 import type { IndexCommitUseCase } from "../application/use-cases/commit/index-commit-use-case.js";
@@ -110,7 +111,24 @@ export class TapSubscriber {
     }
   }
 
+  private initializeMetrics() {
+    for (const collection of Object.keys(SUPPORTED_COLLECTION_SCHEMAS)) {
+      this.deps.metricReporter.initialize("worker_events_commit_total", {
+        source: "tap",
+        collection,
+      });
+      for (const operation of ["create", "update", "delete"]) {
+        this.deps.metricReporter.initialize("worker_records_indexed_total", {
+          source: "tap",
+          collection,
+          operation,
+        });
+      }
+    }
+  }
+
   async start() {
+    this.initializeMetrics();
     const channel = new Tap(this.deps.env.TAP_URL).channel(
       {
         onEvent: (event, opts) => this.onEvent(event, opts),
