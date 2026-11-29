@@ -38,7 +38,7 @@ export default defineRailway(() => {
   const db = postgres("Postgres", { region });
   db.deploy = {
     ...db.deploy,
-    limitOverride: { containers: { memoryBytes: 1_000_000_000 } },
+    limitOverride: { containers: { memoryBytes: 512_000_000 } },
   };
   const dbData = volume("postgres-volume", { region, sizeMB: 100_000 });
   const cache = redis("Redis", { region });
