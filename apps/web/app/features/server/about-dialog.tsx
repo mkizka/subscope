@@ -67,8 +67,10 @@ export function AboutDialog({ children }: Props) {
             </p>
           </section>
           <section className="space-y-1">
-            <h3 className="font-bold">表示ルール</h3>
-            <p>以下の条件を満たすデータのみ表示します</p>
+            <h3 className="font-bold">保存ルール</h3>
+            <p>
+              以下の条件を満たすデータ(ポスト、フォロー、いいね等)のみ保存します
+            </p>
             <dl className="divide-y divide-line rounded-xl border border-line">
               <div className="flex gap-2 px-3 py-2">
                 <dt className="w-20 shrink-0 font-bold">メンバー</dt>
@@ -99,7 +101,8 @@ export function AboutDialog({ children }: Props) {
               今はリレー、plc.directory、モデレーションについてBlueskyのものを使っています。詳しい人なら自前のものに置き換えられるはずです。
             </li>
             <li id="about-note-2">
-              2. いいね欄に出るのは、登録日の30日前以降にいいねした投稿です
+              2.
+              容量の節約のために、いいねした投稿は登録の30日前まで遡って保存します。
             </li>
           </ol>
         </div>

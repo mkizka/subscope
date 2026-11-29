@@ -156,8 +156,8 @@ export const AboutDialog: Story = {
   },
 };
 
-export const ShowsDisplayRules: Story = {
-  name: "login-s12: 「Subscopeとは」のモーダルに、メンバーとそれ以外のアカウントで表示するデータの範囲を出す",
+export const ShowsStorageRules: Story = {
+  name: "login-s12: 「Subscopeとは」のモーダルに、メンバーとそれ以外のアカウントで保存するデータの範囲を出す",
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(
