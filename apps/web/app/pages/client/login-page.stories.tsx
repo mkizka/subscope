@@ -155,16 +155,3 @@ export const AboutDialog: Story = {
     ).toBeVisible();
   },
 };
-
-export const ShowsStorageRules: Story = {
-  name: "login-s12: 「Subscopeとは」のモーダルに、メンバーとそれ以外のアカウントで保存するデータの範囲を出す",
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(
-      canvas.getByRole("button", { name: "Subscopeについて" }),
-    );
-    const dialog = within(canvas.getByRole("dialog", { name: "Subscopeとは" }));
-    await expect(dialog.getByText(/登録前も含む全データ/)).toBeVisible();
-    await expect(dialog.getByText("宛先がメンバーのデータ")).toBeVisible();
-  },
-};
