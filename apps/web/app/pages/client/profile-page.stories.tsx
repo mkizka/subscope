@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { useEffect } from "react";
 import { expect, screen, userEvent, waitFor, within } from "storybook/test";
 
 import {
@@ -77,6 +78,21 @@ export const NonMember: Story = {
   beforeEach: () => {
     seed({ backfillStatus: undefined });
   },
+};
+
+export const NonMemberBadgeHelp: Story = {
+  beforeEach: NonMember.beforeEach,
+  decorators: [
+    (Story) => {
+      useEffect(() => {
+        [...document.querySelectorAll<HTMLElement>("[popover]")]
+          .find((el) => el.textContent.includes("一部のみ表示"))
+          ?.showPopover();
+      }, []);
+
+      return <Story />;
+    },
+  ],
 };
 
 const main = (canvasElement: HTMLElement) =>
@@ -302,13 +318,41 @@ export const KnownFollowersView: Story = {
 };
 
 export const UntrackedBadge: Story = {
-  name: "profile-s10: メンバーでないときは、ハンドルの横に「同期対象外」を出す",
-  beforeEach: () => {
-    seed({ backfillStatus: undefined });
-  },
+  name: "profile-s10: メンバーでないときは、ハンドルの横に「一部のみ表示」を出す",
+  beforeEach: NonMember.beforeEach,
   play: async ({ canvasElement }) => {
     await expect(
-      main(canvasElement).getByText("同期対象外", { exact: true }),
+      main(canvasElement).getByRole("button", { name: "一部のみ表示" }),
+    ).toBeVisible();
+  },
+};
+
+export const UntrackedBadgeHelp: Story = {
+  name: "profile-s17: 「一部のみ表示」を押すと、メンバーではないため一部のデータのみ表示されていることを出す",
+  beforeEach: NonMember.beforeEach,
+  play: async ({ canvasElement }) => {
+    await userEvent.click(
+      main(canvasElement).getByRole("button", { name: "一部のみ表示" }),
+    );
+    await expect(
+      within(canvasElement).getByText(
+        "メンバーではないため一部のデータのみ表示されています。",
+      ),
+    ).toBeVisible();
+  },
+};
+
+export const UntrackedBadgeMore: Story = {
+  name: "profile-s18: 「一部のみ表示」の説明の「詳しく」を押すと、「Subscopeとは」を開く",
+  beforeEach: NonMember.beforeEach,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(
+      main(canvasElement).getByRole("button", { name: "一部のみ表示" }),
+    );
+    await userEvent.click(canvas.getByRole("button", { name: "詳しく" }));
+    await expect(
+      canvas.getByRole("dialog", { name: "Subscopeとは" }),
     ).toBeVisible();
   },
 };
