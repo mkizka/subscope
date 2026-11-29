@@ -65,9 +65,7 @@ test.describe("レイアウト", () => {
     await page.goto("/");
 
     const main = await page.getByRole("main").boundingBox();
-    const pageWidth = await page.evaluate(
-      () => document.documentElement.clientWidth,
-    );
+    const pageWidth = await page.evaluate(() => document.body.clientWidth);
     expect((main?.x ?? 0) + (main?.width ?? 0) / 2).toBe(pageWidth / 2);
   });
 
