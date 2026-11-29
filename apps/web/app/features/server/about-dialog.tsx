@@ -37,39 +37,24 @@ export function AboutDialog({ children }: Props) {
         </div>
         <div className="space-y-4 overflow-y-auto p-4 text-label">
           <p>
-            SubscopeはBlueskyでフォローしている人だけを表示する分散SNS実装です。
+            Subscopeは、最小限のデータでBlueskyと連携する実験的な分散SNS実装です。
           </p>
           <section className="space-y-1">
             <h3 className="font-bold">Blueskyとの違い</h3>
             <p>
-              表示されるのは登録しているアカウントとそのフォロー先だけです。さらに登録アカウント以外のアカウントは表示されるデータが不完全なものになっています。
+              Subscopeでは、フォロー中のタイムラインをBlueskyとほぼ同じように見ることができます。ただしいいね数やリポスト数がBlueskyより少なく表示されるなど、異なる結果が表示されることがあります。
             </p>
           </section>
           <section className="space-y-1">
-            <h3 className="font-bold">Subscopeの目的</h3>
+            <h3 className="font-bold">なぜそのような違いがあるのか</h3>
             <p>
-              Blueskyと連携するSNSを普通に作るとBluesky並みに大きなサーバーが必要です。Subscopeは保存するデータを絞ることでサーバー代をできるだけ抑えています。
-            </p>
-            <p>
-              またBlueskyのシステムにはなるべく頼らない作りにしています
-              <sup>
-                <a
-                  href="#about-note-1"
-                  className="
-                    text-brand
-                    hover:underline
-                  "
-                >
-                  [1]
-                </a>
-              </sup>
-              。Blueskyを離れたくなったときに、現実的な範囲の費用で、誰でも自分のサーバーを持てることを目指しています。
+              Blueskyと連携する分散SNSを作るには、通常はBlueskyの全データのコピーを受け取ることができるほど大規模なサーバーが必要です。Subscopeではサーバー費用を抑えるために以下の保存ルールを設けています。
             </p>
           </section>
           <section className="space-y-1">
             <h3 className="font-bold">保存ルール</h3>
             <p>
-              以下の条件を満たすデータ(ポスト、フォロー、いいね等)のみ保存します
+              以下の条件を満たすデータ(ポスト、フォロー、いいね等)を保存します。
             </p>
             <dl className="divide-y divide-line rounded-xl border border-line">
               <div className="flex gap-2 px-3 py-2">
@@ -78,13 +63,13 @@ export function AboutDialog({ children }: Props) {
                   登録前も含む全データ
                   <sup>
                     <a
-                      href="#about-note-2"
+                      href="#about-note-1"
                       className="
                         text-brand
                         hover:underline
                       "
                     >
-                      [2]
+                      [1]
                     </a>
                   </sup>
                 </dd>
@@ -95,14 +80,32 @@ export function AboutDialog({ children }: Props) {
               </div>
             </dl>
           </section>
+          <section className="space-y-1">
+            <h3 className="font-bold">Subscopeの目的</h3>
+            <p>
+              SubscopeはBlueskyのシステムになるべく頼らない作りにしています
+              <sup>
+                <a
+                  href="#about-note-2"
+                  className="
+                    text-brand
+                    hover:underline
+                  "
+                >
+                  [2]
+                </a>
+              </sup>
+              。Blueskyを離れたくなったときに、現実的な範囲の費用で、誰でも自分のサーバーを持てることを目指して開発しています。
+            </p>
+          </section>
           <ol className="border-t border-line pt-3 text-caption text-muted">
             <li id="about-note-1">
               1.
-              今はリレー、plc.directory、モデレーションについてBlueskyのものを使っています。詳しい人なら自前のものに置き換えられるはずです。
+              容量の節約のため、いいねしたポストは登録の30日前までのみ遡って保存します。
             </li>
             <li id="about-note-2">
               2.
-              容量の節約のために、いいねした投稿は登録の30日前まで遡って保存します。
+              今はリレー、plc.directory、モデレーションでBlueskyのものを使っています。詳しい人なら自前のものに置き換えられるはずです。
             </li>
           </ol>
         </div>
