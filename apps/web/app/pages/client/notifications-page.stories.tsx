@@ -136,6 +136,32 @@ export const IconAndAvatar: Story = {
   },
 };
 
+export const OpenNotification: Story = {
+  name: "notification-s5: 通知を押すと、対象の投稿（フォローの通知は相手のプロフィール）を開く",
+  play: async ({ canvasElement }) => {
+    const links = within(
+      within(canvasElement).getByRole("region", { name: "通知" }),
+    ).getAllByRole("link", { name: "通知を開く" });
+    await expect(links.map((link) => link.getAttribute("href"))).toEqual([
+      "/did:plc:alice/post/1",
+      "/did:plc:bob/post/2",
+      "/bob.bsky.social",
+    ]);
+  },
+};
+
+export const OpenProfile: Story = {
+  name: "notification-s6: 通知の相手のアバターと名前を押すと、相手のプロフィールを開く",
+  play: async ({ canvasElement }) => {
+    const links = within(
+      within(canvasElement).getByRole("region", { name: "通知" }),
+    ).getAllByRole("link", { name: "Bob" });
+    await expect(links.map((link) => link.getAttribute("href"))).toEqual(
+      Array(6).fill("/bob.bsky.social"),
+    );
+  },
+};
+
 export const PushPromptOff: Story = {
   name: "pushSetting-s8: 受け取らない設定のときは、通知一覧の上に「オンにする」ボタン付きの案内を表示する",
   beforeEach: pushSetting("off"),

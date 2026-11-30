@@ -1,3 +1,4 @@
+import { AtUri } from "@atproto/syntax";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { useEffect, useRef } from "react";
 
@@ -25,6 +26,22 @@ async function fetchNotifications(
 
 const maybeString = (value: unknown) =>
   typeof value === "string" ? value : undefined;
+
+const postPath = (uri: string) => {
+  const { host, rkey } = new AtUri(uri);
+  return `/${host}/post/${rkey}`;
+};
+
+const notificationPath = ({
+  uri,
+  reason,
+  reasonSubject,
+  author,
+}: NotificationsResponse["notifications"][number]) => {
+  if (["reply", "quote", "mention"].includes(reason)) return postPath(uri);
+  if (reasonSubject) return postPath(reasonSubject);
+  return `/${author.handle}`;
+};
 
 export function NotificationPanelContainer() {
   const { data, fetchNextPage, hasNextPage, isFetchingNextPage, isLoading } =
@@ -63,6 +80,7 @@ export function NotificationPanelContainer() {
         ? maybeString(notification.record.text)
         : maybeString(page.subjectTexts[notification.reasonSubject ?? ""]),
       isRead: notification.isRead,
+      path: notificationPath(notification),
     })),
   );
 

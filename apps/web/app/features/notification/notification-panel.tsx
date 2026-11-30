@@ -16,6 +16,7 @@ import { InfiniteScrollTrigger } from "@/app/components/infinite-scroll-trigger"
 import { NotificationsSkeleton } from "@/app/components/rows-skeleton";
 import { Avatar } from "@/app/components/ui/avatar";
 import { buttonClass } from "@/app/components/ui/button";
+import { ProfileLink } from "@/app/features/post/profile-link";
 
 type Notification = {
   uri: string;
@@ -25,6 +26,7 @@ type Notification = {
   reason: string;
   text?: string;
   isRead: boolean;
+  path: string;
 };
 
 type Props = {
@@ -111,10 +113,15 @@ export function NotificationPanel({
               <li
                 key={notification.uri}
                 className={clsx(
-                  "flex gap-3 border-b border-line px-4 py-3",
+                  "relative flex gap-3 border-b border-line px-4 py-3",
                   !notification.isRead && "bg-surface-2",
                 )}
               >
+                <Link
+                  to={notification.path}
+                  aria-label="通知を開く"
+                  className="absolute inset-0"
+                />
                 <div className="flex w-10 shrink-0 justify-end pt-2">
                   {Icon && (
                     <Icon
@@ -125,9 +132,23 @@ export function NotificationPanel({
                   )}
                 </div>
                 <div className="min-w-0 flex-1">
-                  <Avatar src={notification.avatarUrl} />
+                  <ProfileLink
+                    handle={notification.authorHandle}
+                    aria-label={notification.authorName}
+                    className="relative block w-fit"
+                  >
+                    <Avatar src={notification.avatarUrl} />
+                  </ProfileLink>
                   <p className="mt-2 text-body">
-                    <span className="font-bold">{notification.authorName}</span>
+                    <ProfileLink
+                      handle={notification.authorHandle}
+                      className="
+                        relative font-bold
+                        hover:underline
+                      "
+                    >
+                      {notification.authorName}
+                    </ProfileLink>
                     {reason?.label}
                   </p>
                   <p className="text-label text-muted">
