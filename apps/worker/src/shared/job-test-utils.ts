@@ -56,13 +56,18 @@ export const setupJobTest = async () => {
     services.sendPushNotificationUseCase.execute({
       recordUri,
       recipientDid: asDid(recipientDid),
+      attempt: 0,
       jobLogger: new InMemoryJobLogger(),
     });
   const runSendPushNotificationJobs = async () => {
     const jobs = [...services.jobScheduler.getSendPushNotificationJobs()];
     services.jobScheduler.clear();
-    for (const { recordUri, recipientDid } of jobs) {
-      await sendPushNotification(recordUri.toString(), recipientDid);
+    for (const { recordUri, ...job } of jobs) {
+      await services.sendPushNotificationUseCase.execute({
+        ...job,
+        recordUri: recordUri.toString(),
+        jobLogger: new InMemoryJobLogger(),
+      });
     }
   };
   return {

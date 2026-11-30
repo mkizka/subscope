@@ -20,6 +20,7 @@ export class PushNotification {
   readonly reason: Reason;
   readonly reasonSubject: string | null;
   readonly authorName: string;
+  readonly hasAuthorHandle: boolean;
   readonly postText: string | null;
 
   constructor(params: {
@@ -27,12 +28,14 @@ export class PushNotification {
     reason: Reason;
     reasonSubject: string | null;
     authorName: string;
+    hasAuthorHandle: boolean;
     postText: string | null;
   }) {
     this.recordUri = params.recordUri;
     this.reason = params.reason;
     this.reasonSubject = params.reasonSubject;
     this.authorName = params.authorName;
+    this.hasAuthorHandle = params.hasAuthorHandle;
     this.postText = params.postText;
   }
 

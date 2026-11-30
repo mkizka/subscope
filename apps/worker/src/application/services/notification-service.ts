@@ -38,7 +38,7 @@ export class NotificationService {
       ctx.afterCommit(() =>
         this.deps.jobScheduler.scheduleSendPushNotification(
           new AtUri(recordUri),
-          asDid(recipientDid),
+          { recipientDid: asDid(recipientDid), attempt: 0 },
         ),
       );
     }

@@ -216,7 +216,7 @@ export const createWorkerRegistry = (env: Env) =>
     .service("refreshAccountRosterUseCase", ["registrationQuery", "accountRoster", "transactionManager"], asClass(RefreshAccountRosterUseCase))
     .service("checkBackfillUseCase", ["tapClient", "repoStatusFetcher", "tapRepoService", "storagePolicy", "accountRepository", "jobScheduler", "transactionManager"], asClass(CheckBackfillUseCase))
     .service("scheduleBackfillChecksUseCase", ["accountQuery", "jobScheduler", "transactionManager"], asClass(ScheduleBackfillChecksUseCase))
-    .service("sendPushNotificationUseCase", ["pushNotificationQuery", "pushSubscriptionRepository", "webPushSender", "transactionManager"], asClass(SendPushNotificationUseCase))
+    .service("sendPushNotificationUseCase", ["pushNotificationQuery", "pushSubscriptionRepository", "webPushSender", "jobScheduler", "transactionManager"], asClass(SendPushNotificationUseCase))
     .service("syncWorker", ["resolveDidUseCase", "fetchRecordUseCase", "aggregatePostStatsUseCase", "aggregateAccountStatsUseCase", "syncAccountKindUseCase", "checkBackfillUseCase", "sendPushNotificationUseCase", "env"], asClass(SyncWorker))
     // presentation
     .service("healthRouter", ["env"], healthRouterFactory)

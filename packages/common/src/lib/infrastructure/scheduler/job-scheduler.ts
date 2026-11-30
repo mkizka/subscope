@@ -6,6 +6,8 @@ import type { IJobScheduler } from "../../interface/job-scheduler.js";
 
 const AGGREGATE_STATS_DELAY_MS = 10 * 1000;
 
+const SEND_PUSH_NOTIFICATION_RETRY_DELAY_MS = 5 * 1000;
+
 const CHECK_BACKFILL_DELAYS_MS = [
   0,
   10 * 1000,
@@ -82,13 +84,17 @@ export class JobScheduler implements IJobScheduler {
 
   async scheduleSendPushNotification(
     recordUri: AtUri,
-    recipientDid: Did,
+    { recipientDid, attempt }: { recipientDid: Did; attempt: number },
   ): Promise<void> {
     const uriString = recordUri.toString();
     await this.jobQueue.add({
       queueName: "sendPushNotification",
       jobName: `${uriString}:${recipientDid}`,
-      data: { recordUri: uriString, recipientDid },
+      data: { recordUri: uriString, recipientDid, attempt },
+      options: {
+        delay:
+          attempt === 0 ? undefined : SEND_PUSH_NOTIFICATION_RETRY_DELAY_MS,
+      },
     });
   }
 

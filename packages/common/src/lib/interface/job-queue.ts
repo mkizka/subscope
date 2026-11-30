@@ -23,6 +23,7 @@ type SyncAccountKindData = {
 type SendPushNotificationData = {
   recordUri: string;
   recipientDid: Did;
+  attempt: number;
 };
 
 export type JobData = {

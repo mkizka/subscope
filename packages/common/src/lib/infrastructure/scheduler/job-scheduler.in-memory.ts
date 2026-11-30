@@ -26,6 +26,7 @@ interface ScheduledCheckBackfill {
 interface ScheduledSendPushNotification {
   recordUri: AtUri;
   recipientDid: Did;
+  attempt: number;
 }
 
 export class InMemoryJobScheduler implements IJobScheduler {
@@ -61,9 +62,9 @@ export class InMemoryJobScheduler implements IJobScheduler {
 
   async scheduleSendPushNotification(
     recordUri: AtUri,
-    recipientDid: Did,
+    { recipientDid, attempt }: { recipientDid: Did; attempt: number },
   ): Promise<void> {
-    this.sendPushNotificationJobs.push({ recordUri, recipientDid });
+    this.sendPushNotificationJobs.push({ recordUri, recipientDid, attempt });
   }
 
   async scheduleAggregatePostStats(uri: AtUri): Promise<void> {
