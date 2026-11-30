@@ -208,4 +208,67 @@ describe("プッシュ通知の送信", () => {
     const rows = await ctx.db.select().from(schema.pushSubscriptions);
     expect(rows.map((r) => r.endpoint)).toEqual([aliveEndpoint]);
   });
+
+  const createAuthorWithoutHandle = async () =>
+    await accountFactory(ctx.db)
+      .props({ handle: () => null })
+      .create();
+
+  test("push-7: 送った人のハンドルが分からないうちは、分かるまで待ってから送る", async () => {
+    // arrange
+    const { sendPushNotification, runSendPushNotificationJobs, webPushSender } =
+      await setupJobTest();
+    const member = await createMember();
+    const author = await createAuthorWithoutHandle();
+    await subscribe(member.did);
+    const uri = await createNotification({
+      reason: "follow",
+      author,
+      recipient: member,
+    });
+
+    // act
+    await sendPushNotification(uri, member.did);
+    const sentBeforeResolved = [...webPushSender.getSent()];
+    await ctx.db
+      .update(schema.accounts)
+      .set({ handle: "resolved.test" })
+      .where(eq(schema.accounts.did, author.did));
+    await runSendPushNotificationJobs();
+
+    // assert
+    expect(sentBeforeResolved).toEqual([]);
+    expect(webPushSender.getSent()).toMatchObject([
+      { payload: { title: "resolved.testさんにフォローされました" } },
+    ]);
+  });
+
+  test("push-8: しばらく待ってもハンドルが分からなければ、名前をDIDにして送る", async () => {
+    // arrange
+    const {
+      sendPushNotification,
+      runSendPushNotificationJobs,
+      jobScheduler,
+      webPushSender,
+    } = await setupJobTest();
+    const member = await createMember();
+    const author = await createAuthorWithoutHandle();
+    await subscribe(member.did);
+    const uri = await createNotification({
+      reason: "follow",
+      author,
+      recipient: member,
+    });
+
+    // act
+    await sendPushNotification(uri, member.did);
+    while (jobScheduler.getSendPushNotificationJobs().length > 0) {
+      await runSendPushNotificationJobs();
+    }
+
+    // assert
+    expect(webPushSender.getSent()).toMatchObject([
+      { payload: { title: `${author.did}さんにフォローされました` } },
+    ]);
+  });
 });

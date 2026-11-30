@@ -1,4 +1,9 @@
-import type { ITransactionManager, JobData } from "@repo/common/interface";
+import { AtUri } from "@atproto/syntax";
+import type {
+  IJobScheduler,
+  ITransactionManager,
+  JobData,
+} from "@repo/common/interface";
 
 import type { JobLogger } from "../../../shared/job.js";
 import type { IWebPushSender } from "../../interfaces/external/web-push-sender.js";
@@ -11,6 +16,7 @@ export class SendPushNotificationUseCase {
       pushNotificationQuery: IPushNotificationQuery;
       pushSubscriptionRepository: IPushSubscriptionRepository;
       webPushSender: IWebPushSender;
+      jobScheduler: IJobScheduler;
       transactionManager: ITransactionManager;
     },
   ) {}
@@ -18,6 +24,7 @@ export class SendPushNotificationUseCase {
   async execute({
     recordUri,
     recipientDid,
+    attempt,
     jobLogger,
   }: JobData["sendPushNotification"] & { jobLogger: JobLogger }) {
     const found = await this.deps.transactionManager.transaction(
@@ -37,6 +44,13 @@ export class SendPushNotificationUseCase {
       },
     );
     if (!found || found.subscriptions.length === 0) return;
+    if (found.notification.shouldWaitForAuthorHandle(attempt)) {
+      await this.deps.jobScheduler.scheduleSendPushNotification(
+        new AtUri(recordUri),
+        { recipientDid, attempt: attempt + 1 },
+      );
+      return;
+    }
 
     const payload = found.notification.payload;
     const goneEndpoints: string[] = [];

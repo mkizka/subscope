@@ -15,11 +15,14 @@ const TITLES = {
   mention: "さんがメンションしました",
 } satisfies Record<Reason, string>;
 
+const MAX_WAIT_FOR_AUTHOR_HANDLE_ATTEMPTS = 6;
+
 export class PushNotification {
   readonly recordUri: string;
   readonly reason: Reason;
   readonly reasonSubject: string | null;
   readonly authorName: string;
+  readonly hasAuthorHandle: boolean;
   readonly postText: string | null;
 
   constructor(params: {
@@ -27,13 +30,21 @@ export class PushNotification {
     reason: Reason;
     reasonSubject: string | null;
     authorName: string;
+    hasAuthorHandle: boolean;
     postText: string | null;
   }) {
     this.recordUri = params.recordUri;
     this.reason = params.reason;
     this.reasonSubject = params.reasonSubject;
     this.authorName = params.authorName;
+    this.hasAuthorHandle = params.hasAuthorHandle;
     this.postText = params.postText;
+  }
+
+  shouldWaitForAuthorHandle(attempt: number): boolean {
+    return (
+      !this.hasAuthorHandle && attempt < MAX_WAIT_FOR_AUTHOR_HANDLE_ATTEMPTS
+    );
   }
 
   get payload(): PushPayload {

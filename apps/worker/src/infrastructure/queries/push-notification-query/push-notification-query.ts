@@ -50,6 +50,7 @@ export class PushNotificationQuery implements IPushNotificationQuery {
       reason: row.reason,
       reasonSubject: row.reasonSubject,
       authorName: row.authorDisplayName || row.authorHandle || row.authorDid,
+      hasAuthorHandle: row.authorHandle !== null,
       postText: row.postText,
     });
   }

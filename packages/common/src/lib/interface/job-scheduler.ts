@@ -15,7 +15,7 @@ export interface IJobScheduler {
   scheduleAggregatePostStats: (uri: AtUri) => Promise<void>;
   scheduleSendPushNotification: (
     recordUri: AtUri,
-    recipientDid: Did,
+    options: { recipientDid: Did; attempt: number },
   ) => Promise<void>;
   scheduleAggregateAccountStats: (did: Did) => Promise<void>;
 }
