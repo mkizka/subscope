@@ -195,11 +195,11 @@ test.describe("通知", () => {
       .getByRole("listitem")
       .first();
     await expect(notification).toContainText("Bobさんにフォローされました");
-    await expect(notification).toHaveClass(/bg-surface-2/);
+    await expect(notification).toHaveClass(/(^|\s)bg-surface-2(\s|$)/);
 
     await expect(async () => {
       await page.reload();
-      await expect(notification).not.toHaveClass(/bg-surface-2/, {
+      await expect(notification).not.toHaveClass(/(^|\s)bg-surface-2(\s|$)/, {
         timeout: 1000,
       });
     }).toPass();

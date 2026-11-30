@@ -113,7 +113,10 @@ export function NotificationPanel({
               <li
                 key={notification.uri}
                 className={clsx(
-                  "relative flex gap-3 border-b border-line px-4 py-3",
+                  `
+                    relative flex gap-3 border-b border-line px-4 py-3
+                    hover:bg-surface-2
+                  `,
                   !notification.isRead && "bg-surface-2",
                 )}
               >
