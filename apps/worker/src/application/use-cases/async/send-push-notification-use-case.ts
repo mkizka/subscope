@@ -10,8 +10,6 @@ import type { IWebPushSender } from "../../interfaces/external/web-push-sender.j
 import type { IPushNotificationQuery } from "../../interfaces/queries/push-notification-query.js";
 import type { IPushSubscriptionRepository } from "../../interfaces/repositories/push-subscription-repository.js";
 
-const MAX_WAIT_FOR_AUTHOR_HANDLE_ATTEMPTS = 6;
-
 export class SendPushNotificationUseCase {
   constructor(
     private readonly deps: {
@@ -46,10 +44,7 @@ export class SendPushNotificationUseCase {
       },
     );
     if (!found || found.subscriptions.length === 0) return;
-    if (
-      !found.notification.hasAuthorHandle &&
-      attempt < MAX_WAIT_FOR_AUTHOR_HANDLE_ATTEMPTS
-    ) {
+    if (found.notification.shouldWaitForAuthorHandle(attempt)) {
       await this.deps.jobScheduler.scheduleSendPushNotification(
         new AtUri(recordUri),
         { recipientDid, attempt: attempt + 1 },
