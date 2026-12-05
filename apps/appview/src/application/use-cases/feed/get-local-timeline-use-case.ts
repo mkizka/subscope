@@ -44,7 +44,15 @@ export class GetLocalTimelineUseCase {
     );
 
     return {
-      feed: feed.filter((item) => item !== undefined),
+      feed: feed
+        .filter((item) => item !== undefined)
+        .filter(
+          (item) =>
+            viewerDid !== undefined ||
+            !item.post.author.labels?.some(
+              (label) => label.val === "!no-unauthenticated",
+            ),
+        ),
       cursor: page.cursor,
     };
   }
