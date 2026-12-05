@@ -3,6 +3,7 @@ import {
   accountFactory,
   postFactory,
   postFeedItemFactory,
+  profileFactory,
   recordFactory,
   repostFactory,
   repostFeedItemFactory,
@@ -113,5 +114,50 @@ describe("me.subsco.server.getLocalTimeline", () => {
 
     // assert
     expect(res.feed.map((item) => item.post.uri)).toEqual([parent.uri]);
+  });
+
+  test("getLocalTimeline-4: 認証がなければ、ログアウト中のユーザーに見せない設定のアカウントの投稿は含めない", async () => {
+    // arrange
+    const { client } = await setupApiTest();
+    const member = await createMember();
+    const hidden = await accountFactory(ctx.db)
+      .use((t) => t.serverMember())
+      .create();
+    const profileRecord = await recordFactory(ctx.db, "app.bsky.actor.profile")
+      .vars({ account: () => hidden })
+      .props({
+        uri: () => `at://${hidden.did}/app.bsky.actor.profile/self`,
+        json: () => ({
+          $type: "app.bsky.actor.profile",
+          labels: {
+            $type: "com.atproto.label.defs#selfLabels",
+            values: [{ val: "!no-unauthenticated" }],
+          },
+        }),
+      })
+      .create();
+    await profileFactory(ctx.db)
+      .vars({ record: () => profileRecord })
+      .create();
+    const memberPost = await createPost(member);
+    const hiddenPost = await createPost(hidden);
+    const repost = await repostFactory(ctx.db)
+      .vars({
+        record: () =>
+          recordFactory(ctx.db, "app.bsky.feed.repost")
+            .vars({ account: () => member })
+            .create(),
+        subject: () => hiddenPost,
+      })
+      .create();
+    await repostFeedItemFactory(ctx.db)
+      .vars({ repost: () => repost })
+      .create();
+
+    // act
+    const res = await client.call(getLocalTimeline);
+
+    // assert
+    expect(res.feed.map((item) => item.post.uri)).toEqual([memberPost.uri]);
   });
 });
