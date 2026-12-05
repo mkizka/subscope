@@ -63,7 +63,7 @@ export const PushUnsupportedHelp: Story = {
 export const Account: Story = {
   name: "settings-s1: 自分のアイコン、表示名、ハンドルを表示する",
   beforeEach: () => {
-    queryClient.setQueryData<Data<typeof meLoader>>(["me"], {
+    queryClient.setQueryData<NonNullable<Data<typeof meLoader>>>(["me"], {
       did: alice.did,
       avatarUrl: undefined,
       displayName: alice.displayName,
