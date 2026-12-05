@@ -5,14 +5,6 @@ import { expect, test } from "@playwright/test";
 import { login, register } from "../../helpers/login";
 
 test.describe("ログイン", () => {
-  test("login-e2: ログインしていないときにトップページを開くと、ログイン画面に移動する", async ({
-    page,
-  }) => {
-    await page.goto("/");
-
-    await expect(page).toHaveURL("/login");
-  });
-
   test("login-e1: 最初にログインしたアカウントを管理者として登録する", async ({
     page,
   }) => {
@@ -129,7 +121,7 @@ test.describe("ログイン", () => {
       { ...cookie, value: encodeURIComponent(`${value}.${signature}`) },
     ]);
 
-    await page.goto("/");
+    await page.goto("/settings");
 
     await expect(page).toHaveURL("/login");
   });

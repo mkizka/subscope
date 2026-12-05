@@ -1,5 +1,5 @@
 import { parseWithZod } from "@conform-to/zod/v4";
-import { data, redirect } from "react-router";
+import { data, redirect, useLocation } from "react-router";
 
 import { inviteCodeSchema } from "@/app/features/login/invite-code-form-container";
 import { getAgent } from "@/app/middlewares/auth";
@@ -65,9 +65,14 @@ export const action = async ({ request }: Route.ActionArgs) => {
 };
 
 export default function Login({ loaderData }: Route.ComponentProps) {
+  const location = useLocation();
   return (
     <LoginPage
       step={loaderData.step}
+      defaultTab={
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
+        location.state?.tab === "register" ? "register" : undefined
+      }
       inviteCodeError={loaderData.inviteCodeError}
     />
   );
