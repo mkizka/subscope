@@ -157,7 +157,7 @@ export const di = await createRegistry()
     ["pushSubscriptionCommand"],
     unsubscribePushUseCaseFactory,
   )
-  .service("timelineQuery", ["oauthClient"], timelineQueryFactory)
+  .service("timelineQuery", ["env", "oauthClient"], timelineQueryFactory)
   .service("postCommand", ["oauthClient"], postCommandFactory)
   .service("postQuery", ["oauthClient"], postQueryFactory)
   .service("getTimelineUseCase", ["timelineQuery"], getTimelineUseCaseFactory)
