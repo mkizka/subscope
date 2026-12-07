@@ -21,7 +21,10 @@ export class TokenVerifier implements ITokenVerifier {
 
   async verify(ctx: LexRouterAuthContext) {
     try {
-      const { did } = await this.auth(ctx);
+      const request = new Request(ctx.request.url, {
+        headers: ctx.request.headers,
+      });
+      const { did } = await this.auth({ ...ctx, request });
       return { did };
     } catch (error) {
       if (error instanceof LexServerAuthError) {
