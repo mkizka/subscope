@@ -10,11 +10,7 @@ export const cookieSessionStorageFactory = ({
   env: Pick<Env, "COOKIE_SECRET" | "NODE_ENV">;
   oauthClient: Pick<IOAuthClient, "scope">;
 }): ICookieSessionStorage => {
-  const storage = createCookieSessionStorage<{
-    did: string;
-    scope: string;
-    member: boolean;
-  }>({
+  const storage = createCookieSessionStorage<{ did: string; scope: string }>({
     cookie: {
       name: "subscope_session",
       secrets: [env.COOKIE_SECRET],
@@ -34,16 +30,6 @@ export const cookieSessionStorageFactory = ({
       const session = await storage.getSession(cookieHeader);
       session.set("did", did);
       session.set("scope", oauthClient.scope);
-      session.set("member", false);
-      return storage.commitSession(session);
-    },
-    async isMember(cookieHeader) {
-      const session = await storage.getSession(cookieHeader);
-      return session.data.member === true;
-    },
-    async commitMember(cookieHeader) {
-      const session = await storage.getSession(cookieHeader);
-      session.set("member", true);
       return storage.commitSession(session);
     },
     async destroy(cookieHeader) {

@@ -16,13 +16,7 @@ export const loader = async ({ request }: Route.LoaderArgs) => {
   const agent = await getAgent(request);
   const step = await di.getLoginStepUseCase.execute(agent?.assertDid ?? null);
   if (step === "member") {
-    throw redirect("/", {
-      headers: {
-        "Set-Cookie": await di.cookieSessionStorage.commitMember(
-          request.headers.get("Cookie"),
-        ),
-      },
-    });
+    throw redirect("/");
   }
   const url = new URL(request.url);
   return data({

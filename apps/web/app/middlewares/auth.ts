@@ -37,10 +37,11 @@ export const memberRequiredMiddleware = async ({
   context: Readonly<RouterContextProvider>;
 }) => {
   const agent = await getAgent(request);
-  const isMember = await di.cookieSessionStorage.isMember(
-    request.headers.get("Cookie"),
-  );
-  if (!agent || !isMember) {
+  if (!agent) {
+    throw redirect("/login");
+  }
+  const step = await di.getLoginStepUseCase.execute(agent.assertDid);
+  if (step !== "member") {
     throw redirect("/login");
   }
   context.set(didContext, agent.assertDid);
