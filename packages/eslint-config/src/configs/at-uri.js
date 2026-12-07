@@ -10,4 +10,15 @@ export const atUri = [
       "at-uri/no-template-at-uri": "error",
     },
   },
+  {
+    files: ["**/*.ts", "**/*.tsx"],
+    rules: {
+      "@typescript-eslint/no-deprecated": [
+        "error",
+        {
+          allow: ["did"],
+        },
+      ],
+    },
+  },
 ];
