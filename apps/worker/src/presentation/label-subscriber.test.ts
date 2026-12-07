@@ -1,7 +1,7 @@
 import assert from "node:assert";
 import { once } from "node:events";
 
-import { MessageFrame } from "@atproto/xrpc-server";
+import { encode } from "@atproto/lex";
 import {
   MetricReporter,
   TransactionManager,
@@ -25,6 +25,11 @@ const label = (uri: string, val: string) => ({
   val,
   cts: "2026-01-01T00:00:00.000Z",
 });
+
+const labelsFrame = (body: {
+  seq: number;
+  labels: ReturnType<typeof label>[];
+}) => Buffer.concat([encode({ op: 1, t: "#labels" }), encode(body)]);
 
 describe("モデレーションサービスからのラベル受信", () => {
   const { ctx } = testSetup;
@@ -74,9 +79,7 @@ describe("モデレーションサービスからのラベル受信", () => {
       label(account.did, "!takedown"),
       label(account.did, "spam"),
     ];
-    socket.send(
-      new MessageFrame({ seq: 1, labels }, { type: "#labels" }).toBytes(),
-    );
+    socket.send(labelsFrame({ seq: 1, labels }));
 
     await vi.waitFor(async () => {
       const saved = await ctx.db.select().from(schema.labels);
@@ -92,10 +95,7 @@ describe("モデレーションサービスからのラベル受信", () => {
     expect(firstUrl.searchParams.has("cursor")).toBe(false);
 
     firstSocket.send(
-      new MessageFrame(
-        { seq: 42, labels: [label("did:plc:abc123", "!takedown")] },
-        { type: "#labels" },
-      ).toBytes(),
+      labelsFrame({ seq: 42, labels: [label("did:plc:abc123", "!takedown")] }),
     );
     await vi.waitFor(async () =>
       expect(await cursorStore.getCursor(moderationUrl)).toBe(42),
