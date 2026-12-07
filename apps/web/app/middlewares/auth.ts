@@ -40,8 +40,8 @@ export const memberRequiredMiddleware = async ({
   if (!agent) {
     throw redirect("/login");
   }
-  const step = await di.getLoginStepUseCase.execute(agent.assertDid);
-  if (step !== "member") {
+  const isMember = await di.checkMemberUseCase.execute(agent.assertDid);
+  if (!isMember) {
     throw redirect("/login");
   }
   context.set(didContext, agent.assertDid);
