@@ -174,7 +174,7 @@ test.describe("メンバー", () => {
     await registerAccount("dave.test", await createInviteCode());
   });
 
-  test("adminAccounts-e8: メンバーから外したアカウントは、ログインしたままでも次に画面を開くとログイン画面に移動する", async ({
+  test("adminAccounts-e9: メンバーから外したアカウントは、ログインしたままでも次に画面を開くとログイン画面に移動する", async ({
     page,
     browser,
   }) => {
