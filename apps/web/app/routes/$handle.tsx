@@ -1,11 +1,13 @@
 import { data } from "react-router";
 
-import { loginRequiredMiddleware } from "@/app/middlewares/auth";
+import { memberRequiredMiddleware } from "@/app/middlewares/auth";
 import { ProfilePage } from "@/app/pages/client/profile-page";
 
 import type { Route } from "./+types/$handle";
 
-export const middleware: Route.MiddlewareFunction[] = [loginRequiredMiddleware];
+export const middleware: Route.MiddlewareFunction[] = [
+  memberRequiredMiddleware,
+];
 
 export function loader({ params }: Route.LoaderArgs) {
   if (!params.handle.includes(".") && !params.handle.startsWith("did:")) {

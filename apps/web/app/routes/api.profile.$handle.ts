@@ -2,13 +2,15 @@ import { isAtIdentifierString } from "@atproto/syntax";
 import { data } from "react-router";
 
 import { didContext } from "@/app/context/did";
-import { loginRequiredMiddleware } from "@/app/middlewares/auth";
+import { memberRequiredMiddleware } from "@/app/middlewares/auth";
 import type { ProfileTab } from "@/app/server/application/dto/account";
 import { di } from "@/app/server/di";
 
 import type { Route } from "./+types/api.profile.$handle";
 
-export const middleware: Route.MiddlewareFunction[] = [loginRequiredMiddleware];
+export const middleware: Route.MiddlewareFunction[] = [
+  memberRequiredMiddleware,
+];
 
 const toTab = (value: string | null): ProfileTab =>
   value === "replies" ||

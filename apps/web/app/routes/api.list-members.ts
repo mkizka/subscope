@@ -6,12 +6,14 @@ import {
   addListMemberSchema,
   removeListMemberSchema,
 } from "@/app/features/list/list-member-forms";
-import { loginRequiredMiddleware } from "@/app/middlewares/auth";
+import { memberRequiredMiddleware } from "@/app/middlewares/auth";
 import { di } from "@/app/server/di";
 
 import type { Route } from "./+types/api.list-members";
 
-export const middleware: Route.MiddlewareFunction[] = [loginRequiredMiddleware];
+export const middleware: Route.MiddlewareFunction[] = [
+  memberRequiredMiddleware,
+];
 
 export const action = async ({ request, context }: Route.ActionArgs) => {
   const formData = await request.formData();

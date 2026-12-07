@@ -3,13 +3,15 @@ import { data, redirect } from "react-router";
 
 import { didContext } from "@/app/context/did";
 import { listSchema } from "@/app/features/list/list-form";
-import { loginRequiredMiddleware } from "@/app/middlewares/auth";
+import { memberRequiredMiddleware } from "@/app/middlewares/auth";
 import { ListPage } from "@/app/pages/client/list-page";
 import { di } from "@/app/server/di";
 
 import type { Route } from "./+types/$handle_.lists_.$rkey";
 
-export const middleware: Route.MiddlewareFunction[] = [loginRequiredMiddleware];
+export const middleware: Route.MiddlewareFunction[] = [
+  memberRequiredMiddleware,
+];
 
 export const action = async ({
   params,

@@ -1,9 +1,11 @@
-import { loginRequiredMiddleware } from "@/app/middlewares/auth";
+import { memberRequiredMiddleware } from "@/app/middlewares/auth";
 import { ThreadPage } from "@/app/pages/client/thread-page";
 
 import type { Route } from "./+types/$handle_.post.$rkey";
 
-export const middleware: Route.MiddlewareFunction[] = [loginRequiredMiddleware];
+export const middleware: Route.MiddlewareFunction[] = [
+  memberRequiredMiddleware,
+];
 
 export function meta() {
   return [{ title: "スレッド - Subscope" }];

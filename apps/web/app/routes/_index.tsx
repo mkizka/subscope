@@ -3,7 +3,7 @@ import { data } from "react-router";
 
 import { didContext } from "@/app/context/did";
 import { postSchema } from "@/app/features/post/post-form-container";
-import { loginRequiredMiddleware } from "@/app/middlewares/auth";
+import { memberRequiredMiddleware } from "@/app/middlewares/auth";
 import { TimelinePage } from "@/app/pages/client/timeline-page";
 import { di } from "@/app/server/di";
 
@@ -19,7 +19,9 @@ export function meta() {
   ];
 }
 
-export const middleware: Route.MiddlewareFunction[] = [loginRequiredMiddleware];
+export const middleware: Route.MiddlewareFunction[] = [
+  memberRequiredMiddleware,
+];
 
 export const action = async ({ request, context }: Route.ActionArgs) => {
   const submission = parseWithZod(await request.formData(), {

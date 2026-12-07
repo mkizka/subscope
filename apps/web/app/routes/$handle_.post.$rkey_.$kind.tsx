@@ -1,11 +1,13 @@
 import { data } from "react-router";
 
-import { loginRequiredMiddleware } from "@/app/middlewares/auth";
+import { memberRequiredMiddleware } from "@/app/middlewares/auth";
 import { ReactorsPage } from "@/app/pages/client/reactors-page";
 
 import type { Route } from "./+types/$handle_.post.$rkey_.$kind";
 
-export const middleware: Route.MiddlewareFunction[] = [loginRequiredMiddleware];
+export const middleware: Route.MiddlewareFunction[] = [
+  memberRequiredMiddleware,
+];
 
 const titles = { "liked-by": "いいね", "reposted-by": "リポスト" };
 

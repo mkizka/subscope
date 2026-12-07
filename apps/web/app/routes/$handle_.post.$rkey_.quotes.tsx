@@ -1,9 +1,11 @@
-import { loginRequiredMiddleware } from "@/app/middlewares/auth";
+import { memberRequiredMiddleware } from "@/app/middlewares/auth";
 import { QuotesPage } from "@/app/pages/client/quotes-page";
 
 import type { Route } from "./+types/$handle_.post.$rkey_.quotes";
 
-export const middleware: Route.MiddlewareFunction[] = [loginRequiredMiddleware];
+export const middleware: Route.MiddlewareFunction[] = [
+  memberRequiredMiddleware,
+];
 
 export function meta() {
   return [{ title: "引用 - Subscope" }];
