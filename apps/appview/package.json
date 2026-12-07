@@ -20,7 +20,6 @@
     "@atproto/lex": "0.6.0",
     "@atproto/lex-server": "0.2.6",
     "@atproto/syntax": "0.7.8",
-    "@atproto/xrpc-server": "0.13.14",
     "@gyaku/di": "5.0.0",
     "@repo/client": "workspace:*",
     "@repo/common": "workspace:*",

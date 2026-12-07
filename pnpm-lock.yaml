@@ -231,9 +231,6 @@ importers:
       '@atproto/syntax':
         specifier: 0.7.8
         version: 0.7.8
-      '@atproto/xrpc-server':
-        specifier: 0.13.14
-        version: 0.13.14(supports-color@7.2.0)
       '@gyaku/di':
         specifier: 5.0.0
         version: 5.0.0

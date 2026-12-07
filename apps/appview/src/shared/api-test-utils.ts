@@ -26,7 +26,10 @@ const apiTestRegistry = createAppRegistry(testEnv)
   .replaceService("didCache", asClassArgs(InMemoryDidCache))
   .replaceService("didResolver", asClassArgs(InMemoryDidResolver))
   .replaceService("atprotoHandleResolver", asClassArgs(InMemoryHandleResolver))
-  .replaceValue("tokenVerifier", { verify: ({ token }: { token: string }) => Promise.resolve({ did: asDid(token) }) });
+  .replaceValue("tokenVerifier", { verify: ({ request }: { request: Request }) => {
+    const did = request.headers.get("authorization")?.replace(/^Bearer /, "");
+    return Promise.resolve(did ? { did: asDid(did) } : null);
+  } });
 
 export const setupApiTest = async () => {
   const services = await apiTestRegistry.resolve();
