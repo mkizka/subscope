@@ -3,12 +3,14 @@ import { data } from "react-router";
 
 import { didContext } from "@/app/context/did";
 import { reactionSchema } from "@/app/features/post/post-toolbar-container";
-import { loginRequiredMiddleware } from "@/app/middlewares/auth";
+import { memberRequiredMiddleware } from "@/app/middlewares/auth";
 import { di } from "@/app/server/di";
 
 import type { Route } from "./+types/api.reactions";
 
-export const middleware: Route.MiddlewareFunction[] = [loginRequiredMiddleware];
+export const middleware: Route.MiddlewareFunction[] = [
+  memberRequiredMiddleware,
+];
 
 export const action = async ({ request, context }: Route.ActionArgs) => {
   const submission = parseWithZod(await request.formData(), {

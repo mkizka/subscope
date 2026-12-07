@@ -1,9 +1,11 @@
-import { loginRequiredMiddleware } from "@/app/middlewares/auth";
+import { memberRequiredMiddleware } from "@/app/middlewares/auth";
 import { ServerPage } from "@/app/pages/client/server-page";
 
 import type { Route } from "./+types/server._index";
 
-export const middleware: Route.MiddlewareFunction[] = [loginRequiredMiddleware];
+export const middleware: Route.MiddlewareFunction[] = [
+  memberRequiredMiddleware,
+];
 
 export function meta() {
   return [{ title: "サーバーについて - Subscope" }];

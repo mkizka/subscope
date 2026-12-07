@@ -42,6 +42,8 @@ describe("lexRouter", () => {
   const auth = { authorization: "Bearer token" };
 
   test("認証がない場合、401エラーを返す", async () => {
+    services.tokenVerifier.setVerifyResult(null);
+
     const res = await fetch(`${baseUrl}/me.subsco.sync.getRegistrationStatus`);
 
     expect(res.status).toBe(401);

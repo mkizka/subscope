@@ -2,12 +2,14 @@ import { isAtIdentifierString } from "@atproto/syntax";
 import { data } from "react-router";
 
 import { didContext } from "@/app/context/did";
-import { loginRequiredMiddleware } from "@/app/middlewares/auth";
+import { memberRequiredMiddleware } from "@/app/middlewares/auth";
 import { di } from "@/app/server/di";
 
 import type { Route } from "./+types/api.lists.$handle";
 
-export const middleware: Route.MiddlewareFunction[] = [loginRequiredMiddleware];
+export const middleware: Route.MiddlewareFunction[] = [
+  memberRequiredMiddleware,
+];
 
 export const loader = async ({ params, context }: Route.LoaderArgs) => {
   if (!isAtIdentifierString(params.handle)) {

@@ -24,9 +24,6 @@ import postRecord from "@repo/client/app/bsky/feed/post";
 import searchPosts from "@repo/client/app/bsky/feed/searchPosts";
 import { link, mention, tag } from "@repo/client/app/bsky/richtext/facet";
 import getLocalTimeline from "@repo/client/me/subsco/server/getLocalTimeline";
-import getRegistrationStatus, {
-  member,
-} from "@repo/client/me/subsco/sync/getRegistrationStatus";
 
 import type {
   TextLinkDto,
@@ -50,10 +47,6 @@ export const timelineQueryFactory = ({
     return agent;
   };
   return {
-    async isMember(did) {
-      const agent = await restore(did);
-      return member.isTypeOf(await agent.call(getRegistrationStatus));
-    },
     async findPosts(did, cursor) {
       const agent = await restore(did);
       const { feed, cursor: next } = await agent.call(getTimeline, {

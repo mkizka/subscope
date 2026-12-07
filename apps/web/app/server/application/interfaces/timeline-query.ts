@@ -1,7 +1,6 @@
 import type { TimelinePostDto } from "@/app/server/application/dto/timeline-post-dto";
 
 export interface ITimelineQuery {
-  isMember: (did: string) => Promise<boolean>;
   findPosts: (
     did: string,
     cursor?: string,

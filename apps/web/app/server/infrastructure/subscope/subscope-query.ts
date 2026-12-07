@@ -7,6 +7,7 @@ import getRegistrationStatus, {
   member,
 } from "@repo/client/me/subsco/sync/getRegistrationStatus";
 
+import type { IMemberCache } from "@/app/server/application/interfaces/member-cache";
 import type { IOAuthClient } from "@/app/server/application/interfaces/oauth-client";
 import type { ISubscopeQuery } from "@/app/server/application/interfaces/subscope-query";
 import type { Env } from "@/app/server/env";
@@ -14,9 +15,11 @@ import type { Env } from "@/app/server/env";
 export const subscopeQueryFactory = ({
   env,
   oauthClient,
+  memberCache,
 }: {
   env: Pick<Env, "APPVIEW_URL">;
   oauthClient: IOAuthClient;
+  memberCache: IMemberCache;
 }): ISubscopeQuery => {
   const publicClient = new Client(env.APPVIEW_URL);
 
@@ -34,8 +37,12 @@ export const subscopeQueryFactory = ({
       return initialized;
     },
     async isMember(did) {
+      const isCached = await memberCache.has(did);
+      if (isCached) return true;
       const response = await (await restore(did)).call(getRegistrationStatus);
-      return member.isTypeOf(response);
+      const isMember = member.isTypeOf(response);
+      if (isMember) await memberCache.add(did);
+      return isMember;
     },
     async findOperator() {
       const { operator } = await publicClient.call(getOperator);

@@ -3,12 +3,14 @@ import { data } from "react-router";
 import { z } from "zodV4";
 
 import { didContext } from "@/app/context/did";
-import { loginRequiredMiddleware } from "@/app/middlewares/auth";
+import { memberRequiredMiddleware } from "@/app/middlewares/auth";
 import { di } from "@/app/server/di";
 
 import type { Route } from "./+types/api.notifications";
 
-export const middleware: Route.MiddlewareFunction[] = [loginRequiredMiddleware];
+export const middleware: Route.MiddlewareFunction[] = [
+  memberRequiredMiddleware,
+];
 
 export const loader = async ({ request, context }: Route.LoaderArgs) => {
   const cursor = new URL(request.url).searchParams.get("cursor") ?? undefined;

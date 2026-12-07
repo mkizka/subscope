@@ -29,7 +29,7 @@ export const getAgent = async (request: Request) => {
   return did ? di.oauthClient.restore(did) : null;
 };
 
-export const loginRequiredMiddleware = async ({
+export const memberRequiredMiddleware = async ({
   request,
   context,
 }: {
@@ -38,6 +38,10 @@ export const loginRequiredMiddleware = async ({
 }) => {
   const agent = await getAgent(request);
   if (!agent) {
+    throw redirect("/login");
+  }
+  const isMember = await di.checkMemberUseCase.execute(agent.assertDid);
+  if (!isMember) {
     throw redirect("/login");
   }
   context.set(didContext, agent.assertDid);

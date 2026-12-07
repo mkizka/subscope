@@ -26,6 +26,7 @@ import { getListPageUseCaseFactory } from "./application/list/get-list-page-use-
 import { getListsPageUseCaseFactory } from "./application/list/get-lists-page-use-case";
 import { removeListMemberUseCaseFactory } from "./application/list/remove-list-member-use-case";
 import { updateListUseCaseFactory } from "./application/list/update-list-use-case";
+import { checkMemberUseCaseFactory } from "./application/login/check-member-use-case";
 import { getLoginStepUseCaseFactory } from "./application/login/get-login-step-use-case";
 import { oauthCallbackUseCaseFactory } from "./application/login/oauth-callback-use-case";
 import { registerAccountUseCaseFactory } from "./application/login/register-account-use-case";
@@ -66,6 +67,7 @@ import { jobQueueFactory } from "./infrastructure/job-queue/job-queue";
 import { listCommandFactory } from "./infrastructure/list/list-command";
 import { listQueryFactory } from "./infrastructure/list/list-query";
 import { loggerManagerFactory } from "./infrastructure/logger/logger";
+import { memberCacheFactory } from "./infrastructure/member-cache/member-cache";
 import { notificationCommandFactory } from "./infrastructure/notification/notification-command";
 import { notificationQueryFactory } from "./infrastructure/notification/notification-query";
 import { postCommandFactory } from "./infrastructure/post/post-command";
@@ -87,6 +89,7 @@ export const di = await createRegistry()
     asFunctionArgs(databaseFactory),
   )
   .service("jobQueue", ["env"], jobQueueFactory)
+  .service("memberCache", ["env"], memberCacheFactory)
   .service("oauthStateStore", ["db"], stateStoreFactory)
   .service("oauthSessionStore", ["db"], sessionStoreFactory)
   .service(
@@ -100,9 +103,14 @@ export const di = await createRegistry()
     ["env", "oauthClient"],
     cookieSessionStorageFactory,
   )
-  .service("subscopeQuery", ["env", "oauthClient"], subscopeQueryFactory)
+  .service(
+    "subscopeQuery",
+    ["env", "oauthClient", "memberCache"],
+    subscopeQueryFactory,
+  )
   .service("subscopeCommand", ["oauthClient"], subscopeCommandFactory)
   .service("getLoginStepUseCase", ["subscopeQuery"], getLoginStepUseCaseFactory)
+  .service("checkMemberUseCase", ["subscopeQuery"], checkMemberUseCaseFactory)
   .service(
     "registerAccountUseCase",
     ["subscopeCommand"],
@@ -184,7 +192,11 @@ export const di = await createRegistry()
     listServerMembersUseCaseFactory,
   )
   .service("addMemberUseCase", ["adminCommand"], addMemberUseCaseFactory)
-  .service("removeMemberUseCase", ["adminCommand"], removeMemberUseCaseFactory)
+  .service(
+    "removeMemberUseCase",
+    ["adminCommand", "memberCache"],
+    removeMemberUseCaseFactory,
+  )
   .service("grantAdminUseCase", ["adminCommand"], grantAdminUseCaseFactory)
   .service(
     "getInviteCodesUseCase",

@@ -16,11 +16,10 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@atproto/did": "0.5.6",
-    "@atproto/lex": "0.6.0",
-    "@atproto/lex-server": "0.2.6",
-    "@atproto/syntax": "0.7.8",
-    "@atproto/xrpc-server": "0.13.14",
+    "@atproto/did": "0.5.7",
+    "@atproto/lex": "0.8.1",
+    "@atproto/lex-server": "0.3.3",
+    "@atproto/syntax": "0.8.0",
     "@gyaku/di": "5.0.0",
     "@repo/client": "workspace:*",
     "@repo/common": "workspace:*",

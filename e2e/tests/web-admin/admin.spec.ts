@@ -174,6 +174,40 @@ test.describe("メンバー", () => {
     await registerAccount("dave.test", await createInviteCode());
   });
 
+  test("adminAccounts-e9: メンバーから外したアカウントは、ログインしたままでも次に画面を開くとログイン画面に移動する", async ({
+    page,
+    browser,
+  }) => {
+    await page.goto("/");
+    const response = await page.request.post("/admin/api/invite-codes");
+    // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
+    const { code } = (await response.json()) as { code: string };
+    await registerAccount("ivan.test", code);
+    const ivanDid = await resolveHandle("ivan.test");
+    const context = await browser.newContext({
+      storageState: { cookies: [], origins: [] },
+    });
+    const memberPage = await context.newPage();
+    await login(memberPage, { handle: "ivan.test" });
+
+    await page.goto("/admin/server-members");
+    const row = page
+      .getByRole("main")
+      .getByRole("listitem")
+      .filter({ has: page.getByTitle(ivanDid) });
+    await row.getByRole("button", { name: "操作" }).click();
+    await row.getByRole("button", { name: "メンバーから外す" }).click();
+    await page
+      .getByRole("dialog")
+      .getByRole("button", { name: "外す" })
+      .click();
+    await expect(row).toHaveCount(0);
+    await memberPage.goto("/notifications");
+
+    await expect(memberPage).toHaveURL("/login");
+    await context.close();
+  });
+
   test("adminAccounts-e7: 追加ダイアログで入力したアカウントを、本人のログインなしでメンバーにして一覧の先頭に出す", async ({
     page,
   }) => {

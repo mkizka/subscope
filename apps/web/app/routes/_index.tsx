@@ -3,7 +3,7 @@ import { data } from "react-router";
 
 import { didContext } from "@/app/context/did";
 import { postSchema } from "@/app/features/post/post-form-container";
-import { getAgent, loginRequiredMiddleware } from "@/app/middlewares/auth";
+import { getAgent, memberRequiredMiddleware } from "@/app/middlewares/auth";
 import { TimelinePage } from "@/app/pages/client/timeline-page";
 import { di } from "@/app/server/di";
 
@@ -21,7 +21,11 @@ export function meta() {
 
 export const middleware: Route.MiddlewareFunction[] = [
   async (args) => {
-    if (args.request.method !== "GET") await loginRequiredMiddleware(args);
+    const guest =
+      args.request.method === "GET" && !(await getAgent(args.request));
+    if (!guest) {
+      await memberRequiredMiddleware(args);
+    }
   },
 ];
 

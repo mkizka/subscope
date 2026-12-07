@@ -1,11 +1,13 @@
 import { didContext } from "@/app/context/did";
-import { loginRequiredMiddleware } from "@/app/middlewares/auth";
+import { memberRequiredMiddleware } from "@/app/middlewares/auth";
 import { SettingsPage } from "@/app/pages/client/settings-page";
 import { di } from "@/app/server/di";
 
 import type { Route } from "./+types/settings";
 
-export const middleware: Route.MiddlewareFunction[] = [loginRequiredMiddleware];
+export const middleware: Route.MiddlewareFunction[] = [
+  memberRequiredMiddleware,
+];
 
 export const loader = async ({ context }: Route.LoaderArgs) => {
   return {
