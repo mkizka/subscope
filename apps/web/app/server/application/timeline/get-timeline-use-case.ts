@@ -7,11 +7,11 @@ type Timeline = {
 };
 
 export interface IGetTimelineUseCase {
-  execute: (did: string, cursor?: string) => Promise<Timeline | null>;
+  execute: (did: string, cursor?: string) => Promise<Timeline>;
 }
 
 export interface IGetLocalTimelineUseCase {
-  execute: (did: string | null, cursor?: string) => Promise<Timeline | null>;
+  execute: (did: string | null, cursor?: string) => Promise<Timeline>;
 }
 
 export const getLocalTimelineUseCaseFactory = ({
@@ -19,11 +19,7 @@ export const getLocalTimelineUseCaseFactory = ({
 }: {
   timelineQuery: ITimelineQuery;
 }): IGetLocalTimelineUseCase => ({
-  async execute(did, cursor) {
-    const isMember = did ? await timelineQuery.isMember(did) : true;
-    if (!isMember) return null;
-    return timelineQuery.findLocalPosts(did, cursor);
-  },
+  execute: (did, cursor) => timelineQuery.findLocalPosts(did, cursor),
 });
 
 export const getTimelineUseCaseFactory = ({
@@ -31,9 +27,5 @@ export const getTimelineUseCaseFactory = ({
 }: {
   timelineQuery: ITimelineQuery;
 }): IGetTimelineUseCase => ({
-  async execute(did, cursor) {
-    const isMember = await timelineQuery.isMember(did);
-    if (!isMember) return null;
-    return timelineQuery.findPosts(did, cursor);
-  },
+  execute: (did, cursor) => timelineQuery.findPosts(did, cursor),
 });

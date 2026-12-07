@@ -1,11 +1,13 @@
 import { data } from "react-router";
 
-import { loginRequiredMiddleware } from "@/app/middlewares/auth";
+import { memberRequiredMiddleware } from "@/app/middlewares/auth";
 import { FollowListPage } from "@/app/pages/client/follow-list-page";
 
 import type { Route } from "./+types/$handle_.$kind";
 
-export const middleware: Route.MiddlewareFunction[] = [loginRequiredMiddleware];
+export const middleware: Route.MiddlewareFunction[] = [
+  memberRequiredMiddleware,
+];
 
 const titles = { follows: "フォロー", followers: "フォロワー" };
 

@@ -3,13 +3,15 @@ import { data } from "react-router";
 
 import { didContext } from "@/app/context/did";
 import { listSchema } from "@/app/features/list/list-form";
-import { loginRequiredMiddleware } from "@/app/middlewares/auth";
+import { memberRequiredMiddleware } from "@/app/middlewares/auth";
 import { MyListsPage } from "@/app/pages/client/my-lists-page";
 import { di } from "@/app/server/di";
 
 import type { Route } from "./+types/lists";
 
-export const middleware: Route.MiddlewareFunction[] = [loginRequiredMiddleware];
+export const middleware: Route.MiddlewareFunction[] = [
+  memberRequiredMiddleware,
+];
 
 export const action = async ({ request, context }: Route.ActionArgs) => {
   const submission = parseWithZod(await request.formData(), {

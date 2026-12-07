@@ -44,6 +44,17 @@ test.describe("ログイン", () => {
     await expect(page.getByLabel("招待コード")).toBeVisible();
   });
 
+  test("login-e12: メンバーでないアカウントでログインしたまま他の画面を開くと、ログイン画面に移動して招待コードの入力を求める", async ({
+    page,
+  }) => {
+    await login(page, { handle: "bob.test", url: "/login" });
+
+    await page.goto("/notifications");
+
+    await expect(page).toHaveURL("/login");
+    await expect(page.getByLabel("招待コード")).toBeVisible();
+  });
+
   test("login-e4: 無効な招待コードを入力すると「招待コードが無効または期限切れです」と出す", async ({
     page,
   }) => {

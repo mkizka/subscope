@@ -1,4 +1,4 @@
-import { data, redirect } from "react-router";
+import { data } from "react-router";
 
 import { getAgent } from "@/app/middlewares/auth";
 import { di } from "@/app/server/di";
@@ -16,8 +16,5 @@ export const loader = async ({ request }: Route.LoaderArgs) => {
         .error(e, "Failed to get local timeline");
       throw data("ローカルタイムラインの取得に失敗しました", { status: 500 });
     });
-  if (!timeline) {
-    throw redirect("/login");
-  }
   return data(timeline);
 };
