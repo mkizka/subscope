@@ -125,7 +125,7 @@ describe("ラベル", () => {
     const { account, profileRecord, post } = await createPost({
       profileJson: {
         $type: "app.bsky.actor.profile",
-        labels: selfLabels("!no-unauthenticated"),
+        labels: selfLabels("bot"),
         createdAt: "2026-01-01T00:00:00.000Z",
       },
     });
@@ -139,7 +139,7 @@ describe("ラベル", () => {
         src: account.did,
         uri: profileRecord.uri,
         cid: profileRecord.cid,
-        val: "!no-unauthenticated",
+        val: "bot",
         cts: "2026-01-01T00:00:00.000Z",
       },
     ]);
