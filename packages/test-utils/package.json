@@ -15,7 +15,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@atproto/syntax": "0.7.8",
+    "@atproto/syntax": "0.8.0",
     "@factory-js/factory": "0.4.2",
     "@faker-js/faker": "10.6.0",
     "@gyaku/di": "5.0.0",

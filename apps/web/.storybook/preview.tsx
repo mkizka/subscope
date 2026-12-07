@@ -16,7 +16,7 @@ import { alice, bob, type Data, queryClient } from "./query-client";
 const preview: Preview = {
   beforeEach: () => {
     queryClient.clear();
-    queryClient.setQueryData<Data<typeof meLoader>>(["me"], {
+    queryClient.setQueryData<NonNullable<Data<typeof meLoader>>>(["me"], {
       did: alice.did,
       avatarUrl: undefined,
       handle: alice.handle,
