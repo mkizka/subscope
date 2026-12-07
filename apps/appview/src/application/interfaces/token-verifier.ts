@@ -1,8 +1,6 @@
 import type { Did } from "@atproto/did";
+import type { LexRouterAuthContext } from "@atproto/lex-server";
 
 export interface ITokenVerifier {
-  verify: (params: {
-    token: string;
-    nsid: string;
-  }) => Promise<{ did: Did } | null>;
+  verify: (ctx: LexRouterAuthContext) => Promise<{ did: Did } | null>;
 }

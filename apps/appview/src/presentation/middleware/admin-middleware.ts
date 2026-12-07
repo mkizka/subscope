@@ -1,4 +1,4 @@
-import { LexServerError } from "@atproto/lex-server";
+import { type LexRouterAuthContext, LexServerError } from "@atproto/lex-server";
 
 import type { IAccountRepository } from "../../application/interfaces/account-repository.js";
 import type { AuthVerifierMiddleware } from "./auth-verifier-middleware.js";
@@ -9,7 +9,7 @@ export class AdminMiddleware {
     private readonly accountRepository: IAccountRepository,
   ) {}
 
-  async requireAdmin(ctx: { request: Request }) {
+  async requireAdmin(ctx: LexRouterAuthContext) {
     const credentials = await this.authVerifierMiddleware.loginRequired(ctx);
 
     const account = await this.accountRepository.find(credentials.did);

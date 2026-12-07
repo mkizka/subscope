@@ -231,7 +231,7 @@ export const createAppRegistry = (env: Env) =>
     .service("registrationQuery", ["db"], asClassArgs<IRegistrationQuery>()(RegistrationQuery))
     .service("backfillStatusQuery", ["db"], asClassArgs<IBackfillStatusQuery>()(BackfillStatusQuery))
     .service("registrationRepository", ["db"], asClassArgs<IRegistrationRepository>()(RegistrationRepository))
-    .service("tokenVerifier", ["didResolver", "env"], asClassArgs<ITokenVerifier>()(TokenVerifier))
+    .service("tokenVerifier", ["env"], asClassArgs<ITokenVerifier>()(TokenVerifier))
     .service("assetUrlBuilder", ["env"], asClassArgs<IAssetUrlBuilder>()(AssetUrlBuilder))
     // application
     .service("jobScheduler", ["jobQueue"], asClassArgs<IJobScheduler>()(JobScheduler))
