@@ -1,17 +1,15 @@
 import { data, redirect } from "react-router";
 
-import { didContext } from "@/app/context/did";
-import { loginRequiredMiddleware } from "@/app/middlewares/auth";
+import { getAgent } from "@/app/middlewares/auth";
 import { di } from "@/app/server/di";
 
 import type { Route } from "./+types/api.local-timeline";
 
-export const middleware: Route.MiddlewareFunction[] = [loginRequiredMiddleware];
-
-export const loader = async ({ request, context }: Route.LoaderArgs) => {
+export const loader = async ({ request }: Route.LoaderArgs) => {
   const cursor = new URL(request.url).searchParams.get("cursor") ?? undefined;
+  const agent = await getAgent(request);
   const timeline = await di.getLocalTimelineUseCase
-    .execute(context.get(didContext), cursor)
+    .execute(agent?.assertDid ?? null, cursor)
     .catch((e: unknown) => {
       di.loggerManager
         .createLogger("api.local-timeline")

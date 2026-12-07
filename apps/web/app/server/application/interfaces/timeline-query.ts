@@ -7,7 +7,7 @@ export interface ITimelineQuery {
     cursor?: string,
   ) => Promise<{ posts: TimelinePostDto[]; cursor?: string }>;
   findLocalPosts: (
-    did: string,
+    did: string | null,
     cursor?: string,
   ) => Promise<{ posts: TimelinePostDto[]; cursor?: string }>;
   searchPosts: (did: string, q: string) => Promise<TimelinePostDto[]>;

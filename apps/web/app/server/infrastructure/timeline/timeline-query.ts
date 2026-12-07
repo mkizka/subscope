@@ -1,3 +1,4 @@
+import { Client } from "@atproto/lex";
 import { AtUri } from "@atproto/syntax";
 import { view as externalView } from "@repo/client/app/bsky/embed/external";
 import {
@@ -33,12 +34,16 @@ import type {
 } from "@/app/server/application/dto/timeline-post-dto";
 import type { IOAuthClient } from "@/app/server/application/interfaces/oauth-client";
 import type { ITimelineQuery } from "@/app/server/application/interfaces/timeline-query";
+import type { Env } from "@/app/server/env";
 
 export const timelineQueryFactory = ({
+  env,
   oauthClient,
 }: {
+  env: Pick<Env, "APPVIEW_URL">;
   oauthClient: IOAuthClient;
 }): ITimelineQuery => {
+  const publicClient = new Client(env.APPVIEW_URL);
   const restore = async (did: string) => {
     const agent = await oauthClient.restore(did);
     if (!agent) throw new Error("OAuth session not found");
@@ -61,7 +66,7 @@ export const timelineQueryFactory = ({
       };
     },
     async findLocalPosts(did, cursor) {
-      const agent = await restore(did);
+      const agent = did ? await restore(did) : publicClient;
       const { feed, cursor: next } = await agent.call(getLocalTimeline, {
         limit: 50,
         cursor,
