@@ -4,19 +4,22 @@ export class Origin {
   private readonly source: "tap" | "fetch";
   private readonly isLive: boolean;
   private readonly depth: number;
+  readonly receivedAt: Date;
 
   private constructor(params: {
     source: "tap" | "fetch";
     isLive: boolean;
     depth: number;
+    receivedAt?: Date;
   }) {
     this.source = params.source;
     this.isLive = params.isLive;
     this.depth = params.depth;
+    this.receivedAt = params.receivedAt ?? new Date();
   }
 
-  static live() {
-    return new Origin({ source: "tap", isLive: true, depth: 0 });
+  static live(receivedAt?: Date) {
+    return new Origin({ source: "tap", isLive: true, depth: 0, receivedAt });
   }
 
   static backfill() {

@@ -51,7 +51,11 @@ const indexCommitCommandFactory = (
   const { commit } = event;
   const uri = AtUri.make(event.did, commit.collection, commit.rkey);
   if (commit.operation === "delete") {
-    return { commit: { operation: commit.operation, uri }, live: true };
+    return {
+      commit: { operation: commit.operation, uri },
+      live: true,
+      receivedAt: new Date(event.time),
+    };
   }
   return {
     commit: {
@@ -65,6 +69,7 @@ const indexCommitCommandFactory = (
       },
     },
     live: true,
+    receivedAt: new Date(event.time),
   };
 };
 
