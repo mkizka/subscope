@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, test, vi } from "vitest";
 
 import { accountFactory } from "../../../domain/account.factory.js";
 import { postFactory } from "../../../domain/post.factory.js";
+import { recordFactory } from "../../../domain/record.factory.js";
 import { testRegistry, type TestServices } from "../../../shared/test-utils.js";
 import type { IndexCommitCommand } from "./index-commit-command.js";
 
@@ -14,6 +15,7 @@ describe("IndexCommitUseCase", () => {
   let postRepo: TestServices["postRepository"];
   let recordRepo: TestServices["recordRepository"];
   let likeRepo: TestServices["likeRepository"];
+  let profileRepo: TestServices["profileRepository"];
   let jobScheduler: TestServices["jobScheduler"];
   let db: TestServices["db"];
   let ctx: { db: TestServices["db"] };
@@ -25,6 +27,7 @@ describe("IndexCommitUseCase", () => {
     postRepo = services.postRepository;
     recordRepo = services.recordRepository;
     likeRepo = services.likeRepository;
+    profileRepo = services.profileRepository;
     jobScheduler = services.jobScheduler;
     db = services.db;
     ctx = { db };
@@ -270,6 +273,43 @@ describe("IndexCommitUseCase", () => {
         await recordRepo.find({ ctx, uri: threadgate.commit.uri }),
       ).toBeNull();
     });
+
+    test.each([
+      { name: "保存済み", saved: true },
+      { name: "未保存", saved: false },
+    ])(
+      "index-30: メンバー以外のプロフィールは、保存済みなら更新を保存する($name)",
+      async ({ saved }) => {
+        // arrange
+        const account = accountFactory();
+        accountRepo.add(account);
+        const uri = AtUri.make(account.did, "app.bsky.actor.profile", "self");
+        if (saved) {
+          recordRepo.add(
+            recordFactory({
+              uri: uri.toString(),
+              json: { $type: "app.bsky.actor.profile", displayName: "Old" },
+            }),
+          );
+        }
+        const record = {
+          uri,
+          cid: fakeCid(),
+          json: { $type: "app.bsky.actor.profile", displayName: "New" },
+          indexedAt: new Date(),
+        };
+
+        // act
+        await indexCommitUseCase.execute({
+          commit: { operation: "update", uri, rev: "3aaaaaaaaaaaa", record },
+          live: true,
+        });
+
+        // assert
+        const profile = await profileRepo.find({ ctx, uri });
+        expect(profile?.displayName ?? null).toBe(saved ? "New" : null);
+      },
+    );
 
     test.each([
       { name: "いいねした人がメンバー", liker: true, author: false },

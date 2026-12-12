@@ -27,9 +27,10 @@ const FOLLOWER_COLLECTIONS = new Set([
   "app.bsky.actor.link",
 ]);
 
-const GATE_COLLECTIONS = new Set([
+const SAVED_ONLY_COLLECTIONS = new Set([
   "app.bsky.feed.threadgate",
   "app.bsky.feed.postgate",
+  "app.bsky.actor.profile",
 ]);
 
 export class AccountRoster {
@@ -73,7 +74,7 @@ export class AccountRoster {
     if (event.operation === "delete") {
       return true;
     }
-    if (GATE_COLLECTIONS.has(event.collection)) {
+    if (SAVED_ONLY_COLLECTIONS.has(event.collection)) {
       return true;
     }
     if (isTracked && FOLLOWER_COLLECTIONS.has(event.collection)) {

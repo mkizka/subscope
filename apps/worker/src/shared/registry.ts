@@ -198,7 +198,7 @@ export const createWorkerRegistry = (env: Env) =>
     .service("likeIndexer", ["likeRepository", "storagePolicy", "recordSaveService", "notificationService", "relatedRecordService", "statsService"], asClass(LikeIndexer))
     .service("followIndexer", ["followRepository", "storagePolicy", "indexAccountService", "recordSaveService", "notificationService", "relatedRecordService", "accountStatsRepository", "jobScheduler"], asClass(FollowIndexer))
     .service("listItemIndexer", ["listItemRepository", "storagePolicy", "indexAccountService", "recordSaveService", "relatedRecordService"], asClass(ListItemIndexer))
-    .service("profileIndexer", ["profileRepository", "storagePolicy", "recordSaveService", "relatedRecordService"], asClass(ProfileIndexer))
+    .service("profileIndexer", ["profileRepository", "recordQuery", "storagePolicy", "recordSaveService", "relatedRecordService"], asClass(ProfileIndexer))
     .service("generatorIndexer", ["generatorRepository", "storagePolicy", "recordSaveService", "relatedRecordService"], asClass(GeneratorIndexer))
     .service("listIndexer", ["listRepository", "storagePolicy", "recordSaveService", "relatedRecordService"], asClass(ListIndexer))
     .service("gateIndexer", ["recordQuery", "recordSaveService", "relatedRecordService"], asClass(GateIndexer))
