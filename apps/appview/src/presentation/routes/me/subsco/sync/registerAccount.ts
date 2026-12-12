@@ -5,6 +5,7 @@ import registerAccount from "@repo/client/me/subsco/sync/registerAccount";
 import { AlreadyRegisteredError } from "../../../../../application/service/sync/validate-registration-service.js";
 import {
   InvalidInviteCodeError,
+  MemberLimitReachedError,
   type RegisterAccountUseCase,
 } from "../../../../../application/use-cases/sync/register-account-use-case.js";
 import type { AuthVerifierMiddleware } from "../../../../../presentation/middleware/auth-verifier-middleware.js";
@@ -34,6 +35,7 @@ export class RegisterAccount {
         } catch (error) {
           if (
             error instanceof InvalidInviteCodeError ||
+            error instanceof MemberLimitReachedError ||
             error instanceof AlreadyRegisteredError
           ) {
             throw new LexServerError(400, {

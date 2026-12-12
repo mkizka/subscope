@@ -15,6 +15,9 @@ import { setupApiTest } from "../../../../../shared/api-test-utils.js";
 describe("me.subsco.sync.registerAccount", () => {
   const { ctx } = testSetup;
 
+  const setPolicy = (values: typeof schema.registrationPolicy.$inferInsert) =>
+    ctx.db.insert(schema.registrationPolicy).values(values);
+
   const findRegistration = (did: string) =>
     ctx.db.query.registrations.findFirst({
       where: eq(schema.registrations.accountDid, did),
@@ -70,7 +73,7 @@ describe("me.subsco.sync.registerAccount", () => {
         ).code,
     },
   ])(
-    "registerAccount-3: 管理者以外は、有効な招待コードがなければ登録せず、400とInvalidInviteCodeを返す($name)",
+    "registerAccount-3: 招待コード制では、管理者以外は有効な招待コードがなければ登録せず、400とInvalidInviteCodeを返す($name)",
     async ({ code }) => {
       // arrange
       const { client, loginAs } = await setupApiTest();
@@ -111,9 +114,13 @@ describe("me.subsco.sync.registerAccount", () => {
     });
   });
 
-  test("registerAccount-5: 管理者は招待コードなしで登録する", async () => {
+  test("registerAccount-5: 管理者は方式に関係なく、招待コードなしで登録する", async () => {
     // arrange
     const { client, loginAs } = await setupApiTest();
+    await setPolicy({ mode: "memberLimit", maxMembers: 1 });
+    await accountFactory(ctx.db)
+      .use((t) => t.serverMember())
+      .create();
     const admin = await accountFactory(ctx.db)
       .props({ isAdmin: () => true })
       .create();
@@ -202,5 +209,85 @@ describe("me.subsco.sync.registerAccount", () => {
       { did: account.did },
       { did: followee.did },
     ]);
+  });
+
+  test("registerAccount-10: 最大人数制では、メンバーが最大人数に達していれば登録せず、400とMemberLimitReachedを返す", async () => {
+    // arrange
+    const { client, loginAs } = await setupApiTest();
+    await setPolicy({ mode: "memberLimit", maxMembers: 1 });
+    await accountFactory(ctx.db)
+      .use((t) => t.serverMember())
+      .create();
+    const account = await accountFactory(ctx.db).create();
+    loginAs(account.did);
+
+    // act
+    const promise = client.call(registerAccount, {});
+
+    // assert
+    await expect(promise).rejects.toMatchObject({
+      status: 400,
+      error: "MemberLimitReached",
+    });
+  });
+
+  test("registerAccount-11: 最大人数制では、同時に登録されても最大人数を超えて登録しない", async () => {
+    // arrange
+    const { createClient, loginAs } = await setupApiTest();
+    await setPolicy({ mode: "memberLimit", maxMembers: 1 });
+    const clients = await Promise.all(
+      [0, 1, 2].map(async () => {
+        const account = await accountFactory(ctx.db).create();
+        const client = createClient();
+        loginAs(account.did, client);
+        return client;
+      }),
+    );
+
+    // act
+    const results = await Promise.allSettled(
+      clients.map((client) => client.call(registerAccount, {})),
+    );
+
+    // assert
+    expect(results.filter((r) => r.status === "fulfilled")).toHaveLength(1);
+    expect(results.filter((r) => r.status === "rejected")).toMatchObject([
+      { reason: { status: 400, error: "MemberLimitReached" } },
+      { reason: { status: 400, error: "MemberLimitReached" } },
+    ]);
+  });
+
+  test("registerAccount-12: 招待コード制でなければ、招待コードなしで登録する", async () => {
+    // arrange
+    const { client, loginAs } = await setupApiTest();
+    await setPolicy({ mode: "open" });
+    const account = await accountFactory(ctx.db).create();
+    loginAs(account.did);
+
+    // act
+    await client.call(registerAccount, {});
+
+    // assert
+    expect(await findRegistration(account.did)).toMatchObject({
+      inviteCode: null,
+    });
+  });
+
+  test("registerAccount-13: 招待コード制でなければ、招待コードを指定しても使用済みにしない", async () => {
+    // arrange
+    const { client, loginAs } = await setupApiTest();
+    await setPolicy({ mode: "open" });
+    const account = await accountFactory(ctx.db).create();
+    const inviteCode = await inviteCodeFactory(ctx.db).create();
+    loginAs(account.did);
+
+    // act
+    await client.call(registerAccount, { inviteCode: inviteCode.code });
+
+    // assert
+    const updated = await ctx.db.query.inviteCodes.findFirst({
+      where: eq(schema.inviteCodes.code, inviteCode.code),
+    });
+    expect(updated?.usedAt).toBeNull();
   });
 });

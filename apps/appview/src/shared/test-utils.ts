@@ -20,6 +20,7 @@ import { InMemoryLikeQuery } from "../infrastructure/queries/like-query/like-que
 import { InMemoryListQuery } from "../infrastructure/queries/list-query/list-query.in-memory.js";
 import { InMemoryNotificationQuery } from "../infrastructure/queries/notification-query/notification-query.in-memory.js";
 import { InMemoryPostQuery } from "../infrastructure/queries/post-query/post-query.in-memory.js";
+import { InMemoryRegistrationPolicyRepository } from "../infrastructure/registration-policy-repository/registration-policy-repository.in-memory.js";
 import { InMemoryRegistrationRepository } from "../infrastructure/registration-repository/registration-repository.in-memory.js";
 import { InMemoryTokenVerifier } from "../infrastructure/token-verifier/token-verifier.in-memory.js";
 import type { Env } from "./env.js";
@@ -54,6 +55,7 @@ export const testRegistry = createAppRegistry(testEnv)
   .replaceService("listQuery", asClassArgs(InMemoryListQuery))
   .replaceService("inviteCodeRepository", asClassArgs(InMemoryInviteCodeRepository))
   .replaceService("registrationRepository", asClassArgs(InMemoryRegistrationRepository))
+  .replaceService("registrationPolicyRepository", asClassArgs(InMemoryRegistrationPolicyRepository))
   .replaceService("transactionManager", asClassArgs(InMemoryTransactionManager))
   .replaceService("assetUrlBuilder", asClassArgs(InMemoryAssetUrlBuilder))
   .replaceService("jobQueue", asClassArgs(InMemoryJobQueue))
