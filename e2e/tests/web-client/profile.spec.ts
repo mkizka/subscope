@@ -373,4 +373,21 @@ test.describe("プロフィール", () => {
 
     await expect(oldestPost).toBeAttached();
   });
+
+  test("profile-e13: 「…」メニューの「リンクをコピー」で、プロフィールのURLをコピーする", async ({
+    page,
+    context,
+  }) => {
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    await page.goto("/bob.test");
+    await page
+      .getByRole("main")
+      .getByRole("button", { name: "その他" })
+      .click();
+    await page.getByRole("button", { name: "リンクをコピー" }).click();
+
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
+      `${new URL(page.url()).origin}/bob.test`,
+    );
+  });
 });
