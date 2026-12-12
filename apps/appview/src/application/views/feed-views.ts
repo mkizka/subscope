@@ -26,7 +26,7 @@ export class FeedViews {
       this.replyRef(postUri, ctx),
       item.type === "repost" ? this.reasonRepost(item, ctx) : undefined,
     ]);
-    if (!post) {
+    if (!post || (item.type === "repost" && !reason)) {
       return undefined;
     }
     return {
@@ -75,11 +75,12 @@ export class FeedViews {
     item: FeedItemDto,
     ctx: ViewContext,
   ): Promise<$Typed<AppBskyFeedDefs.ReasonRepost> | undefined> {
-    const [repost, by] = await Promise.all([
+    const [repost, by, hiddenReason] = await Promise.all([
       ctx.repost(item.uri),
       this.profileViews.basic(item.accountDid, ctx),
+      ctx.contentHiddenReason(item.accountDid),
     ]);
-    if (!repost || !by) {
+    if (!repost || !by || hiddenReason) {
       return undefined;
     }
     return {

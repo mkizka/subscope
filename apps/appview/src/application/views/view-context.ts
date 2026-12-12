@@ -29,6 +29,7 @@ import type { IProfileQuery } from "../interfaces/queries/profile-query.js";
 import type { IRecordQuery } from "../interfaces/queries/record-query.js";
 import type { IRepostQuery } from "../interfaces/queries/repost-query.js";
 import { Batch } from "./batch.js";
+import { selfLabelValues } from "./self-labels.js";
 
 export type Viewer = {
   viewerDid?: Did | null;
@@ -205,7 +206,32 @@ export class ViewContext {
     if (!post || !visible) {
       return undefined;
     }
-    return (await this.profile(post.accountDid)) ? post : undefined;
+    const [profile, reason] = await Promise.all([
+      this.profile(post.accountDid),
+      this.contentHiddenReason(post.accountDid),
+    ]);
+    return profile && !reason ? post : undefined;
+  }
+
+  async contentHiddenReason(did: Did) {
+    if (this.viewer.includeTakedowns) {
+      return null;
+    }
+    const [reason, noUnauthenticated] = await Promise.all([
+      this.hiddenReason(did),
+      this.isNoUnauthenticated(did),
+    ]);
+    return reason ?? (noUnauthenticated ? "NoUnauthenticated" : null);
+  }
+
+  private async isNoUnauthenticated(did: Did) {
+    if (this.viewer.viewerDid) {
+      return false;
+    }
+    const record = await this.records.load(
+      AtUri.make(did, "app.bsky.actor.profile", "self").toString(),
+    );
+    return selfLabelValues(record).includes("!no-unauthenticated");
   }
 
   async labelsOf(subject: string) {
