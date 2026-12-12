@@ -27,11 +27,17 @@ export const loader = async ({ request }: Route.LoaderArgs) => {
     if (result === "failed") {
       throw new Error("Failed to register account");
     }
-    return data({ step: "full", inviteCodeError: undefined } as const);
+    return data({
+      step: "full",
+      policy: undefined,
+      inviteCodeError: undefined,
+    } as const);
   }
   const url = new URL(request.url);
   return data({
     step,
+    policy:
+      step === "login" ? await di.getRegistrationPolicyUseCase() : undefined,
     inviteCodeError:
       url.searchParams.get("error") === "invalid_invite_code"
         ? "招待コードが無効または期限切れです"
@@ -85,6 +91,7 @@ export default function Login({ loaderData }: Route.ComponentProps) {
         location.state?.tab === "register" ? "register" : undefined
       }
       inviteCodeError={loaderData.inviteCodeError}
+      policy={loaderData.policy}
     />
   );
 }
