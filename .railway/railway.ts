@@ -25,7 +25,7 @@ const app = (target: "appview" | "web" | "worker", watch: string[]) => ({
     ],
   },
   healthcheck: "/health",
-  healthcheckTimeout: 60,
+  healthcheckTimeout: 900,
   replicas: { [region]: 1 },
 });
 
