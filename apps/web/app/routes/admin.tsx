@@ -7,6 +7,8 @@ import type { Route } from "./+types/admin";
 
 export const middleware: Route.MiddlewareFunction[] = [adminRequiredMiddleware];
 
+export const loader = () => null;
+
 export function meta() {
   return [{ title: "管理画面 - subscope" }];
 }

@@ -9,6 +9,8 @@ export const middleware: Route.MiddlewareFunction[] = [
   memberRequiredMiddleware,
 ];
 
+export const loader = () => null;
+
 const titles = { "liked-by": "いいね", "reposted-by": "リポスト" };
 
 export function meta({ params }: Route.MetaArgs) {

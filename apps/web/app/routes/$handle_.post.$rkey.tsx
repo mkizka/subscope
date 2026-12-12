@@ -7,6 +7,8 @@ export const middleware: Route.MiddlewareFunction[] = [
   memberRequiredMiddleware,
 ];
 
+export const loader = () => null;
+
 export function meta() {
   return [{ title: "スレッド - Subscope" }];
 }

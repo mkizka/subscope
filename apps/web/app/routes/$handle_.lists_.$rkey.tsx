@@ -13,6 +13,8 @@ export const middleware: Route.MiddlewareFunction[] = [
   memberRequiredMiddleware,
 ];
 
+export const loader = () => null;
+
 export const action = async ({
   params,
   request,

@@ -472,6 +472,29 @@ test.describe("ローカルタイムライン（未ログイン）", () => {
     }
   });
 
+  test("localTimeline-e11: ログインしていないときにログイン画面へ移ったあと、戻るとトップページに戻る", async ({
+    page,
+    request,
+  }) => {
+    const article = await openGuestPost(
+      { page, request },
+      "localTimeline-e11: 投稿",
+    );
+    for (const target of [
+      article.getByRole("link", { name: "スレッドを開く" }),
+      article.getByRole("link", { name: "Alice" }).first(),
+      article.getByRole("button", { name: "いいね" }),
+    ]) {
+      await page.goto("/");
+      await target.click();
+      await expect(page).toHaveURL("/login");
+
+      await page.goBack();
+
+      await expect(page).toHaveURL("/");
+    }
+  });
+
   test("localTimeline-e10: ログインしていないときも、モバイルのヘッダーはスクロールで隠れ、ログイン時と同じに動く", async ({
     page,
   }) => {
