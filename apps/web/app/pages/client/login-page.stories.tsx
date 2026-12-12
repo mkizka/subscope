@@ -207,28 +207,30 @@ export const OpenRegister: Story = {
 };
 
 export const AvailableSlots: Story = {
-  name: "login-s13: 最大人数制のサーバーのログイン画面には、あと何人登録できるかを出す",
+  name: "login-s13: 最大人数制では、「新規登録」タブにあと何人登録できるかを出す",
   args: {
     policy: memberLimit,
   },
   play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("tab", { name: "新規登録" }));
     await expect(
-      within(canvasElement).getByText(
-        "ただいまテスト中！あと3人まで新規登録できます",
-      ),
+      canvas.getByText("あと3人登録できます（定員10人）"),
     ).toBeVisible();
   },
 };
 
 export const FullNotice: Story = {
-  name: "login-s14: 最大人数に達したサーバーのログイン画面には、新規登録を受け付けていないことを出す",
+  name: "login-s14: 最大人数に達したサーバーでは、「新規登録」タブに新規登録を受け付けていないことを出す",
   args: {
     policy: full,
   },
   play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("tab", { name: "新規登録" }));
     await expect(
-      within(canvasElement).getByText(
-        "ただいまテスト中！定員に達したため、新規登録を受け付けていません",
+      canvas.getByText(
+        "定員（10人）に達したため、新規登録を受け付けていません",
       ),
     ).toBeVisible();
   },

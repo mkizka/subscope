@@ -23,9 +23,7 @@ const registrationNotice = (policy: RegistrationPolicy) => {
     case "open":
       return "誰でも新規登録できます";
     case "memberLimit":
-      return policy.availableSlots === 0
-        ? "定員に達したため、新規登録を受け付けていません"
-        : `あと${policy.availableSlots}人まで新規登録できます`;
+      return null;
   }
 };
 
@@ -38,6 +36,7 @@ export function LoginPage({
   const [tab, setTab] = useState(defaultTab);
   const isFull = policy.availableSlots === 0;
   const isRegisterTab = step === "login" && tab === "register";
+  const notice = registrationNotice(policy);
   return (
     <main className="flex min-h-dvh items-center justify-center p-4">
       <div
@@ -67,8 +66,12 @@ export function LoginPage({
           </h2>
           <p className="text-label">
             ただいまテスト中！
-            <br />
-            {registrationNotice(policy)}
+            {notice && (
+              <>
+                <br />
+                {notice}
+              </>
+            )}
           </p>
           <AboutDialog>
             {(open) => (
