@@ -2,6 +2,8 @@ import { Link } from "react-router";
 
 import { buttonClass } from "@/app/components/ui/button";
 
+import { HeaderBar } from "./header-bar";
+
 function LoginLinks({ size }: { size?: "sm" }) {
   return (
     <>
@@ -42,19 +44,13 @@ function SideNav() {
 
 function Header() {
   return (
-    <header
-      className="
-        sticky top-0 z-sticky grid h-14 grid-cols-3 items-center border-b
-        border-line bg-surface px-4
-        lg:hidden
-      "
-    >
+    <HeaderBar>
       <img
         src={`${import.meta.env.BASE_URL}favicon.svg`}
         alt="Subscope"
         className="col-start-2 mx-auto size-8"
       />
-    </header>
+    </HeaderBar>
   );
 }
 

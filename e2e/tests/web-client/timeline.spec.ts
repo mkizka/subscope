@@ -471,4 +471,24 @@ test.describe("ローカルタイムライン（未ログイン）", () => {
       await expect(page).toHaveURL("/login");
     }
   });
+
+  test("localTimeline-e10: ログインしていないときも、モバイルのヘッダーはスクロールで隠れ、ログイン時と同じに動く", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 375, height: 667 });
+    await page.goto("/");
+    await page.waitForFunction(() => "__TANSTACK_QUERY_CLIENT__" in window);
+    await page.evaluate(() => {
+      document.body
+        .querySelector("main")
+        ?.style.setProperty("min-height", "3000px");
+    });
+    const logo = page.getByRole("main").getByRole("img", { name: "Subscope" });
+
+    await page.evaluate(() => window.scrollTo(0, 1000));
+    await expect(logo).not.toBeInViewport();
+
+    await page.evaluate(() => window.scrollTo(0, 900));
+    await expect(logo).toBeInViewport();
+  });
 });
