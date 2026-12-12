@@ -31,6 +31,7 @@ qは大文字と小文字を区別しない。
 | getLocalTimeline-1 | メンバーの投稿とリポストを、新しいものほど上に返す |
 | getLocalTimeline-2 | メンバー以外のアカウントの投稿は含めない           |
 | getLocalTimeline-3 | メンバーのリプライは含めない                       |
+| getLocalTimeline-4 | 認証がなければ、管理者の投稿とリポストだけを返す   |
 
 ## me.subsco.server.getSetupStatus
 

@@ -30,6 +30,7 @@ describe("ログアウト中に見せない", () => {
   const createNoUnauthenticatedMember = async () => {
     const account = await accountFactory(ctx.db)
       .use((t) => t.serverMember())
+      .props({ isAdmin: () => true })
       .create();
     const record = await recordFactory(ctx.db, "app.bsky.actor.profile")
       .vars({ account: () => account })
