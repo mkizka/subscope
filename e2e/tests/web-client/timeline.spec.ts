@@ -429,4 +429,46 @@ test.describe("ローカルタイムライン（未ログイン）", () => {
       "true",
     );
   });
+
+  const openGuestPost = async (
+    { page, request }: { page: Page; request: APIRequestContext },
+    text: string,
+  ) => {
+    await createPosts(request, [text]);
+    const article = page.getByRole("article").filter({ hasText: text });
+    await expect(async () => {
+      await page.goto("/");
+      await expect(article).toBeVisible({ timeout: 1000 });
+    }).toPass();
+    return article;
+  };
+
+  test("localTimeline-e8: ログインしていないときに投稿を押すと、ログイン画面に移る", async ({
+    page,
+    request,
+  }) => {
+    const article = await openGuestPost(
+      { page, request },
+      "localTimeline-e8: 投稿",
+    );
+    await article.getByRole("link", { name: "スレッドを開く" }).click();
+
+    await expect(page).toHaveURL("/login");
+  });
+
+  test("localTimeline-e9: ログインしていないときに、いいね・リポストを押すと、ログイン画面に移る", async ({
+    page,
+    request,
+  }) => {
+    const article = await openGuestPost(
+      { page, request },
+      "localTimeline-e9: 投稿",
+    );
+    for (const name of ["いいね", "リポスト"]) {
+      await page.goto("/");
+      await article.getByRole("button", { name }).click();
+
+      await expect(page).toHaveURL("/login");
+    }
+  });
 });

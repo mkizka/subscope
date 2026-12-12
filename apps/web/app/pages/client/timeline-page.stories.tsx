@@ -343,38 +343,6 @@ export const Guest: Story = {
   beforeEach: Local.beforeEach,
 };
 
-export const GuestOpenPost: Story = {
-  ...Guest,
-  name: "localTimeline-s1: ログインしていないときに投稿を押すと、ログインを促すダイアログを出す",
-  play: async ({ canvasElement }) => {
-    await userEvent.click(
-      article(canvasElement, "こんにちは").getByRole("link", {
-        name: "スレッドを開く",
-      }),
-    );
-
-    await expect(
-      within(canvasElement).getByRole("dialog", { name: "ログインが必要です" }),
-    ).toBeVisible();
-  },
-};
-
-export const GuestLike: Story = {
-  ...Guest,
-  name: "localTimeline-s2: ログインしていないときに、いいね・返信などの操作を押すと、ログインを促すダイアログを出す",
-  play: async ({ canvasElement }) => {
-    await userEvent.click(
-      article(canvasElement, "こんにちは").getByRole("button", {
-        name: "いいね",
-      }),
-    );
-
-    await expect(
-      within(canvasElement).getByRole("dialog", { name: "ログインが必要です" }),
-    ).toBeVisible();
-  },
-};
-
 const toolbarPosts = [
   {
     uri: `at://${alice.did}/app.bsky.feed.post/1`,
