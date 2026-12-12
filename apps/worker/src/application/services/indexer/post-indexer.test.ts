@@ -377,7 +377,7 @@ describe("PostIndexer", () => {
   });
 
   describe("統計の集計", () => {
-    test("投稿時にpost_statsとaccountの投稿数の集計がスケジュールされる", async () => {
+    test("投稿時にpost_statsの集計がスケジュールされる", async () => {
       const ctx = { db, afterCommit };
       // arrange
       const author = accountFactory();
@@ -395,9 +395,6 @@ describe("PostIndexer", () => {
       await postIndexer.index({ ctx, record, origin: Origin.live() });
 
       // assert
-      expect(jobScheduler.getAggregateAccountStatsDids()).toContainEqual(
-        author.did,
-      );
       const uris = jobScheduler.getAggregatePostStatsUris();
       expect(uris).toContainEqual(record.uri);
     });
@@ -434,9 +431,6 @@ describe("PostIndexer", () => {
       await postIndexer.index({ ctx, record, origin: Origin.live() });
 
       // assert
-      expect(jobScheduler.getAggregateAccountStatsDids()).toContainEqual(
-        replier.did,
-      );
       const uris = jobScheduler.getAggregatePostStatsUris();
       expect(uris).toContainEqual(new AtUri(parentUri));
     });
@@ -505,14 +499,11 @@ describe("PostIndexer", () => {
       await postIndexer.index({ ctx, record, origin: Origin.live() });
 
       // assert
-      expect(jobScheduler.getAggregateAccountStatsDids()).toContainEqual(
-        replier.did,
-      );
       const uris = jobScheduler.getAggregatePostStatsUris();
       expect(uris).toContainEqual(new AtUri(nonExistentParentUri));
     });
 
-    test("投稿が削除された場合、post_statsは更新しないがaccount_statsは更新する", () => {
+    test("投稿が削除された場合、post_statsは更新しない", async () => {
       const ctx = { db, afterCommit };
       // arrange
       const author = accountFactory();
@@ -526,13 +517,9 @@ describe("PostIndexer", () => {
       });
 
       // act
-      postIndexer.afterDelete({ ctx, record });
+      await postIndexer.afterDelete({ ctx, record });
 
       // assert
-      expect(jobScheduler.getAggregateAccountStatsDids()).toContainEqual(
-        author.did,
-      );
-
       const uris = jobScheduler.getAggregatePostStatsUris();
       expect(uris).toEqual([]);
     });

@@ -7,10 +7,6 @@ type FetchRecordData = {
   live: boolean;
 };
 
-type AggregateAccountStatsData = {
-  did: Did;
-};
-
 type CheckBackfillData = {
   did: Did;
   attempt: number;
@@ -30,7 +26,6 @@ export type JobData = {
   resolveDid: Did;
   fetchRecord: FetchRecordData;
   aggregatePostStats: null;
-  aggregateAccountStats: AggregateAccountStatsData;
   syncAccountKind: SyncAccountKindData;
   checkBackfill: CheckBackfillData;
   sendPushNotification: SendPushNotificationData;

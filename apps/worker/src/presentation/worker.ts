@@ -2,8 +2,6 @@ import type { JobData } from "@repo/common/interface";
 import type { BackoffStrategy, Processor, WorkerOptions } from "bullmq";
 import { Worker } from "bullmq";
 
-import { aggregateAccountStatsCommandFactory } from "../application/use-cases/async/aggregate-account-stats-command.js";
-import type { AggregateAccountStatsUseCase } from "../application/use-cases/async/aggregate-account-stats-use-case.js";
 import type { AggregatePostStatsUseCase } from "../application/use-cases/async/aggregate-post-stats-use-case.js";
 import type { CheckBackfillUseCase } from "../application/use-cases/async/check-backfill-use-case.js";
 import type { FetchRecordUseCase } from "../application/use-cases/async/fetch-record-use-case.js";
@@ -42,7 +40,6 @@ export class SyncWorker {
     resolveDidUseCase: ResolveDidUseCase;
     fetchRecordUseCase: FetchRecordUseCase;
     aggregatePostStatsUseCase: AggregatePostStatsUseCase;
-    aggregateAccountStatsUseCase: AggregateAccountStatsUseCase;
     syncAccountKindUseCase: SyncAccountKindUseCase;
     checkBackfillUseCase: CheckBackfillUseCase;
     sendPushNotificationUseCase: SendPushNotificationUseCase;
@@ -105,17 +102,6 @@ export class SyncWorker {
         process: async () => {
           await deps.aggregatePostStatsUseCase.execute();
         },
-      }),
-      createWorker({
-        name: "aggregateAccountStats",
-        process: async (job) => {
-          const command = aggregateAccountStatsCommandFactory({
-            data: job.data,
-            jobLogger: createJobLogger(job),
-          });
-          await deps.aggregateAccountStatsUseCase.execute(command);
-        },
-        options: { concurrency: 16 },
       }),
       createWorker({
         name: "syncAccountKind",

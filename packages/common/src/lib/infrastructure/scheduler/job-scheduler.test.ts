@@ -162,27 +162,4 @@ describe("JobScheduler", () => {
       ]);
     });
   });
-
-  describe("scheduleAggregateAccountStats", () => {
-    test("aggregateAccountStatsジョブをスケジュールする", async () => {
-      // arrange
-      const did = "did:plc:test";
-
-      // act
-      await jobScheduler.scheduleAggregateAccountStats(did);
-
-      // assert
-      const jobs = jobQueue.getJobs();
-      expect(jobs).toHaveLength(1);
-      expect(jobs[0]).toMatchObject({
-        queueName: "aggregateAccountStats",
-        jobName: did,
-        data: { did },
-        options: {
-          deduplication: { id: did, keepLastIfActive: true },
-          delay: AGGREGATE_STATS_DELAY_MS,
-        },
-      });
-    });
-  });
 });

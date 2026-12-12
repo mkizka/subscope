@@ -1,15 +1,14 @@
 import type { TransactionContext } from "@repo/common/interface";
 
-export interface AccountStats {
+export interface AccountStatsDelta {
   accountDid: string;
-  followsCount: number;
-  followersCount: number;
-  postsCount: number;
+  field: "followsCount" | "followersCount" | "postsCount";
+  delta: 1 | -1;
 }
 
 export interface IAccountStatsRepository {
   save: (params: {
     ctx: TransactionContext;
-    stats: AccountStats;
+    deltas: AccountStatsDelta[];
   }) => Promise<void>;
 }

@@ -6,6 +6,7 @@ import type { Record } from "../../../domain/record.js";
 import type { GatePolicy } from "../../../domain/services/gate-policy.js";
 import type { StoragePolicy } from "../../../domain/services/storage-policy.js";
 import type { IPostQuery } from "../../interfaces/queries/post-query.js";
+import type { IAccountStatsRepository } from "../../interfaces/repositories/account-stats-repository.js";
 import type { IFeedItemRepository } from "../../interfaces/repositories/feed-item-repository.js";
 import type { IPostRepository } from "../../interfaces/repositories/post-repository.js";
 import type { IRecordIndexer } from "../../interfaces/services/record-indexer.js";
@@ -26,6 +27,7 @@ export class PostIndexer implements IRecordIndexer {
       notificationService: NotificationService;
       relatedRecordService: RelatedRecordService;
       statsService: StatsService;
+      accountStatsRepository: IAccountStatsRepository;
     },
   ) {}
 
@@ -68,7 +70,15 @@ export class PostIndexer implements IRecordIndexer {
       origin,
       record: post,
     });
-    await this.deps.postRepository.save({ ctx, post });
+    const inserted = await this.deps.postRepository.save({ ctx, post });
+    if (inserted) {
+      await this.deps.accountStatsRepository.save({
+        ctx,
+        deltas: [
+          { accountDid: post.accountDid, field: "postsCount", delta: 1 },
+        ],
+      });
+    }
     await this.deps.feedItemRepository.save({ ctx, feedItem: post.feedItem });
 
     await this.deps.notificationService.notify({
@@ -88,17 +98,22 @@ export class PostIndexer implements IRecordIndexer {
     this.deps.statsService.recount({
       ctx,
       posts: [post.uri, ...post.statsTargets],
-      accounts: [post.accountDid],
     });
     return true;
   }
 
-  afterDelete({ ctx, record }: { ctx: AfterCommitContext; record: Record }) {
+  async afterDelete({
+    ctx,
+    record,
+  }: {
+    ctx: AfterCommitContext;
+    record: Record;
+  }) {
     const post = Post.fromRecord(record);
-    this.deps.statsService.recount({
+    this.deps.statsService.recount({ ctx, posts: post.statsTargets });
+    await this.deps.accountStatsRepository.save({
       ctx,
-      posts: post.statsTargets,
-      accounts: [post.accountDid],
+      deltas: [{ accountDid: post.accountDid, field: "postsCount", delta: -1 }],
     });
   }
 }

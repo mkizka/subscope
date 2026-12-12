@@ -77,7 +77,10 @@ export class RecordIndexer {
     if (!record) {
       return false;
     }
-    await this.deps.recordRepository.delete({ ctx, uri });
+    const deleted = await this.deps.recordRepository.delete({ ctx, uri });
+    if (!deleted) {
+      return false;
+    }
     if (isSupportedCollection(uri.collection)) {
       await this.indexers[uri.collection].afterDelete?.({ ctx, record });
     }

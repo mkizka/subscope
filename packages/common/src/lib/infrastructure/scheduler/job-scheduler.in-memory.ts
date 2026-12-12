@@ -36,7 +36,6 @@ export class InMemoryJobScheduler implements IJobScheduler {
   private checkBackfillJobs: ScheduledCheckBackfill[] = [];
   private sendPushNotificationJobs: ScheduledSendPushNotification[] = [];
   private aggregatePostStatsUris: AtUri[] = [];
-  private aggregateAccountStatsDids: Did[] = [];
 
   async scheduleFetchRecord(
     uri: AtUri,
@@ -71,10 +70,6 @@ export class InMemoryJobScheduler implements IJobScheduler {
     this.aggregatePostStatsUris.push(uri);
   }
 
-  async scheduleAggregateAccountStats(did: Did): Promise<void> {
-    this.aggregateAccountStatsDids.push(did);
-  }
-
   getFetchRecordJobs(): readonly ScheduledFetchRecord[] {
     return this.fetchRecordJobs;
   }
@@ -99,10 +94,6 @@ export class InMemoryJobScheduler implements IJobScheduler {
     return this.aggregatePostStatsUris;
   }
 
-  getAggregateAccountStatsDids(): readonly Did[] {
-    return this.aggregateAccountStatsDids;
-  }
-
   clear(): void {
     this.fetchRecordJobs = [];
     this.resolveDidJobs = [];
@@ -110,6 +101,5 @@ export class InMemoryJobScheduler implements IJobScheduler {
     this.checkBackfillJobs = [];
     this.sendPushNotificationJobs = [];
     this.aggregatePostStatsUris = [];
-    this.aggregateAccountStatsDids = [];
   }
 }

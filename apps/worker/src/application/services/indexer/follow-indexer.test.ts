@@ -13,7 +13,6 @@ import {
 describe("FollowIndexer", () => {
   let followIndexer: TestServices["followIndexer"];
   let followRepo: TestServices["followRepository"];
-  let jobScheduler: TestServices["jobScheduler"];
   let registrationQuery: TestServices["registrationQuery"];
   let notificationRepo: TestServices["notificationRepository"];
   let db: TestServices["db"];
@@ -22,7 +21,6 @@ describe("FollowIndexer", () => {
     const services = await testRegistry.resolve();
     followIndexer = services.followIndexer;
     followRepo = services.followRepository;
-    jobScheduler = services.jobScheduler;
     registrationQuery = services.registrationQuery;
     notificationRepo = services.notificationRepository;
     db = services.db;
@@ -83,32 +81,6 @@ describe("FollowIndexer", () => {
           reason: "follow",
           reasonSubject: null,
         },
-      ]);
-    });
-  });
-
-  describe("統計の集計", () => {
-    test("フォロー作成時にfollows/followers集計ジョブがスケジュールされる", async () => {
-      // arrange
-      const follower = accountFactory();
-      const followee = accountFactory();
-      registrationQuery.add(follower.did);
-      const record = recordFactory({
-        uri: `at://${follower.did}/app.bsky.graph.follow/followrkey789`,
-        json: {
-          $type: "app.bsky.graph.follow",
-          subject: followee.did,
-          createdAt: new Date().toISOString(),
-        },
-      });
-
-      // act
-      await followIndexer.index({ ctx, record, origin: Origin.live() });
-
-      // assert
-      expect(jobScheduler.getAggregateAccountStatsDids()).toEqual([
-        follower.did,
-        followee.did,
       ]);
     });
   });

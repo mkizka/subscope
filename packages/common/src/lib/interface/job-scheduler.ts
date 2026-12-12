@@ -17,5 +17,4 @@ export interface IJobScheduler {
     recordUri: AtUri,
     options: { recipientDid: Did; attempt: number },
   ) => Promise<void>;
-  scheduleAggregateAccountStats: (did: Did) => Promise<void>;
 }

@@ -31,7 +31,6 @@ import type { IRepoStatusFetcher } from "../application/interfaces/external/repo
 import type { ITapClient } from "../application/interfaces/external/tap-client.js";
 import type { IWebPushSender } from "../application/interfaces/external/web-push-sender.js";
 import type { IAccountQuery } from "../application/interfaces/queries/account-query.js";
-import type { IAccountStatsQuery } from "../application/interfaces/queries/account-stats-query.js";
 import type { IPostQuery } from "../application/interfaces/queries/post-query.js";
 import type { IPostStatsQuery } from "../application/interfaces/queries/post-stats-query.js";
 import type { IProfileQuery } from "../application/interfaces/queries/profile-query.js";
@@ -73,7 +72,6 @@ import { RelatedRecordService } from "../application/services/related-record-ser
 import { ResolveDidService } from "../application/services/resolve-did-service.js";
 import { StatsService } from "../application/services/stats-service.js";
 import { TapRepoService } from "../application/services/tap-repo-service.js";
-import { AggregateAccountStatsUseCase } from "../application/use-cases/async/aggregate-account-stats-use-case.js";
 import { AggregatePostStatsUseCase } from "../application/use-cases/async/aggregate-post-stats-use-case.js";
 import { CheckBackfillUseCase } from "../application/use-cases/async/check-backfill-use-case.js";
 import { FetchRecordUseCase } from "../application/use-cases/async/fetch-record-use-case.js";
@@ -95,7 +93,6 @@ import { CursorStore } from "../infrastructure/cursor-store/cursor-store.js";
 import { LabelFetcher } from "../infrastructure/fetchers/label-fetcher.js";
 import { RecordFetcher } from "../infrastructure/fetchers/record-fetcher.js";
 import { AccountQuery } from "../infrastructure/queries/account-query/account-query.js";
-import { AccountStatsQuery } from "../infrastructure/queries/account-stats-query/account-stats-query.js";
 import { GateQuery } from "../infrastructure/queries/gate-query/gate-query.js";
 import { PostQuery } from "../infrastructure/queries/post-query/post-query.js";
 import { PostStatsQuery } from "../infrastructure/queries/post-stats-query/post-stats-query.js";
@@ -151,7 +148,6 @@ export const createWorkerRegistry = (env: Env) =>
     .service("cursorStore", ["env"], asClassArgs<ICursorStore>()(CursorStore))
     .service("labelFetcher", ["env"], asClassArgs<ILabelFetcher>()(LabelFetcher))
     .service("recordFetcher", ["didResolver", "metricReporter"], asClassArgs(RecordFetcher))
-    .service("accountStatsQuery", asClassArgs<IAccountStatsQuery>()(AccountStatsQuery))
     .service("postStatsQuery", asClassArgs<IPostStatsQuery>()(PostStatsQuery))
     .service("accountRepository", asClassArgs<IAccountRepository>()(AccountRepository))
     .service("accountStatsRepository", asClassArgs<IAccountStatsRepository>()(AccountStatsRepository))
@@ -193,10 +189,10 @@ export const createWorkerRegistry = (env: Env) =>
     .service("indexAccountService", ["accountRepository"], asClassArgs(IndexAccountService))
     .service("resolveDidService", ["didResolver", "handleResolver", "accountRepository", "transactionManager"], asClass(ResolveDidService))
     .service("recordSaveService", ["recordRepository", "indexAccountService"], asClassArgs(RecordSaveService))
-    .service("postIndexer", ["postRepository", "feedItemRepository", "postQuery", "storagePolicy", "gatePolicy", "recordSaveService", "notificationService", "relatedRecordService", "statsService"], asClass(PostIndexer))
+    .service("postIndexer", ["postRepository", "feedItemRepository", "postQuery", "storagePolicy", "gatePolicy", "recordSaveService", "notificationService", "relatedRecordService", "statsService", "accountStatsRepository"], asClass(PostIndexer))
     .service("repostIndexer", ["repostRepository", "feedItemRepository", "storagePolicy", "recordSaveService", "notificationService", "relatedRecordService", "statsService"], asClass(RepostIndexer))
     .service("likeIndexer", ["likeRepository", "storagePolicy", "recordSaveService", "notificationService", "relatedRecordService", "statsService"], asClass(LikeIndexer))
-    .service("followIndexer", ["followRepository", "storagePolicy", "indexAccountService", "recordSaveService", "notificationService", "relatedRecordService", "statsService", "jobScheduler"], asClass(FollowIndexer))
+    .service("followIndexer", ["followRepository", "storagePolicy", "indexAccountService", "recordSaveService", "notificationService", "relatedRecordService", "accountStatsRepository", "jobScheduler"], asClass(FollowIndexer))
     .service("listItemIndexer", ["listItemRepository", "storagePolicy", "indexAccountService", "recordSaveService", "relatedRecordService"], asClass(ListItemIndexer))
     .service("profileIndexer", ["profileRepository", "storagePolicy", "recordSaveService", "relatedRecordService"], asClass(ProfileIndexer))
     .service("generatorIndexer", ["generatorRepository", "storagePolicy", "recordSaveService", "relatedRecordService"], asClass(GeneratorIndexer))
@@ -210,14 +206,13 @@ export const createWorkerRegistry = (env: Env) =>
     .service("indexCommitUseCase", ["loggerManager", "transactionManager", "recordIndexer", "repoRevRepository"], asClass(IndexCommitUseCase))
     .service("fetchRecordUseCase", ["recordFetcher", "transactionManager", "recordIndexer"], asClass(FetchRecordUseCase))
     .service("aggregatePostStatsUseCase", ["postStatsQuery", "postStatsRepository", "jobQueue", "transactionManager"], asClass(AggregatePostStatsUseCase))
-    .service("aggregateAccountStatsUseCase", ["accountStatsQuery", "accountStatsRepository", "accountQuery", "transactionManager"], asClass(AggregateAccountStatsUseCase))
     .service("indexLabelUseCase", ["indexLabelService", "transactionManager"], asClassArgs(IndexLabelUseCase))
     .service("syncAccountKindUseCase", ["tapRepoService", "storagePolicy", "accountRoster", "labelFetcher", "indexLabelService", "transactionManager"], asClass(SyncAccountKindUseCase))
     .service("refreshAccountRosterUseCase", ["registrationQuery", "accountRoster", "transactionManager"], asClass(RefreshAccountRosterUseCase))
     .service("checkBackfillUseCase", ["tapClient", "repoStatusFetcher", "tapRepoService", "storagePolicy", "accountRepository", "jobScheduler", "transactionManager"], asClass(CheckBackfillUseCase))
     .service("scheduleBackfillChecksUseCase", ["accountQuery", "jobScheduler", "transactionManager"], asClass(ScheduleBackfillChecksUseCase))
     .service("sendPushNotificationUseCase", ["pushNotificationQuery", "pushSubscriptionRepository", "webPushSender", "jobScheduler", "transactionManager"], asClass(SendPushNotificationUseCase))
-    .service("syncWorker", ["resolveDidUseCase", "fetchRecordUseCase", "aggregatePostStatsUseCase", "aggregateAccountStatsUseCase", "syncAccountKindUseCase", "checkBackfillUseCase", "sendPushNotificationUseCase", "env"], asClass(SyncWorker))
+    .service("syncWorker", ["resolveDidUseCase", "fetchRecordUseCase", "aggregatePostStatsUseCase", "syncAccountKindUseCase", "checkBackfillUseCase", "sendPushNotificationUseCase", "env"], asClass(SyncWorker))
     // presentation
     .service("healthRouter", ["env"], healthRouterFactory)
     .service("tapSubscriber", ["loggerManager", "metricReporter", "indexCommitUseCase", "upsertIdentityUseCase", "env"], asClass(TapSubscriber))

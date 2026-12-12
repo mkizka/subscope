@@ -1,7 +1,7 @@
 import type { AtUri } from "@atproto/syntax";
 import type { TransactionContext } from "@repo/common/interface";
 import { type PostInsert, schema } from "@repo/db";
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 
 import type { IPostRepository } from "../../../application/interfaces/repositories/post-repository.js";
 import type {
@@ -28,7 +28,7 @@ export class PostRepository implements IPostRepository {
       violatesThreadgate: post.violatesThreadgate,
       createdAt: sanitizeDate(post.createdAt),
     } satisfies PostInsert;
-    await ctx.db
+    const [row] = await ctx.db
       .insert(schema.posts)
       .values({
         uri: postUri,
@@ -38,10 +38,12 @@ export class PostRepository implements IPostRepository {
       .onConflictDoUpdate({
         target: schema.posts.uri,
         set: data,
-      });
+      })
+      .returning({ inserted: sql<boolean>`xmax = 0` });
+    const inserted = row?.inserted ?? false;
 
     const { embed } = post;
-    if (!embed) return;
+    if (!embed) return inserted;
     if (embed.type === "record" || embed.type === "recordWithMedia") {
       await this.upsertEmbedRecord({ ctx, postUri, embedRecord: embed });
     }
@@ -58,6 +60,7 @@ export class PostRepository implements IPostRepository {
         embedType: media.type,
       });
     }
+    return inserted;
   }
 
   private async upsertEmbedImages({

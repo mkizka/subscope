@@ -35,7 +35,9 @@ export class InMemoryFollowRepository implements IFollowRepository {
   async save(params: {
     ctx: TransactionContext;
     follow: Follow;
-  }): Promise<void> {
+  }): Promise<boolean> {
+    const inserted = !this.follows.has(params.follow.uri);
     this.follows.set(params.follow.uri, params.follow);
+    return inserted;
   }
 }
