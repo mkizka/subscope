@@ -7,9 +7,16 @@ export interface AccountStats {
   postsCount: number;
 }
 
+export interface AccountStatsDelta {
+  accountDid: string;
+  field: "followsCount" | "followersCount" | "postsCount";
+  delta: 1 | -1;
+}
+
 export interface IAccountStatsRepository {
-  save: (params: {
-    ctx: TransactionContext;
-    stats: AccountStats;
-  }) => Promise<void>;
+  save: (
+    params:
+      | { ctx: TransactionContext; stats: AccountStats }
+      | { ctx: TransactionContext; deltas: AccountStatsDelta[] },
+  ) => Promise<void>;
 }

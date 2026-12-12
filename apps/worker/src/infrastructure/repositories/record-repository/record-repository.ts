@@ -52,8 +52,10 @@ export class RecordRepository implements IRecordRepository {
   }
 
   async delete({ ctx, uri }: { ctx: TransactionContext; uri: AtUri }) {
-    await ctx.db
+    const rows = await ctx.db
       .delete(schema.records)
-      .where(eq(schema.records.uri, uri.toString()));
+      .where(eq(schema.records.uri, uri.toString()))
+      .returning({ uri: schema.records.uri });
+    return rows.length > 0;
   }
 }

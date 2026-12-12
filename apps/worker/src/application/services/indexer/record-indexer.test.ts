@@ -93,20 +93,20 @@ describe("RecordIndexer", () => {
 
   describe("delete", () => {
     test("存在しないレコードの場合、何もしない", async () => {
-      const { recordIndexer, jobScheduler, db } = services;
+      const { recordIndexer, db } = services;
       const ctx = { db, afterCommit };
       // arrange
       const uri = new AtUri("at://did:plc:user/app.bsky.feed.post/missing");
 
       // act
-      await recordIndexer.delete({ ctx, uri });
+      const deleted = await recordIndexer.delete({ ctx, uri });
 
       // assert
-      expect(jobScheduler.getAggregateAccountStatsDids()).toEqual([]);
+      expect(deleted).toBe(false);
     });
 
-    test("レコードが存在する場合、削除して投稿者の統計を集計し直す", async () => {
-      const { recordIndexer, recordRepository, jobScheduler, db } = services;
+    test("レコードが存在する場合、削除する", async () => {
+      const { recordIndexer, recordRepository, db } = services;
       const ctx = { db, afterCommit };
       // arrange
       const { record } = postFactory();
@@ -117,9 +117,6 @@ describe("RecordIndexer", () => {
 
       // assert
       expect(await recordRepository.find({ ctx, uri: record.uri })).toBeNull();
-      expect(jobScheduler.getAggregateAccountStatsDids()).toContain(
-        record.uri.did,
-      );
     });
   });
 });

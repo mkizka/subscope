@@ -49,10 +49,6 @@ export class JobQueue implements IJobQueue {
         "aggregatePostStats",
         queueOptions(withRetry),
       ),
-      aggregateAccountStats: new Queue(
-        "aggregateAccountStats",
-        queueOptions(withRetry),
-      ),
       syncAccountKind: new Queue("syncAccountKind", queueOptions(withRetry)),
       checkBackfill: new Queue("checkBackfill", queueOptions(withRetry)),
       sendPushNotification: new Queue("sendPushNotification", queueOptions()),

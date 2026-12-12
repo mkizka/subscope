@@ -42,7 +42,7 @@ export class InMemoryRecordRepository implements IRecordRepository {
   }: {
     ctx: TransactionContext;
     uri: AtUri;
-  }): Promise<void> {
-    this.records.delete(uri.toString());
+  }): Promise<boolean> {
+    return this.records.delete(uri.toString());
   }
 }

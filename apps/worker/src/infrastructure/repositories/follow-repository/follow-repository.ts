@@ -1,5 +1,6 @@
 import type { TransactionContext } from "@repo/common/interface";
 import { schema } from "@repo/db";
+import { sql } from "drizzle-orm";
 
 import type { IFollowRepository } from "../../../application/interfaces/repositories/follow-repository.js";
 import type { Follow } from "../../../domain/follow.js";
@@ -12,9 +13,11 @@ export class FollowRepository implements IFollowRepository {
       ...rest,
       createdAt: sanitizeDate(rest.createdAt),
     };
-    await ctx.db
+    const [row] = await ctx.db
       .insert(schema.follows)
       .values({ uri, indexedAt, ...data })
-      .onConflictDoUpdate({ target: schema.follows.uri, set: data });
+      .onConflictDoUpdate({ target: schema.follows.uri, set: data })
+      .returning({ inserted: sql<boolean>`xmax = 0` });
+    return row?.inserted ?? false;
   }
 }

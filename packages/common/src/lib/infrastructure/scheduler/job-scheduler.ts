@@ -108,18 +108,6 @@ export class JobScheduler implements IJobScheduler {
     });
   }
 
-  async scheduleAggregateAccountStats(did: Did): Promise<void> {
-    await this.jobQueue.add({
-      queueName: "aggregateAccountStats",
-      jobName: did,
-      data: { did },
-      options: {
-        deduplication: { id: did, keepLastIfActive: true },
-        delay: AGGREGATE_STATS_DELAY_MS,
-      },
-    });
-  }
-
   async scheduleDailyRecountMemberStats(): Promise<void> {
     await this.jobQueue.upsertCronJob({
       queueName: "recountMemberStats",

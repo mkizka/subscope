@@ -11,5 +11,5 @@ export interface IRecordRepository {
 
   save: (params: { ctx: TransactionContext; record: Record }) => Promise<void>;
 
-  delete: (params: { ctx: TransactionContext; uri: AtUri }) => Promise<void>;
+  delete: (params: { ctx: TransactionContext; uri: AtUri }) => Promise<boolean>;
 }

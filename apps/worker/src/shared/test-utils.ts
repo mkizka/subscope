@@ -14,6 +14,7 @@ import { InMemoryRecordQuery } from "../infrastructure/queries/record-query/reco
 import { InMemoryRegistrationQuery } from "../infrastructure/queries/registration-query/registration-query.in-memory.js";
 import { InMemoryRepoStatusFetcher } from "../infrastructure/repo-status-fetcher/repo-status-fetcher.in-memory.js";
 import { InMemoryAccountRepository } from "../infrastructure/repositories/account-repository/account-repository.in-memory.js";
+import { InMemoryAccountStatsRepository } from "../infrastructure/repositories/account-stats-repository/account-stats-repository.in-memory.js";
 import { InMemoryFeedItemRepository } from "../infrastructure/repositories/feed-item-repository/feed-item-repository.in-memory.js";
 import { InMemoryFollowRepository } from "../infrastructure/repositories/follow-repository/follow-repository.in-memory.js";
 import { InMemoryGeneratorRepository } from "../infrastructure/repositories/generator-repository/generator-repository.in-memory.js";
@@ -53,6 +54,7 @@ export const testRegistry = createWorkerRegistry(testEnv)
   // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
   .replaceValue("db", {} as never)
   .replaceService("accountRepository", asClassArgs(InMemoryAccountRepository))
+  .replaceService("accountStatsRepository", asClassArgs(InMemoryAccountStatsRepository))
   .replaceService("feedItemRepository", asClassArgs(InMemoryFeedItemRepository))
   .replaceService("followRepository", asClassArgs(InMemoryFollowRepository))
   .replaceService("generatorRepository", asClassArgs(InMemoryGeneratorRepository))

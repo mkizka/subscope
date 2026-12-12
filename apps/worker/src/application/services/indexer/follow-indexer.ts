@@ -4,13 +4,24 @@ import { Follow } from "../../../domain/follow.js";
 import type { Origin } from "../../../domain/origin.js";
 import type { Record } from "../../../domain/record.js";
 import type { StoragePolicy } from "../../../domain/services/storage-policy.js";
+import type {
+  AccountStatsDelta,
+  IAccountStatsRepository,
+} from "../../interfaces/repositories/account-stats-repository.js";
 import type { IFollowRepository } from "../../interfaces/repositories/follow-repository.js";
 import type { IRecordIndexer } from "../../interfaces/services/record-indexer.js";
 import type { IndexAccountService } from "../index-account-service.js";
 import type { NotificationService } from "../notification-service.js";
 import type { RecordSaveService } from "../record-save-service.js";
 import type { RelatedRecordService } from "../related-record-service.js";
-import type { StatsService } from "../stats-service.js";
+
+const followStatsDeltas = (
+  follow: Follow,
+  delta: AccountStatsDelta["delta"],
+): AccountStatsDelta[] => [
+  { accountDid: follow.accountDid, field: "followsCount", delta },
+  { accountDid: follow.subjectDid, field: "followersCount", delta },
+];
 
 export class FollowIndexer implements IRecordIndexer {
   constructor(
@@ -21,7 +32,7 @@ export class FollowIndexer implements IRecordIndexer {
       recordSaveService: RecordSaveService;
       notificationService: NotificationService;
       relatedRecordService: RelatedRecordService;
-      statsService: StatsService;
+      accountStatsRepository: IAccountStatsRepository;
       jobScheduler: IJobScheduler;
     },
   ) {}
@@ -56,7 +67,13 @@ export class FollowIndexer implements IRecordIndexer {
       record: follow,
     });
     await this.deps.indexAccountService.upsert({ ctx, did: follow.subjectDid });
-    await this.deps.followRepository.save({ ctx, follow });
+    const inserted = await this.deps.followRepository.save({ ctx, follow });
+    if (inserted) {
+      await this.deps.accountStatsRepository.save({
+        ctx,
+        deltas: followStatsDeltas(follow, 1),
+      });
+    }
 
     await this.deps.notificationService.notify({
       ctx,
@@ -70,10 +87,6 @@ export class FollowIndexer implements IRecordIndexer {
         }),
       );
     }
-    this.deps.statsService.recount({
-      ctx,
-      accounts: [follow.accountDid, follow.subjectDid],
-    });
     return true;
   }
 
@@ -96,9 +109,9 @@ export class FollowIndexer implements IRecordIndexer {
         }),
       );
     }
-    this.deps.statsService.recount({
+    await this.deps.accountStatsRepository.save({
       ctx,
-      accounts: [follow.accountDid, follow.subjectDid],
+      deltas: followStatsDeltas(follow, -1),
     });
   }
 }
