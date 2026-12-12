@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { EllipsisIcon, LinkIcon, ListPlusIcon } from "lucide-react";
+import { CopyIcon, EllipsisIcon, LinkIcon, ListPlusIcon } from "lucide-react";
 import { useRef, useState } from "react";
 
 import { Menu, menuItemClass } from "@/app/components/ui/menu";
@@ -17,6 +17,7 @@ type Props = {
 export function ProfileMenuContainer({ did, handle }: Props) {
   const ref = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState(false);
+  const actor = handle === "handle.invalid" ? did : handle;
   const { data } = useQuery({
     queryKey: ["listMembership", did],
     queryFn: () => fetchJson<MembershipResponse>(`/api/list-membership/${did}`),
@@ -31,13 +32,23 @@ export function ProfileMenuContainer({ did, handle }: Props) {
           type="button"
           className={menuItemClass}
           onClick={() =>
-            void navigator.clipboard.writeText(
-              `${location.origin}/${handle === "handle.invalid" ? did : handle}`,
-            )
+            void navigator.clipboard.writeText(`${location.origin}/${actor}`)
           }
         >
           <LinkIcon className="size-4" />
           リンクをコピー
+        </button>
+        <button
+          type="button"
+          className={menuItemClass}
+          onClick={() =>
+            void navigator.clipboard.writeText(
+              `https://bsky.app/profile/${actor}`,
+            )
+          }
+        >
+          <CopyIcon className="size-4" />
+          Blueskyのリンクをコピー
         </button>
         <button
           type="button"
