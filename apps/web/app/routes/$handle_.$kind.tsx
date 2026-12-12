@@ -9,6 +9,10 @@ export const middleware: Route.MiddlewareFunction[] = [
   memberRequiredMiddleware,
 ];
 
+export const loader = () => null;
+
+export const shouldRevalidate = () => false;
+
 const titles = { follows: "フォロー", followers: "フォロワー" };
 
 export function meta({ params }: Route.MetaArgs) {

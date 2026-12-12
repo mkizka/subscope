@@ -7,6 +7,10 @@ export const middleware: Route.MiddlewareFunction[] = [
   memberRequiredMiddleware,
 ];
 
+export const loader = () => null;
+
+export const shouldRevalidate = () => false;
+
 export function meta() {
   return [{ title: "通知 - Subscope" }];
 }
