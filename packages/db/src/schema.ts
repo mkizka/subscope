@@ -113,10 +113,7 @@ export const posts = pgTable(
   (table) => [
     index("posts_account_did_idx").on(table.accountDid),
     index("posts_sort_at_idx").on(table.sortAt),
-    index("posts_reply_parent_sort_idx").on(
-      table.replyParentUri,
-      table.sortAt.desc(),
-    ),
+    index("posts_reply_parent_sort_idx").on(table.replyParentUri, table.sortAt),
   ],
 );
 
@@ -222,8 +219,8 @@ export const likes = pgTable(
       .notNull(),
   },
   (table) => [
-    index("likes_account_sort_idx").on(table.accountDid, table.sortAt.desc()),
-    index("likes_subject_sort_idx").on(table.subjectUri, table.sortAt.desc()),
+    index("likes_account_sort_idx").on(table.accountDid, table.sortAt),
+    index("likes_subject_sort_idx").on(table.subjectUri, table.sortAt),
   ],
 );
 
@@ -246,7 +243,7 @@ export const reposts = pgTable(
       .notNull(),
   },
   (table) => [
-    index("reposts_subject_sort_idx").on(table.subjectUri, table.sortAt.desc()),
+    index("reposts_subject_sort_idx").on(table.subjectUri, table.sortAt),
   ],
 );
 
@@ -279,7 +276,7 @@ export const notifications = pgTable(
     primaryKey({ columns: [table.recordUri, table.recipientDid] }),
     index("notifications_recipient_sort_idx").on(
       table.recipientDid,
-      table.sortAt.desc(),
+      table.sortAt,
     ),
   ],
 );
@@ -316,10 +313,7 @@ export const feedItems = pgTable(
   },
   (table) => [
     index("feed_items_sort_at_idx").on(table.sortAt),
-    index("feed_items_account_sort_idx").on(
-      table.accountDid,
-      table.sortAt.desc(),
-    ),
+    index("feed_items_account_sort_idx").on(table.accountDid, table.sortAt),
   ],
 );
 
