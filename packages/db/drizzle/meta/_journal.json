@@ -281,6 +281,13 @@
       "when": 1797085170711,
       "tag": "0039_add-registration_policy",
       "breakpoints": true
+    },
+    {
+      "idx": 40,
+      "version": "7",
+      "when": 1797091159282,
+      "tag": "0040_sort-indexes-asc",
+      "breakpoints": true
     }
   ]
 }
