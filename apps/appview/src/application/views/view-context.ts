@@ -29,7 +29,7 @@ import type { IProfileQuery } from "../interfaces/queries/profile-query.js";
 import type { IRecordQuery } from "../interfaces/queries/record-query.js";
 import type { IRepostQuery } from "../interfaces/queries/repost-query.js";
 import { Batch } from "./batch.js";
-import { toSelfLabelViews } from "./label-views.js";
+import { selfLabelValues } from "./self-labels.js";
 
 export type Viewer = {
   viewerDid?: Did | null;
@@ -231,9 +231,7 @@ export class ViewContext {
     const record = await this.records.load(
       AtUri.make(did, "app.bsky.actor.profile", "self").toString(),
     );
-    return toSelfLabelViews(record).some(
-      (label) => label.val === "!no-unauthenticated",
-    );
+    return selfLabelValues(record).includes("!no-unauthenticated");
   }
 
   async labelsOf(subject: string) {
