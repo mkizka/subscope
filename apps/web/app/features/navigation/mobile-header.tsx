@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef } from "react";
 
 import { Avatar } from "@/app/components/ui/avatar";
 
+import { HeaderBar } from "./header-bar";
 import { AdminNavMenu, NavMenu } from "./nav-menu";
 
 type Props = {
@@ -10,39 +11,12 @@ type Props = {
   isAdmin?: boolean;
 };
 
-function useScrollingUp() {
-  const [visible, setVisible] = useState(true);
-
-  useEffect(() => {
-    let last = window.scrollY;
-    const onScroll = () => {
-      const y = window.scrollY;
-      if (Math.abs(y - last) < 8) return;
-      setVisible(y < last || y < 56);
-      last = y;
-    };
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-
-  return visible;
-}
-
 export function MobileHeader({ avatarUrl, profileId, isAdmin }: Props) {
   const ref = useRef<HTMLDialogElement>(null);
   const close = () => ref.current?.close();
-  const visible = useScrollingUp();
 
   return (
-    <header
-      data-visible={visible}
-      className="
-        sticky top-0 z-sticky grid h-14 grid-cols-3 items-center border-b
-        border-line bg-surface px-4 transition-[top]
-        data-[visible=false]:-top-14
-        lg:hidden
-      "
-    >
+    <HeaderBar>
       <button
         type="button"
         aria-label="メニューを開く"
@@ -70,6 +44,6 @@ export function MobileHeader({ avatarUrl, profileId, isAdmin }: Props) {
           {isAdmin && <AdminNavMenu onNavigate={close} />}
         </nav>
       </dialog>
-    </header>
+    </HeaderBar>
   );
 }
