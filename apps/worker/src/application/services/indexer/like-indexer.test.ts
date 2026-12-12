@@ -145,23 +145,23 @@ describe("LikeIndexer", () => {
 
     test.each([
       {
-        name: "受信の10分より前に作られたレコード",
-        createdAgoMs: 11 * 60 * 1000,
+        name: "受信の2日より前に作られたレコード",
+        createdAgoMs: 49 * 60 * 60 * 1000,
         expected: [],
       },
       {
-        name: "受信が遅れたが、受信の10分以内に作られたレコード",
-        createdAgoMs: 9 * 60 * 1000,
+        name: "受信が遅れたが、受信の2日以内に作られたレコード",
+        createdAgoMs: 47 * 60 * 60 * 1000,
         expected: [{ reason: "like" }],
       },
     ])(
-      "notify-12: 受け取った時刻より10分以上前に作られたレコードでは通知を作らない ($name)",
+      "notify-12: 受け取った時刻より2日以上前に作られたレコードでは通知を作らない ($name)",
       async ({ createdAgoMs, expected }) => {
         // arrange
         const liker = accountFactory();
         const author = accountFactory();
         registrationQuery.add(author.did);
-        const receivedAt = new Date(Date.now() - 60 * 60 * 1000);
+        const receivedAt = new Date(Date.now() - 24 * 60 * 60 * 1000);
         const record = recordFactory({
           uri: `at://${liker.did}/app.bsky.feed.like/likerkey`,
           json: {

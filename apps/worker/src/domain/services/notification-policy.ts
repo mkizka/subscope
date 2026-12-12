@@ -4,7 +4,7 @@ import type { IRegistrationQuery } from "../interfaces/registration-query.js";
 import type { Notification } from "../notification.js";
 import type { Origin } from "../origin.js";
 
-const STALE_THRESHOLD_MS = 10 * 60 * 1000;
+const STALE_THRESHOLD_MS = 2 * 24 * 60 * 60 * 1000;
 
 export class NotificationPolicy {
   constructor(private readonly registrationQuery: IRegistrationQuery) {}
