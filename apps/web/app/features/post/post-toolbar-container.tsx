@@ -109,6 +109,10 @@ export function PostToolbarContainer(props: Props) {
     : (pinner.data?.pinned ?? !!props.viewerPinned);
   const [minReplyCount, setMinReplyCount] = useState(0);
   const replyCount = Math.max(props.replyCount ?? 0, minReplyCount);
+  const blueskyActor =
+    props.authorHandle === "handle.invalid"
+      ? new AtUri(props.uri).host
+      : props.authorHandle;
   return (
     <PostToolbar
       replyCount={replyCount}
@@ -145,6 +149,7 @@ export function PostToolbarContainer(props: Props) {
           `${location.origin}/${props.authorHandle}/post/${new AtUri(props.uri).rkey}`,
         )
       }
+      blueskyUrl={`https://bsky.app/profile/${blueskyActor}/post/${new AtUri(props.uri).rkey}`}
       onReply={() =>
         me
           ? openCompose({

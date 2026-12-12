@@ -1,5 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
-import { EllipsisIcon, LinkIcon, ListPlusIcon } from "lucide-react";
+import {
+  EllipsisIcon,
+  ExternalLinkIcon,
+  LinkIcon,
+  ListPlusIcon,
+} from "lucide-react";
 import { useRef, useState } from "react";
 
 import { Menu, menuItemClass } from "@/app/components/ui/menu";
@@ -24,6 +29,8 @@ export function ProfileMenuContainer({ did, handle }: Props) {
     throwOnError: true,
   });
 
+  const actor = handle === "handle.invalid" ? did : handle;
+
   return (
     <>
       <Menu label="その他" trigger={<EllipsisIcon className="size-4" />}>
@@ -31,14 +38,21 @@ export function ProfileMenuContainer({ did, handle }: Props) {
           type="button"
           className={menuItemClass}
           onClick={() =>
-            void navigator.clipboard.writeText(
-              `${location.origin}/${handle === "handle.invalid" ? did : handle}`,
-            )
+            void navigator.clipboard.writeText(`${location.origin}/${actor}`)
           }
         >
           <LinkIcon className="size-4" />
           リンクをコピー
         </button>
+        <a
+          href={`https://bsky.app/profile/${actor}`}
+          target="_blank"
+          rel="noreferrer"
+          className={menuItemClass}
+        >
+          <ExternalLinkIcon className="size-4" />
+          Blueskyで見る
+        </a>
         <button
           type="button"
           className={menuItemClass}

@@ -227,6 +227,23 @@ export const Links: Story = {
   },
 };
 
+export const ViewOnBluesky: Story = {
+  name: "profile-s19: 「…」メニューの「Blueskyで見る」で、公式のBlueskyのWebでプロフィールを新しいタブで開く",
+  play: async ({ canvasElement }) => {
+    await userEvent.click(
+      main(canvasElement).getByRole("button", { name: "その他" }),
+    );
+    const link = within(canvasElement).getByRole("link", {
+      name: "Blueskyで見る",
+    });
+    await expect(link).toHaveAttribute(
+      "href",
+      `https://bsky.app/profile/${alice.handle}`,
+    );
+    await expect(link).toHaveAttribute("target", "_blank");
+  },
+};
+
 export const AvatarFallback: Story = {
   name: "profile-s8: アイコンが未設定のアカウントには、人型のシルエットを出す（アイコンを出すすべての場所で共通）",
   play: async ({ canvasElement }) => {

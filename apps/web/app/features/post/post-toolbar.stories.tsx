@@ -16,6 +16,7 @@ const meta = {
     onReply: fn(),
     onQuote: fn(),
     onCopyLink: fn(),
+    blueskyUrl: "https://bsky.app/profile/alice.bsky.social/post/1",
   },
 } satisfies Meta<typeof PostToolbar>;
 
