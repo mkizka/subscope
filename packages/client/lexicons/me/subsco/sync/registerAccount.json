@@ -40,6 +40,10 @@
           "description": "The provided invite code is invalid or has been used"
         },
         {
+          "name": "MemberLimitReached",
+          "description": "The server has reached its maximum number of members"
+        },
+        {
           "name": "AlreadyRegistered",
           "description": "The user is already registered with this server"
         }

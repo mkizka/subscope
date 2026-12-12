@@ -305,7 +305,7 @@ export const createAppRegistry = (env: Env) =>
     .service("getFollowedAccountsUseCase", ["registrationQuery", "viewContextFactory", "profileViews"], asClass(GetFollowedAccountsUseCase))
     .service("getBackfillStatusesUseCase", ["backfillStatusQuery"], asClassArgs(GetBackfillStatusesUseCase))
     .service("getRegistrationStatusUseCase", ["registrationRepository"], asClassArgs(GetRegistrationStatusUseCase))
-    .service("registerAccountUseCase", ["transactionManager", "accountRepository", "inviteCodeRepository", "validateRegistrationService", "createRegistrationService"], asClass(RegisterAccountUseCase))
+    .service("registerAccountUseCase", ["transactionManager", "accountRepository", "inviteCodeRepository", "registrationPolicyRepository", "registrationQuery", "validateRegistrationService", "createRegistrationService"], asClass(RegisterAccountUseCase))
     .service("addMemberUseCase", ["atprotoHandleResolver", "didResolver", "transactionManager", "accountRepository", "validateRegistrationService", "createRegistrationService"], asClass(AddMemberUseCase))
     .service("unregisterAccountUseCase", ["transactionManager", "unregisterAccountService"], asClassArgs(UnregisterAccountUseCase))
     .service("removeMemberUseCase", ["transactionManager", "accountRepository", "unregisterAccountService"], asClass(RemoveMemberUseCase))

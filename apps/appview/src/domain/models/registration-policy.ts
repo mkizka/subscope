@@ -26,6 +26,14 @@ export class RegistrationPolicy {
     return new RegistrationPolicy(params.mode, params.maxMembers);
   }
 
+  requiresInviteCode(): boolean {
+    return this.mode === "inviteCode";
+  }
+
+  isFull(memberCount: number): boolean {
+    return this.availableSlots(memberCount) === 0;
+  }
+
   availableSlots(memberCount: number): number | null {
     if (this.maxMembers === null) {
       return null;
