@@ -4,6 +4,7 @@ import {
   NodeOAuthClient,
   type NodeSavedSessionStore,
   type NodeSavedStateStore,
+  requestLocalLock,
 } from "@atproto/oauth-client-node";
 import type { ILoggerManager } from "@repo/common/interface";
 import { z } from "zodV4";
@@ -87,6 +88,7 @@ export const oauthClientFactory = async ({
     handleResolver: env.ATPROTO_HANDLE_RESOLVER_URL,
     stateStore: oauthStateStore,
     sessionStore: oauthSessionStore,
+    requestLock: requestLocalLock,
   });
   const logger = loggerManager.createLogger("oauthClient");
 
