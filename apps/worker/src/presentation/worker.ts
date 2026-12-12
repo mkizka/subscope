@@ -7,6 +7,7 @@ import type { AggregateAccountStatsUseCase } from "../application/use-cases/asyn
 import type { AggregatePostStatsUseCase } from "../application/use-cases/async/aggregate-post-stats-use-case.js";
 import type { CheckBackfillUseCase } from "../application/use-cases/async/check-backfill-use-case.js";
 import type { FetchRecordUseCase } from "../application/use-cases/async/fetch-record-use-case.js";
+import type { RecountMemberStatsUseCase } from "../application/use-cases/async/recount-member-stats-use-case.js";
 import type { ResolveDidUseCase } from "../application/use-cases/async/resolve-did-use-case.js";
 import type { SendPushNotificationUseCase } from "../application/use-cases/async/send-push-notification-use-case.js";
 import type { SyncAccountKindUseCase } from "../application/use-cases/async/sync-account-kind-use-case.js";
@@ -46,6 +47,7 @@ export class SyncWorker {
     syncAccountKindUseCase: SyncAccountKindUseCase;
     checkBackfillUseCase: CheckBackfillUseCase;
     sendPushNotificationUseCase: SendPushNotificationUseCase;
+    recountMemberStatsUseCase: RecountMemberStatsUseCase;
     env: Pick<Env, "REDIS_URL">;
   }) {
     const createWorker = <T extends keyof JobData>({
@@ -139,6 +141,12 @@ export class SyncWorker {
           });
         },
         options: { concurrency: 16 },
+      }),
+      createWorker({
+        name: "recountMemberStats",
+        process: async () => {
+          await deps.recountMemberStatsUseCase.execute();
+        },
       }),
     ];
   }

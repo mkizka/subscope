@@ -77,6 +77,7 @@ import { AggregateAccountStatsUseCase } from "../application/use-cases/async/agg
 import { AggregatePostStatsUseCase } from "../application/use-cases/async/aggregate-post-stats-use-case.js";
 import { CheckBackfillUseCase } from "../application/use-cases/async/check-backfill-use-case.js";
 import { FetchRecordUseCase } from "../application/use-cases/async/fetch-record-use-case.js";
+import { RecountMemberStatsUseCase } from "../application/use-cases/async/recount-member-stats-use-case.js";
 import { ResolveDidUseCase } from "../application/use-cases/async/resolve-did-use-case.js";
 import { ScheduleBackfillChecksUseCase } from "../application/use-cases/async/schedule-backfill-checks-use-case.js";
 import { SendPushNotificationUseCase } from "../application/use-cases/async/send-push-notification-use-case.js";
@@ -216,11 +217,12 @@ export const createWorkerRegistry = (env: Env) =>
     .service("refreshAccountRosterUseCase", ["registrationQuery", "accountRoster", "transactionManager"], asClass(RefreshAccountRosterUseCase))
     .service("checkBackfillUseCase", ["tapClient", "repoStatusFetcher", "tapRepoService", "storagePolicy", "accountRepository", "jobScheduler", "transactionManager"], asClass(CheckBackfillUseCase))
     .service("scheduleBackfillChecksUseCase", ["accountQuery", "jobScheduler", "transactionManager"], asClass(ScheduleBackfillChecksUseCase))
+    .service("recountMemberStatsUseCase", ["accountStatsQuery", "accountStatsRepository", "transactionManager"], asClass(RecountMemberStatsUseCase))
     .service("sendPushNotificationUseCase", ["pushNotificationQuery", "pushSubscriptionRepository", "webPushSender", "jobScheduler", "transactionManager"], asClass(SendPushNotificationUseCase))
-    .service("syncWorker", ["resolveDidUseCase", "fetchRecordUseCase", "aggregatePostStatsUseCase", "aggregateAccountStatsUseCase", "syncAccountKindUseCase", "checkBackfillUseCase", "sendPushNotificationUseCase", "env"], asClass(SyncWorker))
+    .service("syncWorker", ["resolveDidUseCase", "fetchRecordUseCase", "aggregatePostStatsUseCase", "aggregateAccountStatsUseCase", "syncAccountKindUseCase", "checkBackfillUseCase", "sendPushNotificationUseCase", "recountMemberStatsUseCase", "env"], asClass(SyncWorker))
     // presentation
     .service("healthRouter", ["env"], healthRouterFactory)
     .service("tapSubscriber", ["loggerManager", "metricReporter", "indexCommitUseCase", "upsertIdentityUseCase", "env"], asClass(TapSubscriber))
     .service("jetstreamSubscriber", ["loggerManager", "metricReporter", "accountRoster", "refreshAccountRosterUseCase", "indexCommitUseCase", "upsertIdentityUseCase", "cursorStore", "env"], asClass(JetstreamSubscriber))
     .service("labelSubscriber", ["metricReporter", "indexLabelUseCase", "cursorStore", "env"], asClass(LabelSubscriber))
-    .service("workerServer", ["loggerManager", "syncWorker", "tapSubscriber", "jetstreamSubscriber", "labelSubscriber", "jobQueue", "scheduleBackfillChecksUseCase", "healthRouter", "env"], asClass(WorkerServer));
+    .service("workerServer", ["loggerManager", "syncWorker", "tapSubscriber", "jetstreamSubscriber", "labelSubscriber", "jobQueue", "jobScheduler", "scheduleBackfillChecksUseCase", "healthRouter", "env"], asClass(WorkerServer));

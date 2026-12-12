@@ -7,4 +7,5 @@ export interface IAccountStatsQuery {
     ctx: TransactionContext;
     accountDid: string;
   }) => Promise<AccountStats>;
+  countMemberStats: (ctx: TransactionContext) => Promise<AccountStats[]>;
 }

@@ -18,4 +18,5 @@ export interface IJobScheduler {
     options: { recipientDid: Did; attempt: number },
   ) => Promise<void>;
   scheduleAggregateAccountStats: (did: Did) => Promise<void>;
+  scheduleDailyRecountMemberStats: () => Promise<void>;
 }

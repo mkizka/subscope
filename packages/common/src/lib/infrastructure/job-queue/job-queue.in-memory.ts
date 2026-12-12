@@ -53,6 +53,8 @@ export class InMemoryJobQueue implements IJobQueue {
     return items;
   }
 
+  async upsertCronJob(): Promise<void> {}
+
   getBatchItems(queueName: QueueName): readonly string[] {
     return [...(this.batchItems.get(queueName) ?? [])];
   }
