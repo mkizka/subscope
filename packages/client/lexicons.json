@@ -92,12 +92,14 @@
     "me.subsco.admin.registerAdmin",
     "me.subsco.admin.removeMember",
     "me.subsco.admin.revokeAdmin",
+    "me.subsco.admin.updateRegistrationPolicy",
     "me.subsco.admin.verifyAccess",
     "me.subsco.authFull",
     "me.subsco.graph.getServerMemberFollowers",
     "me.subsco.server.getFollowedAccounts",
     "me.subsco.server.getLocalTimeline",
     "me.subsco.server.getOperator",
+    "me.subsco.server.getRegistrationPolicy",
     "me.subsco.server.getServerMembers",
     "me.subsco.server.getSetupStatus",
     "me.subsco.sync.getBackfillStatuses",
@@ -410,6 +412,10 @@
       "uri": "file://./lexicons/me/subsco/admin/revokeAdmin.json",
       "cid": "bafyreidojhctfi6oz6nkxcnxw74j3zw4mft2wmopkoukfruepelmrn53wy"
     },
+    "me.subsco.admin.updateRegistrationPolicy": {
+      "uri": "file://./lexicons/me/subsco/admin/updateRegistrationPolicy.json",
+      "cid": "bafyreia4vbxpwvlmeldfippkkrp7yvtdicsayod5mjnnszgewjhcqeaxyq"
+    },
     "me.subsco.admin.verifyAccess": {
       "uri": "file://./lexicons/me/subsco/admin/verifyAccess.json",
       "cid": "bafyreicu3ybnraw6kdfjegxa3drcttkltqxt3saeh2sc7lrnb37iuzwbs4"
@@ -433,6 +439,10 @@
     "me.subsco.server.getOperator": {
       "uri": "file://./lexicons/me/subsco/server/getOperator.json",
       "cid": "bafyreiekdeugnm752ma577fk4xe7b66zrs5jd4wymsw2fa2zqiprulxcha"
+    },
+    "me.subsco.server.getRegistrationPolicy": {
+      "uri": "file://./lexicons/me/subsco/server/getRegistrationPolicy.json",
+      "cid": "bafyreianvsjlugwy6f7ldnrubkawbxszcxcgteodsmzu5yglzxqazxq42e"
     },
     "me.subsco.server.getServerMembers": {
       "uri": "file://./lexicons/me/subsco/server/getServerMembers.json",

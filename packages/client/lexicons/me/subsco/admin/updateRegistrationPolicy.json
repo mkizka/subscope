@@ -1,0 +1,29 @@
+{
+  "lexicon": 1,
+  "id": "me.subsco.admin.updateRegistrationPolicy",
+  "defs": {
+    "main": {
+      "type": "procedure",
+      "description": "Update how new members can register to the server.",
+      "input": {
+        "encoding": "application/json",
+        "schema": {
+          "type": "object",
+          "required": ["mode"],
+          "properties": {
+            "mode": {
+              "type": "string",
+              "enum": ["inviteCode", "memberLimit", "open"]
+            },
+            "maxMembers": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "Required in memberLimit mode."
+            }
+          }
+        }
+      },
+      "errors": [{ "name": "MaxMembersRequired" }]
+    }
+  }
+}

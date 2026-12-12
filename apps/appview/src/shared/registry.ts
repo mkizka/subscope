@@ -45,9 +45,11 @@ import type { IPostQuery } from "../application/interfaces/queries/post-query.js
 import type { IPostStatsQuery } from "../application/interfaces/queries/post-stats-query.js";
 import type { IProfileQuery } from "../application/interfaces/queries/profile-query.js";
 import type { IRecordQuery } from "../application/interfaces/queries/record-query.js";
+import type { IRegistrationPolicyQuery } from "../application/interfaces/queries/registration-policy-query.js";
 import type { IRegistrationQuery } from "../application/interfaces/queries/registration-query.js";
 import type { IRepostQuery } from "../application/interfaces/queries/repost-query.js";
 import type { ITimelineQuery } from "../application/interfaces/queries/timeline-query.js";
+import type { IRegistrationPolicyRepository } from "../application/interfaces/registration-policy-repository.js";
 import type { IRegistrationRepository } from "../application/interfaces/registration-repository.js";
 import type { ITokenVerifier } from "../application/interfaces/token-verifier.js";
 import { CreateAdminService } from "../application/service/admin/create-admin-service.js";
@@ -69,6 +71,7 @@ import { ListServerMembersUseCase } from "../application/use-cases/admin/list-se
 import { RegisterAdminUseCase } from "../application/use-cases/admin/register-admin-use-case.js";
 import { RemoveMemberUseCase } from "../application/use-cases/admin/remove-member-use-case.js";
 import { RevokeAdminUseCase } from "../application/use-cases/admin/revoke-admin-use-case.js";
+import { UpdateRegistrationPolicyUseCase } from "../application/use-cases/admin/update-registration-policy-use-case.js";
 import { VerifyAccessUseCase } from "../application/use-cases/admin/verify-access-use-case.js";
 import { GetActorLikesUseCase } from "../application/use-cases/feed/get-actor-likes-use-case.js";
 import { GetAuthorFeedUseCase } from "../application/use-cases/feed/get-author-feed-use-case.js";
@@ -96,6 +99,7 @@ import { ListNotificationsUseCase } from "../application/use-cases/notification/
 import { UpdateSeenUseCase } from "../application/use-cases/notification/update-seen-use-case.js";
 import { GetFollowedAccountsUseCase } from "../application/use-cases/server/get-followed-accounts-use-case.js";
 import { GetOperatorUseCase } from "../application/use-cases/server/get-operator-use-case.js";
+import { GetRegistrationPolicyUseCase } from "../application/use-cases/server/get-registration-policy-use-case.js";
 import { GetServerMembersUseCase } from "../application/use-cases/server/get-server-members-use-case.js";
 import { GetSetupStatusUseCase } from "../application/use-cases/server/get-setup-status-use-case.js";
 import { GetBackfillStatusesUseCase } from "../application/use-cases/sync/get-backfill-statuses-use-case.js";
@@ -130,9 +134,11 @@ import { PostQuery } from "../infrastructure/queries/post-query/post-query.js";
 import { PostStatsQuery } from "../infrastructure/queries/post-stats-query/post-stats-query.js";
 import { ProfileQuery } from "../infrastructure/queries/profile-query/profile-query.js";
 import { RecordQuery } from "../infrastructure/queries/record-query/record-query.js";
+import { RegistrationPolicyQuery } from "../infrastructure/queries/registration-policy-query/registration-policy-query.js";
 import { RegistrationQuery } from "../infrastructure/queries/registration-query/registration-query.js";
 import { RepostQuery } from "../infrastructure/queries/repost-query/repost-query.js";
 import { TimelineQuery } from "../infrastructure/queries/timeline-query/timeline-query.js";
+import { RegistrationPolicyRepository } from "../infrastructure/registration-policy-repository/registration-policy-repository.js";
 import { RegistrationRepository } from "../infrastructure/registration-repository/registration-repository.js";
 import { TokenVerifier } from "../infrastructure/token-verifier/token-verifier.js";
 import { AdminMiddleware } from "../presentation/middleware/admin-middleware.js";
@@ -178,11 +184,13 @@ import { ListServerMembers } from "../presentation/routes/me/subsco/admin/listSe
 import { RegisterAdmin } from "../presentation/routes/me/subsco/admin/registerAdmin.js";
 import { RemoveMember } from "../presentation/routes/me/subsco/admin/removeMember.js";
 import { RevokeAdmin } from "../presentation/routes/me/subsco/admin/revokeAdmin.js";
+import { UpdateRegistrationPolicy } from "../presentation/routes/me/subsco/admin/updateRegistrationPolicy.js";
 import { VerifyAccess } from "../presentation/routes/me/subsco/admin/verifyAccess.js";
 import { GetServerMemberFollowers } from "../presentation/routes/me/subsco/graph/getServerMemberFollowers.js";
 import { GetFollowedAccounts } from "../presentation/routes/me/subsco/server/getFollowedAccounts.js";
 import { GetLocalTimeline } from "../presentation/routes/me/subsco/server/getLocalTimeline.js";
 import { GetOperator } from "../presentation/routes/me/subsco/server/getOperator.js";
+import { GetRegistrationPolicy } from "../presentation/routes/me/subsco/server/getRegistrationPolicy.js";
 import { GetServerMembers } from "../presentation/routes/me/subsco/server/getServerMembers.js";
 import { GetSetupStatus } from "../presentation/routes/me/subsco/server/getSetupStatus.js";
 import { GetBackfillStatuses } from "../presentation/routes/me/subsco/sync/getBackfillStatuses.js";
@@ -228,7 +236,9 @@ export const createAppRegistry = (env: Env) =>
     .service("listQuery", ["db"], asClassArgs<IListQuery>()(ListQuery))
     .service("inviteCodeQuery", ["db"], asClassArgs<IInviteCodeQuery>()(InviteCodeQuery))
     .service("inviteCodeRepository", ["db"], asClassArgs<IInviteCodeRepository>()(InviteCodeRepository))
+    .service("registrationPolicyRepository", asClassArgs<IRegistrationPolicyRepository>()(RegistrationPolicyRepository))
     .service("registrationQuery", ["db"], asClassArgs<IRegistrationQuery>()(RegistrationQuery))
+    .service("registrationPolicyQuery", ["db"], asClassArgs<IRegistrationPolicyQuery>()(RegistrationPolicyQuery))
     .service("backfillStatusQuery", ["db"], asClassArgs<IBackfillStatusQuery>()(BackfillStatusQuery))
     .service("registrationRepository", ["db"], asClassArgs<IRegistrationRepository>()(RegistrationRepository))
     .service("tokenVerifier", ["env"], asClassArgs<ITokenVerifier>()(TokenVerifier))
@@ -286,6 +296,8 @@ export const createAppRegistry = (env: Env) =>
     .service("revokeAdminUseCase", ["transactionManager", "accountRepository"], asClassArgs(RevokeAdminUseCase))
     .service("registerAdminUseCase", ["transactionManager", "accountQuery", "createAdminService", "createRegistrationService"], asClass(RegisterAdminUseCase))
     .service("verifyAccessUseCase", ["accountRepository"], asClassArgs(VerifyAccessUseCase))
+    .service("updateRegistrationPolicyUseCase", ["transactionManager", "registrationPolicyRepository"], asClassArgs(UpdateRegistrationPolicyUseCase))
+    .service("getRegistrationPolicyUseCase", ["registrationPolicyQuery", "registrationQuery"], asClass(GetRegistrationPolicyUseCase))
     .service("getServerMembersUseCase", ["registrationQuery", "accountRepository", "viewContextFactory", "profileViews"], asClass(GetServerMembersUseCase))
     .service("getOperatorUseCase", ["registrationQuery", "viewContextFactory", "profileViews"], asClass(GetOperatorUseCase))
     .service("getSetupStatusUseCase", ["accountQuery"], asClassArgs(GetSetupStatusUseCase))
@@ -337,6 +349,8 @@ export const createAppRegistry = (env: Env) =>
     .service("revokeAdmin", ["revokeAdminUseCase", "adminMiddleware"], asClassArgs(RevokeAdmin))
     .service("registerAdmin", ["registerAdminUseCase", "authVerifierMiddleware"], asClassArgs(RegisterAdmin))
     .service("verifyAccess", ["verifyAccessUseCase", "authVerifierMiddleware"], asClassArgs(VerifyAccess))
+    .service("updateRegistrationPolicy", ["updateRegistrationPolicyUseCase", "adminMiddleware"], asClassArgs(UpdateRegistrationPolicy))
+    .service("getRegistrationPolicy", ["getRegistrationPolicyUseCase"], asClassArgs(GetRegistrationPolicy))
     .service("getLocalTimeline", ["authVerifierMiddleware", "getLocalTimelineUseCase"], asClassArgs(GetLocalTimeline))
     .service("getServerMembers", ["getServerMembersUseCase"], asClassArgs(GetServerMembers))
     .service("getSetupStatus", ["getSetupStatusUseCase"], asClassArgs(GetSetupStatus))
@@ -349,7 +363,7 @@ export const createAppRegistry = (env: Env) =>
     .service("unregisterAccount", ["unregisterAccountUseCase", "authVerifierMiddleware"], asClassArgs(UnregisterAccount))
     .service("removeMember", ["removeMemberUseCase", "adminMiddleware"], asClassArgs(RemoveMember))
     .service("updateSeen", ["updateSeenUseCase", "authVerifierMiddleware"], asClassArgs(UpdateSeen))
-    .service("lexRouter", ["getPostThread", "searchPosts", "getActorLikes", "getAuthorFeed", "getTimeline", "getListFeed", "getFollows", "getFollowers", "getKnownFollowers", "getList", "getLists", "getListsWithMembership", "getUnreadCount", "listNotifications", "getGroupedNotifications", "updateSeen", "getRegistrationStatus", "getBackfillStatuses", "registerAccount", "unregisterAccount", "removeMember", "createInviteCode", "deleteInviteCode", "getInviteCodes", "grantAdmin", "addMember", "revokeAdmin", "registerAdmin", "verifyAccess", "getLocalTimeline", "getServerMembers", "getSetupStatus", "getOperator", "getFollowedAccounts", "getServerMemberFollowers", "getPreferences", "getProfile", "getProfiles", "searchActors", "searchActorsTypeahead", "listServerMembers", "getLikes", "getRepostedBy", "getQuotes", "getFeedGenerators", "getPosts", "getPostThreadV2", "searchPostsV2"], lexRouterFactory)
+    .service("lexRouter", ["getPostThread", "searchPosts", "getActorLikes", "getAuthorFeed", "getTimeline", "getListFeed", "getFollows", "getFollowers", "getKnownFollowers", "getList", "getLists", "getListsWithMembership", "getUnreadCount", "listNotifications", "getGroupedNotifications", "updateSeen", "getRegistrationStatus", "getBackfillStatuses", "registerAccount", "unregisterAccount", "removeMember", "createInviteCode", "deleteInviteCode", "getInviteCodes", "grantAdmin", "addMember", "revokeAdmin", "registerAdmin", "verifyAccess", "updateRegistrationPolicy", "getLocalTimeline", "getServerMembers", "getSetupStatus", "getRegistrationPolicy", "getOperator", "getFollowedAccounts", "getServerMemberFollowers", "getPreferences", "getProfile", "getProfiles", "searchActors", "searchActorsTypeahead", "listServerMembers", "getLikes", "getRepostedBy", "getQuotes", "getFeedGenerators", "getPosts", "getPostThreadV2", "searchPostsV2"], lexRouterFactory)
     .service("healthRouter", ["env"], healthRouterFactory)
     .service("wellKnownRouter", ["env"], wellKnownRouterFactory)
     // bootstrap

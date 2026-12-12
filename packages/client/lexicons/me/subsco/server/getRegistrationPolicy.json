@@ -1,0 +1,32 @@
+{
+  "lexicon": 1,
+  "id": "me.subsco.server.getRegistrationPolicy",
+  "defs": {
+    "main": {
+      "type": "query",
+      "description": "Get how new members can register to the server.",
+      "output": {
+        "encoding": "application/json",
+        "schema": {
+          "type": "object",
+          "required": ["mode"],
+          "properties": {
+            "mode": {
+              "type": "string",
+              "enum": ["inviteCode", "memberLimit", "open"],
+              "description": "inviteCode: an invite code is required, memberLimit: anyone can register up to maxMembers, open: anyone can register"
+            },
+            "maxMembers": {
+              "type": "integer",
+              "description": "Maximum number of members. Present only in memberLimit mode."
+            },
+            "availableSlots": {
+              "type": "integer",
+              "description": "Number of accounts that can still register. Present only in memberLimit mode."
+            }
+          }
+        }
+      }
+    }
+  }
+}
