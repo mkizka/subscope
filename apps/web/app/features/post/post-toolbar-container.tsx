@@ -145,6 +145,14 @@ export function PostToolbarContainer(props: Props) {
           `${location.origin}/${props.authorHandle}/post/${new AtUri(props.uri).rkey}`,
         )
       }
+      onCopyBlueskyLink={() => {
+        const { host, rkey } = new AtUri(props.uri);
+        const actor =
+          props.authorHandle === "handle.invalid" ? host : props.authorHandle;
+        void navigator.clipboard.writeText(
+          `https://bsky.app/profile/${actor}/post/${rkey}`,
+        );
+      }}
       onReply={() =>
         me
           ? openCompose({

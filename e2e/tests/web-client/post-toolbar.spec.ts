@@ -334,10 +334,38 @@ test("postToolbar-e8: 「リンクをコピー」で、投稿のスレッドのU
     await expect(post).toBeVisible({ timeout: 1000 });
   }).toPass();
   await post.getByRole("button", { name: "投稿のメニュー" }).click();
-  await post.getByRole("button", { name: "リンクをコピー" }).click();
+  await post
+    .getByRole("button", { name: "リンクをコピー", exact: true })
+    .click();
 
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
     `${new URL(page.url()).origin}/alice.test/post/${new AtUri(uri).rkey}`,
+  );
+});
+
+test("postToolbar-e12: 「Blueskyのリンクをコピー」で、bsky.appの投稿のURLをコピーする", async ({
+  page,
+  context,
+}) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  const text = "postToolbar-e12: 投稿";
+  const { uri } = await createRecord("alice.test", {
+    $type: "app.bsky.feed.post",
+    text,
+    createdAt: new Date().toISOString(),
+  });
+
+  await page.goto("/");
+  const post = page.getByRole("article").filter({ hasText: text });
+  await expect(async () => {
+    await page.reload();
+    await expect(post).toBeVisible({ timeout: 1000 });
+  }).toPass();
+  await post.getByRole("button", { name: "投稿のメニュー" }).click();
+  await post.getByRole("button", { name: "Blueskyのリンクをコピー" }).click();
+
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
+    `https://bsky.app/profile/alice.test/post/${new AtUri(uri).rkey}`,
   );
 });
 

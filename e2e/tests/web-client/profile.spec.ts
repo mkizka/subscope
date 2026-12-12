@@ -384,10 +384,29 @@ test.describe("プロフィール", () => {
       .getByRole("main")
       .getByRole("button", { name: "その他" })
       .click();
-    await page.getByRole("button", { name: "リンクをコピー" }).click();
+    await page
+      .getByRole("button", { name: "リンクをコピー", exact: true })
+      .click();
 
     expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
       `${new URL(page.url()).origin}/bob.test`,
+    );
+  });
+
+  test("profile-e14: 「…」メニューの「Blueskyのリンクをコピー」で、bsky.appのプロフィールのURLをコピーする", async ({
+    page,
+    context,
+  }) => {
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    await page.goto("/bob.test");
+    await page
+      .getByRole("main")
+      .getByRole("button", { name: "その他" })
+      .click();
+    await page.getByRole("button", { name: "Blueskyのリンクをコピー" }).click();
+
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
+      "https://bsky.app/profile/bob.test",
     );
   });
 });

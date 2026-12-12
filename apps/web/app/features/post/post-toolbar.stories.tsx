@@ -16,6 +16,7 @@ const meta = {
     onReply: fn(),
     onQuote: fn(),
     onCopyLink: fn(),
+    onCopyBlueskyLink: fn(),
   },
 } satisfies Meta<typeof PostToolbar>;
 
