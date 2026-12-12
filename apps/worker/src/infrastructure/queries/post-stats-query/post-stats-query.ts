@@ -19,19 +19,23 @@ export class PostStatsQuery implements IPostStatsQuery {
       return new Map(rows.map((row) => [row.uri, row.count]));
     };
 
-    const [posts, likes, reposts, replies, quotes] = await Promise.all([
-      ctx.db
-        .select({ uri: schema.posts.uri })
-        .from(schema.posts)
-        .where(inArray(schema.posts.uri, uris)),
-      countBy(schema.likes, { column: schema.likes.subjectUri }),
-      countBy(schema.reposts, { column: schema.reposts.subjectUri }),
-      countBy(schema.posts, {
-        column: schema.posts.replyParentUri,
-        where: eq(schema.posts.violatesThreadgate, false),
-      }),
-      countBy(schema.postEmbedRecords, { column: schema.postEmbedRecords.uri }),
-    ]);
+    const posts = await ctx.db
+      .select({ uri: schema.posts.uri })
+      .from(schema.posts)
+      .where(inArray(schema.posts.uri, uris));
+    const likes = await countBy(schema.likes, {
+      column: schema.likes.subjectUri,
+    });
+    const reposts = await countBy(schema.reposts, {
+      column: schema.reposts.subjectUri,
+    });
+    const replies = await countBy(schema.posts, {
+      column: schema.posts.replyParentUri,
+      where: eq(schema.posts.violatesThreadgate, false),
+    });
+    const quotes = await countBy(schema.postEmbedRecords, {
+      column: schema.postEmbedRecords.uri,
+    });
     return posts.map(({ uri }) => ({
       postUri: uri,
       likeCount: likes.get(uri) ?? 0,
