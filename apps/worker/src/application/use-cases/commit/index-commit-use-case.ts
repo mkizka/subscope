@@ -40,7 +40,7 @@ export class IndexCommitUseCase {
 
   private async indexCommit(
     ctx: AfterCommitContext,
-    { commit, live }: IndexCommitCommand,
+    { commit, live, receivedAt }: IndexCommitCommand,
   ) {
     const { collection } = commit.uri;
     if (!isSupportedCollection(collection)) return false;
@@ -58,7 +58,7 @@ export class IndexCommitUseCase {
       return await this.deps.recordIndexer.index({
         ctx,
         record: commit.record,
-        origin: live ? Origin.live() : Origin.backfill(),
+        origin: live ? Origin.live(receivedAt) : Origin.backfill(),
       });
     } catch (error) {
       if (!(error instanceof RecordValidationError)) throw error;

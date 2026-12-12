@@ -12,4 +12,5 @@ export type IndexCommitCommand = {
         record: Record | null;
       };
   live: boolean;
+  receivedAt?: Date;
 };
