@@ -456,7 +456,7 @@ test.describe("ローカルタイムライン（未ログイン）", () => {
     await expect(page).toHaveURL("/login");
   });
 
-  test("localTimeline-e9: ログインしていないときに、いいね・リポストを押すと、ログイン画面に移る", async ({
+  test("localTimeline-e9: ログインしていないときに、返信・リポスト・引用・いいねを押すと、ログイン画面に移る", async ({
     page,
     request,
   }) => {
@@ -464,7 +464,7 @@ test.describe("ローカルタイムライン（未ログイン）", () => {
       { page, request },
       "localTimeline-e9: 投稿",
     );
-    for (const name of ["いいね", "リポスト"]) {
+    for (const name of ["返信", "リポスト", "引用", "いいね"]) {
       await page.goto("/");
       await article.getByRole("button", { name }).click();
 
