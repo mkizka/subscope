@@ -146,22 +146,26 @@ export function PostToolbarContainer(props: Props) {
         )
       }
       onReply={() =>
-        openCompose({
-          type: "reply",
-          uri: props.uri,
-          cid: props.cid,
-          post: props,
-          root: props.replyRoot,
-          onPosted: () => setMinReplyCount(replyCount + 1),
-        })
+        me
+          ? openCompose({
+              type: "reply",
+              uri: props.uri,
+              cid: props.cid,
+              post: props,
+              root: props.replyRoot,
+              onPosted: () => setMinReplyCount(replyCount + 1),
+            })
+          : void navigate("/login")
       }
       onQuote={() =>
-        openCompose({
-          type: "quote",
-          uri: props.uri,
-          cid: props.cid,
-          post: props,
-        })
+        me
+          ? openCompose({
+              type: "quote",
+              uri: props.uri,
+              cid: props.cid,
+              post: props,
+            })
+          : void navigate("/login")
       }
     />
   );
