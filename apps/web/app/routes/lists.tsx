@@ -15,6 +15,8 @@ export const middleware: Route.MiddlewareFunction[] = [
 
 export const loader = () => null;
 
+export const shouldRevalidate = () => false;
+
 export const action = async ({ request, context }: Route.ActionArgs) => {
   const submission = parseWithZod(await request.formData(), {
     schema: listSchema,

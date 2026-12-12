@@ -9,6 +9,8 @@ export const middleware: Route.MiddlewareFunction[] = [adminRequiredMiddleware];
 
 export const loader = () => null;
 
+export const shouldRevalidate = () => false;
+
 export function meta() {
   return [{ title: "管理画面 - subscope" }];
 }
