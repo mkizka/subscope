@@ -485,6 +485,15 @@ export const inviteCodes = pgTable("invite_codes", {
   createdAt: timestamp().defaultNow().notNull(),
 });
 
+export const registrationPolicy = pgTable("registration_policy", {
+  id: boolean().primaryKey().default(true),
+  mode: varchar({ length: 16 })
+    .$type<"inviteCode" | "memberLimit" | "open">()
+    .default("inviteCode")
+    .notNull(),
+  maxMembers: integer(),
+});
+
 export const imageBlobCache = pgTable(
   "image_blob_cache",
   {
