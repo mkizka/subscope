@@ -75,6 +75,8 @@ export class InMemoryJobScheduler implements IJobScheduler {
     this.aggregateAccountStatsDids.push(did);
   }
 
+  async scheduleDailyRecountMemberStats(): Promise<void> {}
+
   getFetchRecordJobs(): readonly ScheduledFetchRecord[] {
     return this.fetchRecordJobs;
   }

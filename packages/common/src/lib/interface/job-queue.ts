@@ -34,6 +34,7 @@ export type JobData = {
   syncAccountKind: SyncAccountKindData;
   checkBackfill: CheckBackfillData;
   sendPushNotification: SendPushNotificationData;
+  recountMemberStats: null;
 };
 
 export type QueueName = keyof JobData;
@@ -59,4 +60,8 @@ export interface IJobQueue {
     options?: JobOptions;
   }) => Promise<void>;
   popBatchItems: (queueName: QueueName, count: number) => Promise<string[]>;
+  upsertCronJob: (params: {
+    queueName: QueueName;
+    pattern: string;
+  }) => Promise<void>;
 }

@@ -28,4 +28,25 @@ export class AccountStatsQuery implements IAccountStatsQuery {
     ]);
     return { accountDid, followsCount, followersCount, postsCount };
   }
+
+  async countMemberStats(ctx: TransactionContext) {
+    const member = schema.registrations.accountDid;
+    return await ctx.db
+      .select({
+        accountDid: member,
+        followsCount: ctx.db.$count(
+          schema.follows,
+          eq(schema.follows.accountDid, member),
+        ),
+        followersCount: ctx.db.$count(
+          schema.follows,
+          eq(schema.follows.subjectDid, member),
+        ),
+        postsCount: ctx.db.$count(
+          schema.posts,
+          eq(schema.posts.accountDid, member),
+        ),
+      })
+      .from(schema.registrations);
+  }
 }

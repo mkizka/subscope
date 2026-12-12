@@ -1,6 +1,11 @@
 import type { Server } from "node:http";
 
-import type { IJobQueue, ILoggerManager, Logger } from "@repo/common/interface";
+import type {
+  IJobQueue,
+  IJobScheduler,
+  ILoggerManager,
+  Logger,
+} from "@repo/common/interface";
 import { loggingMiddleware } from "@repo/common/utils";
 import express, { type Router } from "express";
 import promBundle from "express-prom-bundle";
@@ -25,6 +30,7 @@ export class WorkerServer {
       jetstreamSubscriber: JetstreamSubscriber;
       labelSubscriber: LabelSubscriber;
       jobQueue: IJobQueue;
+      jobScheduler: IJobScheduler;
       scheduleBackfillChecksUseCase: ScheduleBackfillChecksUseCase;
       healthRouter: Router;
       env: Pick<Env, "NODE_ENV" | "PORT">;
@@ -55,6 +61,11 @@ export class WorkerServer {
         .execute()
         .catch((err: unknown) => {
           this.logger.error({ err }, "Failed to schedule backfill checks");
+        });
+      this.deps.jobScheduler
+        .scheduleDailyRecountMemberStats()
+        .catch((err: unknown) => {
+          this.logger.error({ err }, "Failed to schedule member stats recount");
         });
       await this.deps.syncWorker.start();
     });

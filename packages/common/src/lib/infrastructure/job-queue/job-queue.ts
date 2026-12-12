@@ -56,6 +56,7 @@ export class JobQueue implements IJobQueue {
       syncAccountKind: new Queue("syncAccountKind", queueOptions(withRetry)),
       checkBackfill: new Queue("checkBackfill", queueOptions(withRetry)),
       sendPushNotification: new Queue("sendPushNotification", queueOptions()),
+      recountMemberStats: new Queue("recountMemberStats", queueOptions()),
     };
   }
 
@@ -95,6 +96,20 @@ export class JobQueue implements IJobQueue {
 
   async popBatchItems(queueName: QueueName, count: number) {
     return await this.redis.spop(`${queueName}:batch`, count);
+  }
+
+  async upsertCronJob({
+    queueName,
+    pattern,
+  }: {
+    queueName: QueueName;
+    pattern: string;
+  }) {
+    await this.queues[queueName].upsertJobScheduler(
+      queueName,
+      { pattern },
+      { name: queueName, data: null },
+    );
   }
 
   async close() {
