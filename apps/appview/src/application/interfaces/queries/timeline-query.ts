@@ -12,6 +12,7 @@ export interface ITimelineQuery {
   findLocalFeedItems: (params: {
     limit: number;
     cursor?: Date;
+    adminOnly: boolean;
   }) => Promise<FeedItemDto[]>;
 
   findListFeedItems: (params: {

@@ -70,9 +70,11 @@ export class TimelineQuery implements ITimelineQuery {
   async findLocalFeedItems({
     cursor,
     limit,
+    adminOnly,
   }: {
     cursor?: Date;
     limit: number;
+    adminOnly: boolean;
   }): Promise<FeedItemDto[]> {
     const feedItems = await this.db
       .select({
@@ -102,6 +104,19 @@ export class TimelineQuery implements ITimelineQuery {
                 ),
               ),
           ),
+          adminOnly
+            ? exists(
+                this.db
+                  .select()
+                  .from(schema.accounts)
+                  .where(
+                    and(
+                      eq(schema.accounts.did, schema.feedItems.accountDid),
+                      eq(schema.accounts.isAdmin, true),
+                    ),
+                  ),
+              )
+            : undefined,
         ),
       )
       .orderBy(desc(schema.feedItems.sortAt))

@@ -35,6 +35,7 @@ export class GetLocalTimelineUseCase {
     const feedItems = await this.deps.timelineQuery.findLocalFeedItems({
       limit: paginator.queryLimit,
       cursor: cursor ? new Date(cursor) : undefined,
+      adminOnly: viewerDid === undefined,
     });
     const page = paginator.extractPage(feedItems);
 
