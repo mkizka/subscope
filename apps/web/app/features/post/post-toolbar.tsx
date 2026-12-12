@@ -1,4 +1,5 @@
 import {
+  CopyIcon,
   EllipsisIcon,
   ExternalLinkIcon,
   HeartIcon,
@@ -32,6 +33,7 @@ type Props = {
   onQuote: () => void;
   onCopyLink: () => void;
   blueskyUrl: string;
+  onCopyBlueskyLink: () => void;
   onPin?: () => void;
   onDelete?: () => void;
 };
@@ -90,6 +92,7 @@ export function PostToolbar({
   onQuote,
   onCopyLink,
   blueskyUrl,
+  onCopyBlueskyLink,
   onPin,
   onDelete,
 }: Props) {
@@ -148,6 +151,14 @@ export function PostToolbar({
               <ExternalLinkIcon className="size-4" />
               Blueskyで見る
             </a>
+            <button
+              type="button"
+              className={menuItemClass}
+              onClick={onCopyBlueskyLink}
+            >
+              <CopyIcon className="size-4" />
+              Blueskyのリンクをコピー
+            </button>
             {onPin && (
               <button
                 type="button"

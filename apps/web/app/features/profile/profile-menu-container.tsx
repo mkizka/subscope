@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import {
+  CopyIcon,
   EllipsisIcon,
   ExternalLinkIcon,
   LinkIcon,
@@ -22,14 +23,13 @@ type Props = {
 export function ProfileMenuContainer({ did, handle }: Props) {
   const ref = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState(false);
+  const actor = handle === "handle.invalid" ? did : handle;
   const { data } = useQuery({
     queryKey: ["listMembership", did],
     queryFn: () => fetchJson<MembershipResponse>(`/api/list-membership/${did}`),
     enabled: open,
     throwOnError: true,
   });
-
-  const actor = handle === "handle.invalid" ? did : handle;
 
   return (
     <>
@@ -53,6 +53,18 @@ export function ProfileMenuContainer({ did, handle }: Props) {
           <ExternalLinkIcon className="size-4" />
           Blueskyで見る
         </a>
+        <button
+          type="button"
+          className={menuItemClass}
+          onClick={() =>
+            void navigator.clipboard.writeText(
+              `https://bsky.app/profile/${actor}`,
+            )
+          }
+        >
+          <CopyIcon className="size-4" />
+          Blueskyのリンクをコピー
+        </button>
         <button
           type="button"
           className={menuItemClass}
