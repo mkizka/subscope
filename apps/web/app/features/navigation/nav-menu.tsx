@@ -9,6 +9,7 @@ import {
   SearchIcon,
   ServerIcon,
   SettingsIcon,
+  SlidersHorizontalIcon,
   UsersIcon,
 } from "lucide-react";
 import type { ReactNode } from "react";
@@ -120,6 +121,13 @@ export function AdminNavMenu({ onNavigate }: { onNavigate?: () => void }) {
           {...p}
         >
           招待コード
+        </Item>
+        <Item
+          to="/admin/settings"
+          icon={<SlidersHorizontalIcon className="size-6" />}
+          {...p}
+        >
+          サーバー設定
         </Item>
         <li>
           <a

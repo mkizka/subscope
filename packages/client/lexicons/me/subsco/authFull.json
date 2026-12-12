@@ -20,6 +20,7 @@
             "me.subsco.admin.listServerMembers",
             "me.subsco.admin.registerAdmin",
             "me.subsco.admin.removeMember",
+            "me.subsco.admin.updateRegistrationPolicy",
             "me.subsco.admin.verifyAccess",
             "me.subsco.graph.getServerMemberFollowers",
             "me.subsco.server.getFollowedAccounts",
