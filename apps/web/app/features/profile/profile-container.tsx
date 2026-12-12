@@ -6,7 +6,6 @@ import { LoadingSpinner } from "@/app/components/loading-spinner";
 import { PostsSkeleton } from "@/app/components/posts-skeleton";
 import { Tabs } from "@/app/components/ui/tabs";
 import { FollowButtonContainer } from "@/app/features/account/follow-button-container";
-import { AddToListContainer } from "@/app/features/list/add-to-list-container";
 import { ListsContainer } from "@/app/features/list/lists-container";
 import { TimelineFeed } from "@/app/features/timeline/timeline-feed";
 import { fetchJson } from "@/app/lib/fetch-json";
@@ -14,6 +13,7 @@ import type { loader } from "@/app/routes/api.profile.$handle";
 
 import { IncompleteNotice } from "./incomplete-notice";
 import { ProfileHeader } from "./profile-header";
+import { ProfileMenuContainer } from "./profile-menu-container";
 
 type ProfileResponse = Awaited<ReturnType<typeof loader>>["data"];
 
@@ -79,7 +79,7 @@ export function ProfileContainer({ handle }: Props) {
                   viewerFollowing={profile.viewer?.following}
                 />
               )}
-              <AddToListContainer did={profile.did} />
+              <ProfileMenuContainer did={profile.did} handle={profile.handle} />
             </div>
           )
         }
