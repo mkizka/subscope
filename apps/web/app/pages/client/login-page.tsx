@@ -1,13 +1,15 @@
 import { CheckIcon, ChevronRightIcon } from "lucide-react";
 import { useState } from "react";
+import { Form } from "react-router";
 
+import { Button } from "@/app/components/ui/button";
 import { Tabs } from "@/app/components/ui/tabs";
 import { InviteCodeFormContainer } from "@/app/features/login/invite-code-form-container";
 import { LoginFormContainer } from "@/app/features/login/login-form-container";
 import { AboutDialog } from "@/app/features/server/about-dialog";
 
 type Props = {
-  step: "setup" | "login" | "inviteCode";
+  step: "setup" | "login" | "inviteCode" | "full";
   defaultTab?: "login" | "register";
   inviteCodeError?: string;
 };
@@ -123,9 +125,24 @@ export function LoginPage({
               <p>このサーバーを使うには招待コードを入力してください</p>
             </>
           )}
-          {step === "inviteCode" ? (
+          {step === "full" && (
+            <>
+              <p>定員に達したため、このサーバーには登録できません</p>
+              <Form
+                method="post"
+                action="/oauth/logout"
+                className="flex flex-col"
+              >
+                <Button type="submit" variant="secondary">
+                  ログアウト
+                </Button>
+              </Form>
+            </>
+          )}
+          {step === "inviteCode" && (
             <InviteCodeFormContainer error={inviteCodeError} />
-          ) : (
+          )}
+          {(step === "setup" || step === "login") && (
             <LoginFormContainer
               withInviteCode={step === "login" && tab === "register"}
             />

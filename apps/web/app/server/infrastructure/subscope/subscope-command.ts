@@ -31,6 +31,8 @@ export const subscopeCommandFactory = ({
           switch (e.error) {
             case "InvalidInviteCode":
               return "invalidInviteCode";
+            case "MemberLimitReached":
+              return "memberLimitReached";
             case "AlreadyRegistered":
               return "registered";
           }

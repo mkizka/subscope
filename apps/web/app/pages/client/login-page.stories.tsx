@@ -31,6 +31,24 @@ export const InviteCode: Story = {
   },
 };
 
+export const Full: Story = {
+  args: {
+    step: "full",
+  },
+};
+
+export const FullLogout: Story = {
+  name: "login-s12: 定員に達して登録できないときは、ログアウトのボタンを出す",
+  args: {
+    step: "full",
+  },
+  play: async ({ canvasElement }) => {
+    await expect(
+      within(canvasElement).getByRole("button", { name: "ログアウト" }),
+    ).toBeVisible();
+  },
+};
+
 export const SetupNotice: Story = {
   name: "login-s1: 管理者がまだいないサーバーでは、最初にログインしたアカウントが管理者になることをログイン画面に出す",
   args: {

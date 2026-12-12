@@ -1,1 +1,2 @@
-export type RegisterResult = "registered" | "invalidInviteCode" | "failed";
+export type RegisterResult =
+  "registered" | "invalidInviteCode" | "memberLimitReached" | "failed";

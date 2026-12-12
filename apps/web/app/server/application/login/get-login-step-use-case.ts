@@ -3,7 +3,7 @@ import type { ISubscopeQuery } from "@/app/server/application/interfaces/subscop
 export interface IGetLoginStepUseCase {
   execute: (
     did: string | null,
-  ) => Promise<"setup" | "login" | "inviteCode" | "member">;
+  ) => Promise<"setup" | "login" | "inviteCode" | "register" | "member">;
 }
 
 export const getLoginStepUseCaseFactory = ({
@@ -15,6 +15,11 @@ export const getLoginStepUseCaseFactory = ({
     if (!did) {
       return (await subscopeQuery.isInitialized()) ? "login" : "setup";
     }
-    return (await subscopeQuery.isMember(did)) ? "member" : "inviteCode";
+    const isMember = await subscopeQuery.isMember(did);
+    if (isMember) {
+      return "member";
+    }
+    const { mode } = await subscopeQuery.getRegistrationPolicy();
+    return mode === "inviteCode" ? "inviteCode" : "register";
   },
 });
