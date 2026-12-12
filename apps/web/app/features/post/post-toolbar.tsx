@@ -91,7 +91,10 @@ export function PostToolbar({
   onDelete,
 }: Props) {
   return (
-    <div className="relative mt-1 -ml-2 flex justify-between">
+    <div
+      data-login-required
+      className="relative mt-1 -ml-2 flex justify-between"
+    >
       <ToggleButton
         label="返信"
         Icon={MessageCircleIcon}
