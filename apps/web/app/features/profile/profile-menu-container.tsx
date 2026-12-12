@@ -1,5 +1,11 @@
 import { useQuery } from "@tanstack/react-query";
-import { CopyIcon, EllipsisIcon, LinkIcon, ListPlusIcon } from "lucide-react";
+import {
+  CopyIcon,
+  EllipsisIcon,
+  ExternalLinkIcon,
+  LinkIcon,
+  ListPlusIcon,
+} from "lucide-react";
 import { useRef, useState } from "react";
 
 import { Menu, menuItemClass } from "@/app/components/ui/menu";
@@ -38,6 +44,15 @@ export function ProfileMenuContainer({ did, handle }: Props) {
           <LinkIcon className="size-4" />
           リンクをコピー
         </button>
+        <a
+          href={`https://bsky.app/profile/${actor}`}
+          target="_blank"
+          rel="noreferrer"
+          className={menuItemClass}
+        >
+          <ExternalLinkIcon className="size-4" />
+          Blueskyで見る
+        </a>
         <button
           type="button"
           className={menuItemClass}

@@ -399,6 +399,24 @@ export const DeleteOnlyOwnPost: Story = {
   },
 };
 
+export const ViewOnBluesky: Story = {
+  name: "postToolbar-s3: 「Blueskyで見る」で、公式のBlueskyのWebで投稿を新しいタブで開く",
+  beforeEach: withToolbarPosts,
+  play: async ({ canvasElement }) => {
+    const others = article(canvasElement, "他人の投稿");
+
+    await userEvent.click(
+      others.getByRole("button", { name: "投稿のメニュー" }),
+    );
+    const link = others.getByRole("link", { name: "Blueskyで見る" });
+    await expect(link).toHaveAttribute(
+      "href",
+      `https://bsky.app/profile/${bob.handle}/post/1`,
+    );
+    await expect(link).toHaveAttribute("target", "_blank");
+  },
+};
+
 export const LikedHeartFilled: Story = {
   name: "postToolbar-s2: いいね済みの投稿は、いいねボタンのハートを塗りつぶす",
   beforeEach: withToolbarPosts,
