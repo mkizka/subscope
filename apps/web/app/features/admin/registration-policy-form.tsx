@@ -6,6 +6,12 @@ import { Input } from "@/app/components/ui/input";
 
 export type RegistrationMode = "inviteCode" | "memberLimit" | "open";
 
+export type RegistrationPolicy = {
+  mode: RegistrationMode;
+  maxMembers?: number;
+  availableSlots?: number;
+};
+
 const MODES = [
   {
     value: "inviteCode",

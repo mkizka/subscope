@@ -64,7 +64,7 @@ export const SetupNotice: Story = {
 };
 
 export const Description: Story = {
-  name: "login-s2: ログイン画面には、テスト中であることと招待コードで新規登録できることを出す",
+  name: "login-s2: 招待コード制のサーバーのログイン画面には、テスト中であることと招待コードで新規登録できることを出す",
   play: async ({ canvasElement }) => {
     await expect(
       within(canvasElement).getByText(
@@ -93,7 +93,7 @@ export const InviteCodeSteps: Story = {
 };
 
 export const MemberNotice: Story = {
-  name: "login-s5: 管理者がいるサーバーのログイン画面には、登録していないアカウントはログイン後に招待コードの入力が必要なことを出す",
+  name: "login-s5: 管理者がいる招待コード制のサーバーのログイン画面には、登録していないアカウントはログイン後に招待コードの入力が必要なことを出す",
   play: async ({ canvasElement }) => {
     await expect(
       within(canvasElement).getByText(
@@ -129,7 +129,7 @@ export const Tabs: Story = {
 };
 
 export const RegisterFields: Story = {
-  name: "login-s8: 「新規登録」タブを押すと、ハンドルと招待コードの入力欄を出す",
+  name: "login-s8: 招待コード制では、「新規登録」タブを押すと、ハンドルと招待コードの入力欄を出す",
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole("tab", { name: "新規登録" }));
@@ -171,5 +171,90 @@ export const AboutDialog: Story = {
     await expect(
       canvas.getByRole("dialog", { name: "Subscopeとは" }),
     ).toBeVisible();
+  },
+};
+
+const memberLimit = {
+  mode: "memberLimit",
+  maxMembers: 10,
+  availableSlots: 3,
+} as const;
+const full = {
+  mode: "memberLimit",
+  maxMembers: 10,
+  availableSlots: 0,
+} as const;
+
+export const MemberLimitRegister: Story = {
+  args: {
+    defaultTab: "register",
+    policy: memberLimit,
+  },
+};
+
+export const FullRegister: Story = {
+  args: {
+    defaultTab: "register",
+    policy: full,
+  },
+};
+
+export const OpenRegister: Story = {
+  args: {
+    defaultTab: "register",
+    policy: { mode: "open" },
+  },
+};
+
+export const AvailableSlots: Story = {
+  name: "login-s13: 最大人数制のサーバーのログイン画面には、あと何人登録できるかを出す",
+  args: {
+    policy: memberLimit,
+  },
+  play: async ({ canvasElement }) => {
+    await expect(
+      within(canvasElement).getByText(
+        "ただいまテスト中！あと3人まで新規登録できます",
+      ),
+    ).toBeVisible();
+  },
+};
+
+export const FullNotice: Story = {
+  name: "login-s14: 最大人数に達したサーバーのログイン画面には、新規登録を受け付けていないことを出す",
+  args: {
+    policy: full,
+  },
+  play: async ({ canvasElement }) => {
+    await expect(
+      within(canvasElement).getByText(
+        "ただいまテスト中！定員に達したため、新規登録を受け付けていません",
+      ),
+    ).toBeVisible();
+  },
+};
+
+export const FullRegisterFields: Story = {
+  name: "login-s15: 最大人数に達したサーバーでは、「新規登録」タブにハンドルの入力欄を出さない",
+  args: {
+    policy: full,
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("tab", { name: "新規登録" }));
+    await expect(canvas.queryByLabelText("ハンドル")).not.toBeInTheDocument();
+  },
+};
+
+export const NoInviteCodeField: Story = {
+  name: "login-s16: 招待コード制でなければ、「新規登録」タブに招待コードの入力欄を出さない",
+  args: {
+    policy: { mode: "open" },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("tab", { name: "新規登録" }));
+    await expect(canvas.getByLabelText("ハンドル")).toBeVisible();
+    await expect(canvas.queryByLabelText("招待コード")).not.toBeInTheDocument();
   },
 };

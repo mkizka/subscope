@@ -4,6 +4,7 @@ import { Form } from "react-router";
 
 import { Button } from "@/app/components/ui/button";
 import { Tabs } from "@/app/components/ui/tabs";
+import type { RegistrationPolicy } from "@/app/features/admin/registration-policy-form";
 import { InviteCodeFormContainer } from "@/app/features/login/invite-code-form-container";
 import { LoginFormContainer } from "@/app/features/login/login-form-container";
 import { AboutDialog } from "@/app/features/server/about-dialog";
@@ -12,14 +13,31 @@ type Props = {
   step: "setup" | "login" | "inviteCode" | "full";
   defaultTab?: "login" | "register";
   inviteCodeError?: string;
+  policy?: RegistrationPolicy;
+};
+
+const registrationNotice = (policy: RegistrationPolicy) => {
+  switch (policy.mode) {
+    case "inviteCode":
+      return "招待コードで新規登録してください";
+    case "open":
+      return "誰でも新規登録できます";
+    case "memberLimit":
+      return policy.availableSlots === 0
+        ? "定員に達したため、新規登録を受け付けていません"
+        : `あと${policy.availableSlots}人まで新規登録できます`;
+  }
 };
 
 export function LoginPage({
   step,
   defaultTab = "login",
   inviteCodeError,
+  policy = { mode: "inviteCode" },
 }: Props) {
   const [tab, setTab] = useState(defaultTab);
+  const isFull = policy.availableSlots === 0;
+  const isRegisterTab = step === "login" && tab === "register";
   return (
     <main className="flex min-h-dvh items-center justify-center p-4">
       <div
@@ -50,7 +68,7 @@ export function LoginPage({
           <p className="text-label">
             ただいまテスト中！
             <br />
-            招待コードで新規登録してください
+            {registrationNotice(policy)}
           </p>
           <AboutDialog>
             {(open) => (
@@ -96,11 +114,13 @@ export function LoginPage({
               ]}
             />
           )}
-          {step === "login" && tab === "login" && (
-            <p className="text-label text-muted">
-              このサーバーに登録していないアカウントは、ログイン後に招待コードの入力が必要です
-            </p>
-          )}
+          {step === "login" &&
+            tab === "login" &&
+            policy.mode === "inviteCode" && (
+              <p className="text-label text-muted">
+                このサーバーに登録していないアカウントは、ログイン後に招待コードの入力が必要です
+              </p>
+            )}
           {step === "setup" && (
             <p>最初にログインしたアカウントがこのサーバーの管理者になります</p>
           )}
@@ -142,11 +162,23 @@ export function LoginPage({
           {step === "inviteCode" && (
             <InviteCodeFormContainer error={inviteCodeError} />
           )}
-          {(step === "setup" || step === "login") && (
-            <LoginFormContainer
-              withInviteCode={step === "login" && tab === "register"}
-            />
+          {isRegisterTab && policy.mode === "memberLimit" && (
+            <p
+              className={
+                isFull ? "rounded-xl bg-surface-2 p-3 text-label" : "text-label"
+              }
+            >
+              {isFull
+                ? `定員（${policy.maxMembers}人）に達したため、新規登録を受け付けていません`
+                : `あと${policy.availableSlots}人登録できます（定員${policy.maxMembers}人）`}
+            </p>
           )}
+          {(step === "setup" || step === "login") &&
+            !(isRegisterTab && isFull) && (
+              <LoginFormContainer
+                withInviteCode={isRegisterTab && policy.mode === "inviteCode"}
+              />
+            )}
         </div>
       </div>
     </main>

@@ -9,7 +9,7 @@ import { useActionData, useNavigation } from "react-router";
 import { z } from "zodV4";
 
 import {
-  type RegistrationMode,
+  type RegistrationPolicy,
   RegistrationPolicyForm,
 } from "./registration-policy-form";
 
@@ -28,11 +28,7 @@ export const registrationPolicySchema = z
   });
 
 type Props = {
-  policy: {
-    mode: RegistrationMode;
-    maxMembers?: number;
-    availableSlots?: number;
-  };
+  policy: RegistrationPolicy;
 };
 
 export function RegistrationPolicyFormContainer({ policy }: Props) {
