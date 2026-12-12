@@ -47,12 +47,12 @@ describe("AccountRoster", () => {
       expected: true,
     },
     {
-      name: "その他のアカウントのプロフィールにメンバーのDIDが含まれる",
+      name: "その他のアカウントがプロフィールを更新した",
       event: commit(other, {
+        operation: "update",
         collection: "app.bsky.actor.profile",
-        containedDids: [member],
       }),
-      expected: false,
+      expected: true,
     },
     {
       name: "その他のアカウントがメンバー以外に返信した",
