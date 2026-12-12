@@ -6,7 +6,7 @@ import { registerAccount, resolveHandle } from "../../helpers/pds";
 const ADMIN_API_TOKEN = "sP3M1s3vK7jvA0pZ2bUuC5mD8qL4xN6tR9wE1yH0aB2c";
 
 test.describe("管理画面へのアクセス", () => {
-  test("admin-e1: 管理者にだけ、左カラムの「サーバー管理」に「アカウント管理」「招待コード」「ジョブキュー」を出す", async ({
+  test("admin-e1: 管理者にだけ、左カラムの「サーバー管理」に「アカウント管理」「招待コード」「サーバー設定」「ジョブキュー」を出す", async ({
     page,
   }) => {
     await page.goto("/");
@@ -16,6 +16,7 @@ test.describe("管理画面へのアクセス", () => {
       nav.getByRole("link", { name: "アカウント管理" }),
     ).toBeVisible();
     await expect(nav.getByRole("link", { name: "招待コード" })).toBeVisible();
+    await expect(nav.getByRole("link", { name: "サーバー設定" })).toBeVisible();
     await expect(nav.getByRole("link", { name: "ジョブキュー" })).toBeVisible();
   });
 
@@ -333,5 +334,28 @@ test.describe("招待コード", () => {
     await row.getByRole("button", { name: "削除" }).click();
 
     await expect(row).toHaveCount(0);
+  });
+});
+
+test.describe("サーバー設定", () => {
+  test("adminSettings-e1: 保存した方式と最大人数を、次に開いたときにも選んだ状態で出す", async ({
+    page,
+  }) => {
+    await page.goto("/admin/settings");
+    await page.getByLabel(/最大人数制/).check();
+    await page.getByLabel("最大人数", { exact: true }).fill("50");
+    await page.getByRole("button", { name: "保存" }).click();
+    await expect(page.getByText("保存しました")).toBeVisible();
+
+    await page.reload();
+
+    await expect(page.getByLabel(/最大人数制/)).toBeChecked();
+    await expect(page.getByLabel("最大人数", { exact: true })).toHaveValue(
+      "50",
+    );
+
+    await page.getByLabel(/招待コード制/).check();
+    await page.getByRole("button", { name: "保存" }).click();
+    await expect(page.getByText("保存しました")).toBeVisible();
   });
 });

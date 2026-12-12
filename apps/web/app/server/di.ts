@@ -14,9 +14,11 @@ import { addMemberUseCaseFactory } from "./application/admin/add-member-use-case
 import { createInviteCodeUseCaseFactory } from "./application/admin/create-invite-code-use-case";
 import { deleteInviteCodeUseCaseFactory } from "./application/admin/delete-invite-code-use-case";
 import { getInviteCodesUseCaseFactory } from "./application/admin/get-invite-codes-use-case";
+import { getRegistrationPolicyUseCaseFactory } from "./application/admin/get-registration-policy-use-case";
 import { grantAdminUseCaseFactory } from "./application/admin/grant-admin-use-case";
 import { listServerMembersUseCaseFactory } from "./application/admin/list-server-members-use-case";
 import { removeMemberUseCaseFactory } from "./application/admin/remove-member-use-case";
+import { updateRegistrationPolicyUseCaseFactory } from "./application/admin/update-registration-policy-use-case";
 import { toggleFollowUseCaseFactory } from "./application/follow/toggle-follow-use-case";
 import { addListMemberUseCaseFactory } from "./application/list/add-list-member-use-case";
 import { createListUseCaseFactory } from "./application/list/create-list-use-case";
@@ -212,6 +214,16 @@ export const di = await createRegistry()
     "deleteInviteCodeUseCase",
     ["adminCommand"],
     deleteInviteCodeUseCaseFactory,
+  )
+  .service(
+    "getRegistrationPolicyUseCase",
+    ["subscopeQuery"],
+    getRegistrationPolicyUseCaseFactory,
+  )
+  .service(
+    "updateRegistrationPolicyUseCase",
+    ["adminCommand"],
+    updateRegistrationPolicyUseCaseFactory,
   )
   .service("accountQuery", ["oauthClient"], accountQueryFactory)
   .service("followQuery", ["env"], followQueryFactory)

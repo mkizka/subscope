@@ -4,6 +4,7 @@ import type {
   AddMemberResult,
   CreateInviteCodeOutput,
 } from "@/app/server/application/dto/admin";
+import type { RegistrationPolicyDto } from "@/app/server/application/dto/registration-policy";
 
 export interface IAdminCommand {
   addMember: (
@@ -14,4 +15,8 @@ export interface IAdminCommand {
   removeMember: (did: string, target: DidString) => Promise<void>;
   createInviteCode: (did: string) => Promise<CreateInviteCodeOutput>;
   deleteInviteCode: (did: string, code: string) => Promise<void>;
+  updateRegistrationPolicy: (
+    did: string,
+    policy: Pick<RegistrationPolicyDto, "mode" | "maxMembers">,
+  ) => Promise<void>;
 }

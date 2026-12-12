@@ -1,6 +1,7 @@
 import { Client } from "@atproto/lex";
 import getFollowedAccounts from "@repo/client/me/subsco/server/getFollowedAccounts";
 import getOperator from "@repo/client/me/subsco/server/getOperator";
+import getRegistrationPolicy from "@repo/client/me/subsco/server/getRegistrationPolicy";
 import getServerMembers from "@repo/client/me/subsco/server/getServerMembers";
 import getSetupStatus from "@repo/client/me/subsco/server/getSetupStatus";
 import getRegistrationStatus, {
@@ -35,6 +36,9 @@ export const subscopeQueryFactory = ({
     async isInitialized() {
       const { initialized } = await publicClient.call(getSetupStatus);
       return initialized;
+    },
+    getRegistrationPolicy() {
+      return publicClient.call(getRegistrationPolicy);
     },
     async isMember(did) {
       const isCached = await memberCache.has(did);
