@@ -6,6 +6,8 @@ import type { IJobScheduler } from "../../interface/job-scheduler.js";
 
 const AGGREGATE_STATS_DELAY_MS = 10 * 1000;
 
+const RECOUNT_MEMBER_STATS_CRON = "0 19 * * *";
+
 const SEND_PUSH_NOTIFICATION_RETRY_DELAY_MS = 5 * 1000;
 
 const CHECK_BACKFILL_DELAYS_MS = [
@@ -103,6 +105,13 @@ export class JobScheduler implements IJobScheduler {
       queueName: "aggregatePostStats",
       items: [uri.toString()],
       options: { delay: AGGREGATE_STATS_DELAY_MS },
+    });
+  }
+
+  async scheduleDailyRecountMemberStats(): Promise<void> {
+    await this.jobQueue.upsertCronJob({
+      queueName: "recountMemberStats",
+      pattern: RECOUNT_MEMBER_STATS_CRON,
     });
   }
 }

@@ -77,6 +77,7 @@ export const setupJobTest = async () => {
     webPushSender: services.webPushSender,
     runSyncAccountKindJobs,
     runCheckBackfillJobs,
+    recountMemberStats: () => services.recountMemberStatsUseCase.execute(),
     scheduleBackfillChecks: () =>
       services.scheduleBackfillChecksUseCase.execute(),
     jobScheduler: services.jobScheduler,

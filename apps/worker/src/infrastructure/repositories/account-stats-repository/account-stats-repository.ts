@@ -3,12 +3,45 @@ import { schema } from "@repo/db";
 import { eq, sql } from "drizzle-orm";
 
 import type {
+  AccountStats,
   AccountStatsDelta,
   IAccountStatsRepository,
 } from "../../../application/interfaces/repositories/account-stats-repository.js";
 
 export class AccountStatsRepository implements IAccountStatsRepository {
-  async save({
+  async save(
+    params:
+      | { ctx: TransactionContext; stats: AccountStats }
+      | { ctx: TransactionContext; deltas: AccountStatsDelta[] },
+  ) {
+    if ("stats" in params) {
+      await this.saveStats(params);
+    } else {
+      await this.saveDeltas(params);
+    }
+  }
+
+  private async saveStats({
+    ctx,
+    stats,
+  }: {
+    ctx: TransactionContext;
+    stats: AccountStats;
+  }) {
+    await ctx.db
+      .insert(schema.accountStats)
+      .values(stats)
+      .onConflictDoUpdate({
+        target: schema.accountStats.accountDid,
+        set: {
+          followsCount: stats.followsCount,
+          followersCount: stats.followersCount,
+          postsCount: stats.postsCount,
+        },
+      });
+  }
+
+  private async saveDeltas({
     ctx,
     deltas,
   }: {
