@@ -387,3 +387,46 @@ test.describe("ローカルタイムライン", () => {
     await expect(page).toHaveURL("/");
   });
 });
+
+test.describe("ローカルタイムライン（未ログイン）", () => {
+  test.use({ storageState: { cookies: [], origins: [] } });
+
+  test("localTimeline-e5: ログインしていなくてもトップページを開け、「ローカル」タブだけを表示する", async ({
+    page,
+    request,
+  }) => {
+    await createPosts(request, ["localTimeline-e5: 投稿"]);
+
+    await expect(async () => {
+      await page.goto("/");
+      await expect(page.getByText("localTimeline-e5: 投稿")).toBeVisible({
+        timeout: 1000,
+      });
+    }).toPass();
+    await expect(page).toHaveURL("/");
+    await expect(page.getByRole("tab")).toHaveText(["ローカル"]);
+  });
+
+  test("localTimeline-e6: ログインしていないときは、メニューの代わりに「ログイン」「新規登録」のボタンを出す", async ({
+    page,
+  }) => {
+    await page.goto("/");
+
+    await expect(page.getByRole("link", { name: "ログイン" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "新規登録" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "通知" })).toBeHidden();
+  });
+
+  test("localTimeline-e7: 「新規登録」のボタンを押すと、ログイン画面の「新規登録」タブを開く", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    await page.getByRole("link", { name: "新規登録" }).click();
+
+    await expect(page).toHaveURL("/login");
+    await expect(page.getByRole("tab", { name: "新規登録" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+  });
+});

@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
 import { BottomTabsContainer } from "@/app/features/navigation/bottom-tabs-container";
+import { GuestNav } from "@/app/features/navigation/guest-nav";
 import { MobileHeaderContainer } from "@/app/features/navigation/mobile-header-container";
 import { SideNavContainer } from "@/app/features/navigation/side-nav-container";
 import { SplashContainer } from "@/app/features/navigation/splash-container";
@@ -13,6 +14,7 @@ type Props = {
   hideServerCard?: boolean;
   hideSearch?: boolean;
   hideCompose?: boolean;
+  guest?: boolean;
 };
 
 export const ThreeColumnLayout = ({
@@ -20,6 +22,7 @@ export const ThreeColumnLayout = ({
   hideServerCard,
   hideSearch,
   hideCompose,
+  guest,
 }: Props) => {
   return (
     <div
@@ -29,14 +32,14 @@ export const ThreeColumnLayout = ({
         lg:grid-cols-[minmax(15rem,1fr)_minmax(0,var(--container-main))_minmax(20rem,1fr)]
       "
     >
-      <SplashContainer />
+      {!guest && <SplashContainer />}
       <aside
         className="
           hidden w-60 shrink-0 border-r border-line
           lg:sticky lg:top-0 lg:block lg:h-screen lg:justify-self-end
         "
       >
-        <SideNavContainer />
+        {guest ? <GuestNav placement="side" /> : <SideNavContainer />}
       </aside>
       <main
         className="
@@ -44,9 +47,9 @@ export const ThreeColumnLayout = ({
           lg:pb-0
         "
       >
-        <MobileHeaderContainer />
+        {guest ? <GuestNav placement="header" /> : <MobileHeaderContainer />}
         {children}
-        {!hideCompose && (
+        {!hideCompose && !guest && (
           <ComposeButton
             className="
               fixed right-4 bottom-20 z-nav flex size-14 items-center
@@ -56,7 +59,7 @@ export const ThreeColumnLayout = ({
             "
           />
         )}
-        <BottomTabsContainer />
+        {guest ? <GuestNav placement="bottom" /> : <BottomTabsContainer />}
       </main>
       <aside
         className="
@@ -65,8 +68,8 @@ export const ThreeColumnLayout = ({
           lg:justify-self-start lg:border-l
         "
       >
-        {!hideSearch && <SidebarSearchContainer />}
-        {!hideServerCard && <ServerCard />}
+        {!hideSearch && !guest && <SidebarSearchContainer />}
+        {!hideServerCard && !guest && <ServerCard />}
       </aside>
     </div>
   );

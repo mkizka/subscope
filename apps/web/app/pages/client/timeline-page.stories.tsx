@@ -338,6 +338,11 @@ export const Local: Story = {
   },
 };
 
+export const Guest: Story = {
+  args: { guest: true },
+  beforeEach: Local.beforeEach,
+};
+
 const toolbarPosts = [
   {
     uri: `at://${alice.did}/app.bsky.feed.post/1`,

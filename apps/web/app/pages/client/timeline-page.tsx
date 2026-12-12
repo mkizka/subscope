@@ -8,22 +8,29 @@ import { useReloadTimeline } from "@/app/lib/use-reload-timeline";
 
 export function TimelinePage({
   defaultLocal = false,
+  guest = false,
 }: {
   defaultLocal?: boolean;
+  guest?: boolean;
 }) {
-  const [local, setLocal] = useState(defaultLocal);
+  const [localTab, setLocalTab] = useState(defaultLocal);
+  const local = guest || localTab;
   const reloadTimeline = useReloadTimeline();
   const select = (value: boolean) =>
-    value === local ? reloadTimeline() : setLocal(value);
+    value === local ? reloadTimeline() : setLocalTab(value);
   return (
-    <ThreeColumnLayout>
+    <ThreeColumnLayout guest={guest}>
       <Tabs
         tabs={[
-          {
-            label: "フォロー中",
-            selected: !local,
-            onClick: () => select(false),
-          },
+          ...(guest
+            ? []
+            : [
+                {
+                  label: "フォロー中",
+                  selected: !local,
+                  onClick: () => select(false),
+                },
+              ]),
           { label: "ローカル", selected: local, onClick: () => select(true) },
         ]}
       />

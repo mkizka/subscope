@@ -3,7 +3,7 @@ import { data } from "react-router";
 
 import { didContext } from "@/app/context/did";
 import { postSchema } from "@/app/features/post/post-form-container";
-import { memberRequiredMiddleware } from "@/app/middlewares/auth";
+import { getAgent, memberRequiredMiddleware } from "@/app/middlewares/auth";
 import { TimelinePage } from "@/app/pages/client/timeline-page";
 import { di } from "@/app/server/di";
 
@@ -20,8 +20,18 @@ export function meta() {
 }
 
 export const middleware: Route.MiddlewareFunction[] = [
-  memberRequiredMiddleware,
+  async (args) => {
+    const guest =
+      args.request.method === "GET" && !(await getAgent(args.request));
+    if (!guest) {
+      await memberRequiredMiddleware(args);
+    }
+  },
 ];
+
+export const loader = async ({ request }: Route.LoaderArgs) => ({
+  guest: !(await getAgent(request)),
+});
 
 export const action = async ({ request, context }: Route.ActionArgs) => {
   const submission = parseWithZod(await request.formData(), {
@@ -55,6 +65,6 @@ export const action = async ({ request, context }: Route.ActionArgs) => {
   }
 };
 
-export default function Home() {
-  return <TimelinePage />;
+export default function Home({ loaderData }: Route.ComponentProps) {
+  return <TimelinePage guest={loaderData.guest} />;
 }
