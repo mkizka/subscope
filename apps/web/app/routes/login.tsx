@@ -18,6 +18,17 @@ export const loader = async ({ request }: Route.LoaderArgs) => {
   if (step === "member") {
     throw redirect("/");
   }
+  if (step === "register") {
+    if (!agent) throw redirect("/login");
+    const result = await di.registerAccountUseCase.execute(agent.assertDid);
+    if (result === "registered") {
+      throw redirect("/");
+    }
+    if (result === "failed") {
+      throw new Error("Failed to register account");
+    }
+    return data({ step: "full", inviteCodeError: undefined } as const);
+  }
   const url = new URL(request.url);
   return data({
     step,

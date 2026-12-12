@@ -3,6 +3,7 @@ import { createHmac } from "node:crypto";
 import { expect, test } from "@playwright/test";
 
 import { login, register } from "../../helpers/login";
+import { setRegistrationPolicy } from "../../helpers/registration-policy";
 
 test.describe("ログイン", () => {
   test("login-e1: 最初にログインしたアカウントを管理者として登録する", async ({
@@ -164,5 +165,44 @@ test.describe("ログイン", () => {
     );
 
     await expect(page).toHaveURL("/login");
+  });
+});
+
+test.describe("招待コード制でないときのログイン", () => {
+  test.afterEach(async ({ browser }) => {
+    const adminPage = await browser.newPage();
+    await setRegistrationPolicy(adminPage, { mode: "招待コード制" });
+    await adminPage.close();
+  });
+
+  test("login-e13: 招待コード制でないサーバーでは、メンバーでないアカウントでログインすると、確認せずにメンバーとして登録してタイムラインに移動する", async ({
+    page,
+    browser,
+  }) => {
+    const adminPage = await browser.newPage();
+    await setRegistrationPolicy(adminPage, { mode: "無制限" });
+    await adminPage.close();
+
+    await login(page, { handle: "frank.test" });
+
+    await expect(page.getByRole("navigation")).toBeVisible();
+  });
+
+  test("login-e14: 最大人数に達したサーバーでは、メンバーでないアカウントでログインすると「定員に達したため、このサーバーには登録できません」と出す", async ({
+    page,
+    browser,
+  }) => {
+    const adminPage = await browser.newPage();
+    await setRegistrationPolicy(adminPage, {
+      mode: "最大人数制",
+      maxMembers: 1,
+    });
+    await adminPage.close();
+
+    await login(page, { handle: "erin.test", url: "/login" });
+
+    await expect(
+      page.getByText("定員に達したため、このサーバーには登録できません"),
+    ).toBeVisible();
   });
 });
