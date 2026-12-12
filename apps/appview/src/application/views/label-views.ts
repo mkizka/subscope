@@ -8,10 +8,10 @@ import {
   toDatetimeString,
 } from "@atproto/syntax";
 import type * as ComAtprotoLabelDefs from "@repo/client/com/atproto/label/defs";
-import { selfLabels } from "@repo/client/com/atproto/label/defs";
 
 import type { LabelDto } from "../dto/label-dto.js";
 import type { RecordDto } from "../dto/record-dto.js";
+import { selfLabelValues } from "./self-labels.js";
 
 export const toLabelViews = (
   labels: LabelDto[] = [],
@@ -33,14 +33,17 @@ export const toLabelViews = (
 export const toSelfLabelViews = (
   record?: RecordDto,
 ): ComAtprotoLabelDefs.Label[] => {
-  const json = record?.json;
-  if (!record || !isPlainObject(json) || !selfLabels.matches(json.labels)) {
+  const values = selfLabelValues(record);
+  if (!record || values.length === 0) {
     return [];
   }
+  const { json } = record;
   const cts = normalizeDatetimeAlways(
-    typeof json.createdAt === "string" ? json.createdAt : "",
+    isPlainObject(json) && typeof json.createdAt === "string"
+      ? json.createdAt
+      : "",
   );
-  return json.labels.values.map(({ val }) => ({
+  return values.map((val) => ({
     src: new AtUri(record.uri).did,
     uri: asAtUriString(record.uri),
     cid: record.cid,

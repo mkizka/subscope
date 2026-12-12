@@ -1,12 +1,15 @@
 import { asAtIdentifierString, asAtUriString } from "@atproto/syntax";
 import getProfiles from "@repo/client/app/bsky/actor/getProfiles";
 import getPosts from "@repo/client/app/bsky/feed/getPosts";
+import getLocalTimeline from "@repo/client/me/subsco/server/getLocalTimeline";
 import { schema } from "@repo/db";
 import {
   accountFactory,
   labelFactory,
   postFactory,
   recordFactory,
+  repostFactory,
+  repostFeedItemFactory,
   testSetup,
 } from "@repo/test-utils";
 import { eq } from "drizzle-orm";
@@ -133,5 +136,36 @@ describe("テイクダウン", () => {
 
     // assert
     expect(uris).toEqual([post.uri]);
+  });
+
+  test("takedown-5: テイクダウンされたアカウントのリポストは応答に含めない", async () => {
+    // arrange
+    const { client } = await setupApiTest();
+    const member = await accountFactory(ctx.db)
+      .use((t) => t.serverMember())
+      .use((t) => t.withProfile({}))
+      .create();
+    const subject = await createPost();
+    const repost = await repostFactory(ctx.db)
+      .vars({
+        record: () =>
+          recordFactory(ctx.db, "app.bsky.feed.repost")
+            .vars({ account: () => member })
+            .create(),
+        subject: () => subject,
+      })
+      .create();
+    await repostFeedItemFactory(ctx.db)
+      .vars({ repost: () => repost })
+      .create();
+    await labelFactory(ctx.db)
+      .vars({ account: () => member })
+      .create();
+
+    // act
+    const res = await client.call(getLocalTimeline);
+
+    // assert
+    expect(res.feed).toEqual([]);
   });
 });
