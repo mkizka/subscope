@@ -1,4 +1,5 @@
 import { useInfiniteQuery } from "@tanstack/react-query";
+import type { ReactNode } from "react";
 
 import { InfiniteScrollTrigger } from "@/app/components/infinite-scroll-trigger";
 import { LoadingSpinner } from "@/app/components/loading-spinner";
@@ -10,7 +11,13 @@ import { TimelineFeed } from "./timeline-feed";
 
 type TimelineResponse = Awaited<ReturnType<typeof loader>>["data"];
 
-export function TimelineFeedContainer({ local }: { local: boolean }) {
+export function TimelineFeedContainer({
+  local,
+  empty,
+}: {
+  local: boolean;
+  empty?: ReactNode;
+}) {
   const name = local ? "local-timeline" : "timeline";
   const { data, fetchNextPage, hasNextPage, isFetchingNextPage, isRefetching } =
     useInfiniteQuery({
@@ -34,6 +41,7 @@ export function TimelineFeedContainer({ local }: { local: boolean }) {
       <TimelineFeed
         posts={data.pages.flatMap((page) => page.posts)}
         refreshing={isRefetching && !isFetchingNextPage}
+        empty={empty}
       />
       {hasNextPage && (
         <LoadingSpinner label="続きを読み込み中">

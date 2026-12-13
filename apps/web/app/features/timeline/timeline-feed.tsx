@@ -1,6 +1,6 @@
 import { AtUri } from "@atproto/syntax";
 import { LoaderCircle } from "lucide-react";
-import { Fragment } from "react";
+import { Fragment, type ReactNode } from "react";
 import { Link } from "react-router";
 
 import { PostCard, type PostCardProps } from "@/app/features/post/post-card";
@@ -22,6 +22,7 @@ export type TimelinePost = Omit<PostCardProps, "toolbar"> & {
 type Props = {
   posts: TimelinePost[];
   refreshing?: boolean;
+  empty?: ReactNode;
 };
 
 export const threadPath = (post: TimelinePost) =>
@@ -75,7 +76,15 @@ function OmittedPosts({ count, to }: { count: number; to: string }) {
   );
 }
 
-export function TimelineFeed({ posts, refreshing = false }: Props) {
+export function TimelineFeed({
+  posts,
+  refreshing = false,
+  empty = (
+    <p className="py-8 text-center text-label text-muted">
+      タイムラインに投稿がありません
+    </p>
+  ),
+}: Props) {
   const deletedUris = useDeletedPostUris();
   const visiblePosts = posts.filter((post) => !deletedUris.has(post.uri));
   return (
@@ -107,11 +116,7 @@ export function TimelineFeed({ posts, refreshing = false }: Props) {
           </div>
         </div>
       )}
-      {visiblePosts.length === 0 && (
-        <p className="py-8 text-center text-label text-muted">
-          タイムラインに投稿がありません
-        </p>
-      )}
+      {visiblePosts.length === 0 && empty}
       {groupThreads(visiblePosts).map(({ key, posts: group }) => {
         const omitted = Math.max(group.length - 3, 0);
         return (
