@@ -230,6 +230,7 @@ test.describe("投稿欄", () => {
     const start = Buffer.byteLength(text.slice(0, text.indexOf("@bob.test")));
     expect(post?.value.facets).toEqual([
       {
+        $type: "app.bsky.richtext.facet",
         index: { byteStart: start, byteEnd: start + "@bob.test".length },
         features: [
           {
