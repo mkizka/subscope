@@ -18,6 +18,7 @@ type TrackedResponse = Awaited<ReturnType<typeof trackedLoader>>["data"];
 export function AccountsContainer() {
   const [params, setParams] = useSearchParams();
   const q = params.get("q") ?? "";
+  const [input, setInput] = useState(q);
   const [tracked, setTracked] = useState(false);
 
   const serverMembersQuery = useQuery({
@@ -66,8 +67,9 @@ export function AccountsContainer() {
           type="search"
           aria-label="アカウントを検索"
           placeholder="名前・ハンドルで検索"
-          value={q}
-          onChange={(e) =>
+          value={input}
+          onChange={(e) => {
+            setInput(e.target.value);
             setParams(
               (prev) => {
                 const next = new URLSearchParams(prev);
@@ -76,8 +78,8 @@ export function AccountsContainer() {
                 return next;
               },
               { replace: true },
-            )
-          }
+            );
+          }}
         />
       </div>
       {accounts ? (
