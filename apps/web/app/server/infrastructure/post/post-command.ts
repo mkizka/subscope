@@ -1,4 +1,4 @@
-import { RichText } from "@atproto/api";
+import { AppBskyRichtextFacet, RichText } from "@atproto/api";
 import { TID } from "@atproto/common-web";
 import { XrpcResponseError } from "@atproto/lex";
 import { asAtUriString, AtUri, currentDatetimeString } from "@atproto/syntax";
@@ -6,6 +6,8 @@ import profileRecord from "@repo/client/app/bsky/actor/profile";
 import postRecord from "@repo/client/app/bsky/feed/post";
 import threadgate from "@repo/client/app/bsky/feed/threadgate";
 import * as facet from "@repo/client/app/bsky/richtext/facet";
+import type { IHandleResolver } from "@repo/common/interface";
+import { asHandle } from "@repo/common/utils";
 import { imageSize } from "image-size";
 
 import type { ReplyRule } from "@/app/features/post/post-form";
@@ -33,8 +35,10 @@ const getAspectRatio = (bytes: Uint8Array) => {
 
 export const postCommandFactory = ({
   oauthClient,
+  handleResolver,
 }: {
   oauthClient: IOAuthClient;
+  handleResolver: IHandleResolver;
 }): IPostCommand => {
   const restore = async (did: string) => {
     const agent = await oauthClient.restore(did);
@@ -63,13 +67,23 @@ export const postCommandFactory = ({
       const uri = AtUri.make(did, "app.bsky.feed.post", rkey).toString();
       const richText = new RichText({ text });
       richText.detectFacetsWithoutResolution();
-      const facets = richText.facets?.filter((f) => facet.$matches(f));
+      const resolved = await Promise.all(
+        (richText.facets ?? []).map(async (f) => {
+          const [feature] = f.features;
+          if (!AppBskyRichtextFacet.isMention(feature)) return f;
+          const mentioned = await handleResolver.resolve(asHandle(feature.did));
+          return mentioned
+            ? { ...f, features: [{ ...feature, did: mentioned }] }
+            : undefined;
+        }),
+      );
+      const facets = resolved.filter((f) => facet.$matches(f));
       await agent.applyWrites((op) => [
         op.create(
           postRecord,
           {
             text,
-            facets,
+            facets: facets.length > 0 ? facets : undefined,
             embed:
               record && media
                 ? { $type: "app.bsky.embed.recordWithMedia", record, media }

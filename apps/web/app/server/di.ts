@@ -1,8 +1,10 @@
-import { asFunctionArgs, createRegistry } from "@gyaku/di";
+import { asClassArgs, asFunctionArgs, createRegistry } from "@gyaku/di";
 import {
   connectionPoolFactory,
   databaseFactory,
+  HandleResolver,
 } from "@repo/common/infrastructure";
+import type { IHandleResolver } from "@repo/common/interface";
 
 import { getFollowListUseCaseFactory } from "./application/accounts/get-follow-list-use-case";
 import { getFollowedAccountsUseCaseFactory } from "./application/accounts/get-followed-accounts-use-case";
@@ -168,7 +170,12 @@ export const di = await createRegistry()
     unsubscribePushUseCaseFactory,
   )
   .service("timelineQuery", ["env", "oauthClient"], timelineQueryFactory)
-  .service("postCommand", ["oauthClient"], postCommandFactory)
+  .service(
+    "handleResolver",
+    ["env"],
+    asClassArgs<IHandleResolver>()(HandleResolver),
+  )
+  .service("postCommand", ["oauthClient", "handleResolver"], postCommandFactory)
   .service("postQuery", ["oauthClient"], postQueryFactory)
   .service("getTimelineUseCase", ["timelineQuery"], getTimelineUseCaseFactory)
   .service(
