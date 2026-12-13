@@ -205,4 +205,39 @@ test.describe("投稿欄", () => {
       },
     ]);
   });
+
+  test("postForm-e6: 本文の@ハンドルに、そのアカウントへのメンションのfacetsを付ける", async ({
+    page,
+    request,
+  }) => {
+    const text = `postForm-e6: ${Date.now()} @bob.test`;
+    await page.getByRole("textbox", { name: "投稿内容" }).fill(text);
+    await page.getByRole("button", { name: "投稿", exact: true }).click();
+    await expect(
+      page.getByRole("textbox", { name: "投稿内容" }),
+    ).not.toBeVisible();
+
+    const did = await resolveHandle("alice.test");
+    const posts = await request.get(
+      `${PDS_URL}/xrpc/com.atproto.repo.listRecords`,
+      { params: { repo: did, collection: "app.bsky.feed.post", limit: 20 } },
+    );
+    const {
+      records,
+    }: { records: { value: { text: string; facets: unknown } }[] } =
+      await posts.json();
+    const post = records.find((record) => record.value.text === text);
+    const start = Buffer.byteLength(text.slice(0, text.indexOf("@bob.test")));
+    expect(post?.value.facets).toEqual([
+      {
+        index: { byteStart: start, byteEnd: start + "@bob.test".length },
+        features: [
+          {
+            $type: "app.bsky.richtext.facet#mention",
+            did: await resolveHandle("bob.test"),
+          },
+        ],
+      },
+    ]);
+  });
 });
