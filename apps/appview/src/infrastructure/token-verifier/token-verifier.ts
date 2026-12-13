@@ -4,6 +4,7 @@ import {
   LexServerAuthError,
   serviceAuth,
 } from "@atproto/lex-server";
+import { RedisDidDocumentStore } from "@repo/common/infrastructure";
 
 import type { ITokenVerifier } from "../../application/interfaces/token-verifier.js";
 import type { Env } from "../../shared/env.js";
@@ -11,11 +12,12 @@ import type { Env } from "../../shared/env.js";
 export class TokenVerifier implements ITokenVerifier {
   private readonly auth: ReturnType<typeof serviceAuth>;
 
-  constructor(env: Pick<Env, "SERVICE_DID" | "PLC_URL">) {
+  constructor(env: Pick<Env, "SERVICE_DID" | "PLC_URL" | "REDIS_URL">) {
     this.auth = serviceAuth({
       audience: asDid(env.SERVICE_DID),
       unique: () => Promise.resolve(true),
       plcDirectoryUrl: env.PLC_URL,
+      didCache: new RedisDidDocumentStore(env),
     });
   }
 
