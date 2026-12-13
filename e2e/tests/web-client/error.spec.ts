@@ -4,11 +4,18 @@ test.describe("エラー", () => {
   test("error-e1: 存在しないページでは「ページが見つかりません」と404を表示する", async ({
     page,
   }) => {
-    await page.goto("/not-found-page");
+    for (const url of [
+      "/not-found-page",
+      "/alice.test/not-found",
+      "/alice.test/post/abc/not-found",
+    ]) {
+      const response = await page.goto(url);
 
-    await expect(
-      page.getByRole("heading", { name: "ページが見つかりません" }),
-    ).toBeVisible();
-    await expect(page.getByText("404", { exact: true })).toBeVisible();
+      expect(response?.status()).toBe(404);
+      await expect(
+        page.getByRole("heading", { name: "ページが見つかりません" }),
+      ).toBeVisible();
+      await expect(page.getByText("404", { exact: true })).toBeVisible();
+    }
   });
 });

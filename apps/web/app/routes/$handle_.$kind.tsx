@@ -9,7 +9,12 @@ export const middleware: Route.MiddlewareFunction[] = [
   memberRequiredMiddleware,
 ];
 
-export const loader = () => null;
+export function loader({ params: { kind } }: Route.LoaderArgs) {
+  if (kind !== "follows" && kind !== "followers") {
+    throw data("ページが見つかりません", { status: 404 });
+  }
+  return { kind } as const;
+}
 
 export const shouldRevalidate = () => false;
 
@@ -20,10 +25,9 @@ export function meta({ params }: Route.MetaArgs) {
   return [{ title: `${title} @${params.handle} - Subscope` }];
 }
 
-export default function FollowList({ params }: Route.ComponentProps) {
-  const { handle, kind } = params;
-  if (kind !== "follows" && kind !== "followers") {
-    throw data("ページが見つかりません", { status: 404 });
-  }
-  return <FollowListPage handle={handle} kind={kind} />;
+export default function FollowList({
+  params,
+  loaderData,
+}: Route.ComponentProps) {
+  return <FollowListPage handle={params.handle} kind={loaderData.kind} />;
 }
