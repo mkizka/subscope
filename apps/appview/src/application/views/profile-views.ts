@@ -145,7 +145,7 @@ export class ProfileViews {
               url: parsed.url,
               title: parsed.title,
               icon: iconCid
-                ? this.assetUrlBuilder.getAvatarThumbnailUrl(did, iconCid)
+                ? this.assetUrlBuilder.getAvatarUrl(did, iconCid)
                 : undefined,
               labels: [...toLabelViews(labels), ...toSelfLabelViews(record)],
             },
@@ -177,7 +177,7 @@ export class ProfileViews {
       handle: profile.handle ?? "handle.invalid",
       displayName: profile.displayName ?? undefined,
       avatar: profile.avatarCid
-        ? this.assetUrlBuilder.getAvatarThumbnailUrl(
+        ? this.assetUrlBuilder.getAvatarUrl(
             profile.accountDid,
             profile.avatarCid,
           )

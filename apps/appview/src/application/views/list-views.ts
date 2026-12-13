@@ -51,10 +51,7 @@ export class ListViews {
       name: list.name,
       purpose: list.purpose,
       avatar: list.avatarCid
-        ? this.assetUrlBuilder.getAvatarThumbnailUrl(
-            list.accountDid,
-            list.avatarCid,
-          )
+        ? this.assetUrlBuilder.getAvatarUrl(list.accountDid, list.avatarCid)
         : undefined,
       indexedAt: toDatetimeString(list.indexedAt),
     };

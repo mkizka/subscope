@@ -5,8 +5,8 @@ import type { IAssetUrlBuilder } from "../../application/interfaces/asset-url-bu
 export class InMemoryAssetUrlBuilder implements IAssetUrlBuilder {
   private readonly baseUrl = "http://test-image-proxy.example.com";
 
-  getAvatarThumbnailUrl(accountDid: string, cid: string): UriString {
-    return `${this.baseUrl}/img/avatar_thumbnail/plain/${accountDid}/${cid}`;
+  getAvatarUrl(accountDid: string, cid: string): UriString {
+    return `${this.baseUrl}/img/avatar/plain/${accountDid}/${cid}`;
   }
 
   getBannerUrl(accountDid: string, cid: string): UriString {

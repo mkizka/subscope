@@ -322,4 +322,18 @@ describe("app.bsky.actor.getProfile", () => {
     // assert
     expect(res.pinnedPost).toEqual({ uri: post.uri, cid: post.cid });
   });
+
+  test("image-1: アカウントのアイコンは、公式AppViewと同じ大きさの画像で返す", async () => {
+    // arrange
+    const { client } = await setupApiTest();
+    const account = await createAccount();
+
+    // act
+    const res = await client.call(getProfile, {
+      actor: asAtIdentifierString(account.did),
+    });
+
+    // assert
+    expect(res.avatar).toContain(`/img/avatar/plain/${account.did}/`);
+  });
 });

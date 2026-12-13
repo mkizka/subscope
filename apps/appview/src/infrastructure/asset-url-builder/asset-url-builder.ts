@@ -6,9 +6,8 @@ import type { Env } from "../../shared/env.js";
 export class AssetUrlBuilder implements IAssetUrlBuilder {
   constructor(private readonly env: Pick<Env, "BLOB_PROXY_URL">) {}
 
-  // TODO: avatar,bunnerが使われていないので確認
-  getAvatarThumbnailUrl(accountDid: string, cid: string): UriString {
-    return `${this.env.BLOB_PROXY_URL}/img/avatar_thumbnail/plain/${accountDid}/${cid}`;
+  getAvatarUrl(accountDid: string, cid: string): UriString {
+    return `${this.env.BLOB_PROXY_URL}/img/avatar/plain/${accountDid}/${cid}`;
   }
 
   getBannerUrl(accountDid: string, cid: string): UriString {
