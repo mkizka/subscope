@@ -15,13 +15,13 @@ test.describe("プロフィール", () => {
   test("profile-e1: 左カラムの「プロフィール」から、自分のプロフィール（バナー、アイコン、名前、ハンドル、自己紹介、フォロー数、フォロワー数、投稿一覧）を表示する", async ({
     page,
   }) => {
-    const text = `profile-1の投稿 ${Date.now()}`;
+    const text = `profile-e1の投稿 ${Date.now()}`;
     await putRecord("alice.test", {
       collection: "app.bsky.actor.profile",
       rkey: "self",
       record: {
         displayName: "Alice",
-        description: "profile-1の自己紹介",
+        description: "profile-e1の自己紹介",
         banner: await uploadImage("alice.test"),
       },
     });
@@ -43,7 +43,7 @@ test.describe("プロフィール", () => {
     await expect(async () => {
       await page.reload();
       await expect(main.getByText(text)).toBeVisible({ timeout: 1000 });
-      await expect(main.getByText("profile-1の自己紹介")).toBeVisible({
+      await expect(main.getByText("profile-e1の自己紹介")).toBeVisible({
         timeout: 1000,
       });
       await expect(main.locator('img[src*="/img/banner/"]')).toBeAttached({
@@ -93,15 +93,15 @@ test.describe("プロフィール", () => {
   }) => {
     await createRecord("alice.test", {
       $type: "app.bsky.feed.post",
-      text: `profile-7の投稿 ${Date.now()}`,
+      text: `profile-e3の投稿 ${Date.now()}`,
       createdAt: new Date().toISOString(),
     });
     const parent = await createRecord("bob.test", {
       $type: "app.bsky.feed.post",
-      text: `profile-7の親 ${Date.now()}`,
+      text: `profile-e3の親 ${Date.now()}`,
       createdAt: new Date().toISOString(),
     });
-    const reply = `profile-7のリプライ ${Date.now()}`;
+    const reply = `profile-e3のリプライ ${Date.now()}`;
     await createRecord("alice.test", {
       $type: "app.bsky.feed.post",
       text: reply,
@@ -118,7 +118,7 @@ test.describe("プロフィール", () => {
 
     await main.getByRole("tab", { name: "投稿" }).click();
 
-    await expect(main.getByText(/^profile-7の投稿/).first()).toBeVisible();
+    await expect(main.getByText(/^profile-e3の投稿/).first()).toBeVisible();
     await expect(main.getByText(reply)).toHaveCount(0);
   });
 
@@ -126,7 +126,7 @@ test.describe("プロフィール", () => {
     page,
   }) => {
     await follow("alice.test", "bob.test");
-    const text = `profile-8の投稿 ${Date.now()}`;
+    const text = `profile-e4の投稿 ${Date.now()}`;
     const subject = await createRecord("alice.test", {
       $type: "app.bsky.feed.post",
       text,
@@ -151,8 +151,8 @@ test.describe("プロフィール", () => {
   test("profile-e5: 「メディア」タブは画像付きの投稿だけを表示する", async ({
     page,
   }) => {
-    const image = `profile-10の画像付き ${Date.now()}`;
-    const text = `profile-10のテキストのみ ${Date.now()}`;
+    const image = `profile-e5の画像付き ${Date.now()}`;
+    const text = `profile-e5のテキストのみ ${Date.now()}`;
     await createRecord("alice.test", {
       $type: "app.bsky.feed.post",
       text: image,
@@ -219,7 +219,7 @@ test.describe("プロフィール", () => {
   test("profile-e6: タイムラインとスレッドで投稿者のアイコンか名前を選ぶと、そのプロフィールに移動する", async ({
     page,
   }) => {
-    const text = `profile-12の投稿 ${Date.now()}`;
+    const text = `profile-e6の投稿 ${Date.now()}`;
     const { uri } = await createRecord("alice.test", {
       $type: "app.bsky.feed.post",
       text,
@@ -250,12 +250,12 @@ test.describe("プロフィール", () => {
   }) => {
     const root = await createRecord("alice.test", {
       $type: "app.bsky.feed.post",
-      text: "profile-16: 起点",
+      text: "profile-e8: 起点",
       createdAt: new Date().toISOString(),
     });
     await createRecord("alice.test", {
       $type: "app.bsky.feed.post",
-      text: "profile-16: 返信",
+      text: "profile-e8: 返信",
       reply: { root, parent: root },
       createdAt: new Date().toISOString(),
     });
@@ -264,15 +264,15 @@ test.describe("プロフィール", () => {
 
     await expect(async () => {
       await page.reload();
-      await expect(main.getByText(/^profile-16: /)).toHaveText(
-        ["profile-16: 起点", "profile-16: 返信"],
+      await expect(main.getByText(/^profile-e8: /)).toHaveText(
+        ["profile-e8: 起点", "profile-e8: 返信"],
         { timeout: 1000 },
       );
     }).toPass();
     await expect(
       main
         .getByRole("article")
-        .filter({ hasText: "profile-16: " })
+        .filter({ hasText: "profile-e8: " })
         .getByTestId("thread-line"),
     ).toHaveCount(2);
   });
@@ -319,8 +319,8 @@ test.describe("プロフィール", () => {
   test("profile-e9: 「リプライ」タブは、返信先の投稿が一覧にないとき、リプライの上に返信先を表示して線で繋げる", async ({
     page,
   }) => {
-    const parentText = `profile-17の親 ${Date.now()}`;
-    const reply = `profile-17のリプライ ${Date.now()}`;
+    const parentText = `profile-e9の親 ${Date.now()}`;
+    const reply = `profile-e9のリプライ ${Date.now()}`;
     const parent = await createRecord("bob.test", {
       $type: "app.bsky.feed.post",
       text: parentText,
@@ -352,16 +352,16 @@ test.describe("プロフィール", () => {
     for (let i = 1; i <= 25; i++) {
       await createRecord("alice.test", {
         $type: "app.bsky.feed.post",
-        text: `profile-23: 投稿${i}`,
+        text: `profile-e10: 投稿${i}`,
         createdAt: new Date().toISOString(),
       });
     }
     await page.goto("/alice.test");
     const main = page.getByRole("main");
-    const oldestPost = main.getByText("profile-23: 投稿1", { exact: true });
+    const oldestPost = main.getByText("profile-e10: 投稿1", { exact: true });
     await expect(async () => {
       await page.reload();
-      await expect(main.getByText("profile-23: 投稿25")).toBeVisible({
+      await expect(main.getByText("profile-e10: 投稿25")).toBeVisible({
         timeout: 1000,
       });
     }).toPass();
