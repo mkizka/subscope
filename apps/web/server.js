@@ -13,6 +13,7 @@ app.disable("x-powered-by");
 app.use(
   "/assets",
   express.static("dist/client/assets", { immutable: true, maxAge: "1y" }),
+  (_req, res) => res.sendStatus(404),
 );
 app.use(express.static("dist/client", { maxAge: "1h" }));
 app.use(morgan("tiny"));
