@@ -9,7 +9,12 @@ export const middleware: Route.MiddlewareFunction[] = [
   memberRequiredMiddleware,
 ];
 
-export const loader = () => null;
+export function loader({ params: { kind } }: Route.LoaderArgs) {
+  if (kind !== "liked-by" && kind !== "reposted-by") {
+    throw data("ページが見つかりません", { status: 404 });
+  }
+  return { kind } as const;
+}
 
 export const shouldRevalidate = () => false;
 
@@ -21,10 +26,12 @@ export function meta({ params }: Route.MetaArgs) {
   return [{ title: `${title} - Subscope` }];
 }
 
-export default function Reactors({ params }: Route.ComponentProps) {
-  const { handle, rkey, kind } = params;
-  if (kind !== "liked-by" && kind !== "reposted-by") {
-    throw data("ページが見つかりません", { status: 404 });
-  }
-  return <ReactorsPage handle={handle} rkey={rkey} kind={kind} />;
+export default function Reactors({ params, loaderData }: Route.ComponentProps) {
+  return (
+    <ReactorsPage
+      handle={params.handle}
+      rkey={params.rkey}
+      kind={loaderData.kind}
+    />
+  );
 }
