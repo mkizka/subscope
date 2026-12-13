@@ -149,6 +149,44 @@ export const Empty: Story = {
   },
 };
 
+const setEmpty = () => {
+  queryClient.setQueryData(
+    ["timeline"],
+    infinite<typeof timelineLoader>({ posts: [] }),
+  );
+  queryClient.setQueryData(
+    ["local-timeline"],
+    infinite<typeof timelineLoader>({ posts: [] }),
+  );
+};
+
+export const EmptyGuide: Story = {
+  name: "timeline-s14: フォロー中に投稿が無いときは、フォロー先の投稿は参加した後のものから表示されることを伝える",
+  beforeEach: setEmpty,
+  play: async ({ canvasElement }) => {
+    await expect(
+      within(canvasElement).getByText(
+        "フォロー中の人の投稿は、このサーバーに参加した後のものから表示されます",
+      ),
+    ).toBeVisible();
+  },
+};
+
+export const EmptyShowLocal: Story = {
+  name: "timeline-s15: フォロー中に投稿が無いときは、「ローカル」タブへ切り替えるボタンを出す",
+  beforeEach: setEmpty,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(
+      canvas.getByRole("button", { name: "ローカルを見る" }),
+    );
+    await expect(canvas.getByRole("tab", { name: "ローカル" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+  },
+};
+
 export const LongText: Story = {
   beforeEach: () => {
     queryClient.setQueryData(
