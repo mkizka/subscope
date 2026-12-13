@@ -31,7 +31,7 @@ export class GeneratorViews {
       displayName: generator.displayName,
       description: generator.description ?? undefined,
       avatar: generator.avatarCid
-        ? this.assetUrlBuilder.getAvatarThumbnailUrl(
+        ? this.assetUrlBuilder.getAvatarUrl(
             generator.accountDid,
             generator.avatarCid,
           )

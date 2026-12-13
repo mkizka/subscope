@@ -11,6 +11,9 @@ type Props = {
   icon?: ReactNode;
 };
 
+const toThumbnail = (src: string) =>
+  src.replace("/img/avatar/plain/", "/img/avatar_thumbnail/plain/");
+
 export function Avatar({ src, size = "md", icon }: Props) {
   return (
     <span
@@ -23,7 +26,7 @@ export function Avatar({ src, size = "md", icon }: Props) {
       )}
     >
       {src ? (
-        <img src={src} alt="" className="size-full object-cover" />
+        <img src={toThumbnail(src)} alt="" className="size-full object-cover" />
       ) : (
         <span className="text-muted" data-testid="avatar-fallback">
           {icon ?? <User className={ICON_SIZES[size]} />}
