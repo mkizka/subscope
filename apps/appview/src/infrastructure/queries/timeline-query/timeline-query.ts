@@ -19,10 +19,44 @@ export class TimelineQuery implements ITimelineQuery {
     cursor?: Date;
     limit: number;
   }): Promise<FeedItemDto[]> {
-    const filters = [];
-    if (cursor) {
-      filters.push(lt(schema.feedItems.sortAt, cursor));
-    }
+    const authors = this.db
+      .select({ did: sql<string>`${schema.follows.subjectDid}`.as("did") })
+      .from(schema.follows)
+      .where(eq(schema.follows.accountDid, viewerDid))
+      .unionAll(
+        this.db
+          .select({ did: sql<string>`${schema.accounts.did}`.as("did") })
+          .from(schema.accounts)
+          .where(eq(schema.accounts.did, viewerDid)),
+      )
+      .as("authors");
+
+    const latestOfAuthor = this.db
+      .select({
+        accountDid: schema.feedItems.accountDid,
+        sortAt: schema.feedItems.sortAt,
+      })
+      .from(schema.feedItems)
+      .where(
+        and(
+          eq(schema.feedItems.accountDid, authors.did),
+          cursor ? lt(schema.feedItems.sortAt, cursor) : undefined,
+        ),
+      )
+      .orderBy(desc(schema.feedItems.sortAt))
+      .limit(limit)
+      .as("latest_of_author");
+
+    const latest = this.db
+      .select({
+        accountDid: latestOfAuthor.accountDid,
+        sortAt: latestOfAuthor.sortAt,
+      })
+      .from(authors)
+      .crossJoinLateral(latestOfAuthor)
+      .orderBy(desc(latestOfAuthor.sortAt))
+      .limit(limit)
+      .as("latest");
 
     const feedItems = await this.db
       .select({
@@ -33,35 +67,14 @@ export class TimelineQuery implements ITimelineQuery {
         subjectUri: schema.feedItems.subjectUri,
       })
       .from(schema.feedItems)
-      .where(
+      .innerJoin(
+        latest,
         and(
-          ...filters,
-          exists(
-            this.db
-              .select()
-              .from(schema.follows)
-              .where(
-                and(
-                  eq(schema.follows.accountDid, viewerDid),
-                  eq(schema.follows.subjectDid, schema.feedItems.accountDid),
-                ),
-              ),
-          ),
+          eq(schema.feedItems.accountDid, latest.accountDid),
+          eq(schema.feedItems.sortAt, latest.sortAt),
         ),
       )
-      .unionAll(
-        this.db
-          .select({
-            uri: schema.feedItems.uri,
-            sortAt: schema.feedItems.sortAt,
-            type: schema.feedItems.type,
-            accountDid: schema.feedItems.accountDid,
-            subjectUri: schema.feedItems.subjectUri,
-          })
-          .from(schema.feedItems)
-          .where(and(...filters, eq(schema.feedItems.accountDid, viewerDid))),
-      )
-      .orderBy(desc(sql`"sort_at"`))
+      .orderBy(desc(schema.feedItems.sortAt))
       .limit(limit);
 
     return feedItems.map(toFeedItemDto);
