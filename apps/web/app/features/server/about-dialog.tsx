@@ -1,4 +1,5 @@
 import { type ReactNode, useRef } from "react";
+import { Link } from "react-router";
 
 import { Button } from "@/app/components/ui/button";
 
@@ -97,6 +98,31 @@ export function AboutDialog({ children }: Props) {
               </sup>
               。Blueskyを離れたくなったときに、現実的な範囲の費用で、誰でも自分のサーバーを持てることを目指して開発しています。
             </p>
+          </section>
+          <section className="space-y-1">
+            <h3 className="font-bold">使うときの注意</h3>
+            <ul className="list-disc space-y-1 pl-5">
+              <li>
+                ブロック、ミュート、カスタムフィード、DM、ブックマークはまだ使えません。必要なときはBlueskyの公式アプリを併用してください。
+              </li>
+              <li>
+                同じアカウントで公式アプリとSubscopeを行き来しても、投稿やフォローはどちらにも反映されます。
+              </li>
+              <li>
+                不具合や質問は、
+                <Link
+                  to="/server"
+                  className="
+                    text-brand
+                    hover:underline
+                  "
+                  onClick={() => ref.current?.close()}
+                >
+                  サーバー情報
+                </Link>
+                に載っている運営者へ連絡してください。
+              </li>
+            </ul>
           </section>
           <ol className="border-t border-line pt-3 text-caption text-muted">
             <li id="about-note-1">
