@@ -126,29 +126,29 @@ export const Member: Story = {
 };
 
 export const LeaveDialog: Story = {
-  name: "settings-s4: 「メンバーをやめる」を押すと、やめてよいかを確認するダイアログを開く",
+  name: "settings-s4: 「サーバー登録を解除」を押すと、解除してよいかを確認するダイアログを開く",
   beforeEach: asMember,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
     await userEvent.click(
-      await canvas.findByRole("button", { name: "メンバーをやめる" }),
+      await canvas.findByRole("button", { name: "サーバー登録を解除" }),
     );
 
     await expect(
-      canvas.getByRole("dialog", { name: "メンバーをやめますか？" }),
+      canvas.getByRole("dialog", { name: "サーバー登録を解除しますか？" }),
     ).toBeVisible();
   },
 };
 
 export const LeaveHiddenForAdmin: Story = {
-  name: "settings-s5: 管理者には「メンバーをやめる」を出さない",
+  name: "settings-s5: 管理者には「サーバー登録を解除」を出さない",
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
     await canvas.findByRole("button", { name: "ログアウト" });
     await expect(
-      canvas.queryByRole("button", { name: "メンバーをやめる" }),
+      canvas.queryByRole("button", { name: "サーバー登録を解除" }),
     ).toBeNull();
   },
 };

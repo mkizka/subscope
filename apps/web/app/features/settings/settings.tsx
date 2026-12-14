@@ -91,16 +91,16 @@ export function Settings({
       {onLeave && (
         <section className="p-4">
           <ConfirmDialog
-            title="メンバーをやめますか？"
-            description="このサーバーのメンバー登録を解除してログアウトします。もう一度使うには、新しく登録してください。"
-            confirmLabel="メンバーをやめる"
+            title="サーバー登録を解除しますか？"
+            description="このサーバーの登録を解除してログアウトします。もう一度使うには、新しく登録してください。"
+            confirmLabel="サーバー登録を解除"
             danger
             onConfirm={onLeave}
           >
             {(open) => (
               <Button type="button" variant="secondary" onClick={open}>
                 <UserXIcon className="size-4" />
-                メンバーをやめる
+                サーバー登録を解除
               </Button>
             )}
           </ConfirmDialog>
