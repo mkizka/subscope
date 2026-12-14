@@ -1,6 +1,6 @@
-import type { IAdminCommand } from "@/app/server/application/interfaces/admin-command";
+import type { IAdminWriter } from "@/app/server/application/interfaces/admin-writer";
 
 export const deleteInviteCodeUseCaseFactory =
-  ({ adminCommand }: { adminCommand: IAdminCommand }) =>
+  ({ adminWriter }: { adminWriter: IAdminWriter }) =>
   (did: string, code: string) =>
-    adminCommand.deleteInviteCode(did, code);
+    adminWriter.deleteInviteCode(did, code);

@@ -1,13 +1,13 @@
-import type { IListCommand } from "@/app/server/application/interfaces/list-command";
+import type { IListWriter } from "@/app/server/application/interfaces/list-writer";
 
 export interface ICreateListUseCase {
-  execute: IListCommand["create"];
+  execute: IListWriter["create"];
 }
 
 export const createListUseCaseFactory = ({
-  listCommand,
+  listWriter,
 }: {
-  listCommand: IListCommand;
+  listWriter: IListWriter;
 }): ICreateListUseCase => ({
-  execute: (did, input) => listCommand.create(did, input),
+  execute: (did, input) => listWriter.create(did, input),
 });

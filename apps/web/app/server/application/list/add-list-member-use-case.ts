@@ -1,7 +1,7 @@
 import type { AtIdentifierString, AtUriString } from "@atproto/syntax";
 
 import type { IAccountFetcher } from "@/app/server/application/interfaces/account-fetcher";
-import type { IListCommand } from "@/app/server/application/interfaces/list-command";
+import type { IListWriter } from "@/app/server/application/interfaces/list-writer";
 
 export interface IAddListMemberUseCase {
   execute: (
@@ -12,13 +12,13 @@ export interface IAddListMemberUseCase {
 
 export const addListMemberUseCaseFactory = ({
   accountFetcher,
-  listCommand,
+  listWriter,
 }: {
   accountFetcher: IAccountFetcher;
-  listCommand: IListCommand;
+  listWriter: IListWriter;
 }): IAddListMemberUseCase => ({
   async execute(did, { listUri, handle }) {
     const profile = await accountFetcher.findProfile(did, handle);
-    await listCommand.addMember(did, { listUri, subject: profile.did });
+    await listWriter.addMember(did, { listUri, subject: profile.did });
   },
 });

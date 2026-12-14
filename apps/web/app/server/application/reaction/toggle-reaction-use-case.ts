@@ -1,4 +1,4 @@
-import type { IReactionCommand } from "@/app/server/application/interfaces/reaction-command";
+import type { IReactionWriter } from "@/app/server/application/interfaces/reaction-writer";
 
 export interface IToggleReactionUseCase {
   execute: (
@@ -13,17 +13,17 @@ export interface IToggleReactionUseCase {
 }
 
 export const toggleReactionUseCaseFactory = ({
-  reactionCommand,
+  reactionWriter,
 }: {
-  reactionCommand: IReactionCommand;
+  reactionWriter: IReactionWriter;
 }): IToggleReactionUseCase => ({
   async execute(did, { type, uri, cid, recordUri }) {
     if (recordUri) {
-      await reactionCommand.delete(did, { type, uri: recordUri });
+      await reactionWriter.delete(did, { type, uri: recordUri });
       return { uri: null };
     }
     return {
-      uri: await reactionCommand.create(did, {
+      uri: await reactionWriter.create(did, {
         type,
         subject: { uri, cid },
       }),

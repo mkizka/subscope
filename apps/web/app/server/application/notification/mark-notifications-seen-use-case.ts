@@ -1,15 +1,15 @@
 import type { DatetimeString } from "@atproto/syntax";
 
-import type { INotificationCommand } from "@/app/server/application/interfaces/notification-command";
+import type { INotificationWriter } from "@/app/server/application/interfaces/notification-writer";
 
 export interface IMarkNotificationsSeenUseCase {
   execute: (did: string, seenAt: DatetimeString) => Promise<void>;
 }
 
 export const markNotificationsSeenUseCaseFactory = ({
-  notificationCommand,
+  notificationWriter,
 }: {
-  notificationCommand: INotificationCommand;
+  notificationWriter: INotificationWriter;
 }): IMarkNotificationsSeenUseCase => ({
-  execute: (did, seenAt) => notificationCommand.updateSeen(did, seenAt),
+  execute: (did, seenAt) => notificationWriter.updateSeen(did, seenAt),
 });

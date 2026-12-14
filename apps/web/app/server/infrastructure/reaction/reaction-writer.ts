@@ -3,15 +3,15 @@ import like from "@repo/client/app/bsky/feed/like";
 import repost from "@repo/client/app/bsky/feed/repost";
 
 import type { IOAuthClient } from "@/app/server/application/interfaces/oauth-client";
-import type { IReactionCommand } from "@/app/server/application/interfaces/reaction-command";
+import type { IReactionWriter } from "@/app/server/application/interfaces/reaction-writer";
 
 const schemas = { like, repost };
 
-export const reactionCommandFactory = ({
+export const reactionWriterFactory = ({
   oauthClient,
 }: {
   oauthClient: IOAuthClient;
-}): IReactionCommand => {
+}): IReactionWriter => {
   const restore = async (did: string) => {
     const agent = await oauthClient.restore(did);
     if (!agent) throw new Error("Failed to restore OAuth session");

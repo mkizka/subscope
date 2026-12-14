@@ -57,8 +57,8 @@ import {
 } from "./application/timeline/get-timeline-use-case";
 import { env } from "./env";
 import { accountFetcherFactory } from "./infrastructure/account/account-fetcher";
-import { adminCommandFactory } from "./infrastructure/admin/admin-command";
 import { adminFetcherFactory } from "./infrastructure/admin/admin-fetcher";
+import { adminWriterFactory } from "./infrastructure/admin/admin-writer";
 import { atPassportFactory } from "./infrastructure/auth/atpassport";
 import { cookieSessionStorageFactory } from "./infrastructure/auth/cookie-session-storage";
 import { oauthClientFactory } from "./infrastructure/auth/oauth-client";
@@ -67,23 +67,23 @@ import {
   stateStoreFactory,
 } from "./infrastructure/auth/oauth-storage";
 import { backfillFetcherFactory } from "./infrastructure/backfill/backfill-fetcher";
-import { followCommandFactory } from "./infrastructure/follow/follow-command";
 import { followFetcherFactory } from "./infrastructure/follow/follow-fetcher";
+import { followWriterFactory } from "./infrastructure/follow/follow-writer";
 import { jobQueueFactory } from "./infrastructure/job-queue/job-queue";
-import { listCommandFactory } from "./infrastructure/list/list-command";
 import { listFetcherFactory } from "./infrastructure/list/list-fetcher";
+import { listWriterFactory } from "./infrastructure/list/list-writer";
 import { loggerManagerFactory } from "./infrastructure/logger/logger";
 import { memberCacheFactory } from "./infrastructure/member-cache/member-cache";
-import { notificationCommandFactory } from "./infrastructure/notification/notification-command";
 import { notificationFetcherFactory } from "./infrastructure/notification/notification-fetcher";
+import { notificationWriterFactory } from "./infrastructure/notification/notification-writer";
 import { linkCardFetcherFactory } from "./infrastructure/post/link-card-fetcher";
 import { linkCardRateLimiterFactory } from "./infrastructure/post/link-card-rate-limiter";
-import { postCommandFactory } from "./infrastructure/post/post-command";
 import { postFetcherFactory } from "./infrastructure/post/post-fetcher";
+import { postWriterFactory } from "./infrastructure/post/post-writer";
 import { pushSubscriptionCommandFactory } from "./infrastructure/push/push-subscription-command";
-import { reactionCommandFactory } from "./infrastructure/reaction/reaction-command";
-import { subscopeCommandFactory } from "./infrastructure/subscope/subscope-command";
+import { reactionWriterFactory } from "./infrastructure/reaction/reaction-writer";
 import { subscopeFetcherFactory } from "./infrastructure/subscope/subscope-fetcher";
+import { subscopeWriterFactory } from "./infrastructure/subscope/subscope-writer";
 import { threadFetcherFactory } from "./infrastructure/thread/thread-fetcher";
 import { timelineFetcherFactory } from "./infrastructure/timeline/timeline-fetcher";
 
@@ -116,7 +116,7 @@ export const di = await createRegistry()
     ["env", "oauthClient", "memberCache"],
     subscopeFetcherFactory,
   )
-  .service("subscopeCommand", ["oauthClient"], subscopeCommandFactory)
+  .service("subscopeWriter", ["oauthClient"], subscopeWriterFactory)
   .service(
     "getLoginStepUseCase",
     ["subscopeFetcher"],
@@ -125,17 +125,17 @@ export const di = await createRegistry()
   .service("checkMemberUseCase", ["subscopeFetcher"], checkMemberUseCaseFactory)
   .service(
     "registerAccountUseCase",
-    ["subscopeCommand"],
+    ["subscopeWriter"],
     registerAccountUseCaseFactory,
   )
   .service(
     "leaveMemberUseCase",
-    ["subscopeCommand", "memberCache"],
+    ["subscopeWriter", "memberCache"],
     leaveMemberUseCaseFactory,
   )
   .service(
     "oauthCallbackUseCase",
-    ["oauthClient", "subscopeFetcher", "subscopeCommand", "loggerManager"],
+    ["oauthClient", "subscopeFetcher", "subscopeWriter", "loggerManager"],
     oauthCallbackUseCaseFactory,
   )
   .service("backfillFetcher", ["env"], backfillFetcherFactory)
@@ -155,7 +155,7 @@ export const di = await createRegistry()
     getBackfillStatusUseCaseFactory,
   )
   .service("notificationFetcher", ["oauthClient"], notificationFetcherFactory)
-  .service("notificationCommand", ["oauthClient"], notificationCommandFactory)
+  .service("notificationWriter", ["oauthClient"], notificationWriterFactory)
   .service(
     "getNotificationsUseCase",
     ["notificationFetcher"],
@@ -168,7 +168,7 @@ export const di = await createRegistry()
   )
   .service(
     "markNotificationsSeenUseCase",
-    ["notificationCommand"],
+    ["notificationWriter"],
     markNotificationsSeenUseCaseFactory,
   )
   .service("pushSubscriptionCommand", ["db"], pushSubscriptionCommandFactory)
@@ -196,9 +196,9 @@ export const di = await createRegistry()
     getLinkCardUseCaseFactory,
   )
   .service(
-    "postCommand",
+    "postWriter",
     ["oauthClient", "handleResolver", "linkCardFetcher"],
-    postCommandFactory,
+    postWriterFactory,
   )
   .service("postFetcher", ["oauthClient"], postFetcherFactory)
   .service("getTimelineUseCase", ["timelineFetcher"], getTimelineUseCaseFactory)
@@ -209,28 +209,28 @@ export const di = await createRegistry()
   )
   .service(
     "createPostUseCase",
-    ["postCommand", "postFetcher"],
+    ["postWriter", "postFetcher"],
     createPostUseCaseFactory,
   )
   .service(
     "deletePostUseCase",
-    ["postCommand", "postFetcher"],
+    ["postWriter", "postFetcher"],
     deletePostUseCaseFactory,
   )
   .service("adminFetcher", ["oauthClient"], adminFetcherFactory)
-  .service("adminCommand", ["oauthClient"], adminCommandFactory)
+  .service("adminWriter", ["oauthClient"], adminWriterFactory)
   .service(
     "listServerMembersUseCase",
     ["adminFetcher"],
     listServerMembersUseCaseFactory,
   )
-  .service("addMemberUseCase", ["adminCommand"], addMemberUseCaseFactory)
+  .service("addMemberUseCase", ["adminWriter"], addMemberUseCaseFactory)
   .service(
     "removeMemberUseCase",
-    ["adminCommand", "memberCache"],
+    ["adminWriter", "memberCache"],
     removeMemberUseCaseFactory,
   )
-  .service("grantAdminUseCase", ["adminCommand"], grantAdminUseCaseFactory)
+  .service("grantAdminUseCase", ["adminWriter"], grantAdminUseCaseFactory)
   .service(
     "getInviteCodesUseCase",
     ["adminFetcher"],
@@ -238,12 +238,12 @@ export const di = await createRegistry()
   )
   .service(
     "createInviteCodeUseCase",
-    ["adminCommand"],
+    ["adminWriter"],
     createInviteCodeUseCaseFactory,
   )
   .service(
     "deleteInviteCodeUseCase",
-    ["adminCommand"],
+    ["adminWriter"],
     deleteInviteCodeUseCaseFactory,
   )
   .service(
@@ -253,7 +253,7 @@ export const di = await createRegistry()
   )
   .service(
     "updateRegistrationPolicyUseCase",
-    ["adminCommand"],
+    ["adminWriter"],
     updateRegistrationPolicyUseCaseFactory,
   )
   .service("accountFetcher", ["oauthClient"], accountFetcherFactory)
@@ -275,12 +275,12 @@ export const di = await createRegistry()
     ["accountFetcher", "timelineFetcher", "backfillFetcher"],
     searchUseCaseFactory,
   )
-  .service("followCommand", ["oauthClient"], followCommandFactory)
-  .service("reactionCommand", ["oauthClient"], reactionCommandFactory)
-  .service("toggleFollowUseCase", ["followCommand"], toggleFollowUseCaseFactory)
+  .service("followWriter", ["oauthClient"], followWriterFactory)
+  .service("reactionWriter", ["oauthClient"], reactionWriterFactory)
+  .service("toggleFollowUseCase", ["followWriter"], toggleFollowUseCaseFactory)
   .service(
     "toggleReactionUseCase",
-    ["reactionCommand"],
+    ["reactionWriter"],
     toggleReactionUseCaseFactory,
   )
   .service("threadFetcher", ["oauthClient"], threadFetcherFactory)
@@ -288,7 +288,7 @@ export const di = await createRegistry()
   .service("getQuotesUseCase", ["threadFetcher"], getQuotesUseCaseFactory)
   .service("getReactorsUseCase", ["threadFetcher"], getReactorsUseCaseFactory)
   .service("listFetcher", ["oauthClient"], listFetcherFactory)
-  .service("listCommand", ["oauthClient"], listCommandFactory)
+  .service("listWriter", ["oauthClient"], listWriterFactory)
   .service(
     "getListsPageUseCase",
     ["listFetcher", "accountFetcher"],
@@ -304,17 +304,17 @@ export const di = await createRegistry()
     ["listFetcher"],
     getListMembershipUseCaseFactory,
   )
-  .service("createListUseCase", ["listCommand"], createListUseCaseFactory)
-  .service("updateListUseCase", ["listCommand"], updateListUseCaseFactory)
-  .service("deleteListUseCase", ["listCommand"], deleteListUseCaseFactory)
+  .service("createListUseCase", ["listWriter"], createListUseCaseFactory)
+  .service("updateListUseCase", ["listWriter"], updateListUseCaseFactory)
+  .service("deleteListUseCase", ["listWriter"], deleteListUseCaseFactory)
   .service(
     "addListMemberUseCase",
-    ["accountFetcher", "listCommand"],
+    ["accountFetcher", "listWriter"],
     addListMemberUseCaseFactory,
   )
   .service(
     "removeListMemberUseCase",
-    ["listCommand"],
+    ["listWriter"],
     removeListMemberUseCaseFactory,
   )
   .resolve();

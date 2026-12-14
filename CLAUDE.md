@@ -47,6 +47,7 @@ e2eディレクトリ
 
 - `application/` - ユースケースとビジネスロジック
 - `infrastructure/` - 外部サービス実装
+  - Query・Command はDBを読み書きするものだけに付ける。外部から読むものは Fetcher、外部へ書くものは Writer などにする
 - `presentation/` - HTTPルートとWebSocketハンドラー
 - `shared/` - 環境設定とユーティリティ
 

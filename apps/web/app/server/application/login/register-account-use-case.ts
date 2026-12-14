@@ -1,14 +1,14 @@
 import type { RegisterResult } from "@/app/server/application/dto/register-result";
-import type { ISubscopeCommand } from "@/app/server/application/interfaces/subscope-command";
+import type { ISubscopeWriter } from "@/app/server/application/interfaces/subscope-writer";
 
 export interface IRegisterAccountUseCase {
   execute: (did: string, inviteCode?: string) => Promise<RegisterResult>;
 }
 
 export const registerAccountUseCaseFactory = ({
-  subscopeCommand,
+  subscopeWriter,
 }: {
-  subscopeCommand: ISubscopeCommand;
+  subscopeWriter: ISubscopeWriter;
 }): IRegisterAccountUseCase => ({
-  execute: (did, inviteCode) => subscopeCommand.subscribe(did, inviteCode),
+  execute: (did, inviteCode) => subscopeWriter.subscribe(did, inviteCode),
 });

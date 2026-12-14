@@ -25,6 +25,6 @@ export const action = async ({ request, context }: Route.ActionArgs) => {
   if (new AtUri(uri).host !== did) {
     throw data("他のアカウントの投稿はピン留めできません", { status: 403 });
   }
-  await di.postCommand.pin(did, pinned === "true" ? { uri, cid } : undefined);
+  await di.postWriter.pin(did, pinned === "true" ? { uri, cid } : undefined);
   return data({ pinned: pinned === "true" });
 };

@@ -1,8 +1,8 @@
 import type { AtIdentifierString } from "@atproto/syntax";
 
-import type { IAdminCommand } from "@/app/server/application/interfaces/admin-command";
+import type { IAdminWriter } from "@/app/server/application/interfaces/admin-writer";
 
 export const addMemberUseCaseFactory =
-  ({ adminCommand }: { adminCommand: IAdminCommand }) =>
+  ({ adminWriter }: { adminWriter: IAdminWriter }) =>
   (did: string, actor: AtIdentifierString) =>
-    adminCommand.addMember(did, actor);
+    adminWriter.addMember(did, actor);

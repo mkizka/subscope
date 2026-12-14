@@ -1,13 +1,13 @@
-import type { IListCommand } from "@/app/server/application/interfaces/list-command";
+import type { IListWriter } from "@/app/server/application/interfaces/list-writer";
 
 export interface IDeleteListUseCase {
-  execute: IListCommand["delete"];
+  execute: IListWriter["delete"];
 }
 
 export const deleteListUseCaseFactory = ({
-  listCommand,
+  listWriter,
 }: {
-  listCommand: IListCommand;
+  listWriter: IListWriter;
 }): IDeleteListUseCase => ({
-  execute: (did, rkey) => listCommand.delete(did, rkey),
+  execute: (did, rkey) => listWriter.delete(did, rkey),
 });
