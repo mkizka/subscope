@@ -1,6 +1,6 @@
 import { createSafeFetch } from "@atproto-labs/fetch-node";
 
-import type { ILinkCardQuery } from "@/app/server/application/interfaces/link-card-query";
+import type { ILinkCardFetcher } from "@/app/server/application/interfaces/link-card-fetcher";
 import type { Env } from "@/app/server/env";
 
 const THUMB_MAX_BYTES = 1_000_000;
@@ -43,11 +43,11 @@ const findTitle = (html: string) => {
   return m?.[1] && decode(m[1].trim());
 };
 
-export const linkCardQueryFactory = ({
+export const linkCardFetcherFactory = ({
   env,
 }: {
   env: Pick<Env, "isProduction">;
-}): ILinkCardQuery => {
+}): ILinkCardFetcher => {
   const safeFetch = createSafeFetch({
     allowPrivateIps: !env.isProduction,
     allowHttp: true,

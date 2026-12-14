@@ -12,7 +12,7 @@ import { imageSize } from "image-size";
 
 import type { ReplyRule } from "@/app/features/post/post-form";
 import type { PostRef } from "@/app/server/application/dto/new-post";
-import type { ILinkCardQuery } from "@/app/server/application/interfaces/link-card-query";
+import type { ILinkCardFetcher } from "@/app/server/application/interfaces/link-card-fetcher";
 import type { IOAuthClient } from "@/app/server/application/interfaces/oauth-client";
 import type { IPostCommand } from "@/app/server/application/interfaces/post-command";
 
@@ -37,11 +37,11 @@ const getAspectRatio = (bytes: Uint8Array) => {
 export const postCommandFactory = ({
   oauthClient,
   handleResolver,
-  linkCardQuery,
+  linkCardFetcher,
 }: {
   oauthClient: IOAuthClient;
   handleResolver: IHandleResolver;
-  linkCardQuery: ILinkCardQuery;
+  linkCardFetcher: ILinkCardFetcher;
 }): IPostCommand => {
   const restore = async (did: string) => {
     const agent = await oauthClient.restore(did);
@@ -83,7 +83,7 @@ export const postCommandFactory = ({
       const facets = resolved.filter((f) => facet.$matches(f));
       const card =
         linkCard && !record && !media
-          ? await linkCardQuery.find(linkCard)
+          ? await linkCardFetcher.find(linkCard)
           : undefined;
       const external =
         linkCard && isUriString(linkCard) && card
