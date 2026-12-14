@@ -4,8 +4,8 @@ import type { ProfileViewDetailed } from "@repo/client/app/bsky/actor/defs";
 import type { BackfillStatus } from "@/app/lib/backfill-status";
 import type { ProfileTab } from "@/app/server/application/dto/account";
 import type { TimelinePostDto } from "@/app/server/application/dto/timeline-post-dto";
-import type { IAccountQuery } from "@/app/server/application/interfaces/account-query";
-import type { IBackfillQuery } from "@/app/server/application/interfaces/backfill-query";
+import type { IAccountFetcher } from "@/app/server/application/interfaces/account-fetcher";
+import type { IBackfillFetcher } from "@/app/server/application/interfaces/backfill-fetcher";
 
 export interface IGetProfilePageUseCase {
   execute: (
@@ -21,18 +21,18 @@ export interface IGetProfilePageUseCase {
 }
 
 export const getProfilePageUseCaseFactory = ({
-  accountQuery,
-  backfillQuery,
+  accountFetcher,
+  backfillFetcher,
 }: {
-  accountQuery: IAccountQuery;
-  backfillQuery: IBackfillQuery;
+  accountFetcher: IAccountFetcher;
+  backfillFetcher: IBackfillFetcher;
 }): IGetProfilePageUseCase => ({
   async execute(did, { account, tab, cursor }) {
     const [profile, { posts, cursor: next }] = await Promise.all([
-      accountQuery.findProfile(did, account),
-      accountQuery.findPosts(did, { account, tab, cursor }),
+      accountFetcher.findProfile(did, account),
+      accountFetcher.findPosts(did, { account, tab, cursor }),
     ]);
-    const statuses = await backfillQuery.findMemberStatuses([profile.did]);
+    const statuses = await backfillFetcher.findMemberStatuses([profile.did]);
     return {
       profile,
       isSelf: profile.did === did,

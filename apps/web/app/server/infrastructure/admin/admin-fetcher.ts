@@ -1,14 +1,14 @@
 import getInviteCodes from "@repo/client/me/subsco/admin/getInviteCodes";
 import listServerMembers from "@repo/client/me/subsco/admin/listServerMembers";
 
-import type { IAdminQuery } from "@/app/server/application/interfaces/admin-query";
+import type { IAdminFetcher } from "@/app/server/application/interfaces/admin-fetcher";
 import type { IOAuthClient } from "@/app/server/application/interfaces/oauth-client";
 
-export const adminQueryFactory = ({
+export const adminFetcherFactory = ({
   oauthClient,
 }: {
   oauthClient: IOAuthClient;
-}): IAdminQuery => {
+}): IAdminFetcher => {
   const restore = async (did: string) => {
     const agent = await oauthClient.restore(did);
     if (!agent) {

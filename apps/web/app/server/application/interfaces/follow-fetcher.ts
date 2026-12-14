@@ -1,5 +1,5 @@
 import type { AtIdentifierString } from "@atproto/syntax";
 
-export interface IFollowQuery {
+export interface IFollowFetcher {
   findMemberFollowers: (subject: AtIdentifierString) => Promise<string[]>;
 }

@@ -1,6 +1,6 @@
 import type { TimelinePostDto } from "@/app/server/application/dto/timeline-post-dto";
 
-export interface ITimelineQuery {
+export interface ITimelineFetcher {
   findPosts: (
     did: string,
     cursor?: string,

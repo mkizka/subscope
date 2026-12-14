@@ -30,16 +30,16 @@ import type {
   TimelinePostDto,
 } from "@/app/server/application/dto/timeline-post-dto";
 import type { IOAuthClient } from "@/app/server/application/interfaces/oauth-client";
-import type { ITimelineQuery } from "@/app/server/application/interfaces/timeline-query";
+import type { ITimelineFetcher } from "@/app/server/application/interfaces/timeline-fetcher";
 import type { Env } from "@/app/server/env";
 
-export const timelineQueryFactory = ({
+export const timelineFetcherFactory = ({
   env,
   oauthClient,
 }: {
   env: Pick<Env, "APPVIEW_URL">;
   oauthClient: IOAuthClient;
-}): ITimelineQuery => {
+}): ITimelineFetcher => {
   const publicClient = new Client(env.APPVIEW_URL);
   const restore = async (did: string) => {
     const agent = await oauthClient.restore(did);

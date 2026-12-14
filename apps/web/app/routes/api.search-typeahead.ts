@@ -14,7 +14,10 @@ export const loader = async ({ request, context }: Route.LoaderArgs) => {
   const q = new URL(request.url).searchParams.get("q");
   return data(
     q
-      ? await di.accountQuery.searchActorsTypeahead(context.get(didContext), q)
+      ? await di.accountFetcher.searchActorsTypeahead(
+          context.get(didContext),
+          q,
+        )
       : [],
   );
 };

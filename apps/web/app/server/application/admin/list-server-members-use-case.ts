@@ -1,6 +1,6 @@
-import type { IAdminQuery } from "@/app/server/application/interfaces/admin-query";
+import type { IAdminFetcher } from "@/app/server/application/interfaces/admin-fetcher";
 
 export const listServerMembersUseCaseFactory =
-  ({ adminQuery }: { adminQuery: IAdminQuery }) =>
+  ({ adminFetcher }: { adminFetcher: IAdminFetcher }) =>
   (did: string, cursor?: string) =>
-    adminQuery.listServerMembers(did, cursor);
+    adminFetcher.listServerMembers(did, cursor);

@@ -3,7 +3,7 @@ import type {
   ListServerMembersOutput,
 } from "@/app/server/application/dto/admin";
 
-export interface IAdminQuery {
+export interface IAdminFetcher {
   listServerMembers: (
     did: string,
     cursor?: string,

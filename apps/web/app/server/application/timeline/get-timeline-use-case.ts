@@ -1,5 +1,5 @@
 import type { TimelinePostDto } from "@/app/server/application/dto/timeline-post-dto";
-import type { ITimelineQuery } from "@/app/server/application/interfaces/timeline-query";
+import type { ITimelineFetcher } from "@/app/server/application/interfaces/timeline-fetcher";
 
 type Timeline = {
   posts: TimelinePostDto[];
@@ -15,17 +15,17 @@ export interface IGetLocalTimelineUseCase {
 }
 
 export const getLocalTimelineUseCaseFactory = ({
-  timelineQuery,
+  timelineFetcher,
 }: {
-  timelineQuery: ITimelineQuery;
+  timelineFetcher: ITimelineFetcher;
 }): IGetLocalTimelineUseCase => ({
-  execute: (did, cursor) => timelineQuery.findLocalPosts(did, cursor),
+  execute: (did, cursor) => timelineFetcher.findLocalPosts(did, cursor),
 });
 
 export const getTimelineUseCaseFactory = ({
-  timelineQuery,
+  timelineFetcher,
 }: {
-  timelineQuery: ITimelineQuery;
+  timelineFetcher: ITimelineFetcher;
 }): IGetTimelineUseCase => ({
-  execute: (did, cursor) => timelineQuery.findPosts(did, cursor),
+  execute: (did, cursor) => timelineFetcher.findPosts(did, cursor),
 });

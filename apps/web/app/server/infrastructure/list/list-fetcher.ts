@@ -6,12 +6,12 @@ import getLists from "@repo/client/app/bsky/graph/getLists";
 import getListsWithMembership from "@repo/client/app/bsky/graph/getListsWithMembership";
 
 import type { ListDto } from "@/app/server/application/dto/list";
-import type { IListQuery } from "@/app/server/application/interfaces/list-query";
+import type { IListFetcher } from "@/app/server/application/interfaces/list-fetcher";
 import type { IOAuthClient } from "@/app/server/application/interfaces/oauth-client";
 import {
   isShownInFeed,
   toTimelinePost,
-} from "@/app/server/infrastructure/timeline/timeline-query";
+} from "@/app/server/infrastructure/timeline/timeline-fetcher";
 
 const toList = (list: ListView): ListDto => ({
   uri: list.uri,
@@ -22,11 +22,11 @@ const toList = (list: ListView): ListDto => ({
   avatarUrl: list.avatar,
 });
 
-export const listQueryFactory = ({
+export const listFetcherFactory = ({
   oauthClient,
 }: {
   oauthClient: IOAuthClient;
-}): IListQuery => {
+}): IListFetcher => {
   const restore = async (did: string) => {
     const agent = await oauthClient.restore(did);
     if (!agent) throw new Error("OAuth session not found");

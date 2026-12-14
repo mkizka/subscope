@@ -1,6 +1,6 @@
 import type { DidString } from "@atproto/syntax";
 
-import type { IAccountQuery } from "@/app/server/application/interfaces/account-query";
+import type { IAccountFetcher } from "@/app/server/application/interfaces/account-fetcher";
 
 export interface IGetMeUseCase {
   execute: (did: DidString) => Promise<{
@@ -13,14 +13,14 @@ export interface IGetMeUseCase {
 }
 
 export const getMeUseCaseFactory = ({
-  accountQuery,
+  accountFetcher,
 }: {
-  accountQuery: IAccountQuery;
+  accountFetcher: IAccountFetcher;
 }): IGetMeUseCase => ({
   async execute(did) {
     const [profile, isAdmin] = await Promise.all([
-      accountQuery.findProfile(did, did).catch(() => undefined),
-      accountQuery.isAdmin(did),
+      accountFetcher.findProfile(did, did).catch(() => undefined),
+      accountFetcher.isAdmin(did),
     ]);
     return {
       did,

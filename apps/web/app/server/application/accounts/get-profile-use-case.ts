@@ -1,7 +1,7 @@
 import type { AtIdentifierString } from "@atproto/syntax";
 import type { ProfileViewDetailed } from "@repo/client/app/bsky/actor/defs";
 
-import type { IAccountQuery } from "@/app/server/application/interfaces/account-query";
+import type { IAccountFetcher } from "@/app/server/application/interfaces/account-fetcher";
 
 export interface IGetProfileUseCase {
   execute: (
@@ -11,9 +11,9 @@ export interface IGetProfileUseCase {
 }
 
 export const getProfileUseCaseFactory = ({
-  accountQuery,
+  accountFetcher,
 }: {
-  accountQuery: IAccountQuery;
+  accountFetcher: IAccountFetcher;
 }): IGetProfileUseCase => ({
-  execute: (did, account) => accountQuery.findProfile(did, account),
+  execute: (did, account) => accountFetcher.findProfile(did, account),
 });

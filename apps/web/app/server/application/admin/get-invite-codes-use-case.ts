@@ -1,6 +1,6 @@
-import type { IAdminQuery } from "@/app/server/application/interfaces/admin-query";
+import type { IAdminFetcher } from "@/app/server/application/interfaces/admin-fetcher";
 
 export const getInviteCodesUseCaseFactory =
-  ({ adminQuery }: { adminQuery: IAdminQuery }) =>
+  ({ adminFetcher }: { adminFetcher: IAdminFetcher }) =>
   (did: string, cursor?: string) =>
-    adminQuery.getInviteCodes(did, cursor);
+    adminFetcher.getInviteCodes(did, cursor);

@@ -13,9 +13,9 @@ import getKnownFollowers from "@repo/client/app/bsky/graph/getKnownFollowers";
 import verifyAccess from "@repo/client/me/subsco/admin/verifyAccess";
 
 import type { AccountDto } from "@/app/server/application/dto/account";
-import type { IAccountQuery } from "@/app/server/application/interfaces/account-query";
+import type { IAccountFetcher } from "@/app/server/application/interfaces/account-fetcher";
 import type { IOAuthClient } from "@/app/server/application/interfaces/oauth-client";
-import { toTimelinePost } from "@/app/server/infrastructure/timeline/timeline-query";
+import { toTimelinePost } from "@/app/server/infrastructure/timeline/timeline-fetcher";
 
 const filters = {
   posts: "posts_and_author_threads",
@@ -49,11 +49,11 @@ const toAccount = (
   description: profile.description,
 });
 
-export const accountQueryFactory = ({
+export const accountFetcherFactory = ({
   oauthClient,
 }: {
   oauthClient: IOAuthClient;
-}): IAccountQuery => {
+}): IAccountFetcher => {
   const restore = async (did: string) => {
     const agent = await oauthClient.restore(did);
     if (!agent) throw new Error("OAuth session not found");

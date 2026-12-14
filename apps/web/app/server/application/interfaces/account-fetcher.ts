@@ -8,7 +8,7 @@ import type {
 } from "@/app/server/application/dto/account";
 import type { TimelinePostDto } from "@/app/server/application/dto/timeline-post-dto";
 
-export interface IAccountQuery {
+export interface IAccountFetcher {
   findProfile: (
     did: string,
     account: AtIdentifierString,

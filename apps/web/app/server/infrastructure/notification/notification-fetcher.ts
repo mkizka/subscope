@@ -2,14 +2,14 @@ import getPosts from "@repo/client/app/bsky/feed/getPosts";
 import getUnreadCount from "@repo/client/app/bsky/notification/getUnreadCount";
 import listNotifications from "@repo/client/app/bsky/notification/listNotifications";
 
-import type { INotificationQuery } from "@/app/server/application/interfaces/notification-query";
+import type { INotificationFetcher } from "@/app/server/application/interfaces/notification-fetcher";
 import type { IOAuthClient } from "@/app/server/application/interfaces/oauth-client";
 
-export const notificationQueryFactory = ({
+export const notificationFetcherFactory = ({
   oauthClient,
 }: {
   oauthClient: IOAuthClient;
-}): INotificationQuery => {
+}): INotificationFetcher => {
   const restore = async (did: string) => {
     const agent = await oauthClient.restore(did);
     if (!agent) throw new Error("Failed to restore OAuth session");

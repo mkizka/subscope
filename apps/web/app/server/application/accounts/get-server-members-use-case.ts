@@ -1,21 +1,21 @@
 import type { MembersDto } from "@/app/server/application/dto/members-dto";
-import type { IBackfillQuery } from "@/app/server/application/interfaces/backfill-query";
-import type { ISubscopeQuery } from "@/app/server/application/interfaces/subscope-query";
+import type { IBackfillFetcher } from "@/app/server/application/interfaces/backfill-fetcher";
+import type { ISubscopeFetcher } from "@/app/server/application/interfaces/subscope-fetcher";
 
 export interface IGetServerMembersUseCase {
   execute: (q?: string) => Promise<MembersDto>;
 }
 
 export const getServerMembersUseCaseFactory = ({
-  subscopeQuery,
-  backfillQuery,
+  subscopeFetcher,
+  backfillFetcher,
 }: {
-  subscopeQuery: ISubscopeQuery;
-  backfillQuery: IBackfillQuery;
+  subscopeFetcher: ISubscopeFetcher;
+  backfillFetcher: IBackfillFetcher;
 }): IGetServerMembersUseCase => ({
   async execute(q) {
-    const result = await subscopeQuery.findMembers(q);
-    const statuses = await backfillQuery.findMemberStatuses(
+    const result = await subscopeFetcher.findMembers(q);
+    const statuses = await backfillFetcher.findMemberStatuses(
       result.serverMembers.map((serverMember) => serverMember.did),
     );
     return {

@@ -2,7 +2,7 @@ import type { ILoggerManager } from "@repo/common/interface";
 
 import type { IOAuthClient } from "@/app/server/application/interfaces/oauth-client";
 import type { ISubscopeCommand } from "@/app/server/application/interfaces/subscope-command";
-import type { ISubscopeQuery } from "@/app/server/application/interfaces/subscope-query";
+import type { ISubscopeFetcher } from "@/app/server/application/interfaces/subscope-fetcher";
 
 type OAuthCallbackResult =
   | { did: string; invalidInviteCode: boolean }
@@ -20,12 +20,12 @@ export interface IOAuthCallbackUseCase {
 
 export const oauthCallbackUseCaseFactory = ({
   oauthClient,
-  subscopeQuery,
+  subscopeFetcher,
   subscopeCommand,
   loggerManager,
 }: {
   oauthClient: IOAuthClient;
-  subscopeQuery: ISubscopeQuery;
+  subscopeFetcher: ISubscopeFetcher;
   subscopeCommand: ISubscopeCommand;
   loggerManager: ILoggerManager;
 }): IOAuthCallbackUseCase => {
@@ -45,7 +45,7 @@ export const oauthCallbackUseCaseFactory = ({
 
       let initialized;
       try {
-        initialized = await subscopeQuery.isInitialized();
+        initialized = await subscopeFetcher.isInitialized();
       } catch (e) {
         logger.error(e, "Failed to check server setup status");
         return { error: "setup_status_check_failed" };
