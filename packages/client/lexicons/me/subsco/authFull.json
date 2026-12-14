@@ -30,7 +30,8 @@
             "me.subsco.server.getSetupStatus",
             "me.subsco.sync.getBackfillStatuses",
             "me.subsco.sync.getRegistrationStatus",
-            "me.subsco.sync.registerAccount"
+            "me.subsco.sync.registerAccount",
+            "me.subsco.sync.unregisterAccount"
           ]
         }
       ]
