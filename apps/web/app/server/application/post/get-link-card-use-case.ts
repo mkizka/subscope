@@ -1,4 +1,4 @@
-import type { ILinkCardQuery } from "@/app/server/application/interfaces/link-card-query";
+import type { ILinkCardFetcher } from "@/app/server/application/interfaces/link-card-fetcher";
 import type { ILinkCardRateLimiter } from "@/app/server/application/interfaces/link-card-rate-limiter";
 
 export type LinkCardDto = {
@@ -16,10 +16,10 @@ export interface IGetLinkCardUseCase {
 }
 
 export const getLinkCardUseCaseFactory = ({
-  linkCardQuery,
+  linkCardFetcher,
   linkCardRateLimiter,
 }: {
-  linkCardQuery: ILinkCardQuery;
+  linkCardFetcher: ILinkCardFetcher;
   linkCardRateLimiter: ILinkCardRateLimiter;
 }): IGetLinkCardUseCase => ({
   async execute(did, url) {
@@ -27,7 +27,7 @@ export const getLinkCardUseCaseFactory = ({
     if (!allowed) {
       return { rateLimited: true };
     }
-    const card = await linkCardQuery.find(url);
+    const card = await linkCardFetcher.find(url);
     if (!card) return {};
     const { thumb, ...rest } = card;
     return {

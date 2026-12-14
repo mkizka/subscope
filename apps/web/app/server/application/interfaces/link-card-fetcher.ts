@@ -4,6 +4,6 @@ export type LinkCard = {
   thumb?: Blob;
 };
 
-export interface ILinkCardQuery {
+export interface ILinkCardFetcher {
   find: (url: string) => Promise<LinkCard | undefined>;
 }

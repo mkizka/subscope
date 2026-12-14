@@ -76,7 +76,7 @@ import { loggerManagerFactory } from "./infrastructure/logger/logger";
 import { memberCacheFactory } from "./infrastructure/member-cache/member-cache";
 import { notificationCommandFactory } from "./infrastructure/notification/notification-command";
 import { notificationQueryFactory } from "./infrastructure/notification/notification-query";
-import { linkCardQueryFactory } from "./infrastructure/post/link-card-query";
+import { linkCardFetcherFactory } from "./infrastructure/post/link-card-fetcher";
 import { linkCardRateLimiterFactory } from "./infrastructure/post/link-card-rate-limiter";
 import { postCommandFactory } from "./infrastructure/post/post-command";
 import { postQueryFactory } from "./infrastructure/post/post-query";
@@ -184,16 +184,16 @@ export const di = await createRegistry()
     ["env"],
     asClassArgs<IHandleResolver>()(HandleResolver),
   )
-  .service("linkCardQuery", ["env"], linkCardQueryFactory)
+  .service("linkCardFetcher", ["env"], linkCardFetcherFactory)
   .service("linkCardRateLimiter", ["env"], linkCardRateLimiterFactory)
   .service(
     "getLinkCardUseCase",
-    ["linkCardQuery", "linkCardRateLimiter"],
+    ["linkCardFetcher", "linkCardRateLimiter"],
     getLinkCardUseCaseFactory,
   )
   .service(
     "postCommand",
-    ["oauthClient", "handleResolver", "linkCardQuery"],
+    ["oauthClient", "handleResolver", "linkCardFetcher"],
     postCommandFactory,
   )
   .service("postQuery", ["oauthClient"], postQueryFactory)
