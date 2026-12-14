@@ -1,5 +1,5 @@
 import type { DatetimeString } from "@atproto/syntax";
 
-export interface INotificationCommand {
+export interface INotificationWriter {
   updateSeen: (did: string, seenAt: DatetimeString) => Promise<void>;
 }

@@ -6,7 +6,7 @@ import type {
 } from "@/app/server/application/dto/admin";
 import type { RegistrationPolicyDto } from "@/app/server/application/dto/registration-policy";
 
-export interface IAdminCommand {
+export interface IAdminWriter {
   addMember: (
     did: string,
     actor: AtIdentifierString,

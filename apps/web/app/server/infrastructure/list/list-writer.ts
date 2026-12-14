@@ -2,14 +2,14 @@ import { AtUri, currentDatetimeString } from "@atproto/syntax";
 import list from "@repo/client/app/bsky/graph/list";
 import listitem from "@repo/client/app/bsky/graph/listitem";
 
-import type { IListCommand } from "@/app/server/application/interfaces/list-command";
+import type { IListWriter } from "@/app/server/application/interfaces/list-writer";
 import type { IOAuthClient } from "@/app/server/application/interfaces/oauth-client";
 
-export const listCommandFactory = ({
+export const listWriterFactory = ({
   oauthClient,
 }: {
   oauthClient: IOAuthClient;
-}): IListCommand => {
+}): IListWriter => {
   const restore = async (did: string) => {
     const agent = await oauthClient.restore(did);
     if (!agent) throw new Error("Failed to restore OAuth session");

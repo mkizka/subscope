@@ -1,8 +1,8 @@
 import type { ILoggerManager } from "@repo/common/interface";
 
 import type { IOAuthClient } from "@/app/server/application/interfaces/oauth-client";
-import type { ISubscopeCommand } from "@/app/server/application/interfaces/subscope-command";
 import type { ISubscopeFetcher } from "@/app/server/application/interfaces/subscope-fetcher";
+import type { ISubscopeWriter } from "@/app/server/application/interfaces/subscope-writer";
 
 type OAuthCallbackResult =
   | { did: string; invalidInviteCode: boolean }
@@ -21,12 +21,12 @@ export interface IOAuthCallbackUseCase {
 export const oauthCallbackUseCaseFactory = ({
   oauthClient,
   subscopeFetcher,
-  subscopeCommand,
+  subscopeWriter,
   loggerManager,
 }: {
   oauthClient: IOAuthClient;
   subscopeFetcher: ISubscopeFetcher;
-  subscopeCommand: ISubscopeCommand;
+  subscopeWriter: ISubscopeWriter;
   loggerManager: ILoggerManager;
 }): IOAuthCallbackUseCase => {
   const logger = loggerManager.createLogger("oauthCallbackUseCase");
@@ -53,7 +53,7 @@ export const oauthCallbackUseCaseFactory = ({
 
       try {
         if (!initialized) {
-          await subscopeCommand.registerAdmin(did);
+          await subscopeWriter.registerAdmin(did);
         }
       } catch (e) {
         logger.error(e, "Admin registration failed");
@@ -61,7 +61,7 @@ export const oauthCallbackUseCaseFactory = ({
       }
 
       if (initialized && inviteCode) {
-        const result = await subscopeCommand.subscribe(did, inviteCode);
+        const result = await subscopeWriter.subscribe(did, inviteCode);
         if (result === "failed") {
           return { error: "registration_failed" };
         }

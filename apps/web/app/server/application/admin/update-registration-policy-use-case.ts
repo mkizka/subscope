@@ -1,7 +1,7 @@
 import type { RegistrationPolicyDto } from "@/app/server/application/dto/registration-policy";
-import type { IAdminCommand } from "@/app/server/application/interfaces/admin-command";
+import type { IAdminWriter } from "@/app/server/application/interfaces/admin-writer";
 
 export const updateRegistrationPolicyUseCaseFactory =
-  ({ adminCommand }: { adminCommand: IAdminCommand }) =>
+  ({ adminWriter }: { adminWriter: IAdminWriter }) =>
   (did: string, policy: Pick<RegistrationPolicyDto, "mode" | "maxMembers">) =>
-    adminCommand.updateRegistrationPolicy(did, policy);
+    adminWriter.updateRegistrationPolicy(did, policy);

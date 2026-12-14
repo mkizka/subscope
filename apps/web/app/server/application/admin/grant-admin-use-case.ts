@@ -1,8 +1,8 @@
 import type { DidString } from "@atproto/syntax";
 
-import type { IAdminCommand } from "@/app/server/application/interfaces/admin-command";
+import type { IAdminWriter } from "@/app/server/application/interfaces/admin-writer";
 
 export const grantAdminUseCaseFactory =
-  ({ adminCommand }: { adminCommand: IAdminCommand }) =>
+  ({ adminWriter }: { adminWriter: IAdminWriter }) =>
   (did: string, target: DidString) =>
-    adminCommand.grantAdmin(did, target);
+    adminWriter.grantAdmin(did, target);

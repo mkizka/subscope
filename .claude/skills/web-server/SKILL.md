@@ -20,7 +20,7 @@ routes の loader/action はできるだけ薄くし、処理は `apps/web/app/s
 - 依存の向きは presentation → application → infrastructure とする。application は infrastructure を、infrastructure のファイルが export する interface 経由でだけ使う
 - web は状態を持たない BFF なので、ドメインモデルとリポジトリは置かない。PDS・appview とのやりとりは次の2種類に分ける
   - 読み込みは `{関心}-fetcher.ts` の `I{関心}Fetcher` にし、server で定義した DTO を返す。`app/features` の型は使わない
-  - 書き込み(レコードの作成・削除、procedure の呼び出し)は `{関心}-command.ts` の `I{関心}Command` にする
+  - 書き込み(レコードの作成・削除、procedure の呼び出し)は `{関心}-writer.ts` の `I{関心}Writer` にする
 - routes はユースケースだけを呼ぶ。Fetcher などを1回呼ぶだけでもユースケースを置く
 - ユースケースは PDS のクライアント(`@atproto/lex` の `Client`)を受け取らず、DID などの値だけを受け取る。クライアントの組み立てと XRPC の呼び出しは infrastructure で行い(`di.oauthClient.restore(did)`)、外部の値は infrastructure で画面が使う形に変換して返す
 - ログイン中ユーザーの DID はミドルウェアが `didContext` に入れるので、routes は `context.get(didContext)` で取り出してユースケースに渡す

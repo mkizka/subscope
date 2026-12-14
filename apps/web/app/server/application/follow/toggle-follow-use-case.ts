@@ -1,4 +1,4 @@
-import type { IFollowCommand } from "@/app/server/application/interfaces/follow-command";
+import type { IFollowWriter } from "@/app/server/application/interfaces/follow-writer";
 
 export interface IToggleFollowUseCase {
   execute: (
@@ -8,15 +8,15 @@ export interface IToggleFollowUseCase {
 }
 
 export const toggleFollowUseCaseFactory = ({
-  followCommand,
+  followWriter,
 }: {
-  followCommand: IFollowCommand;
+  followWriter: IFollowWriter;
 }): IToggleFollowUseCase => ({
   async execute(did, params) {
     if (params.followUri) {
-      await followCommand.delete(did, params.followUri);
+      await followWriter.delete(did, params.followUri);
       return { uri: null };
     }
-    return { uri: await followCommand.create(did, params.did) };
+    return { uri: await followWriter.create(did, params.did) };
   },
 });

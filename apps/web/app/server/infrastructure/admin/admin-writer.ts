@@ -6,14 +6,14 @@ import grantAdmin from "@repo/client/me/subsco/admin/grantAdmin";
 import removeMember from "@repo/client/me/subsco/admin/removeMember";
 import updateRegistrationPolicy from "@repo/client/me/subsco/admin/updateRegistrationPolicy";
 
-import type { IAdminCommand } from "@/app/server/application/interfaces/admin-command";
+import type { IAdminWriter } from "@/app/server/application/interfaces/admin-writer";
 import type { IOAuthClient } from "@/app/server/application/interfaces/oauth-client";
 
-export const adminCommandFactory = ({
+export const adminWriterFactory = ({
   oauthClient,
 }: {
   oauthClient: IOAuthClient;
-}): IAdminCommand => {
+}): IAdminWriter => {
   const restore = async (did: string) => {
     const agent = await oauthClient.restore(did);
     if (!agent) {

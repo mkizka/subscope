@@ -2,7 +2,7 @@ import type { AtUriString } from "@atproto/syntax";
 
 type ListInput = { name: string; description?: string };
 
-export interface IListCommand {
+export interface IListWriter {
   create: (did: string, input: ListInput) => Promise<void>;
   update: (
     did: string,

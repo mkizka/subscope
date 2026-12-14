@@ -1,17 +1,17 @@
 import type { DidString } from "@atproto/syntax";
 
-import type { IAdminCommand } from "@/app/server/application/interfaces/admin-command";
+import type { IAdminWriter } from "@/app/server/application/interfaces/admin-writer";
 import type { IMemberCache } from "@/app/server/application/interfaces/member-cache";
 
 export const removeMemberUseCaseFactory =
   ({
-    adminCommand,
+    adminWriter,
     memberCache,
   }: {
-    adminCommand: IAdminCommand;
+    adminWriter: IAdminWriter;
     memberCache: IMemberCache;
   }) =>
   async (did: string, target: DidString) => {
-    await adminCommand.removeMember(did, target);
+    await adminWriter.removeMember(did, target);
     await memberCache.delete(target);
   };

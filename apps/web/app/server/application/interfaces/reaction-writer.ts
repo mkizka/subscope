@@ -1,6 +1,6 @@
 export type ReactionType = "like" | "repost";
 
-export interface IReactionCommand {
+export interface IReactionWriter {
   create: (
     did: string,
     params: { type: ReactionType; subject: { uri: string; cid: string } },

@@ -14,7 +14,7 @@ import type { ReplyRule } from "@/app/features/post/post-form";
 import type { PostRef } from "@/app/server/application/dto/new-post";
 import type { ILinkCardFetcher } from "@/app/server/application/interfaces/link-card-fetcher";
 import type { IOAuthClient } from "@/app/server/application/interfaces/oauth-client";
-import type { IPostCommand } from "@/app/server/application/interfaces/post-command";
+import type { IPostWriter } from "@/app/server/application/interfaces/post-writer";
 
 const THREADGATE_RULES = {
   follower: { $type: "app.bsky.feed.threadgate#followerRule" },
@@ -34,7 +34,7 @@ const getAspectRatio = (bytes: Uint8Array) => {
     : { width, height };
 };
 
-export const postCommandFactory = ({
+export const postWriterFactory = ({
   oauthClient,
   handleResolver,
   linkCardFetcher,
@@ -42,7 +42,7 @@ export const postCommandFactory = ({
   oauthClient: IOAuthClient;
   handleResolver: IHandleResolver;
   linkCardFetcher: ILinkCardFetcher;
-}): IPostCommand => {
+}): IPostWriter => {
   const restore = async (did: string) => {
     const agent = await oauthClient.restore(did);
     if (!agent) throw new Error("OAuth session not found");

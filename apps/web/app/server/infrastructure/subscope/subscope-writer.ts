@@ -4,13 +4,13 @@ import registerAccount from "@repo/client/me/subsco/sync/registerAccount";
 import unregisterAccount from "@repo/client/me/subsco/sync/unregisterAccount";
 
 import type { IOAuthClient } from "@/app/server/application/interfaces/oauth-client";
-import type { ISubscopeCommand } from "@/app/server/application/interfaces/subscope-command";
+import type { ISubscopeWriter } from "@/app/server/application/interfaces/subscope-writer";
 
-export const subscopeCommandFactory = ({
+export const subscopeWriterFactory = ({
   oauthClient,
 }: {
   oauthClient: IOAuthClient;
-}): ISubscopeCommand => {
+}): ISubscopeWriter => {
   const restore = async (did: string) => {
     const agent = await oauthClient.restore(did);
     if (!agent) {

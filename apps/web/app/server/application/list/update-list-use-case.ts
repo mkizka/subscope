@@ -1,13 +1,13 @@
-import type { IListCommand } from "@/app/server/application/interfaces/list-command";
+import type { IListWriter } from "@/app/server/application/interfaces/list-writer";
 
 export interface IUpdateListUseCase {
-  execute: IListCommand["update"];
+  execute: IListWriter["update"];
 }
 
 export const updateListUseCaseFactory = ({
-  listCommand,
+  listWriter,
 }: {
-  listCommand: IListCommand;
+  listWriter: IListWriter;
 }): IUpdateListUseCase => ({
-  execute: (did, params) => listCommand.update(did, params),
+  execute: (did, params) => listWriter.update(did, params),
 });

@@ -1,13 +1,13 @@
 import updateSeen from "@repo/client/app/bsky/notification/updateSeen";
 
-import type { INotificationCommand } from "@/app/server/application/interfaces/notification-command";
+import type { INotificationWriter } from "@/app/server/application/interfaces/notification-writer";
 import type { IOAuthClient } from "@/app/server/application/interfaces/oauth-client";
 
-export const notificationCommandFactory = ({
+export const notificationWriterFactory = ({
   oauthClient,
 }: {
   oauthClient: IOAuthClient;
-}): INotificationCommand => ({
+}): INotificationWriter => ({
   async updateSeen(did, seenAt) {
     const agent = await oauthClient.restore(did);
     if (!agent) throw new Error("Failed to restore OAuth session");
