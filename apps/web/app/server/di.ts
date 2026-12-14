@@ -75,6 +75,7 @@ import { loggerManagerFactory } from "./infrastructure/logger/logger";
 import { memberCacheFactory } from "./infrastructure/member-cache/member-cache";
 import { notificationCommandFactory } from "./infrastructure/notification/notification-command";
 import { notificationQueryFactory } from "./infrastructure/notification/notification-query";
+import { linkCardQueryFactory } from "./infrastructure/post/link-card-query";
 import { postCommandFactory } from "./infrastructure/post/post-command";
 import { postQueryFactory } from "./infrastructure/post/post-query";
 import { pushSubscriptionCommandFactory } from "./infrastructure/push/push-subscription-command";
@@ -181,9 +182,10 @@ export const di = await createRegistry()
     ["env"],
     asClassArgs<IHandleResolver>()(HandleResolver),
   )
+  .service("linkCardQuery", ["env"], linkCardQueryFactory)
   .service(
     "postCommand",
-    ["env", "oauthClient", "handleResolver"],
+    ["oauthClient", "handleResolver", "linkCardQuery"],
     postCommandFactory,
   )
   .service("postQuery", ["oauthClient"], postQueryFactory)

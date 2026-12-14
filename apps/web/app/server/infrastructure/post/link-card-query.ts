@@ -1,5 +1,8 @@
 import { createSafeFetch } from "@atproto-labs/fetch-node";
 
+import type { ILinkCardQuery } from "@/app/server/application/interfaces/link-card-query";
+import type { Env } from "@/app/server/env";
+
 const THUMB_MAX_BYTES = 1_000_000;
 
 const ENTITIES: Record<string, string> = {
@@ -39,21 +42,15 @@ const findTitle = (html: string) => {
   return m?.[1] && decode(m[1].trim());
 };
 
-export type LinkCard = {
-  title: string;
-  description: string;
-  thumb?: Blob;
-};
-
-export const createLinkCardFetcher = ({
-  allowPrivateIps,
+export const linkCardQueryFactory = ({
+  env,
 }: {
-  allowPrivateIps: boolean;
-}) => {
+  env: Pick<Env, "isProduction">;
+}): ILinkCardQuery => {
   const safeFetch = createSafeFetch({
-    allowPrivateIps,
+    allowPrivateIps: !env.isProduction,
     allowHttp: true,
-    allowCustomPort: allowPrivateIps,
+    allowCustomPort: !env.isProduction,
     responseMaxSize: 3 * 1024 * 1024,
     timeout: 5000,
   });
@@ -70,28 +67,33 @@ export const createLinkCardFetcher = ({
       : undefined;
   };
 
-  return async (url: string): Promise<LinkCard | undefined> => {
-    try {
-      const res = await get(url);
-      if (!res.ok || !res.headers.get("content-type")?.includes("text/html")) {
+  return {
+    async find(url) {
+      try {
+        const res = await get(url);
+        if (
+          !res.ok ||
+          !res.headers.get("content-type")?.includes("text/html")
+        ) {
+          return undefined;
+        }
+        const html = await res.text();
+        const image = findMeta(html, "og:image");
+        return {
+          title: findMeta(html, "og:title") ?? findTitle(html) ?? "",
+          description:
+            findMeta(html, "og:description") ??
+            findMeta(html, "description") ??
+            "",
+          thumb: image
+            ? await fetchThumb(new URL(image, res.url).href).catch(
+                () => undefined,
+              )
+            : undefined,
+        };
+      } catch {
         return undefined;
       }
-      const html = await res.text();
-      const image = findMeta(html, "og:image");
-      return {
-        title: findMeta(html, "og:title") ?? findTitle(html) ?? "",
-        description:
-          findMeta(html, "og:description") ??
-          findMeta(html, "description") ??
-          "",
-        thumb: image
-          ? await fetchThumb(new URL(image, res.url).href).catch(
-              () => undefined,
-            )
-          : undefined,
-      };
-    } catch {
-      return undefined;
-    }
+    },
   };
 };
