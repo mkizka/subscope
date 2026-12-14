@@ -34,7 +34,7 @@ test.describe("設定", () => {
 test.describe("設定（管理者でないメンバー）", () => {
   test.use({ storageState: { cookies: [], origins: [] } });
 
-  test("settings-e4: 確認ダイアログで「メンバーをやめる」を押すと、メンバー登録を解除してログアウトし、ログイン画面に移動する", async ({
+  test("settings-e4: 確認ダイアログで「サーバー登録を解除」を押すと、サーバー登録を解除してログアウトし、ログイン画面に移動する", async ({
     page,
     browser,
   }) => {
@@ -49,10 +49,10 @@ test.describe("設定（管理者でないメンバー）", () => {
     await login(page, { handle: "heidi.test" });
 
     await page.goto("/settings");
-    await page.getByRole("button", { name: "メンバーをやめる" }).click();
+    await page.getByRole("button", { name: "サーバー登録を解除" }).click();
     await page
       .getByRole("dialog")
-      .getByRole("button", { name: "メンバーをやめる" })
+      .getByRole("button", { name: "サーバー登録を解除" })
       .click();
 
     await expect(page).toHaveURL("/login");
