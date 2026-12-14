@@ -20,6 +20,11 @@ export function SettingsContainer({
     await submit(null, { method: "post", action: "/oauth/logout" });
   };
 
+  const leave = async () => {
+    await disablePush().catch(() => {});
+    await submit(null, { method: "post", action: "/settings" });
+  };
+
   return (
     <Settings
       avatarUrl={me?.avatarUrl}
@@ -28,6 +33,7 @@ export function SettingsContainer({
       accountUrl={accountUrl}
       pushSetting={<PushSettingContainer />}
       onLogout={() => void logout()}
+      onLeave={me?.isAdmin === false ? () => void leave() : undefined}
     />
   );
 }

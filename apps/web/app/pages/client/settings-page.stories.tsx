@@ -108,6 +108,51 @@ export const LogoutDialog: Story = {
   },
 };
 
+const asMember = () => {
+  queryClient.setQueryData<NonNullable<Data<typeof meLoader>>>(["me"], {
+    did: alice.did,
+    avatarUrl: undefined,
+    displayName: alice.displayName,
+    handle: alice.handle,
+    isAdmin: false,
+  });
+};
+
+export const Member: Story = {
+  beforeEach: () => {
+    pushSetting("off")();
+    asMember();
+  },
+};
+
+export const LeaveDialog: Story = {
+  name: "settings-s4: 「メンバーをやめる」を押すと、やめてよいかを確認するダイアログを開く",
+  beforeEach: asMember,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await userEvent.click(
+      await canvas.findByRole("button", { name: "メンバーをやめる" }),
+    );
+
+    await expect(
+      canvas.getByRole("dialog", { name: "メンバーをやめますか？" }),
+    ).toBeVisible();
+  },
+};
+
+export const LeaveHiddenForAdmin: Story = {
+  name: "settings-s5: 管理者には「メンバーをやめる」を出さない",
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await canvas.findByRole("button", { name: "ログアウト" });
+    await expect(
+      canvas.queryByRole("button", { name: "メンバーをやめる" }),
+    ).toBeNull();
+  },
+};
+
 const pushSwitch = (canvasElement: HTMLElement) =>
   within(canvasElement).findByRole("switch", { name: "プッシュ通知" });
 

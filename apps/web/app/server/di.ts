@@ -32,6 +32,7 @@ import { removeListMemberUseCaseFactory } from "./application/list/remove-list-m
 import { updateListUseCaseFactory } from "./application/list/update-list-use-case";
 import { checkMemberUseCaseFactory } from "./application/login/check-member-use-case";
 import { getLoginStepUseCaseFactory } from "./application/login/get-login-step-use-case";
+import { leaveMemberUseCaseFactory } from "./application/login/leave-member-use-case";
 import { oauthCallbackUseCaseFactory } from "./application/login/oauth-callback-use-case";
 import { registerAccountUseCaseFactory } from "./application/login/register-account-use-case";
 import { countUnreadNotificationsUseCaseFactory } from "./application/notification/count-unread-notifications-use-case";
@@ -119,6 +120,11 @@ export const di = await createRegistry()
     "registerAccountUseCase",
     ["subscopeCommand"],
     registerAccountUseCaseFactory,
+  )
+  .service(
+    "leaveMemberUseCase",
+    ["subscopeCommand", "memberCache"],
+    leaveMemberUseCaseFactory,
   )
   .service(
     "oauthCallbackUseCase",
