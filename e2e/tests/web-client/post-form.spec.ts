@@ -304,7 +304,9 @@ test.describe("投稿欄", () => {
     await page
       .getByRole("textbox", { name: "投稿内容" })
       .fill(`postForm-e8: ${url} https://example.com`);
-    const card = page.getByRole("link", { name: /カードのタイトル & 記号/ });
+    const card = page
+      .getByRole("dialog", { name: "新規投稿" })
+      .getByRole("link", { name: /カードのタイトル & 記号/ });
     await expect(card).toContainText("カードの説明");
     await expect(card.locator("img")).toHaveAttribute(
       "src",
