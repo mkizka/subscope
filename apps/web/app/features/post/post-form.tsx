@@ -1,13 +1,14 @@
 import { getFormProps, useForm } from "@conform-to/react";
 import { clsx } from "clsx";
 import { Globe, X } from "lucide-react";
-import { type Ref, useState } from "react";
+import { type Ref, useRef, useState } from "react";
 import { Form } from "react-router";
 
 import { Avatar } from "@/app/components/ui/avatar";
 import { Button, buttonClass } from "@/app/components/ui/button";
 import { Dialog } from "@/app/components/ui/dialog";
 import { useHydrated } from "@/app/lib/use-hydrated";
+import type { AccountDto } from "@/app/server/application/dto/account";
 
 import { AltDialog } from "./alt-dialog";
 import {
@@ -69,6 +70,7 @@ type Props = {
   author?: { avatarUrl?: string; displayName?: string; handle?: string };
   target?: { type: "reply" | "quote"; post: ComposePost };
   linkCard?: PostCardProps["external"];
+  mentionSuggestions?: AccountDto[];
   onTextChange?: (text: string) => void;
   onRemoveLinkCard?: () => void;
   onCancel: () => void;
@@ -84,6 +86,7 @@ export function PostForm({
   author,
   target,
   linkCard,
+  mentionSuggestions = [],
   onTextChange,
   onRemoveLinkCard,
   onCancel,
@@ -91,6 +94,11 @@ export function PostForm({
   onSubmit,
 }: Props) {
   const [text, setText] = useState("");
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const changeText = (value: string) => {
+    setText(value);
+    onTextChange?.(value);
+  };
   const [allow, setAllow] = useState<ReplyRule[]>();
   const [showRules, setShowRules] = useState(false);
   const canSetReplyRules = target?.type !== "reply";
@@ -165,6 +173,7 @@ export function PostForm({
               <Author displayName={author.displayName} handle={author.handle} />
             )}
             <textarea
+              ref={textareaRef}
               placeholder="いまどうしてる？"
               name="text"
               aria-label="投稿内容"
@@ -172,11 +181,42 @@ export function PostForm({
               autoFocus
               className="resize-none bg-transparent text-body outline-none"
               value={text}
-              onChange={(e) => {
-                setText(e.target.value);
-                onTextChange?.(e.target.value);
-              }}
+              onChange={(e) => changeText(e.target.value)}
             />
+            {mentionSuggestions.length > 0 && (
+              <ul
+                aria-label="メンションの候補"
+                className="overflow-hidden rounded-lg border border-line"
+              >
+                {mentionSuggestions.map((account) => (
+                  <li key={account.did}>
+                    <button
+                      type="button"
+                      className={`
+                        flex w-full items-center gap-3 px-4 py-2 text-left
+                        hover:bg-surface-2
+                      `}
+                      onClick={() => {
+                        changeText(
+                          text.replace(/@[\w.-]+$/, `@${account.handle} `),
+                        );
+                        textareaRef.current?.focus();
+                      }}
+                    >
+                      <Avatar src={account.avatarUrl} size="sm" />
+                      <span className="flex min-w-0 flex-col">
+                        <span className="truncate text-body">
+                          {account.displayName || account.handle}
+                        </span>
+                        <span className="truncate text-label text-muted">
+                          {account.handle}
+                        </span>
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
             {images.length > 0 && (
               <div className="grid grid-cols-2 gap-2">
                 {images.map(({ file, url, alt }, i) => (

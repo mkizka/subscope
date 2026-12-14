@@ -14,6 +14,7 @@ import { z } from "zodV4";
 import { useMe } from "@/app/features/navigation/side-nav-container";
 import { fetchJson } from "@/app/lib/fetch-json";
 import type { action } from "@/app/routes/_index";
+import type { AccountDto } from "@/app/server/application/dto/account";
 import type { LinkCardDto } from "@/app/server/application/post/get-link-card-use-case";
 
 import {
@@ -33,6 +34,9 @@ const findUrl = (text: string) => {
     .replace(/[.,;:!?'")\]]+$/, "");
   return linkCardUrlSchema.safeParse(url).data;
 };
+
+const findMentionQuery = (text: string) =>
+  /(?:^|\s)@([\w.-]+)$/.exec(text)?.[1];
 
 export const postSchema = z
   .object({
@@ -100,6 +104,23 @@ function PostFormDialogContainer({
     staleTime: Infinity,
   });
 
+  const mentionQuery = findMentionQuery(text);
+  const [debouncedMentionQuery, setDebouncedMentionQuery] = useState<string>();
+
+  useEffect(() => {
+    const timer = setTimeout(() => setDebouncedMentionQuery(mentionQuery), 200);
+    return () => clearTimeout(timer);
+  }, [mentionQuery]);
+
+  const { data: mentionSuggestions } = useQuery({
+    queryKey: ["search-typeahead", debouncedMentionQuery],
+    queryFn: () =>
+      fetchJson<AccountDto[]>(
+        `/api/search-typeahead?${new URLSearchParams({ q: debouncedMentionQuery ?? "" })}`,
+      ),
+    enabled: debouncedMentionQuery !== undefined,
+  });
+
   useEffect(() => ref.current?.showModal(), []);
 
   useEffect(() => {
@@ -115,6 +136,7 @@ function PostFormDialogContainer({
       author={me}
       target={target}
       linkCard={link !== removedLink ? (linkCard ?? undefined) : undefined}
+      mentionSuggestions={mentionQuery ? mentionSuggestions : []}
       onTextChange={setText}
       onRemoveLinkCard={() => setRemovedLink(link)}
       onCancel={() => ref.current?.close()}
