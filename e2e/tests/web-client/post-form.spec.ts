@@ -306,7 +306,7 @@ test.describe("投稿欄", () => {
       .fill(`postForm-e8: ${url} https://example.com`);
     const card = page.getByRole("link", { name: /カードのタイトル & 記号/ });
     await expect(card).toContainText("カードの説明");
-    await expect(card.getByRole("img")).toHaveAttribute(
+    await expect(card.locator("img")).toHaveAttribute(
       "src",
       /^data:image\/png;base64,/,
     );
