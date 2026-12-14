@@ -1,6 +1,6 @@
 import { AppBskyRichtextFacet, RichText } from "@atproto/api";
 import { TID } from "@atproto/common-web";
-import { XrpcResponseError } from "@atproto/lex";
+import { isUriString, XrpcResponseError } from "@atproto/lex";
 import { asAtUriString, AtUri, currentDatetimeString } from "@atproto/syntax";
 import profileRecord from "@repo/client/app/bsky/actor/profile";
 import postRecord from "@repo/client/app/bsky/feed/post";
@@ -49,7 +49,7 @@ export const postCommandFactory = ({
     return agent;
   };
   return {
-    async create(did, { text, images, reply, quote, allow }) {
+    async create(did, { text, images, reply, quote, linkCard, allow }) {
       const agent = await restore(did);
       const rkey = TID.nextStr();
       const createdAt = currentDatetimeString();
@@ -81,21 +81,23 @@ export const postCommandFactory = ({
         }),
       );
       const facets = resolved.filter((f) => facet.$matches(f));
-      const link = facets
-        .flatMap((f) => f.features)
-        .find((f) => facet.link.$matches(f))?.uri;
       const card =
-        link && !record && !media ? await linkCardQuery.find(link) : undefined;
-      const external = link &&
-        card && {
-          $type: "app.bsky.embed.external" as const,
-          external: {
-            uri: link,
-            title: card.title,
-            description: card.description,
-            thumb: card.thumb && (await agent.uploadBlob(card.thumb)).body.blob,
-          },
-        };
+        linkCard && !record && !media
+          ? await linkCardQuery.find(linkCard)
+          : undefined;
+      const external =
+        linkCard && isUriString(linkCard) && card
+          ? {
+              $type: "app.bsky.embed.external" as const,
+              external: {
+                uri: linkCard,
+                title: card.title,
+                description: card.description,
+                thumb:
+                  card.thumb && (await agent.uploadBlob(card.thumb)).body.blob,
+              },
+            }
+          : undefined;
       await agent.applyWrites((op) => [
         op.create(
           postRecord,

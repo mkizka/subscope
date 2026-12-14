@@ -40,7 +40,7 @@ export const action = async ({ request, context }: Route.ActionArgs) => {
   if (submission.status !== "success") {
     return data({ error: "投稿内容が不正です" }, { status: 400 });
   }
-  const { text, image, alt, type, uri, cid, rootUri, rootCid } =
+  const { text, image, alt, type, uri, cid, rootUri, rootCid, linkCard } =
     submission.value;
   const subject = uri && cid ? { uri, cid } : undefined;
   const root = rootUri && rootCid ? { uri: rootUri, cid: rootCid } : subject;
@@ -55,6 +55,7 @@ export const action = async ({ request, context }: Route.ActionArgs) => {
             ? { root, parent: subject }
             : undefined,
         quote: type === "quote" ? subject : undefined,
+        linkCard,
         allow: submission.value.threadgate ? submission.value.allow : undefined,
       },
     );

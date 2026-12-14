@@ -1,0 +1,43 @@
+import type { ILinkCardQuery } from "@/app/server/application/interfaces/link-card-query";
+import type { ILinkCardRateLimiter } from "@/app/server/application/interfaces/link-card-rate-limiter";
+
+export type LinkCardDto = {
+  uri: string;
+  title: string;
+  description: string;
+  thumb?: string;
+};
+
+export interface IGetLinkCardUseCase {
+  execute: (
+    did: string,
+    url: string,
+  ) => Promise<{ rateLimited: true } | { card?: LinkCardDto }>;
+}
+
+export const getLinkCardUseCaseFactory = ({
+  linkCardQuery,
+  linkCardRateLimiter,
+}: {
+  linkCardQuery: ILinkCardQuery;
+  linkCardRateLimiter: ILinkCardRateLimiter;
+}): IGetLinkCardUseCase => ({
+  async execute(did, url) {
+    const allowed = await linkCardRateLimiter.consume(did);
+    if (!allowed) {
+      return { rateLimited: true };
+    }
+    const card = await linkCardQuery.find(url);
+    if (!card) return {};
+    const { thumb, ...rest } = card;
+    return {
+      card: {
+        uri: url,
+        ...rest,
+        thumb:
+          thumb &&
+          `data:${thumb.type};base64,${Buffer.from(await thumb.arrayBuffer()).toString("base64")}`,
+      },
+    };
+  },
+});

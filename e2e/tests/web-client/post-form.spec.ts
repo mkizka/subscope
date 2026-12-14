@@ -22,6 +22,24 @@ const wideImage = {
   ),
 };
 
+const serveOgpPage = async () => {
+  const server = createServer((req, res) => {
+    if (req.url === "/thumb.png") {
+      res.writeHead(200, { "content-type": image("").mimeType });
+      res.end(image("").buffer);
+      return;
+    }
+    res.writeHead(200, { "content-type": "text/html; charset=utf-8" });
+    res.end(
+      `<html><head><title>無視するタイトル</title><meta property="og:title" content="カードのタイトル &amp; 記号"><meta name="description" content="カードの説明"><meta property="og:image" content="/thumb.png"></head></html>`,
+    );
+  });
+  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+  const address = server.address();
+  if (typeof address !== "object" || !address) throw new Error("no port");
+  return { server, url: `http://127.0.0.1:${address.port}/page` };
+};
+
 const writeAlt = async (page: Page, { n, alt }: { n: number; alt: string }) => {
   await page.getByRole("button", { name: `画像${n}のALTを編集` }).click();
   const dialog = page.getByRole("dialog", { name: "ALTを追加" });
@@ -248,23 +266,7 @@ test.describe("投稿欄", () => {
     page,
     request,
   }) => {
-    const server = createServer((req, res) => {
-      if (req.url === "/thumb.png") {
-        res.writeHead(200, { "content-type": image("").mimeType });
-        res.end(image("").buffer);
-        return;
-      }
-      res.writeHead(200, { "content-type": "text/html; charset=utf-8" });
-      res.end(
-        `<html><head><title>無視するタイトル</title><meta property="og:title" content="カードのタイトル &amp; 記号"><meta name="description" content="カードの説明"><meta property="og:image" content="/thumb.png"></head></html>`,
-      );
-    });
-    await new Promise<void>((resolve) =>
-      server.listen(0, "127.0.0.1", resolve),
-    );
-    const address = server.address();
-    if (typeof address !== "object" || !address) throw new Error("no port");
-    const url = `http://127.0.0.1:${address.port}/page`;
+    const { server, url } = await serveOgpPage();
 
     const text = `postForm-e7: ${Date.now()} ${url} https://example.com`;
     await page.getByRole("textbox", { name: "投稿内容" }).fill(text);
@@ -293,5 +295,21 @@ test.describe("投稿欄", () => {
         thumb: expect.objectContaining({ mimeType: "image/png" }),
       },
     });
+  });
+
+  test("postForm-e8: 入力中に、本文の最初のURLのリンクカードを投稿欄にプレビューする", async ({
+    page,
+  }) => {
+    const { server, url } = await serveOgpPage();
+    await page
+      .getByRole("textbox", { name: "投稿内容" })
+      .fill(`postForm-e8: ${url} https://example.com`);
+    const card = page.getByRole("link", { name: /カードのタイトル & 記号/ });
+    await expect(card).toContainText("カードの説明");
+    await expect(card.getByRole("img")).toHaveAttribute(
+      "src",
+      /^data:image\/png;base64,/,
+    );
+    server.close();
   });
 });

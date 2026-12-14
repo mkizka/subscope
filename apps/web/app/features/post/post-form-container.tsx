@@ -1,3 +1,4 @@
+import { useQuery } from "@tanstack/react-query";
 import { PenSquareIcon } from "lucide-react";
 import {
   createContext,
@@ -11,7 +12,9 @@ import { useFetcher } from "react-router";
 import { z } from "zodV4";
 
 import { useMe } from "@/app/features/navigation/side-nav-container";
+import { fetchJson } from "@/app/lib/fetch-json";
 import type { action } from "@/app/routes/_index";
+import type { LinkCardDto } from "@/app/server/application/post/get-link-card-use-case";
 
 import {
   type ComposePost,
@@ -21,6 +24,15 @@ import {
   PostForm,
   REPLY_RULES,
 } from "./post-form";
+
+export const linkCardUrlSchema = z.url({ protocol: /^https?$/ }).max(2000);
+
+const findUrl = (text: string) => {
+  const url = /https?:\/\/[\w\-.~:/?#[\]@!$&'()*+,;=%]+/
+    .exec(text)?.[0]
+    .replace(/[.,;:!?'")\]]+$/, "");
+  return linkCardUrlSchema.safeParse(url).data;
+};
 
 export const postSchema = z
   .object({
@@ -37,6 +49,7 @@ export const postSchema = z
     rootCid: z.string().optional(),
     threadgate: z.boolean().default(false),
     allow: z.array(z.enum(REPLY_RULES.map(({ rule }) => rule))).default([]),
+    linkCard: linkCardUrlSchema.optional(),
   })
   .refine(({ text, image }) => text.trim() !== "" || image.length > 0);
 
@@ -67,6 +80,24 @@ function PostFormDialogContainer({
   const fetcher = useFetcher<typeof action>();
   const uri =
     fetcher.data && "uri" in fetcher.data ? fetcher.data.uri : undefined;
+  const [text, setText] = useState("");
+  const [link, setLink] = useState<string>();
+
+  useEffect(() => {
+    const timer = setTimeout(() => setLink(findUrl(text)), 500);
+    return () => clearTimeout(timer);
+  }, [text]);
+
+  const { data: linkCard } = useQuery({
+    queryKey: ["link-card", link],
+    queryFn: () =>
+      fetchJson<LinkCardDto | null>(
+        `/api/link-card?${new URLSearchParams({ url: link ?? "" })}`,
+      ),
+    enabled: link !== undefined,
+    retry: false,
+    staleTime: Infinity,
+  });
 
   useEffect(() => ref.current?.showModal(), []);
 
@@ -82,12 +113,16 @@ function PostFormDialogContainer({
       onClose={onClose}
       author={me}
       target={target}
+      linkCard={linkCard ?? undefined}
+      onTextChange={setText}
       onCancel={() => ref.current?.close()}
       isSubmitting={fetcher.state !== "idle"}
       error={
         fetcher.data && "error" in fetcher.data ? fetcher.data.error : undefined
       }
       onSubmit={(formData) => {
+        const url = findUrl(text);
+        if (url) formData.set("linkCard", url);
         if (target) {
           formData.set("type", target.type);
           formData.set("uri", target.uri);

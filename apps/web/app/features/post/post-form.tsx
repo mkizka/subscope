@@ -11,6 +11,7 @@ import { useHydrated } from "@/app/lib/use-hydrated";
 
 import { AltDialog } from "./alt-dialog";
 import {
+  ExternalCard,
   formatRelativeTime,
   type PostCardProps,
   QuotedPost,
@@ -67,6 +68,8 @@ type Props = {
   error?: string;
   author?: { avatarUrl?: string; displayName?: string; handle?: string };
   target?: { type: "reply" | "quote"; post: ComposePost };
+  linkCard?: PostCardProps["external"];
+  onTextChange?: (text: string) => void;
   onCancel: () => void;
   onClose?: () => void;
   onSubmit: (formData: FormData) => void;
@@ -79,6 +82,8 @@ export function PostForm({
   error,
   author,
   target,
+  linkCard,
+  onTextChange,
   onCancel,
   onClose,
   onSubmit,
@@ -165,7 +170,10 @@ export function PostForm({
               autoFocus
               className="resize-none bg-transparent text-body outline-none"
               value={text}
-              onChange={(e) => setText(e.target.value)}
+              onChange={(e) => {
+                setText(e.target.value);
+                onTextChange?.(e.target.value);
+              }}
             />
             {images.length > 0 && (
               <div className="grid grid-cols-2 gap-2">
@@ -212,6 +220,9 @@ export function PostForm({
                   </div>
                 ))}
               </div>
+            )}
+            {linkCard && images.length === 0 && target?.type !== "quote" && (
+              <ExternalCard external={linkCard} />
             )}
             {target?.type === "quote" && <QuotedPost quote={target.post} />}
           </div>

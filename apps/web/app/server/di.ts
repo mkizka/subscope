@@ -40,6 +40,7 @@ import { getNotificationsUseCaseFactory } from "./application/notification/get-n
 import { markNotificationsSeenUseCaseFactory } from "./application/notification/mark-notifications-seen-use-case";
 import { createPostUseCaseFactory } from "./application/post/create-post-use-case";
 import { deletePostUseCaseFactory } from "./application/post/delete-post-use-case";
+import { getLinkCardUseCaseFactory } from "./application/post/get-link-card-use-case";
 import { subscribePushUseCaseFactory } from "./application/push/subscribe-push-use-case";
 import { unsubscribePushUseCaseFactory } from "./application/push/unsubscribe-push-use-case";
 import { toggleReactionUseCaseFactory } from "./application/reaction/toggle-reaction-use-case";
@@ -76,6 +77,7 @@ import { memberCacheFactory } from "./infrastructure/member-cache/member-cache";
 import { notificationCommandFactory } from "./infrastructure/notification/notification-command";
 import { notificationQueryFactory } from "./infrastructure/notification/notification-query";
 import { linkCardQueryFactory } from "./infrastructure/post/link-card-query";
+import { linkCardRateLimiterFactory } from "./infrastructure/post/link-card-rate-limiter";
 import { postCommandFactory } from "./infrastructure/post/post-command";
 import { postQueryFactory } from "./infrastructure/post/post-query";
 import { pushSubscriptionCommandFactory } from "./infrastructure/push/push-subscription-command";
@@ -183,6 +185,12 @@ export const di = await createRegistry()
     asClassArgs<IHandleResolver>()(HandleResolver),
   )
   .service("linkCardQuery", ["env"], linkCardQueryFactory)
+  .service("linkCardRateLimiter", ["env"], linkCardRateLimiterFactory)
+  .service(
+    "getLinkCardUseCase",
+    ["linkCardQuery", "linkCardRateLimiter"],
+    getLinkCardUseCaseFactory,
+  )
   .service(
     "postCommand",
     ["oauthClient", "handleResolver", "linkCardQuery"],
