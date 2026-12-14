@@ -42,6 +42,20 @@ describe("RelatedRecordService", () => {
       ]);
     });
 
+    test("fetchRecord-9: サポートしないコレクションのレコードは取得しない", async () => {
+      const ctx = { db, afterCommit };
+      // arrange
+      const uri = new AtUri(
+        "at://did:plc:author/community.blacksky.assembly.conversation/missing",
+      );
+
+      // act
+      await relatedRecordService.request({ ctx, origin: Origin.live(), uri });
+
+      // assert
+      expect(jobScheduler.getFetchRecordJobs()).toEqual([]);
+    });
+
     test.each([
       { name: "投稿", collection: "app.bsky.feed.post" },
       { name: "フィード", collection: "app.bsky.feed.generator" },

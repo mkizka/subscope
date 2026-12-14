@@ -1,6 +1,7 @@
 import type { Did } from "@atproto/did";
 import { AtUri } from "@atproto/syntax";
 import type { AfterCommitContext, IJobScheduler } from "@repo/common/interface";
+import { isSupportedCollection } from "@repo/common/utils";
 
 import type { Origin } from "../../domain/origin.js";
 import type { StoragePolicy } from "../../domain/services/storage-policy.js";
@@ -51,7 +52,11 @@ export class RelatedRecordService {
     origin: Origin;
     uri: AtUri | null;
   }) {
-    if (!uri || !origin.canFetchRelated) {
+    if (
+      !uri ||
+      !origin.canFetchRelated ||
+      !isSupportedCollection(uri.collection)
+    ) {
       return;
     }
     const saved = await this.deps.recordQuery.exists(ctx, uri);
