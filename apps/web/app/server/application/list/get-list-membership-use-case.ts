@@ -1,7 +1,7 @@
 import type { DidString } from "@atproto/syntax";
 
 import type { ListDto } from "@/app/server/application/dto/list";
-import type { IListQuery } from "@/app/server/application/interfaces/list-query";
+import type { IListFetcher } from "@/app/server/application/interfaces/list-fetcher";
 
 export interface IGetListMembershipUseCase {
   execute: (
@@ -11,12 +11,12 @@ export interface IGetListMembershipUseCase {
 }
 
 export const getListMembershipUseCaseFactory = ({
-  listQuery,
+  listFetcher,
 }: {
-  listQuery: IListQuery;
+  listFetcher: IListFetcher;
 }): IGetListMembershipUseCase => ({
   async execute(did, subjectDid) {
-    const items = await listQuery.findListsWithMembership(did, subjectDid);
+    const items = await listFetcher.findListsWithMembership(did, subjectDid);
     return {
       lists: items.map(({ list, listItemUri }) => ({ ...list, listItemUri })),
     };

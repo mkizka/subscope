@@ -11,14 +11,14 @@ import getRepostedBy from "@repo/client/app/bsky/feed/getRepostedBy";
 
 import type { AccountDto } from "@/app/server/application/dto/account";
 import type { IOAuthClient } from "@/app/server/application/interfaces/oauth-client";
-import type { IThreadQuery } from "@/app/server/application/interfaces/thread-query";
-import { toTimelinePost } from "@/app/server/infrastructure/timeline/timeline-query";
+import type { IThreadFetcher } from "@/app/server/application/interfaces/thread-fetcher";
+import { toTimelinePost } from "@/app/server/infrastructure/timeline/timeline-fetcher";
 
-export const threadQueryFactory = ({
+export const threadFetcherFactory = ({
   oauthClient,
 }: {
   oauthClient: IOAuthClient;
-}): IThreadQuery => {
+}): IThreadFetcher => {
   const restorePost = async (did: string, uri: AtUriString) => {
     const agent = await oauthClient.restore(did);
     if (!agent) throw new Error("OAuth session not found");

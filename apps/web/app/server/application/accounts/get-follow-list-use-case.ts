@@ -1,9 +1,9 @@
 import type { AtIdentifierString } from "@atproto/syntax";
 
 import type { FollowListDto } from "@/app/server/application/dto/account";
-import type { IAccountQuery } from "@/app/server/application/interfaces/account-query";
-import type { IBackfillQuery } from "@/app/server/application/interfaces/backfill-query";
-import type { IFollowQuery } from "@/app/server/application/interfaces/follow-query";
+import type { IAccountFetcher } from "@/app/server/application/interfaces/account-fetcher";
+import type { IBackfillFetcher } from "@/app/server/application/interfaces/backfill-fetcher";
+import type { IFollowFetcher } from "@/app/server/application/interfaces/follow-fetcher";
 
 export interface IGetFollowListUseCase {
   execute: (
@@ -18,24 +18,27 @@ export interface IGetFollowListUseCase {
 }
 
 export const getFollowListUseCaseFactory = ({
-  accountQuery,
-  backfillQuery,
-  followQuery,
+  accountFetcher,
+  backfillFetcher,
+  followFetcher,
 }: {
-  accountQuery: IAccountQuery;
-  backfillQuery: IBackfillQuery;
-  followQuery: IFollowQuery;
+  accountFetcher: IAccountFetcher;
+  backfillFetcher: IBackfillFetcher;
+  followFetcher: IFollowFetcher;
 }): IGetFollowListUseCase => ({
   async execute(did, { account, kind, filter, cursor }) {
     let list =
       kind === "followers" && filter === "known"
-        ? await accountQuery.findKnownFollowers(did, { account, cursor })
-        : await accountQuery.findFollowList(did, { account, kind });
+        ? await accountFetcher.findKnownFollowers(did, { account, cursor })
+        : await accountFetcher.findFollowList(did, { account, kind });
     if (kind === "followers" && filter === "member") {
-      const dids = await followQuery.findMemberFollowers(account);
-      list = { ...list, accounts: await accountQuery.findProfiles(did, dids) };
+      const dids = await followFetcher.findMemberFollowers(account);
+      list = {
+        ...list,
+        accounts: await accountFetcher.findProfiles(did, dids),
+      };
     }
-    const statuses = await backfillQuery.findMemberStatuses(
+    const statuses = await backfillFetcher.findMemberStatuses(
       list.accounts.map((item) => item.did),
     );
     return {

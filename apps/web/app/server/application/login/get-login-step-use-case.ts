@@ -1,4 +1,4 @@
-import type { ISubscopeQuery } from "@/app/server/application/interfaces/subscope-query";
+import type { ISubscopeFetcher } from "@/app/server/application/interfaces/subscope-fetcher";
 
 export interface IGetLoginStepUseCase {
   execute: (
@@ -7,19 +7,19 @@ export interface IGetLoginStepUseCase {
 }
 
 export const getLoginStepUseCaseFactory = ({
-  subscopeQuery,
+  subscopeFetcher,
 }: {
-  subscopeQuery: ISubscopeQuery;
+  subscopeFetcher: ISubscopeFetcher;
 }): IGetLoginStepUseCase => ({
   async execute(did) {
     if (!did) {
-      return (await subscopeQuery.isInitialized()) ? "login" : "setup";
+      return (await subscopeFetcher.isInitialized()) ? "login" : "setup";
     }
-    const isMember = await subscopeQuery.isMember(did);
+    const isMember = await subscopeFetcher.isMember(did);
     if (isMember) {
       return "member";
     }
-    const { mode } = await subscopeQuery.getRegistrationPolicy();
+    const { mode } = await subscopeFetcher.getRegistrationPolicy();
     return mode === "inviteCode" ? "inviteCode" : "register";
   },
 });

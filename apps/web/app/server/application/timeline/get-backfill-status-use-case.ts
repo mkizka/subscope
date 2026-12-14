@@ -1,5 +1,5 @@
 import type { BackfillStatus } from "@/app/lib/backfill-status";
-import type { IBackfillQuery } from "@/app/server/application/interfaces/backfill-query";
+import type { IBackfillFetcher } from "@/app/server/application/interfaces/backfill-fetcher";
 
 export type BackfillStatusDto = {
   status: BackfillStatus;
@@ -10,12 +10,12 @@ export interface IGetBackfillStatusUseCase {
 }
 
 export const getBackfillStatusUseCaseFactory = ({
-  backfillQuery,
+  backfillFetcher,
 }: {
-  backfillQuery: IBackfillQuery;
+  backfillFetcher: IBackfillFetcher;
 }): IGetBackfillStatusUseCase => ({
   async execute(did) {
-    const statuses = await backfillQuery.findMemberStatuses([did]);
+    const statuses = await backfillFetcher.findMemberStatuses([did]);
     return { status: statuses[did] ?? "inProgress" };
   },
 });

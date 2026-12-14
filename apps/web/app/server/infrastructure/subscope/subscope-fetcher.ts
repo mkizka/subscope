@@ -10,10 +10,10 @@ import getRegistrationStatus, {
 
 import type { IMemberCache } from "@/app/server/application/interfaces/member-cache";
 import type { IOAuthClient } from "@/app/server/application/interfaces/oauth-client";
-import type { ISubscopeQuery } from "@/app/server/application/interfaces/subscope-query";
+import type { ISubscopeFetcher } from "@/app/server/application/interfaces/subscope-fetcher";
 import type { Env } from "@/app/server/env";
 
-export const subscopeQueryFactory = ({
+export const subscopeFetcherFactory = ({
   env,
   oauthClient,
   memberCache,
@@ -21,7 +21,7 @@ export const subscopeQueryFactory = ({
   env: Pick<Env, "APPVIEW_URL">;
   oauthClient: IOAuthClient;
   memberCache: IMemberCache;
-}): ISubscopeQuery => {
+}): ISubscopeFetcher => {
   const publicClient = new Client(env.APPVIEW_URL);
 
   const restore = async (did: string) => {

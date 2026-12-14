@@ -3,17 +3,17 @@ import { isValidDid } from "@atproto/syntax";
 import getBackfillStatuses from "@repo/client/me/subsco/sync/getBackfillStatuses";
 
 import type { BackfillStatus } from "@/app/lib/backfill-status";
-import type { IBackfillQuery } from "@/app/server/application/interfaces/backfill-query";
+import type { IBackfillFetcher } from "@/app/server/application/interfaces/backfill-fetcher";
 import type { Env } from "@/app/server/env";
 
 const isBackfillStatus = (status: string): status is BackfillStatus =>
   status === "inProgress" || status === "completed" || status === "error";
 
-export const backfillQueryFactory = ({
+export const backfillFetcherFactory = ({
   env,
 }: {
   env: Pick<Env, "APPVIEW_URL">;
-}): IBackfillQuery => {
+}): IBackfillFetcher => {
   const publicClient = new Client(env.APPVIEW_URL);
   return {
     async findMemberStatuses(dids) {

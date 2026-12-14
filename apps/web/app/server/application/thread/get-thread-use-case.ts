@@ -1,42 +1,42 @@
 import type { AtUriString } from "@atproto/syntax";
 
-import type { IThreadQuery } from "@/app/server/application/interfaces/thread-query";
+import type { IThreadFetcher } from "@/app/server/application/interfaces/thread-fetcher";
 
 export interface IGetThreadUseCase {
   execute: (
     did: string,
     uri: AtUriString,
-  ) => ReturnType<IThreadQuery["findThread"]>;
+  ) => ReturnType<IThreadFetcher["findThread"]>;
 }
 
 export interface IGetReactorsUseCase {
-  execute: IThreadQuery["findReactors"];
+  execute: IThreadFetcher["findReactors"];
 }
 
 export const getReactorsUseCaseFactory = ({
-  threadQuery,
+  threadFetcher,
 }: {
-  threadQuery: IThreadQuery;
+  threadFetcher: IThreadFetcher;
 }): IGetReactorsUseCase => ({
-  execute: (did, params) => threadQuery.findReactors(did, params),
+  execute: (did, params) => threadFetcher.findReactors(did, params),
 });
 
 export interface IGetQuotesUseCase {
-  execute: IThreadQuery["findQuotes"];
+  execute: IThreadFetcher["findQuotes"];
 }
 
 export const getQuotesUseCaseFactory = ({
-  threadQuery,
+  threadFetcher,
 }: {
-  threadQuery: IThreadQuery;
+  threadFetcher: IThreadFetcher;
 }): IGetQuotesUseCase => ({
-  execute: (did, params) => threadQuery.findQuotes(did, params),
+  execute: (did, params) => threadFetcher.findQuotes(did, params),
 });
 
 export const getThreadUseCaseFactory = ({
-  threadQuery,
+  threadFetcher,
 }: {
-  threadQuery: IThreadQuery;
+  threadFetcher: IThreadFetcher;
 }): IGetThreadUseCase => ({
-  execute: (did, uri) => threadQuery.findThread(did, uri),
+  execute: (did, uri) => threadFetcher.findThread(did, uri),
 });

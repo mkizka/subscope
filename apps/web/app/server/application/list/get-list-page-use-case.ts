@@ -2,8 +2,8 @@ import type { AtIdentifierString } from "@atproto/syntax";
 
 import type { ListDto, ListMemberDto } from "@/app/server/application/dto/list";
 import type { TimelinePostDto } from "@/app/server/application/dto/timeline-post-dto";
-import type { IBackfillQuery } from "@/app/server/application/interfaces/backfill-query";
-import type { IListQuery } from "@/app/server/application/interfaces/list-query";
+import type { IBackfillFetcher } from "@/app/server/application/interfaces/backfill-fetcher";
+import type { IListFetcher } from "@/app/server/application/interfaces/list-fetcher";
 
 export interface IGetListPageUseCase {
   execute: (
@@ -22,17 +22,20 @@ export interface IGetListPageUseCase {
 }
 
 export const getListPageUseCaseFactory = ({
-  listQuery,
-  backfillQuery,
+  listFetcher,
+  backfillFetcher,
 }: {
-  listQuery: IListQuery;
-  backfillQuery: IBackfillQuery;
+  listFetcher: IListFetcher;
+  backfillFetcher: IBackfillFetcher;
 }): IGetListPageUseCase => ({
   async execute(did, { account, rkey, tab }) {
-    const { list, members } = await listQuery.findList(did, { account, rkey });
+    const { list, members } = await listFetcher.findList(did, {
+      account,
+      rkey,
+    });
     const [posts, statuses] = await Promise.all([
-      tab === "posts" ? listQuery.findPosts(did, list.uri) : [],
-      backfillQuery.findMemberStatuses(members.map((member) => member.did)),
+      tab === "posts" ? listFetcher.findPosts(did, list.uri) : [],
+      backfillFetcher.findMemberStatuses(members.map((member) => member.did)),
     ]);
     return {
       list,

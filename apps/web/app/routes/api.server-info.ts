@@ -12,6 +12,6 @@ export const middleware: Route.MiddlewareFunction[] = [
 export const loader = async () => {
   return data({
     serviceDid: `${di.env.APPVIEW_DID}#bsky_appview`,
-    operator: await di.subscopeQuery.findOperator(),
+    operator: await di.subscopeFetcher.findOperator(),
   });
 };

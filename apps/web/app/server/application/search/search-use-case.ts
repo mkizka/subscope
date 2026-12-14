@@ -1,8 +1,8 @@
 import type { AccountDto } from "@/app/server/application/dto/account";
 import type { TimelinePostDto } from "@/app/server/application/dto/timeline-post-dto";
-import type { IAccountQuery } from "@/app/server/application/interfaces/account-query";
-import type { IBackfillQuery } from "@/app/server/application/interfaces/backfill-query";
-import type { ITimelineQuery } from "@/app/server/application/interfaces/timeline-query";
+import type { IAccountFetcher } from "@/app/server/application/interfaces/account-fetcher";
+import type { IBackfillFetcher } from "@/app/server/application/interfaces/backfill-fetcher";
+import type { ITimelineFetcher } from "@/app/server/application/interfaces/timeline-fetcher";
 
 export interface ISearchUseCase {
   execute: (
@@ -12,20 +12,20 @@ export interface ISearchUseCase {
 }
 
 export const searchUseCaseFactory = ({
-  accountQuery,
-  timelineQuery,
-  backfillQuery,
+  accountFetcher,
+  timelineFetcher,
+  backfillFetcher,
 }: {
-  accountQuery: IAccountQuery;
-  backfillQuery: IBackfillQuery;
-  timelineQuery: ITimelineQuery;
+  accountFetcher: IAccountFetcher;
+  backfillFetcher: IBackfillFetcher;
+  timelineFetcher: ITimelineFetcher;
 }): ISearchUseCase => ({
   async execute(did, { q, tab }) {
     if (tab === "posts") {
-      return { accounts: [], posts: await timelineQuery.searchPosts(did, q) };
+      return { accounts: [], posts: await timelineFetcher.searchPosts(did, q) };
     }
-    const accounts = await accountQuery.searchActors(did, q);
-    const statuses = await backfillQuery.findMemberStatuses(
+    const accounts = await accountFetcher.searchActors(did, q);
+    const statuses = await backfillFetcher.findMemberStatuses(
       accounts.map((account) => account.did),
     );
     return {

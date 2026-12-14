@@ -1,6 +1,6 @@
 import type { Notification } from "@repo/client/app/bsky/notification/listNotifications";
 
-import type { INotificationQuery } from "@/app/server/application/interfaces/notification-query";
+import type { INotificationFetcher } from "@/app/server/application/interfaces/notification-fetcher";
 
 export interface IGetNotificationsUseCase {
   execute: (
@@ -14,13 +14,13 @@ export interface IGetNotificationsUseCase {
 }
 
 export const getNotificationsUseCaseFactory = ({
-  notificationQuery,
+  notificationFetcher,
 }: {
-  notificationQuery: INotificationQuery;
+  notificationFetcher: INotificationFetcher;
 }): IGetNotificationsUseCase => ({
   async execute(did, cursor) {
     const { notifications, cursor: nextCursor } =
-      await notificationQuery.findMany(did, cursor);
+      await notificationFetcher.findMany(did, cursor);
     const subjectUris = [
       ...new Set(
         notifications.flatMap((notification) =>
@@ -34,7 +34,7 @@ export const getNotificationsUseCaseFactory = ({
     return {
       notifications,
       cursor: nextCursor,
-      subjectTexts: await notificationQuery.findPostTexts(did, subjectUris),
+      subjectTexts: await notificationFetcher.findPostTexts(did, subjectUris),
     };
   },
 });

@@ -3,7 +3,7 @@ import { setTimeout } from "node:timers/promises";
 import { AtUri } from "@atproto/syntax";
 
 import type { IPostCommand } from "@/app/server/application/interfaces/post-command";
-import type { IPostQuery } from "@/app/server/application/interfaces/post-query";
+import type { IPostFetcher } from "@/app/server/application/interfaces/post-fetcher";
 
 export interface IDeletePostUseCase {
   execute: (did: string, uri: string) => Promise<void>;
@@ -11,10 +11,10 @@ export interface IDeletePostUseCase {
 
 export const deletePostUseCaseFactory = ({
   postCommand,
-  postQuery,
+  postFetcher,
 }: {
   postCommand: IPostCommand;
-  postQuery: IPostQuery;
+  postFetcher: IPostFetcher;
 }): IDeletePostUseCase => ({
   async execute(did, uri) {
     if (new AtUri(uri).host !== did) {
@@ -23,7 +23,7 @@ export const deletePostUseCaseFactory = ({
     await postCommand.delete(did, uri);
     for (let i = 0; i < 5; i++) {
       if (i > 0) await setTimeout(1000);
-      const exists = await postQuery.exists(did, uri);
+      const exists = await postFetcher.exists(did, uri);
       if (!exists) break;
     }
   },

@@ -1,8 +1,8 @@
 import type { AtIdentifierString } from "@atproto/syntax";
 
 import type { ListDto } from "@/app/server/application/dto/list";
-import type { IAccountQuery } from "@/app/server/application/interfaces/account-query";
-import type { IListQuery } from "@/app/server/application/interfaces/list-query";
+import type { IAccountFetcher } from "@/app/server/application/interfaces/account-fetcher";
+import type { IListFetcher } from "@/app/server/application/interfaces/list-fetcher";
 
 export interface IGetListsPageUseCase {
   execute: (
@@ -12,16 +12,16 @@ export interface IGetListsPageUseCase {
 }
 
 export const getListsPageUseCaseFactory = ({
-  listQuery,
-  accountQuery,
+  listFetcher,
+  accountFetcher,
 }: {
-  listQuery: IListQuery;
-  accountQuery: IAccountQuery;
+  listFetcher: IListFetcher;
+  accountFetcher: IAccountFetcher;
 }): IGetListsPageUseCase => ({
   async execute(did, account) {
     const [lists, profile] = await Promise.all([
-      listQuery.findLists(did, account),
-      accountQuery.findProfile(did, account),
+      listFetcher.findLists(did, account),
+      accountFetcher.findProfile(did, account),
     ]);
     return { lists, isSelf: profile.did === did };
   },

@@ -1,6 +1,6 @@
-import type { ISubscopeQuery } from "@/app/server/application/interfaces/subscope-query";
+import type { ISubscopeFetcher } from "@/app/server/application/interfaces/subscope-fetcher";
 
 export const getRegistrationPolicyUseCaseFactory =
-  ({ subscopeQuery }: { subscopeQuery: ISubscopeQuery }) =>
+  ({ subscopeFetcher }: { subscopeFetcher: ISubscopeFetcher }) =>
   () =>
-    subscopeQuery.getRegistrationPolicy();
+    subscopeFetcher.getRegistrationPolicy();
