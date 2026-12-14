@@ -1,4 +1,4 @@
-import { ExternalLinkIcon, LogOutIcon } from "lucide-react";
+import { ExternalLinkIcon, LogOutIcon, UserXIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { Form } from "react-router";
 
@@ -13,6 +13,7 @@ type Props = {
   accountUrl: string | null;
   pushSetting: ReactNode;
   onLogout: () => void;
+  onLeave?: () => void;
 };
 
 export function Settings({
@@ -22,6 +23,7 @@ export function Settings({
   accountUrl,
   pushSetting,
   onLogout,
+  onLeave,
 }: Props) {
   return (
     <>
@@ -86,6 +88,24 @@ export function Settings({
           )}
         </ConfirmDialog>
       </section>
+      {onLeave && (
+        <section className="p-4">
+          <ConfirmDialog
+            title="メンバーをやめますか？"
+            description="このサーバーのメンバー登録を解除してログアウトします。もう一度使うには、新しく登録してください。"
+            confirmLabel="メンバーをやめる"
+            danger
+            onConfirm={onLeave}
+          >
+            {(open) => (
+              <Button type="button" variant="secondary" onClick={open}>
+                <UserXIcon className="size-4" />
+                メンバーをやめる
+              </Button>
+            )}
+          </ConfirmDialog>
+        </section>
+      )}
     </>
   );
 }

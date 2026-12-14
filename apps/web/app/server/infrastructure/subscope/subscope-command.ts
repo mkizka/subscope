@@ -1,6 +1,7 @@
 import { XrpcResponseError } from "@atproto/lex";
 import registerAdmin from "@repo/client/me/subsco/admin/registerAdmin";
 import registerAccount from "@repo/client/me/subsco/sync/registerAccount";
+import unregisterAccount from "@repo/client/me/subsco/sync/unregisterAccount";
 
 import type { IOAuthClient } from "@/app/server/application/interfaces/oauth-client";
 import type { ISubscopeCommand } from "@/app/server/application/interfaces/subscope-command";
@@ -39,6 +40,9 @@ export const subscopeCommandFactory = ({
         }
         return "failed";
       }
+    },
+    async unsubscribe(did) {
+      await (await restore(did)).call(unregisterAccount);
     },
   };
 };

@@ -1,3 +1,5 @@
+import { redirect } from "react-router";
+
 import { didContext } from "@/app/context/did";
 import { memberRequiredMiddleware } from "@/app/middlewares/auth";
 import { SettingsPage } from "@/app/pages/client/settings-page";
@@ -13,6 +15,17 @@ export const loader = async ({ context }: Route.LoaderArgs) => {
   return {
     accountUrl: await di.oauthClient.getAccountUrl(context.get(didContext)),
   };
+};
+
+export const action = async ({ request, context }: Route.ActionArgs) => {
+  await di.leaveMemberUseCase(context.get(didContext));
+  return redirect("/login", {
+    headers: {
+      "Set-Cookie": await di.cookieSessionStorage.destroy(
+        request.headers.get("Cookie"),
+      ),
+    },
+  });
 };
 
 export function meta() {

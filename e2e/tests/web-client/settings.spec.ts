@@ -1,5 +1,8 @@
 import { expect, test } from "@playwright/test";
 
+import { login } from "../../helpers/login";
+import { registerAccount } from "../../helpers/pds";
+
 test.describe("設定", () => {
   test("settings-e2: 「アカウント設定」はログインに使った認可サーバーの `/account` を新しいタブで開くリンクにする", async ({
     page,
@@ -25,6 +28,36 @@ test.describe("設定", () => {
       .click();
 
     await expect(page).toHaveURL("/login");
+  });
+});
+
+test.describe("設定（管理者でないメンバー）", () => {
+  test.use({ storageState: { cookies: [], origins: [] } });
+
+  test("settings-e4: 確認ダイアログで「メンバーをやめる」を押すと、メンバー登録を解除してログアウトし、ログイン画面に移動する", async ({
+    page,
+    browser,
+  }) => {
+    const adminPage = await browser.newPage({
+      storageState: ".auth/alice.json",
+    });
+    const response = await adminPage.request.post("/admin/api/invite-codes");
+    // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
+    const { code } = (await response.json()) as { code: string };
+    await adminPage.close();
+    await registerAccount("heidi.test", code);
+    await login(page, { handle: "heidi.test" });
+
+    await page.goto("/settings");
+    await page.getByRole("button", { name: "メンバーをやめる" }).click();
+    await page
+      .getByRole("dialog")
+      .getByRole("button", { name: "メンバーをやめる" })
+      .click();
+
+    await expect(page).toHaveURL("/login");
+    await login(page, { handle: "heidi.test", url: "/login" });
+    await expect(page.getByLabel("招待コード")).toBeVisible();
   });
 });
 
