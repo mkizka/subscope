@@ -175,7 +175,11 @@ export const di = await createRegistry()
     ["env"],
     asClassArgs<IHandleResolver>()(HandleResolver),
   )
-  .service("postCommand", ["oauthClient", "handleResolver"], postCommandFactory)
+  .service(
+    "postCommand",
+    ["env", "oauthClient", "handleResolver"],
+    postCommandFactory,
+  )
   .service("postQuery", ["oauthClient"], postQueryFactory)
   .service("getTimelineUseCase", ["timelineQuery"], getTimelineUseCaseFactory)
   .service(

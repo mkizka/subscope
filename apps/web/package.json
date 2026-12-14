@@ -19,6 +19,7 @@
   },
   "dependencies": {
     "@atpassport/client": "0.2.3",
+    "@atproto-labs/fetch-node": "0.6.0",
     "@atproto/api": "0.32.3",
     "@atproto/common-web": "0.5.18",
     "@atproto/jwk-jose": "0.2.4",
