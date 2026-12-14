@@ -82,6 +82,7 @@ function PostFormDialogContainer({
     fetcher.data && "uri" in fetcher.data ? fetcher.data.uri : undefined;
   const [text, setText] = useState("");
   const [link, setLink] = useState<string>();
+  const [removedLink, setRemovedLink] = useState<string>();
 
   useEffect(() => {
     const timer = setTimeout(() => setLink(findUrl(text)), 500);
@@ -113,8 +114,9 @@ function PostFormDialogContainer({
       onClose={onClose}
       author={me}
       target={target}
-      linkCard={linkCard ?? undefined}
+      linkCard={link !== removedLink ? (linkCard ?? undefined) : undefined}
       onTextChange={setText}
+      onRemoveLinkCard={() => setRemovedLink(link)}
       onCancel={() => ref.current?.close()}
       isSubmitting={fetcher.state !== "idle"}
       error={
@@ -122,7 +124,7 @@ function PostFormDialogContainer({
       }
       onSubmit={(formData) => {
         const url = findUrl(text);
-        if (url) formData.set("linkCard", url);
+        if (url && url !== removedLink) formData.set("linkCard", url);
         if (target) {
           formData.set("type", target.type);
           formData.set("uri", target.uri);
