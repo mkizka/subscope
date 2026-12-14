@@ -8,5 +8,6 @@ export type NewPost = {
   reply?: { root: PostRef; parent: PostRef };
   quote?: PostRef;
   linkCard?: string;
+  langs?: string[];
   allow?: ReplyRule[];
 };

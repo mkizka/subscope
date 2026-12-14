@@ -49,7 +49,7 @@ export const postCommandFactory = ({
     return agent;
   };
   return {
-    async create(did, { text, images, reply, quote, linkCard, allow }) {
+    async create(did, { text, images, reply, quote, linkCard, langs, allow }) {
       const agent = await restore(did);
       const rkey = TID.nextStr();
       const createdAt = currentDatetimeString();
@@ -104,6 +104,7 @@ export const postCommandFactory = ({
           {
             text,
             facets: facets.length > 0 ? facets : undefined,
+            langs,
             embed:
               record && media
                 ? { $type: "app.bsky.embed.recordWithMedia", record, media }
