@@ -70,6 +70,7 @@ type Props = {
   target?: { type: "reply" | "quote"; post: ComposePost };
   linkCard?: PostCardProps["external"];
   onTextChange?: (text: string) => void;
+  onRemoveLinkCard?: () => void;
   onCancel: () => void;
   onClose?: () => void;
   onSubmit: (formData: FormData) => void;
@@ -84,6 +85,7 @@ export function PostForm({
   target,
   linkCard,
   onTextChange,
+  onRemoveLinkCard,
   onCancel,
   onClose,
   onSubmit,
@@ -222,7 +224,21 @@ export function PostForm({
               </div>
             )}
             {linkCard && images.length === 0 && target?.type !== "quote" && (
-              <ExternalCard external={linkCard} />
+              <div className="relative">
+                <ExternalCard external={linkCard} />
+                <button
+                  type="button"
+                  aria-label="リンクカードを外す"
+                  className={`
+                    absolute top-4 right-2 flex size-8 items-center
+                    justify-center rounded-full border border-line bg-surface
+                    text-ink
+                  `}
+                  onClick={onRemoveLinkCard}
+                >
+                  <X className="size-4" />
+                </button>
+              </div>
             )}
             {target?.type === "quote" && <QuotedPost quote={target.post} />}
           </div>

@@ -315,6 +315,59 @@ test.describe("投稿欄", () => {
     server.close();
   });
 
+  test("postForm-e10: プレビューのリンクカードを外すと、そのURLのリンクカードを付けずに投稿する", async ({
+    page,
+    request,
+  }) => {
+    const { server, url } = await serveOgpPage();
+
+    const text = `postForm-e10: ${Date.now()} ${url}`;
+    await page.getByRole("textbox", { name: "投稿内容" }).fill(text);
+    const dialog = page.getByRole("dialog", { name: "新規投稿" });
+    await expect(
+      dialog.getByRole("link", { name: /カードのタイトル/ }),
+    ).toBeVisible();
+    await dialog.getByRole("button", { name: "リンクカードを外す" }).click();
+    await expect(
+      dialog.getByRole("link", { name: /カードのタイトル/ }),
+    ).not.toBeVisible();
+    await page.getByRole("button", { name: "投稿", exact: true }).click();
+    await expect(
+      page.getByRole("textbox", { name: "投稿内容" }),
+    ).not.toBeVisible();
+    server.close();
+
+    const did = await resolveHandle("alice.test");
+    const posts = await request.get(
+      `${PDS_URL}/xrpc/com.atproto.repo.listRecords`,
+      { params: { repo: did, collection: "app.bsky.feed.post", limit: 20 } },
+    );
+    const {
+      records,
+    }: { records: { value: { text: string; embed?: unknown } }[] } =
+      await posts.json();
+    const post = records.find((record) => record.value.text === text);
+    expect(post).toBeDefined();
+    expect(post?.value.embed).toBeUndefined();
+  });
+
+  test("postForm-e11: リンクカードを外しても、本文の最初のURLが変われば再びプレビューする", async ({
+    page,
+  }) => {
+    const { server, url } = await serveOgpPage();
+
+    const textbox = page.getByRole("textbox", { name: "投稿内容" });
+    await textbox.fill(`postForm-e11: ${url}`);
+    const dialog = page.getByRole("dialog", { name: "新規投稿" });
+    const card = dialog.getByRole("link", { name: /カードのタイトル/ });
+    await expect(card).toBeVisible();
+    await dialog.getByRole("button", { name: "リンクカードを外す" }).click();
+    await expect(card).not.toBeVisible();
+    await textbox.fill(`postForm-e11: ${url}2`);
+    await expect(card).toHaveAttribute("href", `${url}2`);
+    server.close();
+  });
+
   test.describe(() => {
     test.use({ locale: "ja-JP" });
 
