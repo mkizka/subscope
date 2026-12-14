@@ -7,5 +7,6 @@ export type NewPost = {
   images: { file: File; alt: string }[];
   reply?: { root: PostRef; parent: PostRef };
   quote?: PostRef;
+  linkCard?: string;
   allow?: ReplyRule[];
 };

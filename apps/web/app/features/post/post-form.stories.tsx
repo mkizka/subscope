@@ -32,3 +32,13 @@ export const Reply: Story = {
 export const Quote: Story = {
   args: { target: { type: "quote", post } },
 };
+
+export const LinkCard: Story = {
+  args: {
+    linkCard: {
+      uri: "https://example.com/article",
+      title: "記事のタイトル",
+      description: "記事の説明文です。リンク先のOGPから取得します。",
+    },
+  },
+};

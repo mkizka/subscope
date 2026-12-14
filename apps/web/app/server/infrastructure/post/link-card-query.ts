@@ -4,6 +4,7 @@ import type { ILinkCardQuery } from "@/app/server/application/interfaces/link-ca
 import type { Env } from "@/app/server/env";
 
 const THUMB_MAX_BYTES = 1_000_000;
+const THUMB_TYPES = ["image/jpeg", "image/png", "image/gif", "image/webp"];
 
 const ENTITIES: Record<string, string> = {
   amp: "&",
@@ -59,8 +60,8 @@ export const linkCardQueryFactory = ({
 
   const fetchThumb = async (url: string) => {
     const res = await get(url);
-    const type = res.headers.get("content-type") ?? "";
-    if (!res.ok || !type.startsWith("image/")) return undefined;
+    const type = res.headers.get("content-type")?.split(";")[0]?.trim() ?? "";
+    if (!res.ok || !THUMB_TYPES.includes(type)) return undefined;
     const bytes = await res.arrayBuffer();
     return bytes.byteLength <= THUMB_MAX_BYTES
       ? new Blob([bytes], { type })
