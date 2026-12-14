@@ -314,4 +314,32 @@ test.describe("投稿欄", () => {
     );
     server.close();
   });
+
+  test.describe(() => {
+    test.use({ locale: "ja-JP" });
+
+    test("postForm-e9: 投稿のlangsに、ブラウザの第一言語を保存する", async ({
+      page,
+      request,
+    }) => {
+      const text = `postForm-e9: ${Date.now()}`;
+      await page.getByRole("textbox", { name: "投稿内容" }).fill(text);
+      await page.getByRole("button", { name: "投稿", exact: true }).click();
+      await expect(
+        page.getByRole("textbox", { name: "投稿内容" }),
+      ).not.toBeVisible();
+
+      const did = await resolveHandle("alice.test");
+      const posts = await request.get(
+        `${PDS_URL}/xrpc/com.atproto.repo.listRecords`,
+        { params: { repo: did, collection: "app.bsky.feed.post", limit: 20 } },
+      );
+      const {
+        records,
+      }: { records: { value: { text: string; langs: unknown } }[] } =
+        await posts.json();
+      const post = records.find((record) => record.value.text === text);
+      expect(post?.value.langs).toEqual(["ja"]);
+    });
+  });
 });

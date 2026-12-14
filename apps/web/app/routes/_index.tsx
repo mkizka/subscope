@@ -44,6 +44,10 @@ export const action = async ({ request, context }: Route.ActionArgs) => {
     submission.value;
   const subject = uri && cid ? { uri, cid } : undefined;
   const root = rootUri && rootCid ? { uri: rootUri, cid: rootCid } : subject;
+  const lang = request.headers
+    .get("accept-language")
+    ?.match(/^[a-z]{2,3}\b/i)?.[0]
+    .toLowerCase();
   try {
     const postUri = await di.createPostUseCase.execute(
       context.get(didContext),
@@ -56,6 +60,7 @@ export const action = async ({ request, context }: Route.ActionArgs) => {
             : undefined,
         quote: type === "quote" ? subject : undefined,
         linkCard,
+        langs: lang ? [lang] : undefined,
         allow: submission.value.threadgate ? submission.value.allow : undefined,
       },
     );
