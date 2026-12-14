@@ -14,6 +14,9 @@ import type { ReplyRule } from "@/app/features/post/post-form";
 import type { PostRef } from "@/app/server/application/dto/new-post";
 import type { IOAuthClient } from "@/app/server/application/interfaces/oauth-client";
 import type { IPostCommand } from "@/app/server/application/interfaces/post-command";
+import type { Env } from "@/app/server/env";
+
+import { createLinkCardFetcher } from "./link-card";
 
 const THREADGATE_RULES = {
   follower: { $type: "app.bsky.feed.threadgate#followerRule" },
@@ -34,12 +37,17 @@ const getAspectRatio = (bytes: Uint8Array) => {
 };
 
 export const postCommandFactory = ({
+  env,
   oauthClient,
   handleResolver,
 }: {
+  env: Env;
   oauthClient: IOAuthClient;
   handleResolver: IHandleResolver;
 }): IPostCommand => {
+  const fetchLinkCard = createLinkCardFetcher({
+    allowPrivateIps: !env.isProduction,
+  });
   const restore = async (did: string) => {
     const agent = await oauthClient.restore(did);
     if (!agent) throw new Error("OAuth session not found");
@@ -78,6 +86,21 @@ export const postCommandFactory = ({
         }),
       );
       const facets = resolved.filter((f) => facet.$matches(f));
+      const link = facets
+        .flatMap((f) => f.features)
+        .find((f) => facet.link.$matches(f))?.uri;
+      const card =
+        link && !record && !media ? await fetchLinkCard(link) : undefined;
+      const external = link &&
+        card && {
+          $type: "app.bsky.embed.external" as const,
+          external: {
+            uri: link,
+            title: card.title,
+            description: card.description,
+            thumb: card.thumb && (await agent.uploadBlob(card.thumb)).body.blob,
+          },
+        };
       await agent.applyWrites((op) => [
         op.create(
           postRecord,
@@ -89,7 +112,7 @@ export const postCommandFactory = ({
                 ? { $type: "app.bsky.embed.recordWithMedia", record, media }
                 : record
                   ? { $type: "app.bsky.embed.record", ...record }
-                  : media,
+                  : (media ?? external),
             reply: reply && {
               root: toStrongRef(reply.root),
               parent: toStrongRef(reply.parent),

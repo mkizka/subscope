@@ -1,3 +1,5 @@
+import { createServer } from "node:http";
+
 import { expect, type Page, test } from "@playwright/test";
 
 import { PDS_URL, resolveHandle } from "../../helpers/pds";
@@ -240,5 +242,56 @@ test.describe("投稿欄", () => {
         ],
       },
     ]);
+  });
+
+  test("postForm-e7: 画像も引用もない投稿には、本文の最初のURLのリンクカードを付ける", async ({
+    page,
+    request,
+  }) => {
+    const server = createServer((req, res) => {
+      if (req.url === "/thumb.png") {
+        res.writeHead(200, { "content-type": image("").mimeType });
+        res.end(image("").buffer);
+        return;
+      }
+      res.writeHead(200, { "content-type": "text/html; charset=utf-8" });
+      res.end(
+        `<html><head><title>無視するタイトル</title><meta property="og:title" content="カードのタイトル &amp; 記号"><meta name="description" content="カードの説明"><meta property="og:image" content="/thumb.png"></head></html>`,
+      );
+    });
+    await new Promise<void>((resolve) =>
+      server.listen(0, "127.0.0.1", resolve),
+    );
+    const address = server.address();
+    if (typeof address !== "object" || !address) throw new Error("no port");
+    const url = `http://127.0.0.1:${address.port}/page`;
+
+    const text = `postForm-e7: ${Date.now()} ${url} https://example.com`;
+    await page.getByRole("textbox", { name: "投稿内容" }).fill(text);
+    await page.getByRole("button", { name: "投稿", exact: true }).click();
+    await expect(
+      page.getByRole("textbox", { name: "投稿内容" }),
+    ).not.toBeVisible();
+    server.close();
+
+    const did = await resolveHandle("alice.test");
+    const posts = await request.get(
+      `${PDS_URL}/xrpc/com.atproto.repo.listRecords`,
+      { params: { repo: did, collection: "app.bsky.feed.post", limit: 20 } },
+    );
+    const {
+      records,
+    }: { records: { value: { text: string; embed: unknown } }[] } =
+      await posts.json();
+    const post = records.find((record) => record.value.text === text);
+    expect(post?.value.embed).toEqual({
+      $type: "app.bsky.embed.external",
+      external: {
+        uri: url,
+        title: "カードのタイトル & 記号",
+        description: "カードの説明",
+        thumb: expect.objectContaining({ mimeType: "image/png" }),
+      },
+    });
   });
 });
