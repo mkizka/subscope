@@ -42,3 +42,12 @@ export const LinkCard: Story = {
     },
   },
 };
+
+export const MentionSuggestions: Story = {
+  args: {
+    mentionSuggestions: [
+      { did: "did:plc:alice", handle: "alice.test", displayName: "アリス" },
+      { did: "did:plc:alex", handle: "alex.test" },
+    ],
+  },
+};

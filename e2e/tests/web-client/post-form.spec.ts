@@ -262,6 +262,22 @@ test.describe("投稿欄", () => {
     ]);
   });
 
+  test("postForm-e12: @に続けて入力すると合うアカウントの候補を出し、選ぶとそのハンドルを本文に入れる", async ({
+    page,
+  }) => {
+    const textbox = page.getByRole("textbox", { name: "投稿内容" });
+    await textbox.fill("こんにちは @ali");
+    await page
+      .getByRole("list", { name: "メンションの候補" })
+      .getByRole("button", { name: /alice\.test/ })
+      .click();
+
+    await expect(textbox).toHaveValue("こんにちは @alice.test ");
+    await expect(
+      page.getByRole("list", { name: "メンションの候補" }),
+    ).not.toBeVisible();
+  });
+
   test("postForm-e7: 画像も引用もない投稿には、本文の最初のURLのリンクカードを付ける", async ({
     page,
     request,
