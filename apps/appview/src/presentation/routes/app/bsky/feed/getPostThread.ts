@@ -30,8 +30,7 @@ export class GetPostThread {
             uri: resolvedUri,
             depth: params.depth,
             parentHeight: params.parentHeight,
-            // TODO: nullを渡せるようにする
-            viewerDid: viewerDid || undefined,
+            viewerDid,
           });
           return {
             headers: await this.deps.repoRevMiddleware.headers(viewerDid),

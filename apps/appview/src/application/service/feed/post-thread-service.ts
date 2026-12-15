@@ -36,7 +36,7 @@ export class PostThreadService {
     depth: number;
     parentHeight: number;
     replyLimits?: { direct?: number; nested: number };
-    viewerDid?: Did;
+    viewerDid: Did | null;
   }): Promise<AppBskyFeedGetPostThread.$OutputBody> {
     // 1. ターゲット投稿を取得
     const [targetPost] = await this.deps.postQuery.findByUris([
@@ -113,7 +113,7 @@ export class PostThreadService {
 
   private async hydratePostViewMap(
     uris: Set<string>,
-    viewerDid?: Did,
+    viewerDid: Did | null,
   ): Promise<Map<string, PostView>> {
     const ctx = this.deps.viewContextFactory.create({ viewerDid });
     const views = await Promise.all(
