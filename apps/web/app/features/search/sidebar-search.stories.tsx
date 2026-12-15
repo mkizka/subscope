@@ -14,6 +14,7 @@ export const Default: Story = {
   args: {
     inputProps: {},
     suggestions: [],
+    loading: false,
     onSelect: () => {},
     history: [],
     onRemoveHistory: () => {},
@@ -28,9 +29,18 @@ export const WithSuggestions: Story = {
       { did: "did:plc:alice", handle: "alice.test", displayName: "Alice" },
       { did: "did:plc:alina", handle: "alina.test" },
     ],
+    loading: false,
     onSelect: () => {},
     history: [],
     onRemoveHistory: () => {},
     onClearHistory: () => {},
+  },
+};
+
+export const Loading: Story = {
+  args: {
+    ...Default.args,
+    inputProps: { value: "ali" },
+    loading: true,
   },
 };
