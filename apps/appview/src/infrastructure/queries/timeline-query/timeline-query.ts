@@ -89,7 +89,19 @@ export class TimelineQuery implements ITimelineQuery {
     limit: number;
     adminOnly: boolean;
   }): Promise<FeedItemDto[]> {
-    const feedItems = await this.db
+    const members = this.db
+      .select({
+        did: sql<string>`${schema.registrations.accountDid}`.as("did"),
+      })
+      .from(schema.registrations)
+      .innerJoin(
+        schema.accounts,
+        eq(schema.accounts.did, schema.registrations.accountDid),
+      )
+      .where(adminOnly ? eq(schema.accounts.isAdmin, true) : undefined)
+      .as("members");
+
+    const latestOfMember = this.db
       .select({
         uri: schema.feedItems.uri,
         sortAt: schema.feedItems.sortAt,
@@ -101,38 +113,29 @@ export class TimelineQuery implements ITimelineQuery {
       .leftJoin(schema.posts, eq(schema.feedItems.uri, schema.posts.uri))
       .where(
         and(
+          eq(schema.feedItems.accountDid, members.did),
           cursor ? lt(schema.feedItems.sortAt, cursor) : undefined,
           or(
             eq(schema.feedItems.type, "repost"),
             isNull(schema.posts.replyParentUri),
           ),
-          exists(
-            this.db
-              .select()
-              .from(schema.registrations)
-              .where(
-                eq(
-                  schema.registrations.accountDid,
-                  schema.feedItems.accountDid,
-                ),
-              ),
-          ),
-          adminOnly
-            ? exists(
-                this.db
-                  .select()
-                  .from(schema.accounts)
-                  .where(
-                    and(
-                      eq(schema.accounts.did, schema.feedItems.accountDid),
-                      eq(schema.accounts.isAdmin, true),
-                    ),
-                  ),
-              )
-            : undefined,
         ),
       )
       .orderBy(desc(schema.feedItems.sortAt))
+      .limit(limit)
+      .as("latest_of_member");
+
+    const feedItems = await this.db
+      .select({
+        uri: latestOfMember.uri,
+        sortAt: latestOfMember.sortAt,
+        type: latestOfMember.type,
+        accountDid: latestOfMember.accountDid,
+        subjectUri: latestOfMember.subjectUri,
+      })
+      .from(members)
+      .crossJoinLateral(latestOfMember)
+      .orderBy(desc(latestOfMember.sortAt))
       .limit(limit);
 
     return feedItems.map(toFeedItemDto);
