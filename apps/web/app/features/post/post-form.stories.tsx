@@ -51,3 +51,7 @@ export const MentionSuggestions: Story = {
     ],
   },
 };
+
+export const MentionLoading: Story = {
+  args: { isMentionLoading: true },
+};

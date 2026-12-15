@@ -112,7 +112,7 @@ function PostFormDialogContainer({
     return () => clearTimeout(timer);
   }, [mentionQuery]);
 
-  const { data: mentionSuggestions } = useQuery({
+  const { data: mentionSuggestions, isPending: isMentionPending } = useQuery({
     queryKey: ["search-typeahead", debouncedMentionQuery],
     queryFn: () =>
       fetchJson<AccountDto[]>(
@@ -137,6 +137,7 @@ function PostFormDialogContainer({
       target={target}
       linkCard={link !== removedLink ? (linkCard ?? undefined) : undefined}
       mentionSuggestions={mentionQuery ? mentionSuggestions : []}
+      isMentionLoading={!!mentionQuery && isMentionPending}
       onTextChange={setText}
       onRemoveLinkCard={() => setRemovedLink(link)}
       onCancel={() => ref.current?.close()}
