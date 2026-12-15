@@ -9,7 +9,7 @@ export const profileWriterFactory = ({
 }: {
   oauthClient: IOAuthClient;
 }): IProfileWriter => ({
-  async update(did, input) {
+  async update(did, { avatar, banner, ...input }) {
     const agent = await oauthClient.restore(did);
     if (!agent) throw new Error("Failed to restore OAuth session");
     const current = await agent.get(profileRecord).catch((e: unknown) => {
@@ -18,6 +18,11 @@ export const profileWriterFactory = ({
       }
       throw e;
     });
-    await agent.put(profileRecord, { ...current?.value, ...input });
+    await agent.put(profileRecord, {
+      ...current?.value,
+      ...input,
+      ...(avatar && { avatar: (await agent.uploadBlob(avatar)).body.blob }),
+      ...(banner && { banner: (await agent.uploadBlob(banner)).body.blob }),
+    });
   },
 });

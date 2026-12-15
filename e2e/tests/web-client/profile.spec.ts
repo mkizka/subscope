@@ -455,4 +455,48 @@ test.describe("プロフィール", () => {
       record: { displayName: "Alice" },
     });
   });
+  test("profile-e16: 自分のプロフィールの「プロフィールを編集」から、アイコンとバナーを1MBまでのPNGかJPEGに変更する", async ({
+    page,
+  }) => {
+    await putRecord("alice.test", {
+      collection: "app.bsky.actor.profile",
+      rkey: "self",
+      record: { displayName: "Alice" },
+    });
+    await page.goto("/alice.test");
+    const main = page.getByRole("main");
+    const avatar = main.getByRole("button", { name: "アイコンを拡大" });
+    const banner = main.getByRole("button", { name: "バナーを拡大" });
+    await expect(async () => {
+      await page.reload();
+      await expect(avatar).toBeDisabled({ timeout: 1000 });
+      await expect(banner).toBeHidden({ timeout: 1000 });
+    }).toPass();
+
+    await main.getByRole("button", { name: "プロフィールを編集" }).click();
+    const dialog = page.getByRole("dialog");
+    const png = {
+      name: "a.png",
+      mimeType: "image/png",
+      buffer: Buffer.from(
+        "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
+        "base64",
+      ),
+    };
+    await dialog.getByLabel("アイコン").setInputFiles(png);
+    await dialog.getByLabel("バナー").setInputFiles(png);
+    await dialog.getByRole("button", { name: "保存する" }).click();
+    await expect(dialog).toBeHidden();
+
+    await expect(async () => {
+      await page.reload();
+      await expect(avatar).toBeEnabled({ timeout: 1000 });
+      await expect(banner).toBeVisible({ timeout: 1000 });
+    }).toPass();
+    await putRecord("alice.test", {
+      collection: "app.bsky.actor.profile",
+      rkey: "self",
+      record: { displayName: "Alice" },
+    });
+  });
 });
