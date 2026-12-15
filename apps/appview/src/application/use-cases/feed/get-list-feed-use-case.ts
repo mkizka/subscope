@@ -20,7 +20,7 @@ export class GetListFeedUseCase {
     listUri: string;
     limit: number;
     cursor?: string;
-    viewerDid?: Did;
+    viewerDid: Did | null;
   }): Promise<AppBskyFeedGetListFeed.$OutputBody> {
     const paginator = createCursorPaginator<FeedItemDto>({
       limit: params.limit,

@@ -28,7 +28,7 @@ export class GetActorLikes {
           accountDid,
           limit: params.limit,
           cursor: params.cursor ? new Date(params.cursor) : undefined,
-          viewerDid: viewerDid ?? undefined,
+          viewerDid,
         });
 
         return {

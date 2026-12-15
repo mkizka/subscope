@@ -12,7 +12,7 @@ export class GetProfilesUseCase {
 
   async execute(
     dids: Did[],
-    viewerDid?: Did | null,
+    viewerDid: Did | null,
   ): Promise<AppBskyActorDefs.ProfileViewDetailed[]> {
     const ctx = this.viewContextFactory.create({ viewerDid });
     const profiles = await Promise.all(

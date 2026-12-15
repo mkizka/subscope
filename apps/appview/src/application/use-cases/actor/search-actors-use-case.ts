@@ -9,7 +9,7 @@ type SearchActorsParams = {
   query: string | undefined;
   limit: number;
   cursor?: string;
-  viewerDid?: Did | null;
+  viewerDid: Did | null;
 };
 
 export class SearchActorsUseCase {

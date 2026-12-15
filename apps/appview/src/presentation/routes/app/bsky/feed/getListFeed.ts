@@ -22,7 +22,7 @@ export class GetListFeed {
           listUri: params.list,
           limit: params.limit,
           cursor: params.cursor,
-          viewerDid: viewerDid ?? undefined,
+          viewerDid,
         });
         return {
           headers: await this.deps.repoRevMiddleware.headers(viewerDid),

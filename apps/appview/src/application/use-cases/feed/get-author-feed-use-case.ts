@@ -17,7 +17,7 @@ type GetAuthorFeedParams = {
   filter: Filter;
   includePins: boolean;
   cursor?: Date;
-  viewerDid?: Did;
+  viewerDid: Did | null;
 };
 
 export class GetAuthorFeedUseCase {

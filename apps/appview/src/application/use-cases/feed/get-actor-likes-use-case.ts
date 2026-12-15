@@ -20,7 +20,7 @@ export class GetActorLikesUseCase {
     accountDid: Did;
     limit: number;
     cursor?: Date;
-    viewerDid?: Did;
+    viewerDid: Did | null;
   }): Promise<AppBskyFeedGetActorLikes.$OutputBody> {
     const paginator = createCursorPaginator<FeedItemDto>({
       limit: params.limit,
