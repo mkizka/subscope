@@ -1,9 +1,7 @@
 import { type Did } from "@atproto/did";
 import type * as AppBskyActorSearchActors from "@repo/client/app/bsky/actor/searchActors";
 
-import type { ProfileDto } from "../../dto/profile-dto.js";
 import type { IProfileQuery } from "../../interfaces/queries/profile-query.js";
-import { createCursorPaginator } from "../../utils/pagination.js";
 import type { ProfileViews } from "../../views/profile-views.js";
 import type { ViewContextFactory } from "../../views/view-context.js";
 
@@ -33,28 +31,29 @@ export class SearchActorsUseCase {
       };
     }
 
-    const paginator = createCursorPaginator<ProfileDto>({
-      limit: params.limit,
-      getCursor: (profile) => profile.indexedAt.toISOString(),
-    });
+    const offset = Math.max(0, Math.trunc(Number(params.cursor) || 0));
     const profiles = await this.deps.profileQuery.search({
       query: params.query,
-      limit: paginator.queryLimit,
-      cursor: params.cursor ? new Date(params.cursor) : undefined,
+      limit: params.limit + 1,
+      offset,
     });
-    const result = paginator.extractPage(profiles);
+    const items = profiles.slice(0, params.limit);
+    const cursor =
+      profiles.length > params.limit
+        ? String(offset + params.limit)
+        : undefined;
 
     const ctx = this.deps.viewContextFactory.create({
       viewerDid: params.viewerDid,
     });
     const accounts = await Promise.all(
-      result.items.map((profile) =>
+      items.map((profile) =>
         this.deps.profileViews.view(profile.accountDid, ctx),
       ),
     );
 
     return {
-      cursor: result.cursor,
+      cursor,
       actors: accounts.filter((account) => account !== undefined),
     };
   }

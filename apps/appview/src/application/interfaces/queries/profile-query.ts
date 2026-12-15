@@ -7,6 +7,6 @@ export interface IProfileQuery {
   search: (params: {
     query: string;
     limit: number;
-    cursor?: Date;
+    offset?: number;
   }) => Promise<ProfileDto[]>;
 }

@@ -1,10 +1,5 @@
 import { asDid } from "@atproto/did";
-import {
-  accountFactory,
-  profileFactory,
-  recordFactory,
-  testSetup,
-} from "@repo/test-utils";
+import { accountFactory, testSetup } from "@repo/test-utils";
 import { describe, expect, test } from "vitest";
 
 import { ProfileQuery } from "./profile-query.js";
@@ -150,30 +145,15 @@ describe("ProfileQuery", () => {
       });
     });
 
-    test("複数のアカウントが一致する場合、indexedAtの降順で返す", async () => {
+    test("複数のアカウントが一致する場合、アカウントのindexedAtの降順で返す", async () => {
       // arrange
-      const account1 = await accountFactory(ctx.db).create();
-      const record1 = await recordFactory(ctx.db, "app.bsky.actor.profile")
-        .vars({ account: () => account1 })
+      const account1 = await accountFactory(ctx.db)
+        .props({ indexedAt: () => new Date("2024-01-01T01:00:00.000Z") })
+        .use((t) => t.withProfile({ displayName: "Alice One" }))
         .create();
-      await profileFactory(ctx.db)
-        .vars({ record: () => record1 })
-        .props({
-          displayName: () => "Alice One",
-          indexedAt: () => new Date("2024-01-01T01:00:00.000Z"),
-        })
-        .create();
-
-      const account2 = await accountFactory(ctx.db).create();
-      const record2 = await recordFactory(ctx.db, "app.bsky.actor.profile")
-        .vars({ account: () => account2 })
-        .create();
-      await profileFactory(ctx.db)
-        .vars({ record: () => record2 })
-        .props({
-          displayName: () => "Alice Two",
-          indexedAt: () => new Date("2024-01-01T02:00:00.000Z"),
-        })
+      const account2 = await accountFactory(ctx.db)
+        .props({ indexedAt: () => new Date("2024-01-01T02:00:00.000Z") })
+        .use((t) => t.withProfile({ displayName: "Alice Two" }))
         .create();
 
       // act
@@ -183,9 +163,10 @@ describe("ProfileQuery", () => {
       });
 
       // assert
-      expect(result).toHaveLength(2);
-      expect(result[0]?.accountDid).toBe(account2.did);
-      expect(result[1]?.accountDid).toBe(account1.did);
+      expect(result.map((r) => r.accountDid)).toEqual([
+        account2.did,
+        account1.did,
+      ]);
     });
 
     test("limitパラメータが指定された場合、その件数だけ返す", async () => {
@@ -210,44 +191,28 @@ describe("ProfileQuery", () => {
       expect(result).toHaveLength(2);
     });
 
-    test("cursorパラメータが指定された場合、そのカーソル以前のアカウントを返す", async () => {
+    test("offsetパラメータが指定された場合、その件数を飛ばして返す", async () => {
       // arrange
-      const account1 = await accountFactory(ctx.db).create();
-      const record1 = await recordFactory(ctx.db, "app.bsky.actor.profile")
-        .vars({ account: () => account1 })
-        .create();
-      await profileFactory(ctx.db)
-        .vars({ record: () => record1 })
+      const account1 = await accountFactory(ctx.db)
         .props({
-          displayName: () => "Alice One",
+          handle: () => "alice1.test",
           indexedAt: () => new Date("2024-01-01T01:00:00.000Z"),
         })
         .create();
-
-      const account2 = await accountFactory(ctx.db).create();
-      const record2 = await recordFactory(ctx.db, "app.bsky.actor.profile")
-        .vars({ account: () => account2 })
+      await accountFactory(ctx.db)
+        .props({ indexedAt: () => new Date("2024-01-01T02:00:00.000Z") })
+        .use((t) => t.withProfile({ displayName: "Alice Two" }))
         .create();
-      await profileFactory(ctx.db)
-        .vars({ record: () => record2 })
-        .props({
-          displayName: () => "Alice Two",
-          indexedAt: () => new Date("2024-01-01T02:00:00.000Z"),
-        })
-        .create();
-
-      const cursorDate = new Date("2024-01-01T01:30:00.000Z");
 
       // act
       const result = await profileQuery.search({
         query: "Alice",
         limit: 10,
-        cursor: cursorDate,
+        offset: 1,
       });
 
       // assert
-      expect(result).toHaveLength(1);
-      expect(result[0]?.accountDid).toBe(account1.did);
+      expect(result.map((r) => r.accountDid)).toEqual([account1.did]);
     });
 
     test("検索クエリに含まれるワイルドカード文字はエスケープされる", async () => {
