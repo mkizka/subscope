@@ -28,6 +28,7 @@ export function ProfileEditDialogContainer(props: Props) {
         void fetcher.submit(formData, {
           method: "post",
           action: "/api/my-profile",
+          encType: "multipart/form-data",
         })
       }
     />

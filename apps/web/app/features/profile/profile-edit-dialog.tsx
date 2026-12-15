@@ -6,9 +6,16 @@ import { Button } from "@/app/components/ui/button";
 import { Dialog } from "@/app/components/ui/dialog";
 import { Input } from "@/app/components/ui/input";
 
+const imageFile = z
+  .instanceof(File)
+  .refine((file) => file.size <= 1_000_000)
+  .optional();
+
 export const profileSchema = z.object({
   displayName: z.string().trim().max(64).optional(),
   description: z.string().max(256).optional(),
+  avatar: imageFile,
+  banner: imageFile,
 });
 
 type Props = {
@@ -74,6 +81,26 @@ export function ProfileEditDialog({
               onSubmit(new FormData(e.currentTarget));
             }}
           >
+            {(["avatar", "banner"] as const).map((name) => (
+              <label key={name} className="flex flex-col gap-1">
+                <span className="text-label">
+                  {name === "avatar" ? "アイコン" : "バナー"}（1MBまで）
+                </span>
+                <input
+                  type="file"
+                  name={name}
+                  accept="image/png,image/jpeg"
+                  className="text-body"
+                  onChange={(e) =>
+                    e.currentTarget.setCustomValidity(
+                      (e.currentTarget.files?.[0]?.size ?? 0) > 1_000_000
+                        ? "1MBまでの画像を選んでください"
+                        : "",
+                    )
+                  }
+                />
+              </label>
+            ))}
             <Input
               label="名前"
               name="displayName"
