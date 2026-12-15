@@ -4,6 +4,7 @@ import { Globe, X } from "lucide-react";
 import { type Ref, useRef, useState } from "react";
 import { Form } from "react-router";
 
+import { LoadingSpinner } from "@/app/components/loading-spinner";
 import { Avatar } from "@/app/components/ui/avatar";
 import { Button, buttonClass } from "@/app/components/ui/button";
 import { Dialog } from "@/app/components/ui/dialog";
@@ -71,6 +72,7 @@ type Props = {
   target?: { type: "reply" | "quote"; post: ComposePost };
   linkCard?: PostCardProps["external"];
   mentionSuggestions?: AccountDto[];
+  isMentionLoading?: boolean;
   onTextChange?: (text: string) => void;
   onRemoveLinkCard?: () => void;
   onCancel: () => void;
@@ -87,6 +89,7 @@ export function PostForm({
   target,
   linkCard,
   mentionSuggestions = [],
+  isMentionLoading,
   onTextChange,
   onRemoveLinkCard,
   onCancel,
@@ -183,6 +186,11 @@ export function PostForm({
               value={text}
               onChange={(e) => changeText(e.target.value)}
             />
+            {isMentionLoading && (
+              <div className="rounded-lg border border-line">
+                <LoadingSpinner label="候補を読み込み中" />
+              </div>
+            )}
             {mentionSuggestions.length > 0 && (
               <ul
                 aria-label="メンションの候補"

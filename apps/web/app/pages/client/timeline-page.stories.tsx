@@ -854,6 +854,26 @@ export const PostFormAltLimit: Story = {
   },
 };
 
+export const PostFormMentionLoading: Story = {
+  name: "postForm-s11: @に続く入力の候補を読み込み終えるまで、候補の場所にスピナーを表示する",
+  beforeEach: () => {
+    const spy = spyOn(window, "fetch").mockReturnValue(new Promise(() => {}));
+    return () => spy.mockRestore();
+  },
+  play: async ({ canvasElement }) => {
+    const dialog = within(await openCompose(canvasElement));
+
+    await userEvent.type(
+      dialog.getByRole("textbox", { name: "投稿内容" }),
+      "@al",
+    );
+
+    await expect(
+      dialog.getByRole("status", { name: "候補を読み込み中" }),
+    ).toBeVisible();
+  },
+};
+
 const dot =
   "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1'%3E%3Crect width='1' height='1' fill='%23d97757'/%3E%3C/svg%3E";
 const image = { thumb: dot, fullsize: dot, alt: "画像" };
