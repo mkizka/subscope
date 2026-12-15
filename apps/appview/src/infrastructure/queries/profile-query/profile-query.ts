@@ -26,6 +26,8 @@ const toDto = ({
   status: account.status,
 });
 
+const escapeLike = (query: string) => query.replace(/[%_]/g, "\\$&");
+
 export class ProfileQuery implements IProfileQuery {
   constructor(private readonly db: DatabaseClient) {}
 
@@ -45,11 +47,9 @@ export class ProfileQuery implements IProfileQuery {
     query: string;
     limit: number;
     offset?: number;
-    prefix?: boolean;
   }): Promise<ProfileDto[]> {
     const offset = params.offset ?? 0;
-    const escaped = params.query.replace(/[%_]/g, "\\$&");
-    const pattern = params.prefix ? `${escaped}%` : `%${escaped}%`;
+    const pattern = `%${escapeLike(params.query)}%`;
     const byHandle = this.db
       .select({ did: schema.accounts.did })
       .from(schema.accounts)
@@ -60,9 +60,8 @@ export class ProfileQuery implements IProfileQuery {
       .select({ accountDid: schema.profiles.accountDid })
       .from(schema.profiles)
       .where(ilike(schema.profiles.displayName, pattern));
-    const canUseTrigramIndex = params.prefix || params.query.length >= 3;
     const matchedProfiles = (
-      canUseTrigramIndex
+      params.query.length >= 3
         ? displayNameMatches.limit(Number.MAX_SAFE_INTEGER)
         : displayNameMatches
     ).as("matched_profiles");
@@ -86,6 +85,35 @@ export class ProfileQuery implements IProfileQuery {
       .orderBy(desc(schema.accounts.indexedAt), schema.accounts.did)
       .limit(params.limit)
       .offset(offset);
+    return rows.map(toDto);
+  }
+
+  async searchUnordered(params: {
+    query: string;
+    limit: number;
+    prefix: boolean;
+  }): Promise<ProfileDto[]> {
+    const escaped = escapeLike(params.query);
+    const pattern = params.prefix ? `${escaped}%` : `%${escaped}%`;
+    const byHandle = this.db
+      .select({ did: schema.accounts.did })
+      .from(schema.accounts)
+      .where(ilike(schema.accounts.handle, pattern))
+      .limit(params.limit);
+    const byDisplayName = this.db
+      .select({ did: schema.profiles.accountDid })
+      .from(schema.profiles)
+      .where(ilike(schema.profiles.displayName, pattern))
+      .limit(params.limit);
+    const rows = await this.db
+      .select({ account: schema.accounts, profile: schema.profiles })
+      .from(schema.accounts)
+      .leftJoin(
+        schema.profiles,
+        eq(schema.accounts.did, schema.profiles.accountDid),
+      )
+      .where(inArray(schema.accounts.did, union(byHandle, byDisplayName)))
+      .limit(params.limit);
     return rows.map(toDto);
   }
 }
