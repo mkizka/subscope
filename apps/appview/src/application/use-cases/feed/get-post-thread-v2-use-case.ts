@@ -23,7 +23,7 @@ export class GetPostThreadV2UseCase {
     above: boolean;
     below: number;
     branchingFactor: number;
-    viewerDid?: Did;
+    viewerDid: Did | null;
   }): Promise<AppBskyUnspeccedGetPostThreadV2.$OutputBody> {
     const anchorUri = params.uri.getValue().toString();
     try {
