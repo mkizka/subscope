@@ -8,6 +8,10 @@ export interface IProfileQuery {
     query: string;
     limit: number;
     offset?: number;
-    prefix?: boolean;
+  }) => Promise<ProfileDto[]>;
+  searchUnordered: (params: {
+    query: string;
+    limit: number;
+    prefix: boolean;
   }) => Promise<ProfileDto[]>;
 }

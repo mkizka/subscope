@@ -29,7 +29,7 @@ export class SearchActorsTypeaheadUseCase {
       };
     }
 
-    const profiles = await this.deps.profileQuery.search({
+    const profiles = await this.deps.profileQuery.searchUnordered({
       query: params.query,
       limit: params.limit,
       prefix: params.query.length < 3,
