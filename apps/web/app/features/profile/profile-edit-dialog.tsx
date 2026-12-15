@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Form } from "react-router";
 import { z } from "zodV4";
 
@@ -25,6 +25,7 @@ export function ProfileEditDialog({
   onSubmit,
 }: Props) {
   const ref = useRef<HTMLDialogElement>(null);
+  const [open, setOpen] = useState(false);
   const wasLoadingRef = useRef(false);
 
   useEffect(() => {
@@ -37,13 +38,17 @@ export function ProfileEditDialog({
       <Button
         type="button"
         variant="secondary"
-        onClick={() => ref.current?.showModal()}
+        onClick={() => {
+          setOpen(true);
+          ref.current?.showModal();
+        }}
       >
         プロフィールを編集
       </Button>
       <Dialog
         ref={ref}
         title="プロフィールを編集"
+        onClose={() => setOpen(false)}
         actions={
           <>
             <Button
@@ -60,33 +65,35 @@ export function ProfileEditDialog({
           </>
         }
       >
-        <Form
-          id="profile-edit-form"
-          className="flex flex-col gap-3"
-          onSubmit={(e) => {
-            e.preventDefault();
-            onSubmit(new FormData(e.currentTarget));
-          }}
-        >
-          <Input
-            label="名前"
-            name="displayName"
-            maxLength={64}
-            defaultValue={displayName}
-          />
-          <label className="flex flex-col gap-1">
-            <span className="text-label">自己紹介</span>
-            <textarea
-              name="description"
-              rows={4}
-              maxLength={256}
-              className="
-                resize-none rounded-xl border border-line px-3 py-2 text-body
-              "
-              defaultValue={description}
+        {open && (
+          <Form
+            id="profile-edit-form"
+            className="flex flex-col gap-3"
+            onSubmit={(e) => {
+              e.preventDefault();
+              onSubmit(new FormData(e.currentTarget));
+            }}
+          >
+            <Input
+              label="名前"
+              name="displayName"
+              maxLength={64}
+              defaultValue={displayName}
             />
-          </label>
-        </Form>
+            <label className="flex flex-col gap-1">
+              <span className="text-label">自己紹介</span>
+              <textarea
+                name="description"
+                rows={4}
+                maxLength={256}
+                className="
+                  resize-none rounded-xl border border-line px-3 py-2 text-body
+                "
+                defaultValue={description}
+              />
+            </label>
+          </Form>
+        )}
       </Dialog>
     </>
   );
