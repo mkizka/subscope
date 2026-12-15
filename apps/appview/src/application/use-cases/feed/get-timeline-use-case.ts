@@ -10,7 +10,6 @@ import type { ViewContextFactory } from "../../views/view-context.js";
 type GetTimelineParams = {
   limit: number;
   viewerDid: Did;
-  algorithm?: string;
   cursor?: string;
 };
 
@@ -26,7 +25,6 @@ export class GetTimelineUseCase {
   async execute({
     limit,
     viewerDid,
-    algorithm: _, // TODO: アルゴリズムごとに実装を追加
     cursor,
   }: GetTimelineParams): Promise<AppBskyFeedGetTimeline.$OutputBody> {
     const paginator = createCursorPaginator<FeedItemDto>({
