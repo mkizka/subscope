@@ -167,7 +167,6 @@ overrides:
   bull-board-react-router>@bull-board/ui: 9.13.2
 
 patchedDependencies:
-  '@atproto/lex-server': 82c787b10e495e12be3141a8f0027f4cdd83e98c898a186ff7df14eafc4940a8
   '@atproto/oauth-scopes': d419e6d4d0d30d8cacac87515159f7105fd657513db7d30559f23f3b0045f360
   '@factory-js/factory': 29084f476bd94e8cdbfc6bac28f952cd7eb61e8991bc9548961dde23b1ba8162
 
@@ -228,7 +227,7 @@ importers:
         version: 0.8.1
       '@atproto/lex-server':
         specifier: 0.3.3
-        version: 0.3.3(patch_hash=82c787b10e495e12be3141a8f0027f4cdd83e98c898a186ff7df14eafc4940a8)
+        version: 0.3.3
       '@atproto/syntax':
         specifier: 0.8.0
         version: 0.8.0
@@ -7691,7 +7690,7 @@ snapshots:
       '@standard-schema/spec': 1.1.0
       tslib: 2.9.1
 
-  '@atproto/lex-server@0.3.3(patch_hash=82c787b10e495e12be3141a8f0027f4cdd83e98c898a186ff7df14eafc4940a8)':
+  '@atproto/lex-server@0.3.3':
     dependencies:
       '@atproto-labs/did-resolver': 0.4.0
       '@atproto/crypto': 0.5.9
