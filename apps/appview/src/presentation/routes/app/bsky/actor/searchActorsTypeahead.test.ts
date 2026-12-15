@@ -56,4 +56,29 @@ describe("app.bsky.actor.searchActorsTypeahead", () => {
     // assert
     expect(res.actors).toEqual([]);
   });
+
+  test("searchActorsTypeahead-4: 2文字以下の検索語は、表示名かハンドルの先頭が一致するアカウントだけを返す", async () => {
+    // arrange
+    const { client } = await setupApiTest();
+    const byDisplayName = await accountFactory(ctx.db)
+      .use((t) => t.withProfile({ displayName: "Zqy" }))
+      .create();
+    const byHandle = await accountFactory(ctx.db)
+      .props({ handle: () => "zqx-dave.test" })
+      .create();
+    await accountFactory(ctx.db)
+      .use((t) => t.withProfile({ displayName: "Azq" }))
+      .create();
+    await accountFactory(ctx.db)
+      .props({ handle: () => "a-zq.test" })
+      .create();
+
+    // act
+    const res = await client.call(searchActorsTypeahead, { q: "zq" });
+
+    // assert
+    expect(res.actors.map((actor) => actor.did).sort()).toEqual(
+      [byDisplayName.did, byHandle.did].sort(),
+    );
+  });
 });

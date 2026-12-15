@@ -46,6 +46,7 @@
 | searchActorsTypeahead-1 | 表示名が大文字・小文字を区別せず一致するアカウントをprofileViewBasicで返す |
 | searchActorsTypeahead-2 | ハンドルが一致するアカウントは、プロフィールレコードがなくても返す         |
 | searchActorsTypeahead-3 | 空白だけの検索語には何も返さない                                           |
+| searchActorsTypeahead-4 | 2文字以下の検索語は、表示名かハンドルの先頭が一致するアカウントだけを返す  |
 
 ## app.bsky.actor.getPreferences
 

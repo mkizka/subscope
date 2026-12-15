@@ -45,9 +45,11 @@ export class ProfileQuery implements IProfileQuery {
     query: string;
     limit: number;
     offset?: number;
+    prefix?: boolean;
   }): Promise<ProfileDto[]> {
     const offset = params.offset ?? 0;
-    const pattern = `%${params.query.replace(/[%_]/g, "\\$&")}%`;
+    const escaped = params.query.replace(/[%_]/g, "\\$&");
+    const pattern = params.prefix ? `${escaped}%` : `%${escaped}%`;
     const byHandle = this.db
       .select({ did: schema.accounts.did })
       .from(schema.accounts)
@@ -58,7 +60,7 @@ export class ProfileQuery implements IProfileQuery {
       .select({ accountDid: schema.profiles.accountDid })
       .from(schema.profiles)
       .where(ilike(schema.profiles.displayName, pattern));
-    const canUseTrigramIndex = params.query.length >= 3;
+    const canUseTrigramIndex = params.prefix || params.query.length >= 3;
     const matchedProfiles = (
       canUseTrigramIndex
         ? displayNameMatches.limit(Number.MAX_SAFE_INTEGER)
