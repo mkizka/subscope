@@ -19,7 +19,8 @@ export function SidebarSearchContainer() {
     return () => clearTimeout(timer);
   }, [q]);
 
-  const { data } = useQuery({
+  const trimmedQ = q.trim();
+  const { data, isLoading } = useQuery({
     queryKey: ["search-typeahead", debouncedQ],
     queryFn: () =>
       fetchJson<AccountDto[]>(
@@ -35,9 +36,10 @@ export function SidebarSearchContainer() {
         onChange: (e) => setQ(e.target.value),
         readOnly: !hydrated,
       }}
-      suggestions={q.trim() === "" ? [] : (data ?? [])}
+      suggestions={trimmedQ === "" ? [] : (data ?? [])}
+      loading={trimmedQ !== "" && (trimmedQ !== debouncedQ || isLoading)}
       onSelect={() => setQ("")}
-      history={q.trim() === "" ? history : []}
+      history={trimmedQ === "" ? history : []}
       onRemoveHistory={remove}
       onClearHistory={clear}
     />

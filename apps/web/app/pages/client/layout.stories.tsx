@@ -226,3 +226,18 @@ export const TabsPinnedOnScroll: Story = {
     );
   },
 };
+
+export const SearchSuggestionsLoading: Story = {
+  name: "layout-s17: 右カラムの検索ボックスの候補を読み込む間は、候補の場所にスピナーを表示する",
+  globals: desktop,
+  play: async ({ canvasElement }) => {
+    const column = rightColumn(canvasElement);
+    await userEvent.type(
+      column.getByRole("searchbox", { name: "検索語" }),
+      "ali",
+    );
+    await expect(
+      column.getByRole("status", { name: "候補を読み込み中" }),
+    ).toBeVisible();
+  },
+};
