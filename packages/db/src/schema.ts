@@ -28,7 +28,14 @@ export const accounts = pgTable(
     rev: varchar({ length: 32 }),
     indexedAt: timestamp().notNull(),
   },
-  (table) => [index("handle_idx").on(table.handle)],
+  (table) => [
+    index("handle_idx").on(table.handle),
+    index("accounts_handle_trgm_idx").using(
+      "gin",
+      table.handle.op("gin_trgm_ops"),
+    ),
+    index("accounts_indexed_at_idx").on(table.indexedAt),
+  ],
 );
 
 export const records = pgTable("records", {
@@ -83,7 +90,13 @@ export const profiles = pgTable(
     createdAt: timestamp(), // 他のLexiconと違いprofilesのcreatedAtはnullable
     indexedAt: timestamp().notNull(),
   },
-  (table) => [index("profiles_account_idx").on(table.accountDid)],
+  (table) => [
+    index("profiles_account_idx").on(table.accountDid),
+    index("profiles_display_name_trgm_idx").using(
+      "gin",
+      table.displayName.op("gin_trgm_ops"),
+    ),
+  ],
 );
 
 export const posts = pgTable(

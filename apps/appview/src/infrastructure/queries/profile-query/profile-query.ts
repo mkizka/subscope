@@ -2,7 +2,8 @@ import { asDid, type Did } from "@atproto/did";
 import { isValidHandle } from "@atproto/syntax";
 import type { DatabaseClient } from "@repo/common/interface";
 import { schema } from "@repo/db";
-import { and, desc, eq, ilike, inArray, lt, or, sql } from "drizzle-orm";
+import { desc, eq, ilike, inArray } from "drizzle-orm";
+import { union } from "drizzle-orm/pg-core";
 
 import type { ProfileDto } from "../../../application/dto/profile-dto.js";
 import type { IProfileQuery } from "../../../application/interfaces/queries/profile-query.js";
@@ -43,10 +44,35 @@ export class ProfileQuery implements IProfileQuery {
   async search(params: {
     query: string;
     limit: number;
-    cursor?: Date;
+    offset?: number;
   }): Promise<ProfileDto[]> {
-    const indexedAt = sql<Date>`coalesce(${schema.profiles.indexedAt}, ${schema.accounts.indexedAt})`;
+    const offset = params.offset ?? 0;
     const pattern = `%${params.query.replace(/[%_]/g, "\\$&")}%`;
+    const byHandle = this.db
+      .select({ did: schema.accounts.did })
+      .from(schema.accounts)
+      .where(ilike(schema.accounts.handle, pattern))
+      .orderBy(desc(schema.accounts.indexedAt), schema.accounts.did)
+      .limit(offset + params.limit);
+    const displayNameMatches = this.db
+      .select({ accountDid: schema.profiles.accountDid })
+      .from(schema.profiles)
+      .where(ilike(schema.profiles.displayName, pattern));
+    const canUseTrigramIndex = params.query.length >= 3;
+    const matchedProfiles = (
+      canUseTrigramIndex
+        ? displayNameMatches.limit(Number.MAX_SAFE_INTEGER)
+        : displayNameMatches
+    ).as("matched_profiles");
+    const byDisplayName = this.db
+      .select({ did: schema.accounts.did })
+      .from(matchedProfiles)
+      .innerJoin(
+        schema.accounts,
+        eq(schema.accounts.did, matchedProfiles.accountDid),
+      )
+      .orderBy(desc(schema.accounts.indexedAt), schema.accounts.did)
+      .limit(offset + params.limit);
     const rows = await this.db
       .select({ account: schema.accounts, profile: schema.profiles })
       .from(schema.accounts)
@@ -54,17 +80,10 @@ export class ProfileQuery implements IProfileQuery {
         schema.profiles,
         eq(schema.accounts.did, schema.profiles.accountDid),
       )
-      .where(
-        and(
-          or(
-            ilike(schema.profiles.displayName, pattern),
-            ilike(schema.accounts.handle, pattern),
-          ),
-          params.cursor && lt(indexedAt, params.cursor),
-        ),
-      )
-      .orderBy(desc(indexedAt))
-      .limit(params.limit);
+      .where(inArray(schema.accounts.did, union(byHandle, byDisplayName)))
+      .orderBy(desc(schema.accounts.indexedAt), schema.accounts.did)
+      .limit(params.limit)
+      .offset(offset);
     return rows.map(toDto);
   }
 }
