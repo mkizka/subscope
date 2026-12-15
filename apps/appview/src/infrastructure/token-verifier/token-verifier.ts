@@ -1,4 +1,3 @@
-import { asDid } from "@atproto/did";
 import {
   type LexRouterAuthContext,
   LexServerAuthError,
@@ -14,7 +13,8 @@ export class TokenVerifier implements ITokenVerifier {
 
   constructor(env: Pick<Env, "SERVICE_DID" | "PLC_URL" | "REDIS_URL">) {
     this.auth = serviceAuth({
-      audience: asDid(env.SERVICE_DID),
+      audience: [env.SERVICE_DID, `${env.SERVICE_DID}#bsky_appview`],
+      maxAge: 60 * 60,
       unique: () => Promise.resolve(true),
       plcDirectoryUrl: env.PLC_URL,
       didCache: new RedisDidDocumentStore(env),
