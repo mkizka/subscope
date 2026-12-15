@@ -8,7 +8,7 @@ import type { ViewContextFactory } from "../../views/view-context.js";
 type SearchActorsTypeaheadParams = {
   query: string | undefined;
   limit: number;
-  viewerDid?: Did | null;
+  viewerDid: Did | null;
 };
 
 export class SearchActorsTypeaheadUseCase {

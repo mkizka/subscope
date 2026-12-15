@@ -30,7 +30,7 @@ export class GetAuthorFeed {
           cursor: params.cursor ? new Date(params.cursor) : undefined,
           filter: params.filter,
           includePins: params.includePins,
-          viewerDid: viewerDid ?? undefined,
+          viewerDid,
         });
         return {
           headers: await this.deps.repoRevMiddleware.headers(viewerDid),

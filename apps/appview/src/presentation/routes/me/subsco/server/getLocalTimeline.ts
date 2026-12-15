@@ -17,7 +17,7 @@ export class GetLocalTimeline {
         const body = await this.getLocalTimelineUseCase.execute({
           limit: params.limit,
           cursor: params.cursor,
-          viewerDid: viewerDid ?? undefined,
+          viewerDid,
         });
         return { body };
       },

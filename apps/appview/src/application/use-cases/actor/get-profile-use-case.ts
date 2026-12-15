@@ -21,7 +21,7 @@ export class GetProfileUseCase {
     private readonly profileViews: ProfileViews,
   ) {}
 
-  async execute(did: Did, viewerDid?: Did | null) {
+  async execute(did: Did, viewerDid: Did | null) {
     const ctx = this.viewContextFactory.create({ viewerDid });
     const reason = await ctx.hiddenReason(did);
     if (reason) {

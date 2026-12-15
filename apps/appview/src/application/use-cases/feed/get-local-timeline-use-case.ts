@@ -10,7 +10,7 @@ import type { ViewContextFactory } from "../../views/view-context.js";
 type GetLocalTimelineParams = {
   limit: number;
   cursor?: string;
-  viewerDid?: Did;
+  viewerDid: Did | null;
 };
 
 export class GetLocalTimelineUseCase {
@@ -35,7 +35,7 @@ export class GetLocalTimelineUseCase {
     const feedItems = await this.deps.timelineQuery.findLocalFeedItems({
       limit: paginator.queryLimit,
       cursor: cursor ? new Date(cursor) : undefined,
-      adminOnly: viewerDid === undefined,
+      adminOnly: viewerDid === null,
     });
     const page = paginator.extractPage(feedItems);
 
