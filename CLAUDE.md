@@ -22,7 +22,7 @@ appsディレクトリ(アプリケーション)
   - デザインはapps/web/DESIGN.mdのルールに従いTailwind CSSで実装
 - `@repo/appview`
   - XRPC APIを提供するAppViewサーバー
-  - PDS経由のクライアントリクエストはここに `atproto-proxy` ヘッダで転送される
+  - 公式クライアントのリクエストはPDSから `atproto-proxy` ヘッダで転送され、webからは直接届く
 
 packagesディレクトリ(共通パッケージ)
 
