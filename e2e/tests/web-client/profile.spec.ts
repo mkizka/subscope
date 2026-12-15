@@ -409,4 +409,50 @@ test.describe("プロフィール", () => {
       "https://bsky.app/profile/bob.test",
     );
   });
+  test("profile-e15: 自分のプロフィールの「プロフィールを編集」から、名前と自己紹介を変更する", async ({
+    page,
+  }) => {
+    const name = `profile-e15の名前 ${Date.now()}`;
+    await putRecord("alice.test", {
+      collection: "app.bsky.actor.profile",
+      rkey: "self",
+      record: {
+        displayName: "Alice",
+        banner: await uploadImage("alice.test"),
+      },
+    });
+    await page.goto("/alice.test");
+    const main = page.getByRole("main");
+    await expect(async () => {
+      await page.reload();
+      await expect(main.locator('img[src*="/img/banner/"]')).toBeAttached({
+        timeout: 1000,
+      });
+    }).toPass();
+
+    await main.getByRole("button", { name: "プロフィールを編集" }).click();
+    const dialog = page.getByRole("dialog");
+    await dialog.getByLabel("名前").fill(name);
+    await dialog.getByLabel("自己紹介").fill(`${name}の自己紹介`);
+    await dialog.getByRole("button", { name: "保存する" }).click();
+    await expect(dialog).toBeHidden();
+
+    await expect(async () => {
+      await page.reload();
+      await expect(main.getByRole("heading", { name })).toBeVisible({
+        timeout: 1000,
+      });
+      await expect(main.getByText(`${name}の自己紹介`)).toBeVisible({
+        timeout: 1000,
+      });
+      await expect(main.locator('img[src*="/img/banner/"]')).toBeAttached({
+        timeout: 1000,
+      });
+    }).toPass();
+    await putRecord("alice.test", {
+      collection: "app.bsky.actor.profile",
+      rkey: "self",
+      record: { displayName: "Alice" },
+    });
+  });
 });

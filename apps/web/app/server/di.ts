@@ -80,6 +80,7 @@ import { linkCardFetcherFactory } from "./infrastructure/post/link-card-fetcher"
 import { linkCardRateLimiterFactory } from "./infrastructure/post/link-card-rate-limiter";
 import { postFetcherFactory } from "./infrastructure/post/post-fetcher";
 import { postWriterFactory } from "./infrastructure/post/post-writer";
+import { profileWriterFactory } from "./infrastructure/profile/profile-writer";
 import { pushSubscriptionCommandFactory } from "./infrastructure/push/push-subscription-command";
 import { reactionWriterFactory } from "./infrastructure/reaction/reaction-writer";
 import { subscopeFetcherFactory } from "./infrastructure/subscope/subscope-fetcher";
@@ -289,6 +290,7 @@ export const di = await createRegistry()
   .service("getReactorsUseCase", ["threadFetcher"], getReactorsUseCaseFactory)
   .service("listFetcher", ["oauthClient"], listFetcherFactory)
   .service("listWriter", ["oauthClient"], listWriterFactory)
+  .service("profileWriter", ["oauthClient"], profileWriterFactory)
   .service(
     "getListsPageUseCase",
     ["listFetcher", "accountFetcher"],

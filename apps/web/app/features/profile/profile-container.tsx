@@ -12,6 +12,7 @@ import { fetchJson } from "@/app/lib/fetch-json";
 import type { loader } from "@/app/routes/api.profile.$handle";
 
 import { IncompleteNotice } from "./incomplete-notice";
+import { ProfileEditDialogContainer } from "./profile-edit-dialog-container";
 import { ProfileHeader } from "./profile-header";
 import { ProfileMenuContainer } from "./profile-menu-container";
 
@@ -73,7 +74,12 @@ export function ProfileContainer({ handle }: Props) {
         action={
           profile && (
             <div className="flex items-center gap-2">
-              {!data?.isSelf && (
+              {data?.isSelf ? (
+                <ProfileEditDialogContainer
+                  displayName={profile.displayName}
+                  description={profile.description}
+                />
+              ) : (
                 <FollowButtonContainer
                   did={profile.did}
                   viewerFollowing={profile.viewer?.following}
