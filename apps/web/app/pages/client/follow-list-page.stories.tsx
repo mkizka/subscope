@@ -64,7 +64,7 @@ export const Loading: Story = {
 };
 
 export const FollowersTabs: Story = {
-  name: "followList-s3: フォロワー一覧に「すべて」「知り合い」「メンバー」のタブを出し",
+  name: "followList-s3: フォロワー一覧に「すべて」「知り合い」「メンバー」のタブを出す",
   args: { kind: "followers" },
   parameters: { path: "/alice.bsky.social/followers" },
   beforeEach: () => {
