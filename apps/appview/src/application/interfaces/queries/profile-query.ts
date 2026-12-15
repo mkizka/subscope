@@ -8,5 +8,6 @@ export interface IProfileQuery {
     query: string;
     limit: number;
     offset?: number;
+    prefix?: boolean;
   }) => Promise<ProfileDto[]>;
 }

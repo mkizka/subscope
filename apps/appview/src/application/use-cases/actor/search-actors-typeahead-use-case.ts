@@ -32,6 +32,7 @@ export class SearchActorsTypeaheadUseCase {
     const profiles = await this.deps.profileQuery.search({
       query: params.query,
       limit: params.limit,
+      prefix: params.query.length < 3,
     });
 
     const ctx = this.deps.viewContextFactory.create({
