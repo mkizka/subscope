@@ -325,7 +325,7 @@ export const createAppRegistry = (env: Env) =>
     .service("getGroupedNotifications", ["authVerifierMiddleware", "getGroupedNotificationsUseCase"], asClassArgs(GetGroupedNotifications))
     .service("getUnreadCountUseCase", ["notificationQuery"], asClassArgs(GetUnreadCountUseCase))
     .service("getUnreadCount", ["authVerifierMiddleware", "getUnreadCountUseCase"], asClassArgs(GetUnreadCount))
-    .service("searchPosts", ["searchPostsUseCase", "authVerifierMiddleware"], asClassArgs(SearchPosts))
+    .service("searchPosts", ["searchPostsUseCase", "handleMiddleware", "authVerifierMiddleware"], asClass(SearchPosts))
     .service("searchPostsV2", ["searchPostsUseCase", "handleMiddleware", "authVerifierMiddleware"], asClass(SearchPostsV2))
     .service("getActorLikes", ["getActorLikesUseCase", "handleMiddleware", "authVerifierMiddleware", "repoRevMiddleware"], asClass(GetActorLikes))
     .service("getAuthorFeed", ["getAuthorFeedUseCase", "handleMiddleware", "authVerifierMiddleware", "repoRevMiddleware"], asClass(GetAuthorFeed))
