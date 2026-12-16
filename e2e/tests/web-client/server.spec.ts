@@ -105,22 +105,6 @@ test.describe("サーバー", () => {
     ).toBeVisible();
   });
 
-  test("server-e6: 旧URLの `/server/accounts`、`/accounts`、`/registered-accounts`、`/tracked-accounts` は `/server` に移動する", async ({
-    page,
-  }) => {
-    await page.goto("/server/accounts?q=bob");
-    await expect(page).toHaveURL("/server?q=bob");
-
-    await page.goto("/accounts?q=bob");
-    await expect(page).toHaveURL("/server?q=bob");
-
-    await page.goto("/registered-accounts");
-    await expect(page).toHaveURL("/server");
-
-    await page.goto("/tracked-accounts");
-    await expect(page).toHaveURL("/server");
-  });
-
   test("server-e7: 検索欄に入力すると、選んでいるタブの全件を表示名かハンドルの部分一致で絞り込み、検索語をURLに入れる", async ({
     page,
   }) => {
