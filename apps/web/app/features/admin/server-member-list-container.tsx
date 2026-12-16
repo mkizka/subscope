@@ -5,22 +5,19 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 
+import { fetchJson } from "@/app/lib/fetch-json";
+
 import { AddMemberDialogContainer } from "./add-member-dialog-container";
 import { ServerMemberList } from "./server-member-list";
 
-async function fetchServerMembers(cursor?: string): Promise<$OutputBody> {
+function fetchServerMembers(cursor?: string) {
   const params = new URLSearchParams();
   if (cursor) {
     params.set("cursor", cursor);
   }
-  const response = await fetch(
+  return fetchJson<$OutputBody>(
     `/admin/api/server-members?${params.toString()}`,
   );
-  if (!response.ok) {
-    throw new Error("メンバーの取得に失敗しました");
-  }
-  // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
-  return response.json() as Promise<$OutputBody>;
 }
 
 async function updateServerMember(method: "POST" | "DELETE", did: string) {
