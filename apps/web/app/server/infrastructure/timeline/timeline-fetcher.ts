@@ -21,7 +21,7 @@ import {
 } from "@repo/client/app/bsky/feed/defs";
 import getTimeline from "@repo/client/app/bsky/feed/getTimeline";
 import postRecord from "@repo/client/app/bsky/feed/post";
-import searchPosts from "@repo/client/app/bsky/feed/searchPosts";
+import searchPostsV2 from "@repo/client/app/bsky/feed/searchPostsV2";
 import { link, mention, tag } from "@repo/client/app/bsky/richtext/facet";
 import getLocalTimeline from "@repo/client/me/subsco/server/getLocalTimeline";
 
@@ -68,7 +68,10 @@ export const timelineFetcherFactory = ({
     },
     async searchPosts(did, q) {
       const agent = await restore(did);
-      const { posts } = await agent.call(searchPosts, { q });
+      const { posts } = await agent.call(searchPostsV2, {
+        query: q,
+        excludeReplies: true,
+      });
       return posts.map((post) => toTimelinePost({ post }));
     },
   };

@@ -73,6 +73,7 @@
 | ID            | 仕様                                       |
 | ------------- | ------------------------------------------ |
 | searchPosts-1 | 本文がクエリに一致する投稿をpostViewで返す |
+| searchPosts-2 | 返信も除かずに返す                         |
 
 ## app.bsky.feed.searchPostsV2
 
