@@ -2,6 +2,7 @@ import { AtUri } from "@atproto/syntax";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { useEffect, useRef } from "react";
 
+import { fetchJson } from "@/app/lib/fetch-json";
 import type { loader } from "@/app/routes/api.notifications";
 
 import { NotificationPanel } from "./notification-panel";
@@ -9,19 +10,14 @@ import { PushPromptContainer } from "./push-prompt-container";
 
 type NotificationsResponse = Awaited<ReturnType<typeof loader>>["data"];
 
-async function fetchNotifications(
-  cursor?: string,
-): Promise<NotificationsResponse> {
+function fetchNotifications(cursor?: string) {
   const params = new URLSearchParams();
   if (cursor) {
     params.set("cursor", cursor);
   }
-  const response = await fetch(`/api/notifications?${params.toString()}`);
-  if (!response.ok) {
-    throw new Error("通知の取得に失敗しました");
-  }
-  // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
-  return response.json() as Promise<NotificationsResponse>;
+  return fetchJson<NotificationsResponse>(
+    `/api/notifications?${params.toString()}`,
+  );
 }
 
 const maybeString = (value: unknown) =>
