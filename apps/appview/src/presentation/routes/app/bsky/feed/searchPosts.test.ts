@@ -136,4 +136,26 @@ describe("app.bsky.feed.searchPosts", () => {
     // assert
     expect(res.posts).toEqual([]);
   });
+
+  test("searchPosts-6: qにfrom:meが含まれる場合、閲覧者の投稿だけを返す。未ログインなら空の配列を返す", async () => {
+    // arrange
+    const { client, loginAs } = await setupApiTest();
+    const viewer = await accountFactory(ctx.db).create();
+    const other = await accountFactory(ctx.db).create();
+    const post = await createPost(viewer, "searchPosts6の投稿");
+    await createPost(other, "searchPosts6の投稿");
+
+    // act
+    const loggedOut = await client.call(searchPosts, {
+      q: "searchPosts6 from:me",
+    });
+    loginAs(viewer.did);
+    const loggedIn = await client.call(searchPosts, {
+      q: "searchPosts6 from:me",
+    });
+
+    // assert
+    expect(loggedOut.posts).toEqual([]);
+    expect(loggedIn.posts.map((p) => p.uri)).toEqual([post.uri]);
+  });
 });
