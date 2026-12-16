@@ -5,11 +5,11 @@ import type { Preview } from "@storybook/react-vite";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { createRoutesStub } from "react-router";
 
+import type { loader as followedAccountsLoader } from "@/app/routes/api.followed-accounts";
 import type { loader as meLoader } from "@/app/routes/api.me";
 import type { loader as unreadCountLoader } from "@/app/routes/api.notifications.unread-count";
 import type { loader as serverInfoLoader } from "@/app/routes/api.server-info";
 import type { loader as serverMembersLoader } from "@/app/routes/api.server-members";
-import type { loader as trackedAccountsLoader } from "@/app/routes/api.tracked-accounts";
 
 import { alice, bob, type Data, queryClient } from "./query-client";
 
@@ -35,8 +35,8 @@ const preview: Preview = {
         ],
       },
     );
-    queryClient.setQueryData<Data<typeof trackedAccountsLoader>>(
-      ["trackedAccounts", ""],
+    queryClient.setQueryData<Data<typeof followedAccountsLoader>>(
+      ["followedAccounts", ""],
       {
         accounts: [
           { ...bob, memberFollowersCount: 3 },

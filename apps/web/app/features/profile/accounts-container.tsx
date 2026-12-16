@@ -7,19 +7,19 @@ import { Input } from "@/app/components/ui/input";
 import { Tabs } from "@/app/components/ui/tabs";
 import { type Account, AccountList } from "@/app/features/account/account-list";
 import { fetchJson } from "@/app/lib/fetch-json";
+import type { loader as followedLoader } from "@/app/routes/api.followed-accounts";
 import type { loader as serverMembersLoader } from "@/app/routes/api.server-members";
-import type { loader as trackedLoader } from "@/app/routes/api.tracked-accounts";
 
 type ServerMembersResponse = Awaited<
   ReturnType<typeof serverMembersLoader>
 >["data"];
-type TrackedResponse = Awaited<ReturnType<typeof trackedLoader>>["data"];
+type FollowedResponse = Awaited<ReturnType<typeof followedLoader>>["data"];
 
 export function AccountsContainer() {
   const [params, setParams] = useSearchParams();
   const q = params.get("q") ?? "";
   const [input, setInput] = useState(q);
-  const [tracked, setTracked] = useState(false);
+  const [followed, setFollowed] = useState(false);
 
   const serverMembersQuery = useQuery({
     queryKey: ["clientServerMembers", q],
@@ -30,20 +30,20 @@ export function AccountsContainer() {
     placeholderData: keepPreviousData,
     throwOnError: true,
   });
-  const trackedQuery = useQuery({
-    queryKey: ["trackedAccounts", q],
+  const followedQuery = useQuery({
+    queryKey: ["followedAccounts", q],
     queryFn: () =>
-      fetchJson<TrackedResponse>(
-        `/api/tracked-accounts?${new URLSearchParams({ q })}`,
+      fetchJson<FollowedResponse>(
+        `/api/followed-accounts?${new URLSearchParams({ q })}`,
       ),
     placeholderData: keepPreviousData,
     throwOnError: true,
   });
   const serverMembers = serverMembersQuery.data;
-  const trackedData = trackedQuery.data;
+  const followedData = followedQuery.data;
 
-  const accounts: Account[] | undefined = tracked
-    ? trackedData?.accounts
+  const accounts: Account[] | undefined = followed
+    ? followedData?.accounts
     : serverMembers?.serverMembers;
 
   return (
@@ -52,13 +52,13 @@ export function AccountsContainer() {
         tabs={[
           {
             label: "メンバー",
-            selected: !tracked,
-            onClick: () => setTracked(false),
+            selected: !followed,
+            onClick: () => setFollowed(false),
           },
           {
             label: "誰かがフォロー",
-            selected: tracked,
-            onClick: () => setTracked(true),
+            selected: followed,
+            onClick: () => setFollowed(true),
           },
         ]}
       />
