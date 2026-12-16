@@ -77,6 +77,7 @@
 | searchPosts-3 | qにfrom:{ハンドルかDID}が含まれる場合、それを語として扱わず、その投稿者の投稿だけを返す |
 | searchPosts-4 | authorを指定した場合、その投稿者の投稿だけを返す                                        |
 | searchPosts-5 | 投稿者のハンドルが解決できない場合、空の配列を返す                                      |
+| searchPosts-6 | qにfrom:meが含まれる場合、閲覧者の投稿だけを返す。未ログインなら空の配列を返す          |
 
 ## app.bsky.feed.searchPostsV2
 

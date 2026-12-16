@@ -27,9 +27,13 @@ export class SearchPosts {
           return false;
         });
         const authorDids =
-          author && (isDid(author) || isHandle(author))
-            ? await this.deps.handleMiddleware.resolveHandleOrDids([author])
-            : [];
+          author === "me"
+            ? viewerDid
+              ? [viewerDid]
+              : []
+            : author && (isDid(author) || isHandle(author))
+              ? await this.deps.handleMiddleware.resolveHandleOrDids([author])
+              : [];
         if (author && !authorDids.length) {
           return { body: { posts: [] } };
         }
