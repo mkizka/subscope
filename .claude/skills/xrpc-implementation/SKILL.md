@@ -18,7 +18,7 @@ AT ProtocolのXRPCエンドポイントを`apps/appview`に追加するための
 4. UseCaseを作成する。戻り値の型は生成コードの`$OutputBody`を使う
 5. ルートハンドラーを作成し、`LexRouter`に登録する
 6. `apps/appview/src/shared/registry.ts`に登録し、`apps/appview/src/presentation/routes/lex.ts`の`lexRouterFactory`の引数・`handlers`に追加する
-7. UseCaseのunitテストと、仕様項目IDを先頭に付けたAPIテストを追加する
+7. 仕様項目IDを先頭に付けたAPIテストを追加する
 8. `pnpm all`を実行する
 
 ## ファイル配置規則
@@ -86,4 +86,3 @@ const res = await client.call(getFollows, {
 - UseCase: `apps/appview/src/application/use-cases/graph/get-follows-use-case.ts`
 - Route: `apps/appview/src/presentation/routes/app/bsky/graph/getFollows.ts`
 - APIテスト: `apps/appview/src/presentation/routes/app/bsky/graph/getFollows.test.ts`
-- UseCaseテスト: `apps/appview/src/application/use-cases/graph/get-follows-use-case.test.ts`
