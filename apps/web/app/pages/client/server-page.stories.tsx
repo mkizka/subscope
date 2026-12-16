@@ -2,8 +2,8 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
 
 import { alice, bob, type Data, queryClient } from "@/.storybook/query-client";
+import type { loader as followedLoader } from "@/app/routes/api.followed-accounts";
 import type { loader as serverMembersLoader } from "@/app/routes/api.server-members";
-import type { loader as trackedLoader } from "@/app/routes/api.tracked-accounts";
 
 import { ServerPage } from "./server-page";
 
@@ -53,8 +53,8 @@ export const OperatorBadge: Story = {
 export const FollowerCount: Story = {
   name: "server-s6: 「誰かがフォロー」タブでは、フォローしているメンバーの数を「n人からフォロー」と表示する",
   beforeEach: () => {
-    queryClient.setQueryData<Data<typeof trackedLoader>>(
-      ["trackedAccounts", ""],
+    queryClient.setQueryData<Data<typeof followedLoader>>(
+      ["followedAccounts", ""],
       {
         accounts: [{ ...bob, memberFollowersCount: 3 }],
       },
@@ -69,7 +69,7 @@ export const FollowerCount: Story = {
 
 export const AccountsLoading: Story = {
   beforeEach: () => {
-    for (const key of ["clientServerMembers", "trackedAccounts"]) {
+    for (const key of ["clientServerMembers", "followedAccounts"]) {
       queryClient.removeQueries({ queryKey: [key] });
       void queryClient
         .query({

@@ -4,7 +4,7 @@ import { didContext } from "@/app/context/did";
 import { memberRequiredMiddleware } from "@/app/middlewares/auth";
 import { di } from "@/app/server/di";
 
-import type { Route } from "./+types/api.tracked-accounts";
+import type { Route } from "./+types/api.followed-accounts";
 
 export const middleware: Route.MiddlewareFunction[] = [
   memberRequiredMiddleware,
