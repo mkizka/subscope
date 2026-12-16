@@ -70,6 +70,7 @@
     "app.bsky.notification.updateSeen",
     "app.bsky.richtext.facet",
     "app.bsky.unspecced.getPostThreadV2",
+    "com.atproto.identity.resolveHandle",
     "com.atproto.label.defs",
     "com.atproto.label.queryLabels",
     "com.atproto.label.subscribeLabels",
@@ -83,6 +84,7 @@
     "com.atproto.repo.strongRef",
     "com.atproto.sync.getBlob",
     "com.atproto.sync.getRepo",
+    "com.atproto.sync.getRepoStatus",
     "me.subsco.admin.addMember",
     "me.subsco.admin.createInviteCode",
     "me.subsco.admin.deleteInviteCode",
@@ -324,6 +326,10 @@
       "uri": "file://./lexicons/app/bsky/unspecced/getPostThreadV2.json",
       "cid": "bafyreiegbg32gbzmg23tjzcwj6aosqvkcbnm6vdjeluy5sni3upmgl2mvq"
     },
+    "com.atproto.identity.resolveHandle": {
+      "uri": "at://did:plc:6msi3pj7krzih5qxqtryxlzw/com.atproto.lexicon.schema/com.atproto.identity.resolveHandle",
+      "cid": "bafyreigckmqtt3jrtzd7tvigjatnz6ajqyafs26h5pwcudwag2anedxnmu"
+    },
     "com.atproto.label.defs": {
       "uri": "at://did:plc:6msi3pj7krzih5qxqtryxlzw/com.atproto.lexicon.schema/com.atproto.label.defs",
       "cid": "bafyreidp2wpcbzl2qiob2uwoc7lhntojx3tjcr553mmahw2f5cumtm3wpm"
@@ -375,6 +381,10 @@
     "com.atproto.sync.getRepo": {
       "uri": "at://did:plc:6msi3pj7krzih5qxqtryxlzw/com.atproto.lexicon.schema/com.atproto.sync.getRepo",
       "cid": "bafyreieyt5x6wf4pgcn56tb2724uplmwcqjivkubmi25km3xrvroz6dw5q"
+    },
+    "com.atproto.sync.getRepoStatus": {
+      "uri": "at://did:plc:6msi3pj7krzih5qxqtryxlzw/com.atproto.lexicon.schema/com.atproto.sync.getRepoStatus",
+      "cid": "bafyreidv752rhe2abwz2rp2akok2gnopmsk4wlwrwsf22uwhfzst6nh4ry"
     },
     "me.subsco.admin.addMember": {
       "uri": "file://./lexicons/me/subsco/admin/addMember.json",
