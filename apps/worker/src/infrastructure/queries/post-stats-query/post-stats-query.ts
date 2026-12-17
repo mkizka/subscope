@@ -22,7 +22,8 @@ export class PostStatsQuery implements IPostStatsQuery {
     const posts = await ctx.db
       .select({ uri: schema.posts.uri })
       .from(schema.posts)
-      .where(inArray(schema.posts.uri, uris));
+      .where(inArray(schema.posts.uri, uris))
+      .for("key share");
     const likes = await countBy(schema.likes, {
       column: schema.likes.subjectUri,
     });
