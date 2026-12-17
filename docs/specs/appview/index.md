@@ -6,12 +6,12 @@ AppViewが提供するXRPC（Blueskyの標準のものと独自のもの）の�
 
 v1での各XRPCの対応状況。状況の意味は次のとおり。
 
-| 状況     | 意味                              |
-| -------- | --------------------------------- |
-| 対応     | 公式AppViewと同じように動く       |
-| 一部対応 | 一部のパラメーターや項目を見送る  |
-| 見送り   | 実装しないと決めたもの。501を返す |
-| 未対応   | 一覧にないもの。501を返す         |
+| 状況     | 意味                                                             |
+| -------- | ---------------------------------------------------------------- |
+| 対応     | 公式AppViewと同じように動く                                      |
+| 一部対応 | 一部のパラメーターや項目を見送る、または公式と振る舞いが一部違う |
+| 見送り   | 実装しないと決めたもの。501を返す                                |
+| 未対応   | 一覧にないもの。501を返す                                        |
 
 ### 標準のXRPC
 
@@ -19,7 +19,8 @@ v1での各XRPCの対応状況。状況の意味は次のとおり。
 | --------------------------------------------------------------------------------------------------------------- | -------- | -------------------------------------------------- |
 | app.bsky.actor.getProfile / getProfiles / searchActors / searchActorsTypeahead                                  | 対応     |                                                    |
 | app.bsky.actor.getPreferences                                                                                   | 一部対応 | 設定を保存せず、決まった設定を返す                 |
-| app.bsky.feed.getTimeline / getAuthorFeed / getActorLikes / getListFeed                                         | 対応     |                                                    |
+| app.bsky.feed.getTimeline / getAuthorFeed / getListFeed                                                         | 対応     |                                                    |
+| app.bsky.feed.getActorLikes                                                                                     | 一部対応 | 公式と違い、本人以外のいいねも返す                 |
 | app.bsky.feed.getPosts / getPostThread / getQuotes / getLikes / getRepostedBy / getFeedGenerators / searchPosts | 対応     |                                                    |
 | app.bsky.feed.searchPostsV2                                                                                     | 一部対応 | 一部のパラメーターを無視する                       |
 | app.bsky.unspecced.getPostThreadV2                                                                              | 一部対応 | sortとhiddenRepliesを無視する                      |
