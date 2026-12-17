@@ -12,6 +12,7 @@ import {
 } from "../../service/feed/post-thread-service.js";
 
 type ThreadItem = AppBskyUnspeccedGetPostThreadV2.ThreadItem;
+type Sort = AppBskyUnspeccedGetPostThreadV2.$Params["sort"];
 
 const MAX_PARENT_HEIGHT = 1000;
 
@@ -23,6 +24,7 @@ export class GetPostThreadV2UseCase {
     above: boolean;
     below: number;
     branchingFactor: number;
+    sort: Sort;
     viewerDid: Did | null;
   }): Promise<AppBskyUnspeccedGetPostThreadV2.$OutputBody> {
     const anchorUri = params.uri.getValue().toString();
@@ -31,11 +33,14 @@ export class GetPostThreadV2UseCase {
         uri: params.uri,
         depth: params.below,
         parentHeight: params.above ? MAX_PARENT_HEIGHT : 0,
-        replyLimits: { nested: params.branchingFactor },
+        replyLimits: {},
         viewerDid: params.viewerDid,
       });
       if (!threadViewPost.matches(thread)) throw new Error("Unexpected thread");
-      return { thread: this.flatten(thread), hasOtherReplies: false };
+      return {
+        thread: this.flatten(thread, params),
+        hasOtherReplies: false,
+      };
     } catch (error) {
       if (!(error instanceof PostNotFoundError)) throw error;
       return {
@@ -51,7 +56,10 @@ export class GetPostThreadV2UseCase {
     }
   }
 
-  private flatten(anchor: ThreadViewPost): ThreadItem[] {
+  private flatten(
+    anchor: ThreadViewPost,
+    { sort, branchingFactor }: { sort: Sort; branchingFactor: number },
+  ): ThreadItem[] {
     const items: ThreadItem[] = [];
     for (
       let p = anchor.parent, depth = -1;
@@ -61,9 +69,10 @@ export class GetPostThreadV2UseCase {
       items.unshift(this.toItem({ node: p, depth, moreReplies: 0 }));
     }
     const visit = (node: ThreadViewPost, depth: number) => {
-      const replies = (node.replies ?? []).filter((r) =>
-        threadViewPost.matches(r),
-      );
+      const replies = (node.replies ?? [])
+        .filter((r) => threadViewPost.matches(r))
+        .sort((a, b) => compareReplies(sort)(a.post, b.post))
+        .slice(0, depth === 0 ? undefined : branchingFactor);
       const moreReplies = Math.max(
         (node.post.replyCount ?? 0) - replies.length,
         0,
@@ -99,3 +108,11 @@ export class GetPostThreadV2UseCase {
     };
   }
 }
+
+const compareReplies =
+  (sort: Sort) => (a: ThreadViewPost["post"], b: ThreadViewPost["post"]) => {
+    if (sort === "oldest") return a.indexedAt.localeCompare(b.indexedAt);
+    const likeDiff = (b.likeCount ?? 0) - (a.likeCount ?? 0);
+    if (sort === "top" && likeDiff !== 0) return likeDiff;
+    return b.indexedAt.localeCompare(a.indexedAt);
+  };

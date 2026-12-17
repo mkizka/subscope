@@ -147,7 +147,7 @@ describe("app.bsky.unspecced.getPostThreadV2", () => {
     );
   });
 
-  test("getPostThreadV2-5: depth 1より深いリプライは、投稿ごとにbranchingFactor件までを古い順に含める", async () => {
+  test("getPostThreadV2-5: depth 1より深いリプライは、投稿ごとにbranchingFactor件までをsortの順に含める", async () => {
     // arrange
     const { client } = await setupApiTest();
     const { createReply, anchor, firstReply } = await setupReplies(1);
@@ -199,5 +199,51 @@ describe("app.bsky.unspecced.getPostThreadV2", () => {
         "moreReplies" in value ? value.moreReplies : undefined,
       ),
     ).toEqual([3, 3, 0]);
+  });
+
+  test.each([
+    { sort: "oldest", expected: [0, 1, 2] },
+    { sort: "newest", expected: [2, 1, 0] },
+  ])(
+    "getPostThreadV2-7: sortがoldest(既定)ならリプライを古い順、newestなら新しい順に並べる ($sort)",
+    async ({ sort, expected }) => {
+      // arrange
+      const { client } = await setupApiTest();
+      const { anchor, replies } = await setupReplies(3);
+
+      // act
+      const res = await client.call(getPostThreadV2, {
+        anchor: asAtUriString(anchor.uri),
+        sort,
+      });
+
+      // assert
+      expect(res.thread.slice(1).map(({ uri }) => uri)).toEqual(
+        expected.map((i) => replies[i]?.uri),
+      );
+    },
+  );
+
+  test("getPostThreadV2-8: sortがtopならリプライをいいねが多い順に並べ、同数なら新しい順にする", async () => {
+    // arrange
+    const { client } = await setupApiTest();
+    const { anchor, replies } = await setupReplies(3);
+    const [first, second, third] = replies;
+    if (!first || !second || !third) throw new Error("replies must be 3");
+    await postStatsFactory(ctx.db)
+      .vars({ post: () => Promise.resolve(second) })
+      .props({ likeCount: () => 1 })
+      .create();
+
+    // act
+    const res = await client.call(getPostThreadV2, {
+      anchor: asAtUriString(anchor.uri),
+      sort: "top",
+    });
+
+    // assert
+    expect(res.thread.slice(1).map(({ uri }) => uri)).toEqual(
+      [second, third, first].map(({ uri }) => uri),
+    );
   });
 });

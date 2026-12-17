@@ -35,7 +35,7 @@ export class PostThreadService {
     uri: ResolvedAtUri;
     depth: number;
     parentHeight: number;
-    replyLimits?: { direct?: number; nested: number };
+    replyLimits?: { direct?: number; nested?: number };
     viewerDid: Did | null;
   }): Promise<AppBskyFeedGetPostThread.$OutputBody> {
     // 1. ターゲット投稿を取得
@@ -84,7 +84,7 @@ export class PostThreadService {
     targetPost: PostDto;
     parentHeight: number;
     replyDepth: number;
-    replyLimits: { direct?: number; nested: number };
+    replyLimits: { direct?: number; nested?: number };
   }): Promise<{
     parentPosts: PostDto[];
     allPostUris: Set<string>;
@@ -191,7 +191,7 @@ export class PostThreadService {
   }: {
     post: PostDto;
     remainingDepth: number;
-    limits: { direct?: number; nested: number };
+    limits: { direct?: number; nested?: number };
     structure: Map<string, PostDto[]>;
     isAnchor: boolean;
   }): Promise<void> {

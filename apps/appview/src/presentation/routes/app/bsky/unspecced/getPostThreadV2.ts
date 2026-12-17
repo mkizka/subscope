@@ -27,6 +27,7 @@ export class GetPostThreadV2 {
           above: params.above,
           below: params.below,
           branchingFactor: params.branchingFactor,
+          sort: params.sort,
           viewerDid,
         });
         return { body };
