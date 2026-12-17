@@ -94,6 +94,23 @@ test.describe("スレッド", () => {
     await expect(page).toHaveURL(search);
   });
 
+  test("thread-e15: URLを直接開いたスレッドで見出しの戻るボタンを押すと、ホームに移動する", async ({
+    page,
+  }) => {
+    const text = "thread-e15: 投稿";
+    const { uri } = await post(text);
+    await expect(async () => {
+      await page.goto(threadPath(uri));
+      await expect(
+        page.getByRole("region", { name: "スレッド" }).getByText(text),
+      ).toBeVisible({ timeout: 1000 });
+    }).toPass();
+
+    await page.getByRole("button", { name: "戻る" }).click();
+
+    await expect(page).toHaveURL("/");
+  });
+
   test("thread-e5: 返信への返信は1件ずつたどって並べる", async ({ page }) => {
     const target = await post("thread-e5: 投稿");
     const reply = await post("thread-e5: 返信", target);
