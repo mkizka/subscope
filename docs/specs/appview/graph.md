@@ -18,6 +18,8 @@
 | getFollows-1 | 指定したアカウントをsubjectに、フォロー先をfollowsにprofileViewで返す |
 | getFollows-2 | 新しい順に並べ、cursorより古いものを返す                              |
 
+getFollowersとgetFollowsは、sort=topを指定しても新しい順で返す。なくても一覧は見られる便利機能なので見送った。
+
 ## app.bsky.graph.getKnownFollowers
 
 指定したアカウントのフォロワーのうち、閲覧者がフォローしているものを返す。認証は必須。

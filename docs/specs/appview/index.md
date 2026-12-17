@@ -15,25 +15,28 @@ v1での各XRPCの対応状況。状況の意味は次のとおり。
 
 ### 標準のXRPC
 
-| XRPC                                                                                                            | 状況     | 備考                                               |
-| --------------------------------------------------------------------------------------------------------------- | -------- | -------------------------------------------------- |
-| app.bsky.actor.getProfile / getProfiles / searchActors / searchActorsTypeahead                                  | 対応     |                                                    |
-| app.bsky.actor.getPreferences                                                                                   | 一部対応 | 設定を保存せず、決まった設定を返す                 |
-| app.bsky.feed.getTimeline / getAuthorFeed / getListFeed                                                         | 対応     |                                                    |
-| app.bsky.feed.getActorLikes                                                                                     | 一部対応 | 公式と違い、本人以外のいいねも返す                 |
-| app.bsky.feed.getPosts / getPostThread / getQuotes / getLikes / getRepostedBy / getFeedGenerators / searchPosts | 対応     |                                                    |
-| app.bsky.feed.searchPostsV2                                                                                     | 一部対応 | 一部のパラメーターを無視する                       |
-| app.bsky.unspecced.getPostThreadV2                                                                              | 一部対応 | sortとhiddenRepliesを無視する                      |
-| app.bsky.notification.listNotifications / getUnreadCount                                                        | 一部対応 | priorityを無視する                                 |
-| app.bsky.notification.getGroupedNotifications                                                                   | 一部対応 | フォロー中の人の通知とアクティビティの通知は見送る |
-| app.bsky.notification.updateSeen                                                                                | 対応     |                                                    |
-| app.bsky.graph.getFollowers / getFollows / getKnownFollowers / getList / getLists / getListsWithMembership      | 対応     |                                                    |
-| app.bsky.bookmark.*                                                                                             | 見送り   | 投稿のブックマーク状態とブックマーク数も返さない   |
-| app.bsky.draft.*                                                                                                | 見送り   |                                                    |
-| app.bsky.notification.getPreferences / putPreferencesV2 / putActivitySubscription                               | 見送り   |                                                    |
-| app.bsky.labeler.getServices                                                                                    | 見送り   |                                                    |
-| app.bsky.graph.getBlocks、ブロックの反映                                                                        | 見送り   | 下記                                               |
-| 上記以外のapp.bsky.*                                                                                            | 未対応   | 例: app.bsky.feed.getFeed                          |
+| XRPC                                                                                  | 状況     | 備考                                               |
+| ------------------------------------------------------------------------------------- | -------- | -------------------------------------------------- |
+| app.bsky.actor.getProfile / getProfiles / searchActors / searchActorsTypeahead        | 対応     |                                                    |
+| app.bsky.actor.getPreferences                                                         | 一部対応 | 設定を保存せず、決まった設定を返す                 |
+| app.bsky.feed.getAuthorFeed                                                           | 対応     |                                                    |
+| app.bsky.feed.getTimeline / getListFeed                                               | 一部対応 | sinceを無視し、startCursorを返さない               |
+| app.bsky.feed.getActorLikes                                                           | 一部対応 | 公式と違い、本人以外のいいねも返す                 |
+| app.bsky.feed.getPosts / getPostThread / getLikes / getRepostedBy / getFeedGenerators | 対応     |                                                    |
+| app.bsky.feed.getQuotes                                                               | 一部対応 | sortを無視する                                     |
+| app.bsky.feed.searchPosts / searchPostsV2                                             | 一部対応 | 一部のパラメーターを無視する                       |
+| app.bsky.unspecced.getPostThreadV2                                                    | 一部対応 | sortとhiddenRepliesを無視する                      |
+| app.bsky.notification.listNotifications / getUnreadCount                              | 一部対応 | priorityを無視する                                 |
+| app.bsky.notification.getGroupedNotifications                                         | 一部対応 | フォロー中の人の通知とアクティビティの通知は見送る |
+| app.bsky.notification.updateSeen                                                      | 対応     |                                                    |
+| app.bsky.graph.getFollowers / getFollows                                              | 一部対応 | sortを無視する                                     |
+| app.bsky.graph.getKnownFollowers / getList / getLists / getListsWithMembership        | 対応     |                                                    |
+| app.bsky.bookmark.*                                                                   | 見送り   | 投稿のブックマーク状態とブックマーク数も返さない   |
+| app.bsky.draft.*                                                                      | 見送り   |                                                    |
+| app.bsky.notification.getPreferences / putPreferencesV2 / putActivitySubscription     | 見送り   |                                                    |
+| app.bsky.labeler.getServices                                                          | 見送り   |                                                    |
+| app.bsky.graph.getBlocks、ブロックの反映                                              | 見送り   | 下記                                               |
+| 上記以外のapp.bsky.*                                                                  | 未対応   | 例: app.bsky.feed.getFeed                          |
 
 ### 独自のXRPC
 

@@ -12,6 +12,8 @@
 | getTimeline-4 | 新しい順に並べ、cursorを指定するとそれより古いものだけを返す                      |
 | getTimeline-5 | 投稿者にプロフィールレコードがなくても投稿を含め、authorはDIDとハンドルだけにする |
 
+sinceを無視し、startCursorを返さない。公式アプリはstartCursorが無いと、前回の位置からの読み込みをせず先頭から読み直すため、基本機能には影響しない。
+
 ## app.bsky.feed.getListFeed
 
 指定したリストのメンバーの投稿とリポストを新しい順に返す。認証は任意。
@@ -19,6 +21,8 @@
 | ID            | 仕様                                           |
 | ------------- | ---------------------------------------------- |
 | getListFeed-1 | リストのメンバーの投稿だけをfeedViewPostで返す |
+
+getTimelineと同じく、sinceを無視し、startCursorを返さない。
 
 ## app.bsky.feed.getActorLikes
 
@@ -58,6 +62,8 @@
 | getQuotes-1 | 指定した投稿を引用した投稿をpostViewで返す                   |
 | getQuotes-2 | 新しい順に並べ、cursorを指定するとそれより古いものだけを返す |
 
+sort=topを指定しても新しい順で返す。なくても引用は見られる便利機能なので見送った。
+
 ## app.bsky.feed.getFeedGenerators
 
 指定したフィードジェネレーターの情報を返す。認証は任意。
@@ -78,6 +84,14 @@
 | searchPosts-4 | authorを指定した場合、その投稿者の投稿だけを返す                                        |
 | searchPosts-5 | 投稿者のハンドルが解決できない場合、空の配列を返す                                      |
 | searchPosts-6 | qにfrom:meが含まれる場合、閲覧者の投稿だけを返す。未ログインなら空の配列を返す          |
+
+次のパラメータは、searchPostsV2と同じ理由で無視する。
+
+| パラメータ                       | 扱い               |
+| -------------------------------- | ------------------ |
+| sort=top                         | 常に新しい順で返す |
+| since、until                     | 期間で絞り込まない |
+| tag、mentions、domain、url、lang | 絞り込みに使わない |
 
 ## app.bsky.feed.searchPostsV2
 
