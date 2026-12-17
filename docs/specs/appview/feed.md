@@ -95,12 +95,14 @@ searchPostsの後継で、公式クライアントの投稿検索はこれを使
 
 次のパラメータは無視する。なくても結果は返る便利機能なので、基本機能の再現を優先して見送った。
 
-| パラメータ                        | 扱い               |
-| --------------------------------- | ------------------ |
-| sort=top                          | 常に新しい順で返す |
-| since、until、languages           | 無視する           |
-| queryの中のto:me                  | ただの語として扱う |
-| hashtags、mentions、domains、urls | 絞り込みに使わない |
+| パラメータ                                                                                                             | 扱い               |
+| ---------------------------------------------------------------------------------------------------------------------- | ------------------ |
+| sort=top                                                                                                               | 常に新しい順で返す |
+| since、until、allTime                                                                                                  | 期間で絞り込まない |
+| queryの中のto:me                                                                                                       | ただの語として扱う |
+| hashtags、mentions、domains、urls                                                                                      | 絞り込みに使わない |
+| languages、queryLanguage、following、hasMedia、hasVideo、threadRootUri、replyParentUri、embeddedAtUris                 | 絞り込みに使わない |
+| excludeAuthors、excludeHashtags、excludeMentions、excludeDomains、excludeUrls、excludeLanguages、excludeEmbeddedAtUris | 除外に使わない     |
 
 hashtagsなどの4つは、公式AppViewに内蔵の検索も無視している（本番のbskyでは別の検索サービスが絞り込む）。公式アプリ1.137系のハッシュタグ画面はqueryを空にしてhashtagsだけを送るので0件になるが、今の公式アプリはsearchPostsを「#タグ」で呼ぶので本文検索で見つかる。
 
