@@ -142,13 +142,14 @@ hashtagsなどの4つは、公式AppViewに内蔵の検索も無視している�
 
 ## app.bsky.unspecced.getPostThreadV2
 
-アンカー投稿を中心に、親投稿とリプライを深さ付きの平坦なリストで返す。認証は任意。リプライは古い順に並べる。
+アンカー投稿を中心に、親投稿とリプライを深さ付きの平坦なリストで返す。認証は任意。
 
 次の機能は、基本機能の再現を優先して見送った。
 
 | 機能                                                    | 扱い                                                               |
 | ------------------------------------------------------- | ------------------------------------------------------------------ |
-| sort                                                    | 無視する                                                           |
+| リプライの並び                                          | スレッド主・閲覧者・フォロー中の人のリプライを上に出さない         |
+| sort=topの並び                                          | スレッド主がいいねしたリプライを上げない                           |
 | その他のリプライ                                        | hasOtherRepliesは常にfalseを返し、getPostThreadOtherV2は実装しない |
 | スレッド主が隠したリプライ（threadgateのhiddenReplies） | 反映せず通常の位置に返し、hiddenByThreadgateは常にfalseを返す      |
 
@@ -158,8 +159,10 @@ hashtagsなどの4つは、公式AppViewに内蔵の検索も無視している�
 | getPostThreadV2-2 | aboveがfalseのとき、親投稿を含めない                                                          |
 | getPostThreadV2-3 | 存在しない投稿はdepth 0のthreadItemNotFoundとして返す                                         |
 | getPostThreadV2-4 | アンカー投稿への直接のリプライは、件数に関わらず全て含める                                    |
-| getPostThreadV2-5 | depth 1より深いリプライは、投稿ごとにbranchingFactor件までを古い順に含める                    |
+| getPostThreadV2-5 | depth 1より深いリプライは、投稿ごとにbranchingFactor件までをsortの順に含める                  |
 | getPostThreadV2-6 | 各threadItemPostのmoreRepliesに、replyCountから含めたリプライ数を引いた数(0未満は0)を返す     |
+| getPostThreadV2-7 | sortがoldest(既定)ならリプライを古い順、newestなら新しい順に並べる                            |
+| getPostThreadV2-8 | sortがtopならリプライをいいねが多い順に並べ、同数なら新しい順にする                           |
 
 ## app.bsky.feed.getAuthorFeed
 
