@@ -1,8 +1,10 @@
 import type { Did } from "@atproto/did";
+import { AtUri } from "@atproto/syntax";
 import {
   type ThreadViewPost,
   threadViewPost,
 } from "@repo/client/app/bsky/feed/defs";
+import postRecord from "@repo/client/app/bsky/feed/post";
 import type * as AppBskyUnspeccedGetPostThreadV2 from "@repo/client/app/bsky/unspecced/getPostThreadV2";
 
 import type { ResolvedAtUri } from "../../../domain/models/at-uri.js";
@@ -58,8 +60,17 @@ export class GetPostThreadV2UseCase {
 
   private flatten(
     anchor: ThreadViewPost,
-    { sort, branchingFactor }: { sort: Sort; branchingFactor: number },
+    {
+      sort,
+      branchingFactor,
+      viewerDid,
+    }: { sort: Sort; branchingFactor: number; viewerDid: Did | null },
   ): ThreadItem[] {
+    const rootUri = postRecord.matches(anchor.post.record)
+      ? anchor.post.record.reply?.root.uri
+      : undefined;
+    const opDid = rootUri ? new AtUri(rootUri).did : anchor.post.author.did;
+    const compare = compareReplies({ sort, opDid, viewerDid });
     const items: ThreadItem[] = [];
     for (
       let p = anchor.parent, depth = -1;
@@ -71,7 +82,7 @@ export class GetPostThreadV2UseCase {
     const visit = (node: ThreadViewPost, depth: number) => {
       const replies = (node.replies ?? [])
         .filter((r) => threadViewPost.matches(r))
-        .sort((a, b) => compareReplies(sort)(a.post, b.post))
+        .sort((a, b) => compare(a.post, b.post))
         .slice(0, depth === 0 ? undefined : branchingFactor);
       const moreReplies = Math.max(
         (node.post.replyCount ?? 0) - replies.length,
@@ -109,10 +120,31 @@ export class GetPostThreadV2UseCase {
   }
 }
 
-const compareReplies =
-  (sort: Sort) => (a: ThreadViewPost["post"], b: ThreadViewPost["post"]) => {
+type PostView = ThreadViewPost["post"];
+
+const compareReplies = ({
+  sort,
+  opDid,
+  viewerDid,
+}: {
+  sort: Sort;
+  opDid: string;
+  viewerDid: Did | null;
+}) => {
+  const bumps = [
+    (p: PostView) => p.author.did === opDid,
+    (p: PostView) => p.author.did === viewerDid,
+    (p: PostView) => !!p.author.viewer?.following,
+  ];
+  return (a: PostView, b: PostView) => {
+    for (const bumped of bumps) {
+      const [bumpA, bumpB] = [bumped(a), bumped(b)];
+      if (bumpA && bumpB) break;
+      if (bumpA !== bumpB) return bumpA ? -1 : 1;
+    }
     if (sort === "oldest") return a.indexedAt.localeCompare(b.indexedAt);
     const likeDiff = (b.likeCount ?? 0) - (a.likeCount ?? 0);
     if (sort === "top" && likeDiff !== 0) return likeDiff;
     return b.indexedAt.localeCompare(a.indexedAt);
   };
+};

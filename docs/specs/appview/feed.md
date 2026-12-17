@@ -148,7 +148,6 @@ hashtagsなどの4つは、公式AppViewに内蔵の検索も無視している�
 
 | 機能                                                    | 扱い                                                               |
 | ------------------------------------------------------- | ------------------------------------------------------------------ |
-| リプライの並び                                          | スレッド主・閲覧者・フォロー中の人のリプライを上に出さない         |
 | sort=topの並び                                          | スレッド主がいいねしたリプライを上げない                           |
 | その他のリプライ                                        | hasOtherRepliesは常にfalseを返し、getPostThreadOtherV2は実装しない |
 | スレッド主が隠したリプライ（threadgateのhiddenReplies） | 反映せず通常の位置に返し、hiddenByThreadgateは常にfalseを返す      |
@@ -163,6 +162,7 @@ hashtagsなどの4つは、公式AppViewに内蔵の検索も無視している�
 | getPostThreadV2-6 | 各threadItemPostのmoreRepliesに、replyCountから含めたリプライ数を引いた数(0未満は0)を返す     |
 | getPostThreadV2-7 | sortがoldest(既定)ならリプライを古い順、newestなら新しい順に並べる                            |
 | getPostThreadV2-8 | sortがtopならリプライをいいねが多い順に並べ、同数なら新しい順にする                           |
+| getPostThreadV2-9 | スレッド主、閲覧者、フォロー中の人のリプライを、この順でsortより先に並べる                    |
 
 ## app.bsky.feed.getAuthorFeed
 
