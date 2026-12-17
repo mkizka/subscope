@@ -91,6 +91,7 @@ searchPostsの後継で、公式クライアントの投稿検索はこれを使
 | searchPostsV2-4 | queryもauthorsも無い場合、空の配列を返す                                                              |
 | searchPostsV2-6 | queryにfrom:meが含まれる場合、それを語として扱わず、閲覧者をauthorsに加える                           |
 | searchPostsV2-7 | 未ログインでfrom:meを含むqueryの場合、空の配列を返す                                                  |
+| searchPostsV2-8 | authorsのハンドルがどれも解決できない場合、空の配列を返す                                             |
 
 次のパラメータは無視する。なくても結果は返る便利機能なので、基本機能の再現を優先して見送った。
 
