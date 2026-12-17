@@ -1,6 +1,6 @@
 import { ArrowLeftIcon } from "lucide-react";
 import type { ReactNode } from "react";
-import { Link, useLocation, useNavigate } from "react-router";
+import { Link, useNavigate } from "react-router";
 
 import { Avatar } from "@/app/components/ui/avatar";
 import { Button } from "@/app/components/ui/button";
@@ -176,13 +176,13 @@ function ReplyPrompt({ post }: { post: TimelinePost }) {
 
 function BackButton() {
   const navigate = useNavigate();
-  const location = useLocation();
   return (
     <Button
       variant="ghost"
       aria-label="戻る"
       onClick={() =>
-        location.key === "default" ? navigate("/") : navigate(-1)
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
+        window.history.state?.idx > 0 ? navigate(-1) : navigate("/")
       }
     >
       <ArrowLeftIcon className="size-4" />
