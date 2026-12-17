@@ -2,6 +2,7 @@ import { asAtUriString } from "@atproto/syntax";
 import getPostThreadV2 from "@repo/client/app/bsky/unspecced/getPostThreadV2";
 import {
   accountFactory,
+  followFactory,
   postFactory,
   postStatsFactory,
   recordFactory,
@@ -39,7 +40,7 @@ describe("app.bsky.unspecced.getPostThreadV2", () => {
         .use((t) => t.asReplyTo(parent, root))
         .props({ createdAt: () => at, indexedAt: () => at });
     };
-    return { createPost, createReply };
+    return { author, createPost, createReply };
   };
 
   const setupThread = async () => {
@@ -244,6 +245,41 @@ describe("app.bsky.unspecced.getPostThreadV2", () => {
     // assert
     expect(res.thread.slice(1).map(({ uri }) => uri)).toEqual(
       [second, third, first].map(({ uri }) => uri),
+    );
+  });
+
+  test("getPostThreadV2-9: スレッド主、閲覧者、フォロー中の人のリプライを、この順でsortより先に並べる", async () => {
+    // arrange
+    const { client, loginAs } = await setupApiTest();
+    const op = await setupAuthor();
+    const other = await setupAuthor();
+    const followee = await setupAuthor();
+    const viewer = await setupAuthor();
+    const anchor = await op.createPost().create();
+    await followFactory(ctx.db)
+      .vars({
+        record: () =>
+          recordFactory(ctx.db, "app.bsky.graph.follow")
+            .vars({ accountDid: () => viewer.author.did })
+            .create(),
+        followee: () => Promise.resolve(followee.author),
+      })
+      .create();
+    const replies = await Promise.all(
+      [other, followee, viewer, op].map((author, index) =>
+        author.createReply({ parent: anchor, root: anchor, index }).create(),
+      ),
+    );
+    loginAs(viewer.author.did);
+
+    // act
+    const res = await client.call(getPostThreadV2, {
+      anchor: asAtUriString(anchor.uri),
+    });
+
+    // assert
+    expect(res.thread.slice(1).map(({ uri }) => uri)).toEqual(
+      replies.map(({ uri }) => uri).reverse(),
     );
   });
 });
