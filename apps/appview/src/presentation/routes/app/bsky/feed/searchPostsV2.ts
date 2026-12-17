@@ -31,6 +31,9 @@ export class SearchPostsV2 {
             : []),
           ...(fromMe && viewerDid ? [viewerDid] : []),
         ];
+        if (params.authors?.length && !authorDids.length) {
+          return { body: { posts: [] } };
+        }
         const result = await this.deps.searchPostsUseCase.execute(
           {
             q: words.filter((word) => word !== "from:me").join(" "),

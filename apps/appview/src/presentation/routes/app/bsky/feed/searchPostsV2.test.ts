@@ -163,4 +163,21 @@ describe("app.bsky.feed.searchPostsV2", () => {
     // assert
     expect(res.posts).toEqual([]);
   });
+
+  test("searchPostsV2-8: authorsのハンドルがどれも解決できない場合、空の配列を返す", async () => {
+    // arrange
+    const { client } = await setupApiTest();
+    await postFactory(ctx.db)
+      .props({ text: () => "searchPostsV2-8の投稿" })
+      .create();
+
+    // act
+    const res = await client.call(searchPostsV2, {
+      query: "searchPostsV2-8の投稿",
+      authors: ["unknown.example.com"],
+    });
+
+    // assert
+    expect(res.posts).toEqual([]);
+  });
 });
