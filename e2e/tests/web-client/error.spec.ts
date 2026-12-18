@@ -8,6 +8,7 @@ test.describe("エラー", () => {
       "/not-found-page",
       "/alice.test/not-found",
       "/alice.test/post/abc/not-found",
+      "/wp-content/plugins/not-found/readme.txt",
     ]) {
       const response = await page.goto(url);
 
