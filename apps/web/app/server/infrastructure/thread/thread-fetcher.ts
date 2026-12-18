@@ -8,6 +8,7 @@ import getLikes from "@repo/client/app/bsky/feed/getLikes";
 import getPostThread from "@repo/client/app/bsky/feed/getPostThread";
 import getQuotes from "@repo/client/app/bsky/feed/getQuotes";
 import getRepostedBy from "@repo/client/app/bsky/feed/getRepostedBy";
+import threadgate from "@repo/client/app/bsky/feed/threadgate";
 
 import type { AccountDto } from "@/app/server/application/dto/account";
 import type { IOAuthClient } from "@/app/server/application/interfaces/oauth-client";
@@ -80,19 +81,20 @@ export const threadFetcherFactory = ({
       for (let p = thread.parent; threadViewPost.matches(p); p = p.parent) {
         ancestors.unshift(p);
       }
-      const replies = (thread.replies ?? [])
-        .filter((r) => threadViewPost.matches(r))
-        .map((reply) => {
-          const chain: ThreadViewPost[] = [];
-          for (
-            let p: unknown = reply;
-            threadViewPost.matches(p);
-            p = p.replies?.find((r) => threadViewPost.matches(r))
-          ) {
-            chain.push(p);
-          }
-          return chain;
-        });
+      const gate = (ancestors[0] ?? thread).post.threadgate?.record;
+      const hiddenReplies = new Set(
+        threadgate.matches(gate) ? gate.hiddenReplies : [],
+      );
+      const visible = (r: unknown): r is ThreadViewPost =>
+        threadViewPost.matches(r) &&
+        (r.post.author.did === did || !hiddenReplies.has(r.post.uri));
+      const replies = (thread.replies ?? []).filter(visible).map((reply) => {
+        const chain: ThreadViewPost[] = [];
+        for (let p: unknown = reply; visible(p); p = p.replies?.find(visible)) {
+          chain.push(p);
+        }
+        return chain;
+      });
       return {
         ancestors: ancestors.map(({ post }) => toTimelinePost({ post })),
         post: toTimelinePost({ post: thread.post }),

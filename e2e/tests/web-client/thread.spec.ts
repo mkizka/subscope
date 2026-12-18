@@ -1,7 +1,7 @@
 import { AtUri } from "@atproto/syntax";
 import { expect, type Page, test } from "@playwright/test";
 
-import { createRecord } from "../../helpers/pds";
+import { createRecord, putRecord } from "../../helpers/pds";
 
 const threadPath = (uri: string) => `/alice.test/post/${new AtUri(uri).rkey}`;
 
@@ -135,6 +135,47 @@ test.describe("スレッド", () => {
       "thread-e5: 返信の返信",
       /^thread-e5: 返信の返信の返信[AB]$/,
     ]);
+  });
+
+  test("thread-e16: スレッド主が非表示にした返信は、自分の返信を除いて表示しない", async ({
+    page,
+  }) => {
+    const target = await post("thread-e16: 投稿");
+    const reply = (text: string, parent: { uri: string; cid: string }) =>
+      createRecord("bob.test", {
+        $type: "app.bsky.feed.post",
+        text,
+        reply: { root: target, parent },
+        createdAt: new Date().toISOString(),
+      });
+    const shown = await reply("thread-e16: 返信", target);
+    const hidden = await reply("thread-e16: 非表示の返信", target);
+    const hiddenNested = await reply("thread-e16: 非表示の返信の返信", shown);
+    const own = await post("thread-e16: 自分の返信", target);
+    const texts = page
+      .getByRole("region", { name: "スレッド" })
+      .getByText(/^thread-e16: /);
+    const waitForCount = (count: number) =>
+      expect(async () => {
+        await page.goto(threadPath(target.uri));
+        await expect(texts).toHaveCount(count, { timeout: 1000 });
+      }).toPass();
+    await page.goto("/");
+    await page.waitForURL("/");
+    await waitForCount(5);
+
+    await putRecord("alice.test", {
+      collection: "app.bsky.feed.threadgate",
+      rkey: new AtUri(target.uri).rkey,
+      record: {
+        post: target.uri,
+        hiddenReplies: [hidden.uri, hiddenNested.uri, own.uri],
+        createdAt: new Date().toISOString(),
+      },
+    });
+    await waitForCount(3);
+
+    await expect(texts.filter({ hasText: "非表示" })).toHaveCount(0);
   });
 
   test.describe(() => {
