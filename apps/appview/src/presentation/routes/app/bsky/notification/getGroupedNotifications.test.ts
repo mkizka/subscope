@@ -1,3 +1,4 @@
+import { AtUri } from "@atproto/syntax";
 import getGroupedNotifications from "@repo/client/app/bsky/notification/getGroupedNotifications";
 import { schema } from "@repo/db";
 import {
@@ -281,5 +282,42 @@ describe("app.bsky.notification.getGroupedNotifications", () => {
     await expect(
       client.call(getGroupedNotifications, { feed: "activity" }),
     ).rejects.toMatchObject(error);
+  });
+
+  test("getGroupedNotifications-10: 閲覧者がスレッドで隠したリプライの通知は返さない", async () => {
+    // arrange
+    const { client, viewer, notify, viewerPost } = await setup();
+    const root = await viewerPost();
+    const visible = await notify({ reason: "reply", reasonSubject: root.uri });
+    const hidden = await notify({ reason: "reply", reasonSubject: root.uri });
+    await ctx.db
+      .update(schema.posts)
+      .set({ replyRootUri: root.uri, replyRootCid: root.cid })
+      .where(eq(schema.posts.uri, hidden.uri));
+    await recordFactory(ctx.db, "app.bsky.feed.threadgate")
+      .vars({ account: () => viewer })
+      .props({
+        uri: () =>
+          AtUri.make(
+            viewer.did,
+            "app.bsky.feed.threadgate",
+            new AtUri(root.uri).rkey,
+          ).toString(),
+        json: () => ({
+          $type: "app.bsky.feed.threadgate",
+          post: root.uri,
+          createdAt: new Date().toISOString(),
+          hiddenReplies: [hidden.uri],
+        }),
+      })
+      .create();
+
+    // act
+    const res = await client.call(getGroupedNotifications);
+
+    // assert
+    expect(res.groups.map((group) => group.kind)).toMatchObject([
+      { post: visible.uri },
+    ]);
   });
 });
