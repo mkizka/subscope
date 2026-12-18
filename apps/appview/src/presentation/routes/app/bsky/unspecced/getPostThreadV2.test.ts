@@ -1,4 +1,4 @@
-import { asAtUriString } from "@atproto/syntax";
+import { asAtUriString, AtUri } from "@atproto/syntax";
 import getPostThreadV2 from "@repo/client/app/bsky/unspecced/getPostThreadV2";
 import {
   accountFactory,
@@ -42,6 +42,27 @@ describe("app.bsky.unspecced.getPostThreadV2", () => {
         .props({ createdAt: () => at, indexedAt: () => at });
     };
     return { author, createPost, createReply };
+  };
+
+  const hideReplies = (root: { uri: string }, hidden: { uri: string }[]) => {
+    const rootUri = new AtUri(root.uri);
+    return recordFactory(ctx.db, "app.bsky.feed.threadgate")
+      .vars({ accountDid: () => rootUri.did })
+      .props({
+        uri: () =>
+          AtUri.make(
+            rootUri.did,
+            "app.bsky.feed.threadgate",
+            rootUri.rkey,
+          ).toString(),
+        json: () => ({
+          $type: "app.bsky.feed.threadgate",
+          post: root.uri,
+          createdAt: new Date().toISOString(),
+          hiddenReplies: hidden.map((post) => post.uri),
+        }),
+      })
+      .create();
   };
 
   const setupThread = async () => {
@@ -318,5 +339,59 @@ describe("app.bsky.unspecced.getPostThreadV2", () => {
     expect(res.thread.slice(1).map(({ uri }) => uri)).toEqual(
       [first, second, third].map(({ uri }) => uri),
     );
+  });
+
+  test("getPostThreadV2-11: スレッド主が隠したリプライは、閲覧者自身のものを除いて含めない", async () => {
+    // arrange
+    const { client, loginAs } = await setupApiTest();
+    const op = await setupAuthor();
+    const other = await setupAuthor();
+    const viewer = await setupAuthor();
+    const anchor = await op.createPost().create();
+    const visible = await other
+      .createReply({ parent: anchor, root: anchor, index: 0 })
+      .create();
+    const hidden = await other
+      .createReply({ parent: anchor, root: anchor, index: 1 })
+      .create();
+    const hiddenNested = await other
+      .createReply({ parent: visible, root: anchor, index: 2 })
+      .create();
+    const viewerReply = await viewer
+      .createReply({ parent: anchor, root: anchor, index: 3 })
+      .create();
+    await hideReplies(anchor, [hidden, hiddenNested, viewerReply]);
+    loginAs(viewer.author.did);
+
+    // act
+    const res = await client.call(getPostThreadV2, {
+      anchor: asAtUriString(anchor.uri),
+    });
+
+    // assert
+    expect(res.thread.slice(1).map(({ uri }) => uri)).toEqual([
+      viewerReply.uri,
+      visible.uri,
+    ]);
+  });
+
+  test("getPostThreadV2-12: アンカー投稿への直接のリプライに含めなかったものがあれば、hasOtherRepliesをtrueにする", async () => {
+    // arrange
+    const { client } = await setupApiTest();
+    const op = await setupAuthor();
+    const other = await setupAuthor();
+    const anchor = await op.createPost().create();
+    const hidden = await other
+      .createReply({ parent: anchor, root: anchor, index: 0 })
+      .create();
+    await hideReplies(anchor, [hidden]);
+
+    // act
+    const res = await client.call(getPostThreadV2, {
+      anchor: asAtUriString(anchor.uri),
+    });
+
+    // assert
+    expect(res.hasOtherReplies).toBe(true);
   });
 });

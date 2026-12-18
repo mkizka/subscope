@@ -25,7 +25,7 @@ v1での各XRPCの対応状況。状況の意味は次のとおり。
 | app.bsky.feed.getPosts / getPostThread / getLikes / getRepostedBy / getFeedGenerators | 対応     |                                                    |
 | app.bsky.feed.getQuotes                                                               | 一部対応 | sortを無視する                                     |
 | app.bsky.feed.searchPosts / searchPostsV2                                             | 一部対応 | 一部のパラメーターを無視する                       |
-| app.bsky.unspecced.getPostThreadV2                                                    | 一部対応 | その他のリプライとhiddenRepliesを見送る            |
+| app.bsky.unspecced.getPostThreadV2                                                    | 対応     |                                                    |
 | app.bsky.unspecced.getPostThreadOtherV2                                               | 対応     |                                                    |
 | app.bsky.notification.listNotifications / getUnreadCount                              | 一部対応 | priorityを無視する                                 |
 | app.bsky.notification.getGroupedNotifications                                         | 一部対応 | フォロー中の人の通知とアクティビティの通知は見送る |
