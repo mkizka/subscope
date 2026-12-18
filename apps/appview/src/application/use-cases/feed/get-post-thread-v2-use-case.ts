@@ -82,7 +82,7 @@ export class GetPostThreadV2UseCase {
     const visit = (node: ThreadViewPost, depth: number) => {
       const replies = (node.replies ?? [])
         .filter((r) => threadViewPost.matches(r))
-        .sort((a, b) => compare(a.post, b.post))
+        .sort(compare)
         .slice(0, depth === 0 ? undefined : branchingFactor);
       const moreReplies = Math.max(
         (node.post.replyCount ?? 0) - replies.length,
@@ -122,6 +122,10 @@ export class GetPostThreadV2UseCase {
 
 type PostView = ThreadViewPost["post"];
 
+const topSortValue = (node: ThreadViewPost) =>
+  Math.log(3 + (node.post.likeCount ?? 0)) *
+  (node.threadContext?.rootAuthorLike ? 1.45 : 1);
+
 const compareReplies = ({
   sort,
   opDid,
@@ -136,15 +140,16 @@ const compareReplies = ({
     (p: PostView) => p.author.did === viewerDid,
     (p: PostView) => !!p.author.viewer?.following,
   ];
-  return (a: PostView, b: PostView) => {
+  return (a: ThreadViewPost, b: ThreadViewPost) => {
     for (const bumped of bumps) {
-      const [bumpA, bumpB] = [bumped(a), bumped(b)];
+      const [bumpA, bumpB] = [bumped(a.post), bumped(b.post)];
       if (bumpA && bumpB) break;
       if (bumpA !== bumpB) return bumpA ? -1 : 1;
     }
-    if (sort === "oldest") return a.indexedAt.localeCompare(b.indexedAt);
-    const likeDiff = (b.likeCount ?? 0) - (a.likeCount ?? 0);
-    if (sort === "top" && likeDiff !== 0) return likeDiff;
-    return b.indexedAt.localeCompare(a.indexedAt);
+    if (sort === "oldest")
+      return a.post.indexedAt.localeCompare(b.post.indexedAt);
+    const topDiff = topSortValue(b) - topSortValue(a);
+    if (sort === "top" && topDiff !== 0) return topDiff;
+    return b.post.indexedAt.localeCompare(a.post.indexedAt);
   };
 };

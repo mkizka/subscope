@@ -3,6 +3,7 @@ import getPostThreadV2 from "@repo/client/app/bsky/unspecced/getPostThreadV2";
 import {
   accountFactory,
   followFactory,
+  likeFactory,
   postFactory,
   postStatsFactory,
   recordFactory,
@@ -118,7 +119,7 @@ describe("app.bsky.unspecced.getPostThreadV2", () => {
   });
 
   const setupReplies = async (count: number) => {
-    const { createReply, createPost } = await setupAuthor();
+    const { author, createReply, createPost } = await setupAuthor();
     const anchor = await createPost().create();
     const replies = [];
     for (let i = 0; i < count; i++) {
@@ -128,7 +129,7 @@ describe("app.bsky.unspecced.getPostThreadV2", () => {
     }
     const [firstReply] = replies;
     if (!firstReply) throw new Error("count must be 1 or more");
-    return { createReply, anchor, firstReply, replies };
+    return { author, createReply, anchor, firstReply, replies };
   };
 
   test("getPostThreadV2-4: アンカー投稿への直接のリプライは、件数に関わらず全て含める", async () => {
@@ -280,6 +281,42 @@ describe("app.bsky.unspecced.getPostThreadV2", () => {
     // assert
     expect(res.thread.slice(1).map(({ uri }) => uri)).toEqual(
       replies.map(({ uri }) => uri).reverse(),
+    );
+  });
+
+  test("getPostThreadV2-10: sortがtopのとき、log(3+いいね数)の大きい順に並べ、スレッド主がいいねしたリプライはその値を1.45倍にする", async () => {
+    // arrange
+    const { client } = await setupApiTest();
+    const { author, anchor, replies } = await setupReplies(3);
+    const [first, second, third] = replies;
+    if (!first || !second || !third) throw new Error("replies must be 3");
+    await postStatsFactory(ctx.db)
+      .vars({ post: () => Promise.resolve(first) })
+      .props({ likeCount: () => 1 })
+      .create();
+    await postStatsFactory(ctx.db)
+      .vars({ post: () => Promise.resolve(second) })
+      .props({ likeCount: () => 2 })
+      .create();
+    await likeFactory(ctx.db)
+      .vars({
+        record: () =>
+          recordFactory(ctx.db, "app.bsky.feed.like")
+            .vars({ account: () => author })
+            .create(),
+        subject: () => first,
+      })
+      .create();
+
+    // act
+    const res = await client.call(getPostThreadV2, {
+      anchor: asAtUriString(anchor.uri),
+      sort: "top",
+    });
+
+    // assert
+    expect(res.thread.slice(1).map(({ uri }) => uri)).toEqual(
+      [first, second, third].map(({ uri }) => uri),
     );
   });
 });
