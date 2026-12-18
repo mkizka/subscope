@@ -1,4 +1,4 @@
-import client from "prom-client";
+import client from "@prometheus-io/client";
 
 import type {
   CounterKey,
@@ -8,11 +8,11 @@ import type {
 } from "../../interface/metric.js";
 
 type CounterMap = {
-  [key in CounterKey]: client.Counter;
+  [key in CounterKey]: client.Counter<string>;
 };
 
 type GaugeMap = {
-  [key in GaugeKey]: client.Gauge;
+  [key in GaugeKey]: client.Gauge<string>;
 };
 
 export class MetricReporter implements IMetricReporter {
