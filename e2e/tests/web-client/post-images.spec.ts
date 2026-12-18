@@ -25,9 +25,9 @@ test.describe("投稿画像", () => {
     await page.goto("/");
     await expect(async () => {
       await page.reload();
-      await expect(post).toBeVisible({ timeout: 1000 });
+      await expect(post.getByRole("img", { name: text })).toHaveCount(6, {
+        timeout: 1000,
+      });
     }).toPass();
-
-    await expect(post.getByRole("img", { name: text })).toHaveCount(6);
   });
 });
