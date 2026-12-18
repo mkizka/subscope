@@ -20,13 +20,13 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@atproto/lex": "0.8.1"
+    "@atproto/lex": "0.8.3"
   },
   "devDependencies": {
     "@repo/eslint-config": "workspace:*",
     "@tsconfig/node-lts": "26.0.1",
-    "@types/node": "26.6.6",
-    "eslint": "10.15.0",
+    "@types/node": "26.6.12",
+    "eslint": "10.17.0",
     "typescript": "6.0.3"
   },
   "sideEffects": false
