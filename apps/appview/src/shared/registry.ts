@@ -273,7 +273,7 @@ export const createAppRegistry = (env: Env) =>
     .service("postThreadService", ["postQuery", "likeQuery", "viewContextFactory", "postViews"], asClass(PostThreadService))
     .service("getPostThreadUseCase", ["postThreadService"], asClassArgs(GetPostThreadUseCase))
     .service("getPostThreadV2UseCase", ["postThreadService"], asClassArgs(GetPostThreadV2UseCase))
-    .service("getPostThreadOtherV2UseCase", ["postThreadService", "recordQuery"], asClassArgs(GetPostThreadOtherV2UseCase))
+    .service("getPostThreadOtherV2UseCase", ["postThreadService", "postQuery", "recordQuery"], asClass(GetPostThreadOtherV2UseCase))
     .service("getTimelineUseCase", ["timelineQuery", "viewContextFactory", "feedViews"], asClass(GetTimelineUseCase))
     .service("listNotificationsUseCase", ["notificationQuery", "registrationRepository", "viewContextFactory", "profileViews"], asClass(ListNotificationsUseCase))
     .service("searchPostsUseCase", ["postQuery", "viewContextFactory", "postViews"], asClass(SearchPostsUseCase))
