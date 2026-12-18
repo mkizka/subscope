@@ -1,7 +1,21 @@
 import type { Did } from "@atproto/did";
 import type { DatabaseClient } from "@repo/common/interface";
 import { schema } from "@repo/db";
-import { and, count, desc, eq, gt, inArray, isNull, lt, or } from "drizzle-orm";
+import {
+  and,
+  count,
+  desc,
+  eq,
+  gt,
+  inArray,
+  isNull,
+  like,
+  lt,
+  notExists,
+  or,
+  sql,
+} from "drizzle-orm";
+import { alias } from "drizzle-orm/pg-core";
 
 import type {
   NotificationDto,
@@ -18,7 +32,8 @@ export class NotificationQuery implements INotificationQuery {
     cursor?: Date;
     reasons?: NotificationReason[];
   }): Promise<NotificationDto[]> {
-    const { notifications, records, registrations } = schema;
+    const { notifications, posts, records, registrations } = schema;
+    const gates = alias(records, "gates");
     const rows = await this.db
       .select({
         recordUri: notifications.recordUri,
@@ -43,6 +58,26 @@ export class NotificationQuery implements INotificationQuery {
           params.reasons
             ? inArray(notifications.reason, params.reasons)
             : undefined,
+          notExists(
+            this.db
+              .select({ uri: posts.uri })
+              .from(posts)
+              .innerJoin(
+                gates,
+                eq(
+                  gates.uri,
+                  sql`replace(${posts.replyRootUri}, '/app.bsky.feed.post/', '/app.bsky.feed.threadgate/')`,
+                ),
+              )
+              .where(
+                and(
+                  eq(notifications.reason, "reply"),
+                  eq(posts.uri, notifications.recordUri),
+                  like(posts.replyRootUri, `at://${params.recipientDid}/%`),
+                  sql`${gates.json}->'hiddenReplies' ? ${notifications.recordUri}`,
+                ),
+              ),
+          ),
         ),
       )
       .orderBy(desc(notifications.sortAt))

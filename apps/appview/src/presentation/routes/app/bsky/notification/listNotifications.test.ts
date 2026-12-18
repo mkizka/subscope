@@ -1,6 +1,12 @@
+import { AtUri } from "@atproto/syntax";
 import listNotifications from "@repo/client/app/bsky/notification/listNotifications";
 import { schema } from "@repo/db";
-import { accountFactory, recordFactory, testSetup } from "@repo/test-utils";
+import {
+  accountFactory,
+  postFactory,
+  recordFactory,
+  testSetup,
+} from "@repo/test-utils";
 import { eq } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
 
@@ -152,5 +158,65 @@ describe("app.bsky.notification.listNotifications", () => {
 
     // assert
     expect(res.seenAt).toBe("2024-01-02T00:00:00.000Z");
+  });
+
+  test("listNotifications-6: 閲覧者がスレッドで隠したリプライの通知は返さない", async () => {
+    // arrange
+    const { client, loginAs } = await setupApiTest();
+    const viewer = await accountFactory(ctx.db)
+      .use((t) => t.serverMember())
+      .create();
+    const author = await accountFactory(ctx.db)
+      .use((t) => t.withProfile({}))
+      .create();
+    const createPost = (account: { did: string }) =>
+      postFactory(ctx.db).vars({
+        record: () =>
+          recordFactory(ctx.db, "app.bsky.feed.post")
+            .vars({ accountDid: () => account.did })
+            .create(),
+      });
+    const root = await createPost(viewer).create();
+    const notifyReply = async () => {
+      const reply = await createPost(author)
+        .use((t) => t.asReplyTo(root))
+        .create();
+      await ctx.db.insert(schema.notifications).values({
+        recordUri: reply.uri,
+        recipientDid: viewer.did,
+        authorDid: author.did,
+        reason: "reply",
+        reasonSubject: root.uri,
+        sortAt: new Date(),
+      });
+      return reply;
+    };
+    const visible = await notifyReply();
+    const hidden = await notifyReply();
+    const rootUri = new AtUri(root.uri);
+    await recordFactory(ctx.db, "app.bsky.feed.threadgate")
+      .vars({ account: () => viewer })
+      .props({
+        uri: () =>
+          AtUri.make(
+            viewer.did,
+            "app.bsky.feed.threadgate",
+            rootUri.rkey,
+          ).toString(),
+        json: () => ({
+          $type: "app.bsky.feed.threadgate",
+          post: root.uri,
+          createdAt: new Date().toISOString(),
+          hiddenReplies: [hidden.uri],
+        }),
+      })
+      .create();
+    loginAs(viewer.did);
+
+    // act
+    const res = await client.call(listNotifications);
+
+    // assert
+    expect(res.notifications.map(({ uri }) => uri)).toEqual([visible.uri]);
   });
 });
