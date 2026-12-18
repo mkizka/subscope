@@ -26,9 +26,9 @@
     "@repo/eslint-config": "workspace:*",
     "@repo/vitest": "workspace:*",
     "@tsconfig/node-lts": "26.0.1",
-    "@types/node": "26.6.6",
+    "@types/node": "26.6.12",
     "@types/web-push": "3.6.4",
-    "eslint": "10.15.0",
+    "eslint": "10.17.0",
     "typescript": "6.0.3",
     "web-push": "4.0.0"
   }
