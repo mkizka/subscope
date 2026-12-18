@@ -79,6 +79,7 @@ import { GetFeedGeneratorsUseCase } from "../application/use-cases/feed/get-feed
 import { GetLikesUseCase } from "../application/use-cases/feed/get-likes-use-case.js";
 import { GetListFeedUseCase } from "../application/use-cases/feed/get-list-feed-use-case.js";
 import { GetLocalTimelineUseCase } from "../application/use-cases/feed/get-local-timeline-use-case.js";
+import { GetPostThreadOtherV2UseCase } from "../application/use-cases/feed/get-post-thread-other-v2-use-case.js";
 import { GetPostThreadUseCase } from "../application/use-cases/feed/get-post-thread-use-case.js";
 import { GetPostThreadV2UseCase } from "../application/use-cases/feed/get-post-thread-v2-use-case.js";
 import { GetPostsUseCase } from "../application/use-cases/feed/get-posts-use-case.js";
@@ -172,6 +173,7 @@ import { GetGroupedNotifications } from "../presentation/routes/app/bsky/notific
 import { GetUnreadCount } from "../presentation/routes/app/bsky/notification/getUnreadCount.js";
 import { ListNotifications } from "../presentation/routes/app/bsky/notification/listNotifications.js";
 import { UpdateSeen } from "../presentation/routes/app/bsky/notification/updateSeen.js";
+import { GetPostThreadOtherV2 } from "../presentation/routes/app/bsky/unspecced/getPostThreadOtherV2.js";
 import { GetPostThreadV2 } from "../presentation/routes/app/bsky/unspecced/getPostThreadV2.js";
 import { healthRouterFactory } from "../presentation/routes/health.js";
 import { lexRouterFactory } from "../presentation/routes/lex.js";
@@ -271,6 +273,7 @@ export const createAppRegistry = (env: Env) =>
     .service("postThreadService", ["postQuery", "likeQuery", "viewContextFactory", "postViews"], asClass(PostThreadService))
     .service("getPostThreadUseCase", ["postThreadService"], asClassArgs(GetPostThreadUseCase))
     .service("getPostThreadV2UseCase", ["postThreadService"], asClassArgs(GetPostThreadV2UseCase))
+    .service("getPostThreadOtherV2UseCase", ["postThreadService", "recordQuery"], asClassArgs(GetPostThreadOtherV2UseCase))
     .service("getTimelineUseCase", ["timelineQuery", "viewContextFactory", "feedViews"], asClass(GetTimelineUseCase))
     .service("listNotificationsUseCase", ["notificationQuery", "registrationRepository", "viewContextFactory", "profileViews"], asClass(ListNotificationsUseCase))
     .service("searchPostsUseCase", ["postQuery", "viewContextFactory", "postViews"], asClass(SearchPostsUseCase))
@@ -319,6 +322,7 @@ export const createAppRegistry = (env: Env) =>
     .service("getPosts", ["getPostsUseCase", "authVerifierMiddleware"], asClassArgs(GetPosts))
     .service("getPostThread", ["getPostThreadUseCase", "atUriService", "authVerifierMiddleware", "repoRevMiddleware"], asClass(GetPostThread))
     .service("getPostThreadV2", ["getPostThreadV2UseCase", "atUriService", "authVerifierMiddleware"], asClass(GetPostThreadV2))
+    .service("getPostThreadOtherV2", ["getPostThreadOtherV2UseCase", "atUriService", "authVerifierMiddleware"], asClass(GetPostThreadOtherV2))
     .service("getTimeline", ["authVerifierMiddleware", "getTimelineUseCase", "repoRevMiddleware"], asClass(GetTimeline))
     .service("listNotifications", ["authVerifierMiddleware", "listNotificationsUseCase"], asClassArgs(ListNotifications))
     .service("getGroupedNotificationsUseCase", ["notificationQuery", "registrationRepository", "viewContextFactory", "notificationViews"], asClass(GetGroupedNotificationsUseCase))
@@ -363,7 +367,7 @@ export const createAppRegistry = (env: Env) =>
     .service("unregisterAccount", ["unregisterAccountUseCase", "authVerifierMiddleware"], asClassArgs(UnregisterAccount))
     .service("removeMember", ["removeMemberUseCase", "adminMiddleware"], asClassArgs(RemoveMember))
     .service("updateSeen", ["updateSeenUseCase", "authVerifierMiddleware"], asClassArgs(UpdateSeen))
-    .service("lexRouter", ["getPostThread", "searchPosts", "getActorLikes", "getAuthorFeed", "getTimeline", "getListFeed", "getFollows", "getFollowers", "getKnownFollowers", "getList", "getLists", "getListsWithMembership", "getUnreadCount", "listNotifications", "getGroupedNotifications", "updateSeen", "getRegistrationStatus", "getBackfillStatuses", "registerAccount", "unregisterAccount", "removeMember", "createInviteCode", "deleteInviteCode", "getInviteCodes", "grantAdmin", "addMember", "revokeAdmin", "registerAdmin", "verifyAccess", "updateRegistrationPolicy", "getLocalTimeline", "getServerMembers", "getSetupStatus", "getRegistrationPolicy", "getOperator", "getFollowedAccounts", "getServerMemberFollowers", "getPreferences", "getProfile", "getProfiles", "searchActors", "searchActorsTypeahead", "listServerMembers", "getLikes", "getRepostedBy", "getQuotes", "getFeedGenerators", "getPosts", "getPostThreadV2", "searchPostsV2"], lexRouterFactory)
+    .service("lexRouter", ["getPostThread", "searchPosts", "getActorLikes", "getAuthorFeed", "getTimeline", "getListFeed", "getFollows", "getFollowers", "getKnownFollowers", "getList", "getLists", "getListsWithMembership", "getUnreadCount", "listNotifications", "getGroupedNotifications", "updateSeen", "getRegistrationStatus", "getBackfillStatuses", "registerAccount", "unregisterAccount", "removeMember", "createInviteCode", "deleteInviteCode", "getInviteCodes", "grantAdmin", "addMember", "revokeAdmin", "registerAdmin", "verifyAccess", "updateRegistrationPolicy", "getLocalTimeline", "getServerMembers", "getSetupStatus", "getRegistrationPolicy", "getOperator", "getFollowedAccounts", "getServerMemberFollowers", "getPreferences", "getProfile", "getProfiles", "searchActors", "searchActorsTypeahead", "listServerMembers", "getLikes", "getRepostedBy", "getQuotes", "getFeedGenerators", "getPosts", "getPostThreadV2", "getPostThreadOtherV2", "searchPostsV2"], lexRouterFactory)
     .service("healthRouter", ["env"], healthRouterFactory)
     .service("wellKnownRouter", ["env"], wellKnownRouterFactory)
     // bootstrap
