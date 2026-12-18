@@ -39,9 +39,17 @@ export class GetPostThreadV2UseCase {
         viewerDid: params.viewerDid,
       });
       if (!threadViewPost.matches(thread)) throw new Error("Unexpected thread");
+      const hiddenReplies = await this.postThreadService.findHiddenReplies(
+        params.uri,
+      );
+      const isHidden = (reply: ThreadViewPost) =>
+        hiddenReplies.has(reply.post.uri) &&
+        reply.post.author.did !== params.viewerDid;
       return {
-        thread: this.flatten(thread, params),
-        hasOtherReplies: false,
+        thread: this.flatten(thread, { ...params, isHidden }),
+        hasOtherReplies: (thread.replies ?? []).some(
+          (r) => threadViewPost.matches(r) && isHidden(r),
+        ),
       };
     } catch (error) {
       if (!(error instanceof PostNotFoundError)) throw error;
@@ -64,7 +72,13 @@ export class GetPostThreadV2UseCase {
       sort,
       branchingFactor,
       viewerDid,
-    }: { sort: Sort; branchingFactor: number; viewerDid: Did | null },
+      isHidden,
+    }: {
+      sort: Sort;
+      branchingFactor: number;
+      viewerDid: Did | null;
+      isHidden: (reply: ThreadViewPost) => boolean;
+    },
   ): ThreadItem[] {
     const rootUri = postRecord.matches(anchor.post.record)
       ? anchor.post.record.reply?.root.uri
@@ -82,6 +96,7 @@ export class GetPostThreadV2UseCase {
     const visit = (node: ThreadViewPost, depth: number) => {
       const replies = (node.replies ?? [])
         .filter((r) => threadViewPost.matches(r))
+        .filter((r) => !isHidden(r))
         .sort(compare)
         .slice(0, depth === 0 ? undefined : branchingFactor);
       const moreReplies = Math.max(

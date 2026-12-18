@@ -3,11 +3,14 @@ import type { $Typed } from "@atproto/lex";
 import { AtUri } from "@atproto/syntax";
 import type * as AppBskyFeedDefs from "@repo/client/app/bsky/feed/defs";
 import type * as AppBskyFeedGetPostThread from "@repo/client/app/bsky/feed/getPostThread";
+import { validateRecord } from "@repo/common/utils";
 
 import type { PostDto } from "../../../application/dto/post-dto.js";
 import type { ResolvedAtUri } from "../../../domain/models/at-uri.js";
 import type { ILikeQuery } from "../../interfaces/queries/like-query.js";
 import type { IPostQuery } from "../../interfaces/queries/post-query.js";
+import type { IRecordQuery } from "../../interfaces/queries/record-query.js";
+import { gateUri } from "../../utils/gate-uri.js";
 import type { PostViews } from "../../views/post-views.js";
 import type { ViewContextFactory } from "../../views/view-context.js";
 
@@ -26,11 +29,26 @@ export class PostThreadService {
   constructor(
     private readonly deps: {
       postQuery: IPostQuery;
+      recordQuery: IRecordQuery;
       likeQuery: ILikeQuery;
       viewContextFactory: ViewContextFactory;
       postViews: PostViews;
     },
   ) {}
+
+  async findHiddenReplies(anchorUri: ResolvedAtUri) {
+    const [anchor] = await this.deps.postQuery.findByUris([
+      anchorUri.getValue(),
+    ]);
+    if (!anchor) return new Set<string>();
+    const rootUri = anchor.replyRootUri ?? anchor.uri;
+    const [gate] = await this.deps.recordQuery.findRecords([
+      new AtUri(gateUri(rootUri, "app.bsky.feed.threadgate")),
+    ]);
+    if (!gate) return new Set<string>();
+    const { hiddenReplies } = validateRecord("app.bsky.feed.threadgate", gate);
+    return new Set<string>(hiddenReplies);
+  }
 
   async build(params: {
     uri: ResolvedAtUri;
