@@ -69,6 +69,7 @@
     "app.bsky.notification.listNotifications",
     "app.bsky.notification.updateSeen",
     "app.bsky.richtext.facet",
+    "app.bsky.unspecced.getPostThreadOtherV2",
     "app.bsky.unspecced.getPostThreadV2",
     "com.atproto.identity.resolveHandle",
     "com.atproto.label.defs",
@@ -321,6 +322,10 @@
     "app.bsky.unspecced.defs": {
       "uri": "file://./lexicons/app/bsky/unspecced/defs.json",
       "cid": "bafyreic4tv275uaol2sdm364bmytwe7sxaqu452evvbaxibfk4kkc43hby"
+    },
+    "app.bsky.unspecced.getPostThreadOtherV2": {
+      "uri": "file://./lexicons/app/bsky/unspecced/getPostThreadOtherV2.json",
+      "cid": "bafyreiagvk6u73ztjaikuir647k3f7lj3u44t4mo7c3qihw3mmll2zokra"
     },
     "app.bsky.unspecced.getPostThreadV2": {
       "uri": "file://./lexicons/app/bsky/unspecced/getPostThreadV2.json",

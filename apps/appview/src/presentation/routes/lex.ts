@@ -29,6 +29,7 @@ import type { GetGroupedNotifications } from "./app/bsky/notification/getGrouped
 import type { GetUnreadCount } from "./app/bsky/notification/getUnreadCount.js";
 import type { ListNotifications } from "./app/bsky/notification/listNotifications.js";
 import type { UpdateSeen } from "./app/bsky/notification/updateSeen.js";
+import type { GetPostThreadOtherV2 } from "./app/bsky/unspecced/getPostThreadOtherV2.js";
 import type { GetPostThreadV2 } from "./app/bsky/unspecced/getPostThreadV2.js";
 import type { AddMember } from "./me/subsco/admin/addMember.js";
 import type { CreateInviteCode } from "./me/subsco/admin/createInviteCode.js";
@@ -103,6 +104,7 @@ export const lexRouterFactory = (handlers: {
   getFeedGenerators: GetFeedGenerators;
   getPosts: GetPosts;
   getPostThreadV2: GetPostThreadV2;
+  getPostThreadOtherV2: GetPostThreadOtherV2;
   searchPostsV2: SearchPostsV2;
 }): RequestHandler => {
   const router = new LexRouter();
