@@ -335,7 +335,7 @@ importers:
         specifier: 1.21.3
         version: 1.21.3(zod@4.6.7)
       '@fontsource/noto-sans-jp':
-        specifier: ^5.3.1
+        specifier: 5.3.1
         version: 5.3.1
       '@gyaku/di':
         specifier: 5.0.0
