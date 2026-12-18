@@ -28,6 +28,7 @@ const openList = async (
   const link = page.getByRole("link", { name: `1件の${label}` });
   await expect(async () => {
     await page.goto(`/bob.test/post/${rkey}`);
+    await expect(page.getByLabel("選んだ投稿")).toBeVisible();
     await expect(link).toBeVisible({ timeout: 1000 });
   }).toPass();
   await link.click();
