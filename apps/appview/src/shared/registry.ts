@@ -268,7 +268,7 @@ export const createAppRegistry = (env: Env) =>
     .service("searchActorsUseCase", ["profileQuery", "viewContextFactory", "profileViews"], asClass(SearchActorsUseCase))
     .service("searchActorsTypeaheadUseCase", ["profileQuery", "viewContextFactory", "profileViews"], asClass(SearchActorsTypeaheadUseCase))
     .service("getPostsUseCase", ["viewContextFactory", "postViews"], asClassArgs(GetPostsUseCase))
-    .service("postThreadService", ["postQuery", "viewContextFactory", "postViews"], asClass(PostThreadService))
+    .service("postThreadService", ["postQuery", "likeQuery", "viewContextFactory", "postViews"], asClass(PostThreadService))
     .service("getPostThreadUseCase", ["postThreadService"], asClassArgs(GetPostThreadUseCase))
     .service("getPostThreadV2UseCase", ["postThreadService"], asClassArgs(GetPostThreadV2UseCase))
     .service("getTimelineUseCase", ["timelineQuery", "viewContextFactory", "feedViews"], asClass(GetTimelineUseCase))

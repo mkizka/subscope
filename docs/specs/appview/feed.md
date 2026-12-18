@@ -135,10 +135,11 @@ hashtagsなどの4つは、公式AppViewに内蔵の検索も無視している�
 
 指定した投稿を中心に、親投稿とリプライを含むスレッドを返す。認証は任意。
 
-| ID              | 仕様                                                   |
-| --------------- | ------------------------------------------------------ |
-| getPostThread-1 | 指定した投稿の親投稿とリプライをthreadViewPostに含める |
-| getPostThread-2 | 存在しない投稿には400とNotFoundを返す                  |
+| ID              | 仕様                                                                                |
+| --------------- | ----------------------------------------------------------------------------------- |
+| getPostThread-1 | 指定した投稿の親投稿とリプライをthreadViewPostに含める                              |
+| getPostThread-2 | 存在しない投稿には400とNotFoundを返す                                               |
+| getPostThread-3 | スレッド主がいいねした投稿は、そのいいねのURIをthreadContext.rootAuthorLikeに含める |
 
 ## app.bsky.unspecced.getPostThreadV2
 

@@ -2,6 +2,7 @@ import { asAtUriString } from "@atproto/syntax";
 import getPostThread from "@repo/client/app/bsky/feed/getPostThread";
 import {
   accountFactory,
+  likeFactory,
   postFactory,
   recordFactory,
   testSetup,
@@ -45,6 +46,54 @@ describe("app.bsky.feed.getPostThread", () => {
       post: { uri: target.uri },
       parent: { post: { uri: root.uri } },
       replies: [{ post: { uri: reply.uri } }],
+    });
+  });
+
+  test("getPostThread-3: スレッド主がいいねした投稿は、そのいいねのURIをthreadContext.rootAuthorLikeに含める", async () => {
+    // arrange
+    const { client } = await setupApiTest();
+    const op = await accountFactory(ctx.db).create();
+    const root = await postFactory(ctx.db)
+      .vars({
+        record: () =>
+          recordFactory(ctx.db, "app.bsky.feed.post")
+            .vars({ account: () => op })
+            .create(),
+      })
+      .create();
+    const liked = await postFactory(ctx.db)
+      .use((t) => t.asReplyTo(root))
+      .create();
+    const notLiked = await postFactory(ctx.db)
+      .use((t) => t.asReplyTo(root))
+      .create();
+    const like = await likeFactory(ctx.db)
+      .vars({
+        record: () =>
+          recordFactory(ctx.db, "app.bsky.feed.like")
+            .vars({ account: () => op })
+            .create(),
+        subject: () => liked,
+      })
+      .create();
+
+    // act
+    const res = await client.call(getPostThread, {
+      uri: asAtUriString(root.uri),
+    });
+
+    // assert
+    expect(res.thread).toMatchObject({
+      replies: expect.arrayContaining([
+        expect.objectContaining({
+          post: expect.objectContaining({ uri: liked.uri }),
+          threadContext: { rootAuthorLike: like.uri },
+        }),
+        expect.objectContaining({
+          post: expect.objectContaining({ uri: notLiked.uri }),
+          threadContext: {},
+        }),
+      ]),
     });
   });
 
