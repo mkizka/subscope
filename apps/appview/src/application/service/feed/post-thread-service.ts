@@ -6,12 +6,12 @@ import type * as AppBskyFeedGetPostThread from "@repo/client/app/bsky/feed/getPo
 
 import type { PostDto } from "../../../application/dto/post-dto.js";
 import type { ResolvedAtUri } from "../../../domain/models/at-uri.js";
+import type { ILikeQuery } from "../../interfaces/queries/like-query.js";
 import type { IPostQuery } from "../../interfaces/queries/post-query.js";
 import type { PostViews } from "../../views/post-views.js";
 import type { ViewContextFactory } from "../../views/view-context.js";
 
 type ThreadViewPost = $Typed<AppBskyFeedDefs.ThreadViewPost>;
-type PostView = $Typed<AppBskyFeedDefs.PostView>;
 
 const DEFAULT_REPLY_LIMITS = { direct: 20, nested: 20 };
 
@@ -26,6 +26,7 @@ export class PostThreadService {
   constructor(
     private readonly deps: {
       postQuery: IPostQuery;
+      likeQuery: ILikeQuery;
       viewContextFactory: ViewContextFactory;
       postViews: PostViews;
     },
@@ -55,15 +56,16 @@ export class PostThreadService {
       replyLimits: params.replyLimits ?? DEFAULT_REPLY_LIMITS,
     });
 
-    // 3. すべての投稿のPostViewを一括取得
-    const postViewMap = await this.hydratePostViewMap(
-      threadData.allPostUris,
-      params.viewerDid,
-    );
+    // 3. すべての投稿のPostViewとスレッド主のいいねを一括取得
+    const nodeMap = await this.hydrateNodeMap({
+      targetPost,
+      uris: threadData.allPostUris,
+      viewerDid: params.viewerDid,
+    });
 
-    // 4. ターゲット投稿のPostViewを確認
-    const targetPostView = postViewMap.get(targetPost.uri);
-    if (!targetPostView) {
+    // 4. ターゲット投稿を確認
+    const targetNode = nodeMap.get(targetPost.uri);
+    if (!targetNode) {
       throw new PostNotFoundError(params.uri.getValue());
     }
 
@@ -71,10 +73,10 @@ export class PostThreadService {
     return {
       thread: this.buildThreadStructure({
         targetPost,
-        targetPostView,
+        targetNode,
         parentPosts: threadData.parentPosts,
         replyDepth: depth,
-        postViewMap,
+        nodeMap,
         replyTree: threadData.replyTree,
       }),
     };
@@ -111,47 +113,67 @@ export class PostThreadService {
     return { parentPosts, allPostUris, replyTree };
   }
 
-  private async hydratePostViewMap(
-    uris: Set<string>,
-    viewerDid: Did | null,
-  ): Promise<Map<string, PostView>> {
+  private async hydrateNodeMap({
+    targetPost,
+    uris,
+    viewerDid,
+  }: {
+    targetPost: PostDto;
+    uris: Set<string>;
+    viewerDid: Did | null;
+  }): Promise<Map<string, ThreadViewPost>> {
     const ctx = this.deps.viewContextFactory.create({ viewerDid });
-    const views = await Promise.all(
-      Array.from(uris, (uri) => this.deps.postViews.postView(uri, ctx)),
+    const [views, rootAuthorLikes] = await Promise.all([
+      Promise.all(
+        Array.from(uris, (uri) => this.deps.postViews.postView(uri, ctx)),
+      ),
+      this.deps.likeQuery.findViewerLikes({
+        viewerDid: new AtUri(targetPost.replyRootUri ?? targetPost.uri).did,
+        subjectUris: Array.from(uris, (uri) => new AtUri(uri)),
+      }),
+    ]);
+    const likeMap = new Map(
+      rootAuthorLikes.map((like) => [like.subjectUri, like.uri]),
     );
     return new Map(
       views
         .filter((view) => view !== undefined)
-        .map((view) => [view.uri, view]),
+        .map((view) => [
+          view.uri,
+          {
+            $type: "app.bsky.feed.defs#threadViewPost",
+            post: view,
+            threadContext: { rootAuthorLike: likeMap.get(view.uri) },
+          },
+        ]),
     );
   }
 
   private buildThreadStructure({
     targetPost,
-    targetPostView,
+    targetNode,
     parentPosts,
     replyDepth,
-    postViewMap,
+    nodeMap,
     replyTree,
   }: {
     targetPost: PostDto;
-    targetPostView: PostView;
+    targetNode: ThreadViewPost;
     parentPosts: PostDto[];
     replyDepth: number;
-    postViewMap: Map<string, PostView>;
+    nodeMap: Map<string, ThreadViewPost>;
     replyTree: Map<string, PostDto[]>;
   }): ThreadViewPost {
-    const parentThread = this.buildParentThread(parentPosts, postViewMap);
+    const parentThread = this.buildParentThread(parentPosts, nodeMap);
     const replyThreads = this.buildReplyThreads({
       post: targetPost,
       remainingDepth: replyDepth,
-      postViewMap,
+      nodeMap,
       replyTree,
     });
 
     return {
-      $type: "app.bsky.feed.defs#threadViewPost",
-      post: targetPostView,
+      ...targetNode,
       parent: parentThread,
       replies: replyThreads,
     };
@@ -242,23 +264,15 @@ export class PostThreadService {
 
   private buildParentThread(
     parentPosts: PostDto[],
-    postViewMap: Map<string, PostView>,
+    nodeMap: Map<string, ThreadViewPost>,
   ): ThreadViewPost | undefined {
     if (parentPosts.length === 0) {
       return undefined;
     }
 
     const threadViews = parentPosts
-      .map((post) => {
-        const postView = postViewMap.get(post.uri);
-        if (!postView) return null;
-
-        return {
-          $type: "app.bsky.feed.defs#threadViewPost" as const,
-          post: postView,
-        };
-      })
-      .filter((view) => view !== null);
+      .map((post) => nodeMap.get(post.uri))
+      .filter((view) => view !== undefined);
 
     // threadViewsは[親、親の親、親の親の親...]の順
     // 一番上の親から逆方向に組み上げていく(最初のchildThreadはundefined)のでreduceRightを使用
@@ -274,12 +288,12 @@ export class PostThreadService {
   private buildReplyThreads({
     post,
     remainingDepth,
-    postViewMap,
+    nodeMap,
     replyTree,
   }: {
     post: PostDto;
     remainingDepth: number;
-    postViewMap: Map<string, PostView>;
+    nodeMap: Map<string, ThreadViewPost>;
     replyTree: Map<string, PostDto[]>;
   }): ThreadViewPost[] {
     if (remainingDepth <= 0) {
@@ -290,19 +304,18 @@ export class PostThreadService {
 
     return directReplies
       .map((reply) => {
-        const postView = postViewMap.get(reply.uri);
-        if (!postView) return null;
+        const node = nodeMap.get(reply.uri);
+        if (!node) return null;
 
         const nestedReplies = this.buildReplyThreads({
           post: reply,
           remainingDepth: remainingDepth - 1,
-          postViewMap,
+          nodeMap,
           replyTree,
         });
 
         return {
-          $type: "app.bsky.feed.defs#threadViewPost" as const,
-          post: postView,
+          ...node,
           replies: nestedReplies,
         };
       })
