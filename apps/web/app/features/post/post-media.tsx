@@ -1,10 +1,10 @@
 import { EyeOffIcon } from "lucide-react";
 import { type ReactNode, useState } from "react";
 
+import { hasSensitiveLabel } from "@/app/lib/sensitive-labels";
+
 import { type PostImage, PostImages } from "./post-images";
 import { PostVideo, type PostVideoData } from "./post-video";
-
-const sensitiveLabels = new Set(["porn", "sexual", "nudity", "graphic-media"]);
 
 export function PostMedia({
   images,
@@ -19,7 +19,7 @@ export function PostMedia({
 }) {
   const [shown, setShown] = useState(false);
   if (!images && !video && !children) return null;
-  if (!shown && labels?.some((label) => sensitiveLabels.has(label))) {
+  if (!shown && hasSensitiveLabel(labels)) {
     return (
       <div
         className="
