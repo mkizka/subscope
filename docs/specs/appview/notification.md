@@ -2,7 +2,7 @@
 
 ## app.bsky.notification.listNotifications
 
-閲覧者宛ての通知を返す。認証が必要。priorityは無視し、常に全件を返す。
+閲覧者宛ての通知を返す。認証が必要。
 
 | ID                  | 仕様                                             |
 | ------------------- | ------------------------------------------------ |
@@ -12,6 +12,7 @@
 | listNotifications-4 | reasonsを指定すると、その種類の通知だけを返す    |
 | listNotifications-5 | seenAtに閲覧者の既読時刻を返す                   |
 | listNotifications-6 | 閲覧者がスレッドで隠したリプライの通知は返さない |
+| listNotifications-7 | seenAtを指定すると400を返す                      |
 
 ## app.bsky.notification.getGroupedNotifications
 
@@ -36,13 +37,13 @@ feedのpeople-i-followは実装しない。「すべて」タブをフォロー�
 
 ## app.bsky.notification.getUnreadCount
 
-閲覧者宛ての未読通知の数を返す。認証が必要。priorityは無視する。
+閲覧者宛ての未読通知の数を返す。認証が必要。
 
-| ID               | 仕様                                                         |
-| ---------------- | ------------------------------------------------------------ |
-| getUnreadCount-1 | 認証がないリクエストには401を返す                            |
-| getUnreadCount-2 | 既読時刻より新しい通知の数を返す                             |
-| getUnreadCount-3 | seenAtを指定すると、保存した既読時刻の代わりにseenAtで数える |
+| ID               | 仕様                              |
+| ---------------- | --------------------------------- |
+| getUnreadCount-1 | 認証がないリクエストには401を返す |
+| getUnreadCount-2 | 既読時刻より新しい通知の数を返す  |
+| getUnreadCount-3 | seenAtを指定すると400を返す       |
 
 ## app.bsky.notification.updateSeen
 

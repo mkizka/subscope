@@ -5,7 +5,7 @@ import type { INotificationQuery } from "../../interfaces/queries/notification-q
 export class GetUnreadCountUseCase {
   constructor(private readonly notificationQuery: INotificationQuery) {}
 
-  async execute(viewerDid: Did, seenAt?: Date): Promise<number> {
-    return await this.notificationQuery.countUnread(viewerDid, seenAt);
+  async execute(viewerDid: Did): Promise<number> {
+    return await this.notificationQuery.countUnread(viewerDid);
   }
 }

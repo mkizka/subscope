@@ -55,7 +55,7 @@ describe("NotificationQuery", () => {
   });
 
   describe("countUnread", () => {
-    test("受信者の通知のうちseenAtより新しいものの数を返す", async () => {
+    test("受信者の通知のうち既読時刻より新しいものの数を返す", async () => {
       // arrange
       const recipient = await accountFactory(ctx.db)
         .use((t) => t.serverMember())

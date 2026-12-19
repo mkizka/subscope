@@ -52,37 +52,20 @@ describe("app.bsky.notification.getUnreadCount", () => {
     expect(res).toEqual({ count: 2 });
   });
 
-  test("getUnreadCount-3: seenAtを指定すると、保存した既読時刻の代わりにseenAtで数える", async () => {
+  test("getUnreadCount-3: seenAtを指定すると400を返す", async () => {
     // arrange
     const { client, loginAs } = await setupApiTest();
     const viewer = await accountFactory(ctx.db)
       .use((t) => t.serverMember())
       .create();
-    const author = await accountFactory(ctx.db).create();
-    for (const sortAt of ["2024-01-01", "2024-01-03", "2024-01-04"]) {
-      const record = await recordFactory(ctx.db, "app.bsky.graph.follow")
-        .vars({ account: () => author })
-        .create();
-      await ctx.db.insert(schema.notifications).values({
-        recordUri: record.uri,
-        recipientDid: viewer.did,
-        authorDid: author.did,
-        reason: "follow",
-        sortAt: new Date(sortAt),
-      });
-    }
-    await ctx.db
-      .update(schema.registrations)
-      .set({ seenAt: new Date("2024-01-02") })
-      .where(eq(schema.registrations.accountDid, viewer.did));
     loginAs(viewer.did);
 
     // act
-    const res = await client.call(getUnreadCount, {
+    const promise = client.call(getUnreadCount, {
       seenAt: "2024-01-03T12:00:00.000Z",
     });
 
     // assert
-    expect(res).toEqual({ count: 1 });
+    await expect(promise).rejects.toMatchObject({ status: 400 });
   });
 });

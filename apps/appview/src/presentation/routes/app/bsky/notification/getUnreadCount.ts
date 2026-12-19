@@ -1,4 +1,4 @@
-import type { LexRouter } from "@atproto/lex-server";
+import { type LexRouter, LexServerError } from "@atproto/lex-server";
 import getUnreadCount from "@repo/client/app/bsky/notification/getUnreadCount";
 
 import type { GetUnreadCountUseCase } from "../../../../../application/use-cases/notification/get-unread-count-use-case.js";
@@ -14,10 +14,13 @@ export class GetUnreadCount {
     router.add(getUnreadCount, {
       auth: (ctx) => this.authVerifierMiddleware.loginRequired(ctx),
       handler: async ({ credentials, params }) => {
-        const count = await this.getUnreadCountUseCase.execute(
-          credentials.did,
-          params.seenAt ? new Date(params.seenAt) : undefined,
-        );
+        if (params.seenAt) {
+          throw new LexServerError(400, {
+            error: "InvalidRequest",
+            message: "The seenAt parameter is unsupported",
+          });
+        }
+        const count = await this.getUnreadCountUseCase.execute(credentials.did);
         return { body: { count } };
       },
     });

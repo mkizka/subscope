@@ -89,7 +89,7 @@ export class NotificationQuery implements INotificationQuery {
     }));
   }
 
-  async countUnread(recipientDid: Did, seenAt?: Date): Promise<number> {
+  async countUnread(recipientDid: Did): Promise<number> {
     const { notifications, registrations } = schema;
     const [row] = await this.db
       .select({ count: count() })
@@ -101,12 +101,10 @@ export class NotificationQuery implements INotificationQuery {
       .where(
         and(
           eq(notifications.recipientDid, recipientDid),
-          seenAt
-            ? gt(notifications.sortAt, seenAt)
-            : or(
-                isNull(registrations.seenAt),
-                gt(notifications.sortAt, registrations.seenAt),
-              ),
+          or(
+            isNull(registrations.seenAt),
+            gt(notifications.sortAt, registrations.seenAt),
+          ),
         ),
       );
     return row?.count ?? 0;
