@@ -50,6 +50,14 @@ export class PostThreadService {
     return new Set<string>(hiddenReplies);
   }
 
+  async findOpThread(anchorUri: ResolvedAtUri) {
+    const [anchor] = await this.deps.postQuery.findByUris([
+      anchorUri.getValue(),
+    ]);
+    if (!anchor) return [];
+    return this.deps.postQuery.findOpThread(anchor.replyRootUri ?? anchor.uri);
+  }
+
   async build(params: {
     uri: ResolvedAtUri;
     depth: number;

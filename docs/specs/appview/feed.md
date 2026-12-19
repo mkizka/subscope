@@ -159,6 +159,10 @@ hashtagsなどの4つは、公式AppViewに内蔵の検索も無視している�
 | getPostThreadV2-10 | sortがtopのとき、log(3+いいね数)の大きい順に並べ、スレッド主がいいねしたリプライはその値を1.45倍にする |
 | getPostThreadV2-11 | スレッド主が隠したリプライは、閲覧者自身のものを除いて含めない                                         |
 | getPostThreadV2-12 | アンカー投稿への直接のリプライに含めなかったものがあれば、hasOtherRepliesをtrueにする                  |
+| getPostThreadV2-13 | ルート投稿から、スレッド主の最も古いリプライを順にたどった投稿に、opThreadと連なりでの位置・件数を返す |
+| getPostThreadV2-14 | opThreadの投稿を、ほかのリプライより先に並べる                                                         |
+
+スレッド主が連なりの途中の投稿を消すと、公式と違い、その下の投稿は連なりから外れる。
 
 ## app.bsky.unspecced.getPostThreadOtherV2
 

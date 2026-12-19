@@ -39,14 +39,15 @@ export class GetPostThreadV2UseCase {
         viewerDid: params.viewerDid,
       });
       if (!threadViewPost.matches(thread)) throw new Error("Unexpected thread");
-      const hiddenReplies = await this.postThreadService.findHiddenReplies(
-        params.uri,
-      );
+      const [hiddenReplies, opThread] = await Promise.all([
+        this.postThreadService.findHiddenReplies(params.uri),
+        this.postThreadService.findOpThread(params.uri),
+      ]);
       const isHidden = (reply: ThreadViewPost) =>
         hiddenReplies.has(reply.post.uri) &&
         reply.post.author.did !== params.viewerDid;
       return {
-        thread: this.flatten(thread, { ...params, isHidden }),
+        thread: this.flatten(thread, { ...params, isHidden, opThread }),
         hasOtherReplies: (thread.replies ?? []).some(
           (r) => threadViewPost.matches(r) && isHidden(r),
         ),
@@ -73,25 +74,27 @@ export class GetPostThreadV2UseCase {
       branchingFactor,
       viewerDid,
       isHidden,
+      opThread,
     }: {
       sort: Sort;
       branchingFactor: number;
       viewerDid: Did | null;
       isHidden: (reply: ThreadViewPost) => boolean;
+      opThread: string[];
     },
   ): ThreadItem[] {
     const rootUri = postRecord.matches(anchor.post.record)
       ? anchor.post.record.reply?.root.uri
       : undefined;
     const opDid = rootUri ? new AtUri(rootUri).did : anchor.post.author.did;
-    const compare = compareReplies({ sort, opDid, viewerDid });
+    const compare = compareReplies({ sort, opDid, viewerDid, opThread });
     const items: ThreadItem[] = [];
     for (
       let p = anchor.parent, depth = -1;
       threadViewPost.matches(p);
       p = p.parent, depth--
     ) {
-      items.unshift(this.toItem({ node: p, depth, moreReplies: 0 }));
+      items.unshift(this.toItem({ node: p, depth, moreReplies: 0, opThread }));
     }
     const visit = (node: ThreadViewPost, depth: number) => {
       const replies = (node.replies ?? [])
@@ -103,7 +106,7 @@ export class GetPostThreadV2UseCase {
         (node.post.replyCount ?? 0) - replies.length,
         0,
       );
-      items.push(this.toItem({ node, depth, moreReplies }));
+      items.push(this.toItem({ node, depth, moreReplies, opThread }));
       for (const reply of replies) visit(reply, depth + 1);
     };
     visit(anchor, 0);
@@ -114,11 +117,14 @@ export class GetPostThreadV2UseCase {
     node,
     depth,
     moreReplies,
+    opThread,
   }: {
     node: ThreadViewPost;
     depth: number;
     moreReplies: number;
+    opThread: string[];
   }): ThreadItem {
+    const opThreadIndex = opThread.indexOf(node.post.uri);
     return {
       uri: node.post.uri,
       depth,
@@ -127,7 +133,11 @@ export class GetPostThreadV2UseCase {
         post: node.post,
         moreParents: false,
         moreReplies,
-        opThread: false,
+        opThread: opThreadIndex !== -1,
+        ...(opThreadIndex !== -1 && {
+          opThreadPostIndex: opThreadIndex + 1,
+          opThreadPostCount: opThread.length,
+        }),
         hiddenByThreadgate: false,
         mutedByViewer: false,
       },
@@ -145,12 +155,15 @@ const compareReplies = ({
   sort,
   opDid,
   viewerDid,
+  opThread,
 }: {
   sort: Sort;
   opDid: string;
   viewerDid: Did | null;
+  opThread: string[];
 }) => {
   const bumps = [
+    (p: PostView) => opThread.includes(p.uri),
     (p: PostView) => p.author.did === opDid,
     (p: PostView) => p.author.did === viewerDid,
     (p: PostView) => !!p.author.viewer?.following,

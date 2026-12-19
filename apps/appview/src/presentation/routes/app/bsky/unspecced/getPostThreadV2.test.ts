@@ -140,8 +140,9 @@ describe("app.bsky.unspecced.getPostThreadV2", () => {
   });
 
   const setupReplies = async (count: number) => {
-    const { author, createReply, createPost } = await setupAuthor();
-    const anchor = await createPost().create();
+    const op = await setupAuthor();
+    const { createReply } = await setupAuthor();
+    const anchor = await op.createPost().create();
     const replies = [];
     for (let i = 0; i < count; i++) {
       replies.push(
@@ -150,7 +151,7 @@ describe("app.bsky.unspecced.getPostThreadV2", () => {
     }
     const [firstReply] = replies;
     if (!firstReply) throw new Error("count must be 1 or more");
-    return { author, createReply, anchor, firstReply, replies };
+    return { op: op.author, createReply, anchor, firstReply, replies };
   };
 
   test("getPostThreadV2-4: アンカー投稿への直接のリプライは、件数に関わらず全て含める", async () => {
@@ -308,7 +309,7 @@ describe("app.bsky.unspecced.getPostThreadV2", () => {
   test("getPostThreadV2-10: sortがtopのとき、log(3+いいね数)の大きい順に並べ、スレッド主がいいねしたリプライはその値を1.45倍にする", async () => {
     // arrange
     const { client } = await setupApiTest();
-    const { author, anchor, replies } = await setupReplies(3);
+    const { op, anchor, replies } = await setupReplies(3);
     const [first, second, third] = replies;
     if (!first || !second || !third) throw new Error("replies must be 3");
     await postStatsFactory(ctx.db)
@@ -323,7 +324,7 @@ describe("app.bsky.unspecced.getPostThreadV2", () => {
       .vars({
         record: () =>
           recordFactory(ctx.db, "app.bsky.feed.like")
-            .vars({ account: () => author })
+            .vars({ account: () => op })
             .create(),
         subject: () => first,
       })
@@ -393,5 +394,67 @@ describe("app.bsky.unspecced.getPostThreadV2", () => {
 
     // assert
     expect(res.hasOtherReplies).toBe(true);
+  });
+
+  test("getPostThreadV2-13: ルート投稿から、スレッド主の最も古いリプライを順にたどった投稿に、opThreadと連なりでの位置・件数を返す", async () => {
+    // arrange
+    const { client } = await setupApiTest();
+    const op = await setupAuthor();
+    const other = await setupAuthor();
+    const root = await op.createPost().create();
+    const first = await op
+      .createReply({ parent: root, root, index: 0 })
+      .create();
+    await op.createReply({ parent: root, root, index: 1 }).create();
+    const otherReply = await other
+      .createReply({ parent: first, root, index: 2 })
+      .create();
+    const second = await op
+      .createReply({ parent: first, root, index: 3 })
+      .create();
+
+    // act
+    const res = await client.call(getPostThreadV2, {
+      anchor: asAtUriString(first.uri),
+    });
+
+    // assert
+    const inOpThread = (index: number) => ({
+      opThread: true,
+      opThreadPostIndex: index,
+      opThreadPostCount: 3,
+    });
+    expect(res.thread).toMatchObject([
+      { uri: root.uri, value: inOpThread(1) },
+      { uri: first.uri, value: inOpThread(2) },
+      { uri: second.uri, value: inOpThread(3) },
+      { uri: otherReply.uri, value: { opThread: false } },
+    ]);
+    expect(res.thread[3]?.value).not.toHaveProperty("opThreadPostIndex");
+  });
+
+  test("getPostThreadV2-14: opThreadの投稿を、ほかのリプライより先に並べる", async () => {
+    // arrange
+    const { client } = await setupApiTest();
+    const op = await setupAuthor();
+    const root = await op.createPost().create();
+    const first = await op
+      .createReply({ parent: root, root, index: 0 })
+      .create();
+    const branch = await op
+      .createReply({ parent: root, root, index: 1 })
+      .create();
+
+    // act
+    const res = await client.call(getPostThreadV2, {
+      anchor: asAtUriString(root.uri),
+      sort: "newest",
+    });
+
+    // assert
+    expect(res.thread.slice(1).map(({ uri }) => uri)).toEqual([
+      first.uri,
+      branch.uri,
+    ]);
   });
 });
