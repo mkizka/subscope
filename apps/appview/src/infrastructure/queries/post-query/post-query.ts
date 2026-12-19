@@ -1,5 +1,5 @@
 import { asDid } from "@atproto/did";
-import { asAtUriString, type AtUri } from "@atproto/syntax";
+import { asAtUriString, AtUri } from "@atproto/syntax";
 import type { DatabaseClient } from "@repo/common/interface";
 import { schema } from "@repo/db";
 import {
@@ -105,6 +105,28 @@ export class PostQuery implements IPostQuery {
       with: withEmbeds,
     });
     return posts.map(toPostDto);
+  }
+
+  async findOpThread(rootUri: string): Promise<string[]> {
+    const opDid = new AtUri(rootUri).did;
+    const thread = [rootUri];
+    for (let parentUri = rootUri; ;) {
+      const [next] = await this.db
+        .select({ uri: schema.posts.uri })
+        .from(schema.posts)
+        .where(
+          and(
+            eq(schema.posts.replyParentUri, parentUri),
+            eq(schema.posts.accountDid, opDid),
+          ),
+        )
+        .orderBy(asc(schema.posts.sortAt), asc(schema.posts.uri))
+        .limit(1);
+      if (!next || thread.includes(next.uri)) break;
+      thread.push(next.uri);
+      parentUri = next.uri;
+    }
+    return thread.length > 1 ? thread : [];
   }
 
   async findQuotes(params: {
