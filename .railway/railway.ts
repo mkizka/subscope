@@ -35,7 +35,10 @@ const deploy = (cpu: number) => ({
 });
 
 export default defineRailway(() => {
-  const db = postgres("Postgres", { region });
+  const db = postgres("Postgres", {
+    region,
+    image: "ghcr.io/railwayapp-templates/postgres-ssl:18",
+  });
   db.deploy = {
     ...db.deploy,
     limitOverride: { containers: { memoryBytes: 512_000_000 } },
