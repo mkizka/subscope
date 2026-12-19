@@ -644,6 +644,66 @@ export const QuotedVideo: Story = {
   },
 };
 
+const setSensitivePost = (post: object) => () => {
+  queryClient.setQueryData(
+    ["timeline"],
+    infinite<typeof timelineLoader>({ posts: [{ ...imagePost(1), ...post }] }),
+  );
+};
+
+export const SensitiveMedia: Story = {
+  beforeEach: setSensitivePost({ labels: ["porn"], video }),
+};
+
+export const SensitiveMediaHidden: Story = {
+  name: "sensitiveMedia-s1: porn・sexual・nudity・graphic-mediaのラベルが付いた投稿は、画像・動画の代わりに警告を表示する",
+  beforeEach: setSensitivePost({ labels: ["graphic-media"], video }),
+  play: async ({ canvasElement }) => {
+    const post = within(canvasElement).getByRole("article");
+    await expect(
+      within(post).getByText("センシティブな可能性があるメディア"),
+    ).toBeVisible();
+    await expect(
+      within(post).queryByRole("img", { name: "投稿画像" }),
+    ).toBeNull();
+    await expect(within(post).queryByLabelText("サンプル動画")).toBeNull();
+  },
+};
+
+export const SensitiveMediaShown: Story = {
+  name: "sensitiveMedia-s2: 警告の「表示」を押すと、隠した画像・動画を表示する",
+  beforeEach: setSensitivePost({ labels: ["sexual"] }),
+  play: async ({ canvasElement }) => {
+    const post = within(canvasElement).getByRole("article");
+    await userEvent.click(within(post).getByRole("button", { name: "表示" }));
+    await expect(
+      within(post).getByRole("img", { name: "投稿画像" }),
+    ).toBeVisible();
+  },
+};
+
+export const SensitiveQuotedMedia: Story = {
+  name: "sensitiveMedia-s3: 引用された投稿にラベルが付いていれば、その画像・動画も隠す",
+  beforeEach: setSensitivePost({
+    images: undefined,
+    quote: {
+      authorHandle: "bob.bsky.social",
+      text: "引用された投稿",
+      images: imagePost(1).images,
+      labels: ["nudity"],
+    },
+  }),
+  play: async ({ canvasElement }) => {
+    const quote = within(canvasElement).getByRole("blockquote");
+    await expect(
+      within(quote).getByText("センシティブな可能性があるメディア"),
+    ).toBeVisible();
+    await expect(
+      within(quote).queryByRole("img", { name: "投稿画像" }),
+    ).toBeNull();
+  },
+};
+
 const png = (name: string) =>
   new File(
     [
