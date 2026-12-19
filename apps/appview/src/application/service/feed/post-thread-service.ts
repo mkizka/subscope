@@ -153,8 +153,8 @@ export class PostThreadService {
       Promise.all(
         Array.from(uris, (uri) => this.deps.postViews.postView(uri, ctx)),
       ),
-      this.deps.likeQuery.findViewerLikes({
-        viewerDid: new AtUri(targetPost.replyRootUri ?? targetPost.uri).did,
+      this.deps.likeQuery.findAccountLikes({
+        accountDid: new AtUri(targetPost.replyRootUri ?? targetPost.uri).did,
         subjectUris: Array.from(uris, (uri) => new AtUri(uri)),
       }),
     ]);

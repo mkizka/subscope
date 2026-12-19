@@ -16,11 +16,11 @@ describe("LikeQuery", () => {
 
   const likeQuery = new LikeQuery(ctx.db);
 
-  describe("findViewerLikes", () => {
+  describe("findAccountLikes", () => {
     test("空の配列が指定された場合、空の配列を返す", async () => {
       // act
-      const result = await likeQuery.findViewerLikes({
-        viewerDid: asDid("did:plc:viewer"),
+      const result = await likeQuery.findAccountLikes({
+        accountDid: asDid("did:plc:viewer"),
         subjectUris: [],
       });
 
@@ -28,7 +28,7 @@ describe("LikeQuery", () => {
       expect(result).toEqual([]);
     });
 
-    test("指定されたビューアーのいいねだけを、いいねのURIと対象のURIで返す", async () => {
+    test("指定されたアカウントのいいねだけを、いいねのURIと対象のURIで返す", async () => {
       // arrange
       const viewer = await accountFactory(ctx.db).create();
       const [viewerLike, otherLike] = await Promise.all([
@@ -44,8 +44,8 @@ describe("LikeQuery", () => {
       ]);
 
       // act
-      const result = await likeQuery.findViewerLikes({
-        viewerDid: asDid(viewer.did),
+      const result = await likeQuery.findAccountLikes({
+        accountDid: asDid(viewer.did),
         subjectUris: [viewerLike, otherLike].map(
           (like) => new AtUri(like.subjectUri),
         ),

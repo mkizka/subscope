@@ -121,8 +121,8 @@ export class ViewContext {
     this.viewerLikes = Batch.one(
       viewerDid
         ? (subjectUris) =>
-            repos.likeQuery.findViewerLikes({
-              viewerDid,
+            repos.likeQuery.findAccountLikes({
+              accountDid: viewerDid,
               subjectUris: toAtUris(subjectUris),
             })
         : none,
@@ -131,8 +131,8 @@ export class ViewContext {
     this.viewerReposts = Batch.one(
       viewerDid
         ? (subjectUris) =>
-            repos.repostQuery.findViewerReposts({
-              viewerDid,
+            repos.repostQuery.findAccountReposts({
+              accountDid: viewerDid,
               subjectUris: toAtUris(subjectUris),
             })
         : none,

@@ -5,8 +5,8 @@ import type { FeedItemDto } from "../../dto/feed-item-dto.js";
 import type { LikeDto, SubjectLikeDto } from "../../dto/like-dto.js";
 
 export interface ILikeQuery {
-  findViewerLikes: (params: {
-    viewerDid: Did;
+  findAccountLikes: (params: {
+    accountDid: Did;
     subjectUris: AtUri[];
   }) => Promise<LikeDto[]>;
 

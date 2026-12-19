@@ -6,8 +6,8 @@ import type { RepostDto } from "../../dto/repost-dto.js";
 export interface IRepostQuery {
   findByUris: (uris: AtUri[]) => Promise<RepostDto[]>;
 
-  findViewerReposts: (params: {
-    viewerDid: Did;
+  findAccountReposts: (params: {
+    accountDid: Did;
     subjectUris: AtUri[];
   }) => Promise<RepostDto[]>;
 
