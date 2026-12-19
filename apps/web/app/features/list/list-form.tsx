@@ -1,4 +1,4 @@
-import { type RefObject, useEffect, useId, useRef } from "react";
+import { type RefObject, useEffect, useId, useRef, useState } from "react";
 import { Form, useNavigation } from "react-router";
 import { z } from "zodV4";
 
@@ -6,8 +6,17 @@ import { Button } from "@/app/components/ui/button";
 import { Dialog } from "@/app/components/ui/dialog";
 import { Input } from "@/app/components/ui/input";
 
+const MAX_NAME_BYTES = 64;
+
+const isNameTooLong = (name: string) =>
+  new TextEncoder().encode(name).length > MAX_NAME_BYTES;
+
 export const listSchema = z.object({
-  name: z.string().trim().min(1).max(64),
+  name: z
+    .string()
+    .trim()
+    .min(1)
+    .refine((name) => !isNameTooLong(name)),
   description: z.string().max(300).optional(),
 });
 
@@ -30,6 +39,7 @@ export function ListForm({
   const navigation = useNavigation();
   const submitting = navigation.formData?.has("name") ?? false;
   const wasSubmittingRef = useRef(false);
+  const [nameTooLong, setNameTooLong] = useState(false);
 
   useEffect(() => {
     if (wasSubmittingRef.current && !submitting) ref.current?.close();
@@ -49,7 +59,12 @@ export function ListForm({
           >
             キャンセル
           </Button>
-          <Button type="submit" form={formId} loading={submitting}>
+          <Button
+            type="submit"
+            form={formId}
+            loading={submitting}
+            disabled={nameTooLong}
+          >
             {submitLabel}
           </Button>
         </>
@@ -60,8 +75,9 @@ export function ListForm({
           label="名前"
           name="name"
           required
-          maxLength={64}
           defaultValue={name}
+          error={nameTooLong ? "名前が長すぎます" : undefined}
+          onChange={(e) => setNameTooLong(isNameTooLong(e.target.value.trim()))}
         />
         <Input
           label="説明"

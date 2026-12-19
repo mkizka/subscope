@@ -1,6 +1,6 @@
 import { asAtUriString } from "@atproto/syntax";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, within } from "storybook/test";
+import { expect, userEvent, within } from "storybook/test";
 
 import { alice, type Data, queryClient } from "@/.storybook/query-client";
 import type { loader as listsLoader } from "@/app/routes/api.lists.$handle";
@@ -87,5 +87,23 @@ export const ListAvatar: Story = {
     await expect(row("アバターあり").querySelector("img")).not.toBeNull();
     await expect(row("アバターなし").querySelector("img")).toBeNull();
     await expect(row("アバターなし").querySelector("svg")).not.toBeNull();
+  },
+};
+
+export const ListNameLimit: Story = {
+  name: "list-s11: 名前がUTF-8で64バイトを超えると、作成・保存できない",
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "新しいリスト" }));
+    const dialog = within(
+      await canvas.findByRole("dialog", { name: "新しいリスト" }),
+    );
+    const textbox = dialog.getByRole("textbox", { name: "名前" });
+    const submit = dialog.getByRole("button", { name: "作成する" });
+
+    await userEvent.type(textbox, "あ".repeat(21));
+    await expect(submit).toBeEnabled();
+    await userEvent.type(textbox, "あ");
+    await expect(submit).toBeDisabled();
   },
 };
