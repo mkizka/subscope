@@ -32,12 +32,10 @@ export class InMemoryNotificationQuery implements INotificationQuery {
     );
   }
 
-  countUnread(recipientDid: Did, seenAt?: Date): Promise<number> {
+  countUnread(recipientDid: Did): Promise<number> {
     return Promise.resolve(
       this.items.filter(
-        (item) =>
-          item.recipientDid === recipientDid &&
-          (seenAt ? item.sortAt > seenAt : !item.isRead),
+        (item) => item.recipientDid === recipientDid && !item.isRead,
       ).length,
     );
   }

@@ -12,5 +12,5 @@ export interface INotificationQuery {
     cursor?: Date;
     reasons?: NotificationReason[];
   }) => Promise<NotificationDto[]>;
-  countUnread: (recipientDid: Did, seenAt?: Date) => Promise<number>;
+  countUnread: (recipientDid: Did) => Promise<number>;
 }

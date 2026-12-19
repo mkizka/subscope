@@ -219,4 +219,21 @@ describe("app.bsky.notification.listNotifications", () => {
     // assert
     expect(res.notifications.map(({ uri }) => uri)).toEqual([visible.uri]);
   });
+
+  test("listNotifications-7: seenAtを指定すると400を返す", async () => {
+    // arrange
+    const { client, loginAs } = await setupApiTest();
+    const viewer = await accountFactory(ctx.db)
+      .use((t) => t.serverMember())
+      .create();
+    loginAs(viewer.did);
+
+    // act
+    const promise = client.call(listNotifications, {
+      seenAt: "2024-01-02T00:00:00.000Z",
+    });
+
+    // assert
+    await expect(promise).rejects.toMatchObject({ status: 400 });
+  });
 });

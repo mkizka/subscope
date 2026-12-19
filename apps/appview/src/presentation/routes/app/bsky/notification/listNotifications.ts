@@ -1,4 +1,4 @@
-import type { LexRouter } from "@atproto/lex-server";
+import { type LexRouter, LexServerError } from "@atproto/lex-server";
 import listNotifications from "@repo/client/app/bsky/notification/listNotifications";
 
 import type { ListNotificationsUseCase } from "../../../../../application/use-cases/notification/list-notifications-use-case.js";
@@ -14,6 +14,12 @@ export class ListNotifications {
     router.add(listNotifications, {
       auth: (ctx) => this.authVerifierMiddleware.loginRequired(ctx),
       handler: async ({ params, credentials }) => {
+        if (params.seenAt) {
+          throw new LexServerError(400, {
+            error: "InvalidRequest",
+            message: "The seenAt parameter is unsupported",
+          });
+        }
         const body = await this.listNotificationsUseCase.execute({
           viewerDid: credentials.did,
           limit: params.limit,
