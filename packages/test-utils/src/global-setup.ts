@@ -15,7 +15,7 @@ let postgresContainer: StartedPostgreSqlContainer;
 
 const startPostgres = async (project: TestProject) => {
   postgresContainer = await new PostgreSqlContainer(
-    "postgres:16-alpine",
+    "postgres:18-alpine",
   ).start();
   const databaseUrl = postgresContainer.getConnectionUri();
 

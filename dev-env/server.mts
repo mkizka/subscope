@@ -28,7 +28,7 @@ const tmp = await mkdtemp(join(tmpdir(), "subscope-dev-env-"));
 process.env.TMPDIR = tmp;
 
 const [postgres, redis] = await Promise.all([
-  new PostgreSqlContainer("postgres:16-alpine").start(),
+  new PostgreSqlContainer("postgres:18-alpine").start(),
   new GenericContainer("redis:7").withExposedPorts(6379).start(),
 ]);
 const DATABASE_URL = postgres.getConnectionUri();
