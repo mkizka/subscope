@@ -1,5 +1,5 @@
 import { EyeOffIcon } from "lucide-react";
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 
 import { type PostImage, PostImages } from "./post-images";
 import { PostVideo, type PostVideoData } from "./post-video";
@@ -10,13 +10,15 @@ export function PostMedia({
   images,
   video,
   labels,
+  children,
 }: {
   images?: PostImage[];
   video?: PostVideoData;
   labels?: string[];
+  children?: ReactNode;
 }) {
   const [shown, setShown] = useState(false);
-  if (!images && !video) return null;
+  if (!images && !video && !children) return null;
   if (!shown && labels?.some((label) => sensitiveLabels.has(label))) {
     return (
       <div
@@ -44,6 +46,7 @@ export function PostMedia({
     <>
       {images && <PostImages images={images} />}
       {video && <PostVideo video={video} />}
+      {children}
     </>
   );
 }
