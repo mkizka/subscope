@@ -42,10 +42,3 @@ docker compose up -d --build
 `https://<DOMAIN>` でWebクライアントと管理画面が開き、同じドメインでAppView（`did:web:<DOMAIN>`）が公開されます。
 
 更新するときは、`git pull` のあと `docker compose up -d --build` をもう一度実行します。
-
-PostgreSQLのメジャーバージョンが上がる更新では、既存のデータを読めず起動しません。次のコマンドでデータベースを消してから起動します。
-
-```bash
-docker compose rm -sf db
-docker volume rm deploy_db_data
-```
