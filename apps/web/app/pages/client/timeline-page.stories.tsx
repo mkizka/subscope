@@ -704,6 +704,25 @@ export const SensitiveQuotedMedia: Story = {
   },
 };
 
+export const SensitiveLinkCard: Story = {
+  name: "sensitiveMedia-s4: ラベルが付いた投稿は、リンクカードも隠す",
+  beforeEach: setSensitivePost({
+    images: undefined,
+    labels: ["porn"],
+    external: {
+      uri: "https://example.com/sensitive",
+      title: "隠すリンクカード",
+      description: "説明",
+    },
+  }),
+  play: async ({ canvasElement }) => {
+    const post = within(canvasElement).getByRole("article");
+    await expect(within(post).queryByText("隠すリンクカード")).toBeNull();
+    await userEvent.click(within(post).getByRole("button", { name: "表示" }));
+    await expect(within(post).getByText("隠すリンクカード")).toBeVisible();
+  },
+};
+
 const png = (name: string) =>
   new File(
     [

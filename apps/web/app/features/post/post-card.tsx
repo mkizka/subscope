@@ -147,8 +147,9 @@ export function QuotedPost({
         images={quote.images}
         video={quote.video}
         labels={quote.labels}
-      />
-      {quote.external && <ExternalCard external={quote.external} />}
+      >
+        {quote.external && <ExternalCard external={quote.external} />}
+      </PostMedia>
     </blockquote>
   );
 }
@@ -385,8 +386,9 @@ export function PostCard({
           <p className="mt-1 text-body wrap-break-word whitespace-pre-wrap">
             {text && <RichText text={text} links={links} />}
           </p>
-          <PostMedia images={images} video={video} labels={labels} />
-          {external && <ExternalCard external={external} />}
+          <PostMedia images={images} video={video} labels={labels}>
+            {external && <ExternalCard external={external} />}
+          </PostMedia>
           {quote && <QuotedPost quote={quote} />}
           {quoteUnavailable && <UnavailableQuote reason={quoteUnavailable} />}
           {quotedFeed && <QuotedFeed feed={quotedFeed} />}

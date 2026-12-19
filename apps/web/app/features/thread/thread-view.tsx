@@ -95,8 +95,9 @@ function FocusedPost({
       <p className="mt-3 text-body-lg wrap-break-word whitespace-pre-wrap">
         {text && <RichText text={text} links={links} />}
       </p>
-      <PostMedia images={images} video={video} labels={labels} />
-      {external && <ExternalCard external={external} />}
+      <PostMedia images={images} video={video} labels={labels}>
+        {external && <ExternalCard external={external} />}
+      </PostMedia>
       {quote && <QuotedPost quote={quote} />}
       {quoteUnavailable && <UnavailableQuote reason={quoteUnavailable} />}
       {quotedFeed && <QuotedFeed feed={quotedFeed} />}
