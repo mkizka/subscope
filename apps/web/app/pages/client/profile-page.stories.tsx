@@ -6,6 +6,7 @@ import {
   alice,
   bob,
   type Data,
+  indexedAt,
   infinite,
   queryClient,
 } from "@/.storybook/query-client";
@@ -252,6 +253,38 @@ export const AvatarFallback: Story = {
         .getByRole("button", { name: "アイコンを拡大" })
         .querySelector('[data-testid="avatar-fallback"]'),
     ).toBeVisible();
+  },
+};
+
+export const SensitiveProfileMedia: Story = {
+  name: "profile-s20: porn・sexual・nudity・graphic-mediaのラベルが付いたアカウントのプロフィールには、アイコン・バナーを出さない",
+  beforeEach: () => {
+    seed({
+      profile: {
+        ...alice,
+        avatar: "https://cdn.example.com/img/avatar/plain/alice.jpg",
+        banner: "https://cdn.example.com/img/banner/plain/alice.jpg",
+        labels: [
+          {
+            src: alice.did,
+            uri: `at://${alice.did}/app.bsky.actor.profile/self`,
+            val: "porn",
+            cts: indexedAt,
+          },
+        ],
+      },
+    });
+  },
+  play: async ({ canvasElement }) => {
+    const page = main(canvasElement);
+    await expect(
+      page
+        .getByRole("button", { name: "アイコンを拡大" })
+        .querySelector('[data-testid="avatar-fallback"]'),
+    ).toBeVisible();
+    await expect(
+      page.queryByRole("button", { name: "バナーを拡大" }),
+    ).toBeNull();
   },
 };
 

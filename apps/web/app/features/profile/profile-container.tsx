@@ -9,6 +9,7 @@ import { FollowButtonContainer } from "@/app/features/account/follow-button-cont
 import { ListsContainer } from "@/app/features/list/lists-container";
 import { TimelineFeed } from "@/app/features/timeline/timeline-feed";
 import { fetchJson } from "@/app/lib/fetch-json";
+import { hasSensitiveLabel } from "@/app/lib/sensitive-labels";
 import type { loader } from "@/app/routes/api.profile.$handle";
 
 import { IncompleteNotice } from "./incomplete-notice";
@@ -55,14 +56,15 @@ export function ProfileContainer({ handle }: Props) {
 
   const data = pages?.pages[0];
   const { profile } = data ?? {};
+  const sensitive = hasSensitiveLabel(profile?.labels?.map(({ val }) => val));
   return (
     <>
       <ProfileHeader
         loading={!data}
         displayName={profile?.displayName}
         handle={profile?.handle ?? handle}
-        avatarUrl={profile?.avatar}
-        bannerUrl={profile?.banner}
+        avatarUrl={sensitive ? undefined : profile?.avatar}
+        bannerUrl={sensitive ? undefined : profile?.banner}
         description={profile?.description}
         links={profile?.links}
         followsCount={profile && (profile.followsCount ?? 0)}
