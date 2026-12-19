@@ -8,6 +8,7 @@ import {
 } from "../../dto/notification-dto.js";
 import type { INotificationQuery } from "../../interfaces/queries/notification-query.js";
 import type { IRegistrationRepository } from "../../interfaces/registration-repository.js";
+import { asLexMap } from "../../utils/lex.js";
 import { createCursorPaginator } from "../../utils/pagination.js";
 import type { ProfileViews } from "../../views/profile-views.js";
 import type { ViewContextFactory } from "../../views/view-context.js";
@@ -68,9 +69,7 @@ export class ListNotificationsUseCase {
           reasonSubject: item.reasonSubject
             ? asAtUriString(item.reasonSubject)
             : undefined,
-          record:
-            // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
-            item.record as AppBskyNotificationListNotifications.Notification["record"],
+          record: asLexMap(item.record),
           isRead: item.isRead,
           indexedAt: toDatetimeString(item.sortAt),
         };
