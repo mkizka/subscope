@@ -48,11 +48,11 @@ export class RepostQuery implements IRepostQuery {
     return rows.map(toRepostDto);
   }
 
-  async findViewerReposts({
-    viewerDid,
+  async findAccountReposts({
+    accountDid,
     subjectUris,
   }: {
-    viewerDid: Did;
+    accountDid: Did;
     subjectUris: AtUri[];
   }): Promise<RepostDto[]> {
     if (subjectUris.length === 0) {
@@ -63,7 +63,7 @@ export class RepostQuery implements IRepostQuery {
       .from(schema.reposts)
       .where(
         and(
-          eq(schema.reposts.accountDid, viewerDid),
+          eq(schema.reposts.accountDid, accountDid),
           inArray(
             schema.reposts.subjectUri,
             subjectUris.map((uri) => uri.toString()),

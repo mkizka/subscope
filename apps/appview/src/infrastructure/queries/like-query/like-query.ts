@@ -14,11 +14,11 @@ import type { ILikeQuery } from "../../../application/interfaces/queries/like-qu
 export class LikeQuery implements ILikeQuery {
   constructor(private readonly db: DatabaseClient) {}
 
-  async findViewerLikes({
-    viewerDid,
+  async findAccountLikes({
+    accountDid,
     subjectUris,
   }: {
-    viewerDid: Did;
+    accountDid: Did;
     subjectUris: AtUri[];
   }): Promise<LikeDto[]> {
     if (subjectUris.length === 0) {
@@ -29,7 +29,7 @@ export class LikeQuery implements ILikeQuery {
       .from(schema.likes)
       .where(
         and(
-          eq(schema.likes.accountDid, viewerDid),
+          eq(schema.likes.accountDid, accountDid),
           inArray(
             schema.likes.subjectUri,
             subjectUris.map((uri) => uri.toString()),

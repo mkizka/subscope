@@ -16,11 +16,11 @@ describe("RepostQuery", () => {
 
   const repostQuery = new RepostQuery(ctx.db);
 
-  describe("findViewerReposts", () => {
+  describe("findAccountReposts", () => {
     test("空の配列が指定された場合、空の配列を返す", async () => {
       // act
-      const result = await repostQuery.findViewerReposts({
-        viewerDid: asDid("did:plc:viewer"),
+      const result = await repostQuery.findAccountReposts({
+        accountDid: asDid("did:plc:viewer"),
         subjectUris: [],
       });
 
@@ -28,7 +28,7 @@ describe("RepostQuery", () => {
       expect(result).toEqual([]);
     });
 
-    test("指定されたビューアーのリポストだけを、リポストのURIと対象のURIで返す", async () => {
+    test("指定されたアカウントのリポストだけを、リポストのURIと対象のURIで返す", async () => {
       // arrange
       const viewer = await accountFactory(ctx.db).create();
       const [viewerRepost, otherRepost] = await Promise.all([
@@ -44,8 +44,8 @@ describe("RepostQuery", () => {
       ]);
 
       // act
-      const result = await repostQuery.findViewerReposts({
-        viewerDid: asDid(viewer.did),
+      const result = await repostQuery.findAccountReposts({
+        accountDid: asDid(viewer.did),
         subjectUris: [viewerRepost, otherRepost].map(
           (repost) => new AtUri(repost.subjectUri),
         ),

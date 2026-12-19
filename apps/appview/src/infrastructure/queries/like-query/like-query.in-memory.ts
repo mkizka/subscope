@@ -23,11 +23,11 @@ export class InMemoryLikeQuery implements ILikeQuery {
     this.likes.push(like);
   }
 
-  findViewerLikes({
-    viewerDid,
+  findAccountLikes({
+    accountDid,
     subjectUris,
   }: {
-    viewerDid: Did;
+    accountDid: Did;
     subjectUris: AtUri[];
   }): Promise<LikeDto[]> {
     const uris = subjectUris.map((uri) => uri.toString());
@@ -35,7 +35,7 @@ export class InMemoryLikeQuery implements ILikeQuery {
       this.likes
         .filter(
           (like) =>
-            like.accountDid === viewerDid && uris.includes(like.subjectUri),
+            like.accountDid === accountDid && uris.includes(like.subjectUri),
         )
         .map((like) => ({
           uri: like.uri,
