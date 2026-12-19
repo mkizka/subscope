@@ -164,6 +164,7 @@ export function toTimelinePost({
     quoteCount: post.quoteCount,
     images: toImages(media),
     video: toVideo(media),
+    labels: post.labels?.map(({ val }) => val),
     external: externalView.matches(media) ? media.external : undefined,
     quote: viewRecord.matches(quoted)
       ? {
@@ -174,6 +175,7 @@ export function toTimelinePost({
           links: toLinks(quoted.value),
           images: toImages(quotedMedia),
           video: toVideo(quotedMedia),
+          labels: quoted.labels?.map(({ val }) => val),
           external: externalView.matches(quotedMedia)
             ? quotedMedia.external
             : undefined,

@@ -13,8 +13,9 @@ import { Avatar } from "@/app/components/ui/avatar";
 import { Badge } from "@/app/components/ui/badge";
 import { useHydrated } from "@/app/lib/use-hydrated";
 
-import { type PostImage, PostImages } from "./post-images";
-import { PostVideo, type PostVideoData } from "./post-video";
+import type { PostImage } from "./post-images";
+import { PostMedia } from "./post-media";
+import type { PostVideoData } from "./post-video";
 import { ProfileLink } from "./profile-link";
 import { RichText, type TextLink } from "./rich-text";
 
@@ -31,6 +32,7 @@ export type PostCardProps = {
   createdAt?: string;
   images?: PostImage[];
   video?: PostVideoData;
+  labels?: string[];
   external?: {
     uri: string;
     title: string;
@@ -45,6 +47,7 @@ export type PostCardProps = {
     links?: TextLink[];
     images?: PostImage[];
     video?: PostVideoData;
+    labels?: string[];
     threadPath?: string;
     external?: NonNullable<PostCardProps["external"]>;
   };
@@ -140,8 +143,11 @@ export function QuotedPost({
       <p className="text-label wrap-break-word whitespace-pre-wrap">
         {quote.text && <RichText text={quote.text} links={quote.links} />}
       </p>
-      {quote.images && <PostImages images={quote.images} />}
-      {quote.video && <PostVideo video={quote.video} />}
+      <PostMedia
+        images={quote.images}
+        video={quote.video}
+        labels={quote.labels}
+      />
       {quote.external && <ExternalCard external={quote.external} />}
     </blockquote>
   );
@@ -286,6 +292,7 @@ export function PostCard({
   createdAt,
   images,
   video,
+  labels,
   external,
   quote,
   quoteUnavailable,
@@ -378,8 +385,7 @@ export function PostCard({
           <p className="mt-1 text-body wrap-break-word whitespace-pre-wrap">
             {text && <RichText text={text} links={links} />}
           </p>
-          {images && <PostImages images={images} />}
-          {video && <PostVideo video={video} />}
+          <PostMedia images={images} video={video} labels={labels} />
           {external && <ExternalCard external={external} />}
           {quote && <QuotedPost quote={quote} />}
           {quoteUnavailable && <UnavailableQuote reason={quoteUnavailable} />}

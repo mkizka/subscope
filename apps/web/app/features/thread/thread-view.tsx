@@ -14,9 +14,8 @@ import {
   UnavailableQuote,
 } from "@/app/features/post/post-card";
 import { useCompose } from "@/app/features/post/post-form-container";
-import { PostImages } from "@/app/features/post/post-images";
+import { PostMedia } from "@/app/features/post/post-media";
 import { PostToolbarContainer } from "@/app/features/post/post-toolbar-container";
-import { PostVideo } from "@/app/features/post/post-video";
 import { ProfileLink } from "@/app/features/post/profile-link";
 import { RichText } from "@/app/features/post/rich-text";
 import {
@@ -41,6 +40,7 @@ function FocusedPost({
   links,
   images,
   video,
+  labels,
   external,
   quote,
   quoteUnavailable,
@@ -95,8 +95,7 @@ function FocusedPost({
       <p className="mt-3 text-body-lg wrap-break-word whitespace-pre-wrap">
         {text && <RichText text={text} links={links} />}
       </p>
-      {images && <PostImages images={images} />}
-      {video && <PostVideo video={video} />}
+      <PostMedia images={images} video={video} labels={labels} />
       {external && <ExternalCard external={external} />}
       {quote && <QuotedPost quote={quote} />}
       {quoteUnavailable && <UnavailableQuote reason={quoteUnavailable} />}

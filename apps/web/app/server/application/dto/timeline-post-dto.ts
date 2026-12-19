@@ -36,6 +36,7 @@ export type TimelinePostDto = {
     alt?: string;
     aspectRatio?: { width: number; height: number };
   };
+  labels?: string[];
   external?: {
     uri: string;
     title: string;
@@ -60,6 +61,7 @@ export type TimelinePostDto = {
       alt?: string;
       aspectRatio?: { width: number; height: number };
     };
+    labels?: string[];
     threadPath?: string;
     external?: {
       uri: string;
