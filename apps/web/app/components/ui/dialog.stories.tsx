@@ -28,7 +28,7 @@ export const Mobile: Story = {
   globals: { viewport: { value: "mobile1" } },
 };
 
-export const MobileCentered: Story = {
-  args: { centered: true },
+export const MobileAlignTop: Story = {
+  args: { alignTop: true },
   globals: { viewport: { value: "mobile1" } },
 };

@@ -14,11 +14,10 @@ export function AboutDialog({ children }: Props) {
       <dialog
         ref={ref}
         className="
-          mx-auto mt-4 mb-auto w-lg max-w-[calc(100%-2rem)] rounded-xl
-          bg-surface text-left text-ink
+          m-auto w-lg max-w-[calc(100%-2rem)] rounded-xl bg-surface text-left
+          text-ink
           backdrop:bg-black/40
           open:flex open:max-h-[85dvh] open:flex-col
-          md:my-auto
         "
         aria-label="Subscopeとは"
         onClick={(e) => {
