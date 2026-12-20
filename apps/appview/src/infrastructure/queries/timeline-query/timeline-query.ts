@@ -83,22 +83,15 @@ export class TimelineQuery implements ITimelineQuery {
   async findLocalFeedItems({
     cursor,
     limit,
-    adminOnly,
   }: {
     cursor?: Date;
     limit: number;
-    adminOnly: boolean;
   }): Promise<FeedItemDto[]> {
     const members = this.db
       .select({
         did: sql<string>`${schema.registrations.accountDid}`.as("did"),
       })
       .from(schema.registrations)
-      .innerJoin(
-        schema.accounts,
-        eq(schema.accounts.did, schema.registrations.accountDid),
-      )
-      .where(adminOnly ? eq(schema.accounts.isAdmin, true) : undefined)
       .as("members");
 
     const latestOfMember = this.db
