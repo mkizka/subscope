@@ -1,10 +1,11 @@
 import { clsx } from "clsx";
+import { Link } from "react-router";
 
 import { Avatar } from "@/app/components/ui/avatar";
 import { buttonClass } from "@/app/components/ui/button";
 import { ComposeButton } from "@/app/features/post/post-form-container";
 
-import { AdminNavMenu, NavMenu } from "./nav-menu";
+import { AdminNavMenu, navItemClass, NavMenu } from "./nav-menu";
 
 type Props = {
   profileId?: string;
@@ -35,13 +36,15 @@ export function SideNav({ profileId, avatarUrl, handle, isAdmin }: Props) {
           </div>
         )}
       </div>
-      <div className="flex items-center gap-2 border-t border-line pt-4">
-        <Avatar src={avatarUrl} size="sm" />
-        {handle && (
-          <span className="min-w-0 flex-1 truncate text-label text-muted">
-            @{handle}
-          </span>
-        )}
+      <div className="border-t border-line pt-4">
+        <Link to={`/${profileId}`} className={navItemClass}>
+          <Avatar src={avatarUrl} size="xs" />
+          {handle && (
+            <span className="min-w-0 flex-1 truncate text-label text-muted">
+              @{handle}
+            </span>
+          )}
+        </Link>
       </div>
     </nav>
   );
