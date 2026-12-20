@@ -1,19 +1,34 @@
+import { clsx } from "clsx";
 import type { ComponentProps, ReactNode } from "react";
 
 type Props = Omit<ComponentProps<"dialog">, "className" | "onClick"> & {
   title: string;
   actions: ReactNode;
+  centered?: boolean;
 };
 
-export function Dialog({ title, actions, children, ...props }: Props) {
+export function Dialog({
+  title,
+  actions,
+  centered,
+  children,
+  ...props
+}: Props) {
   return (
     <dialog
-      className="
-        mx-auto mt-4 mb-auto w-lg max-w-[calc(100%-2rem)] rounded-xl bg-surface
-        text-left text-ink
-        backdrop:bg-black/40
-        md:my-auto
-      "
+      className={clsx(
+        `
+          mx-auto w-lg max-w-[calc(100%-2rem)] rounded-xl bg-surface text-left
+          text-ink
+          backdrop:bg-black/40
+        `,
+        centered
+          ? "my-auto"
+          : `
+            mt-4 mb-auto
+            md:my-auto
+          `,
+      )}
       aria-label={title}
       onClick={(e) => {
         if (e.target === e.currentTarget) e.currentTarget.close();
