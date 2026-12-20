@@ -1,3 +1,4 @@
+import { XrpcResponseError } from "@atproto/lex";
 import { isAtIdentifierString } from "@atproto/syntax";
 import { data } from "react-router";
 
@@ -29,11 +30,17 @@ export const loader = async ({
     throw data("ユーザーが見つかりません", { status: 404 });
   }
   const searchParams = new URL(request.url).searchParams;
-  return data(
-    await di.getProfilePageUseCase.execute(context.get(didContext), {
+  const page = await di.getProfilePageUseCase
+    .execute(context.get(didContext), {
       account: params.handle,
       tab: toTab(searchParams.get("tab")),
       cursor: searchParams.get("cursor") ?? undefined,
-    }),
-  );
+    })
+    .catch((e: unknown) => {
+      if (e instanceof XrpcResponseError && e.message === "Profile not found") {
+        throw data("ユーザーが見つかりません", { status: 404 });
+      }
+      throw e;
+    });
+  return data(page);
 };

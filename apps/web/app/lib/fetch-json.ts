@@ -1,3 +1,12 @@
+export class FetchJsonError extends Error {
+  constructor(
+    url: string,
+    readonly status: number,
+  ) {
+    super(`${url}の取得に失敗しました`);
+  }
+}
+
 export async function fetchJson<T>(
   url: string,
   init?: RequestInit,
@@ -8,7 +17,7 @@ export async function fetchJson<T>(
     return new Promise<T>(() => {});
   }
   if (!response.ok) {
-    throw new Error(`${url}の取得に失敗しました`);
+    throw new FetchJsonError(url, response.status);
   }
   // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
   return response.json() as Promise<T>;
