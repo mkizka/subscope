@@ -8,7 +8,6 @@ type Props = {
   description: string;
   confirmLabel: string;
   danger?: boolean;
-  centered?: boolean;
   onConfirm: () => void;
   children: (open: () => void) => ReactNode;
 };
@@ -18,7 +17,6 @@ export function ConfirmDialog({
   description,
   confirmLabel,
   danger,
-  centered,
   onConfirm,
   children,
 }: Props) {
@@ -29,7 +27,6 @@ export function ConfirmDialog({
       <Dialog
         ref={ref}
         title={title}
-        centered={centered}
         actions={
           <>
             <Button

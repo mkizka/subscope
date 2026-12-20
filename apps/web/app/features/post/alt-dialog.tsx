@@ -27,6 +27,7 @@ export function AltDialog({ imageUrl, defaultValue, onSave, onClose }: Props) {
   return (
     <Dialog
       ref={ref}
+      alignTop
       title="ALTを追加"
       onClose={onClose}
       actions={

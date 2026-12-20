@@ -128,6 +128,7 @@ export function PostForm({
   return (
     <Dialog
       ref={ref}
+      alignTop
       open={open}
       title={target ? TITLES[target.type] : "新規投稿"}
       onClose={onClose}

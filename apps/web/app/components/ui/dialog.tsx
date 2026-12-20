@@ -4,13 +4,13 @@ import type { ComponentProps, ReactNode } from "react";
 type Props = Omit<ComponentProps<"dialog">, "className" | "onClick"> & {
   title: string;
   actions: ReactNode;
-  centered?: boolean;
+  alignTop?: boolean;
 };
 
 export function Dialog({
   title,
   actions,
-  centered,
+  alignTop,
   children,
   ...props
 }: Props) {
@@ -22,12 +22,12 @@ export function Dialog({
           text-ink
           backdrop:bg-black/40
         `,
-        centered
-          ? "my-auto"
-          : `
+        alignTop
+          ? `
             mt-4 mb-auto
             md:my-auto
-          `,
+          `
+          : "my-auto",
       )}
       aria-label={title}
       onClick={(e) => {
