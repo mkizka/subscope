@@ -15,6 +15,7 @@ export type TimelinePostDto = {
   replyRoot?: { uri: string; cid: string };
   replyParentUri?: string;
   authorAvatar?: string;
+  authorLabels?: string[];
   authorDisplayName?: string;
   authorHandle: string;
   text?: string;
@@ -45,6 +46,7 @@ export type TimelinePostDto = {
   };
   quote?: {
     authorAvatar?: string;
+    authorLabels?: string[];
     authorDisplayName?: string;
     authorHandle: string;
     text?: string;

@@ -154,6 +154,7 @@ export function toTimelinePost({
       ? post.record.reply?.parent.uri
       : undefined,
     authorAvatar: post.author.avatar,
+    authorLabels: post.author.labels?.map(({ val }) => val),
     authorDisplayName: post.author.displayName,
     authorHandle: post.author.handle,
     text: maybeString(post.record.text),
@@ -169,6 +170,7 @@ export function toTimelinePost({
     quote: viewRecord.matches(quoted)
       ? {
           authorAvatar: quoted.author.avatar,
+          authorLabels: quoted.author.labels?.map(({ val }) => val),
           authorDisplayName: quoted.author.displayName,
           authorHandle: quoted.author.handle,
           text: maybeString(quoted.value.text),
