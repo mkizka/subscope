@@ -17,6 +17,7 @@ export type ListMemberDto = {
   handle: string;
   displayName?: string;
   avatarUrl?: string;
+  labels?: string[];
   description?: string;
   backfillStatus?: BackfillStatus;
 };

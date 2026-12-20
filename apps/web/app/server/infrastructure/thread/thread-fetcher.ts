@@ -41,12 +41,14 @@ export const threadFetcherFactory = ({
         handle,
         displayName,
         avatar,
+        labels,
         description,
       }: ProfileView): AccountDto => ({
         did,
         handle,
         displayName,
         avatarUrl: avatar,
+        labels: labels?.map(({ val }) => val),
         description,
       });
       if (kind === "liked-by") {

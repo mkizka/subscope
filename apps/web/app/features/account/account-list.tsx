@@ -5,6 +5,7 @@ import { Link } from "react-router";
 import { Avatar } from "@/app/components/ui/avatar";
 import { Badge } from "@/app/components/ui/badge";
 import type { BackfillStatus } from "@/app/lib/backfill-status";
+import { hasSensitiveLabel } from "@/app/lib/sensitive-labels";
 
 import { BackfillStatusBadge } from "./backfill-status-badge";
 
@@ -13,6 +14,7 @@ export type Account = {
   handle: string;
   displayName?: string;
   avatarUrl?: string;
+  labels?: string[];
   description?: string;
   memberFollowersCount?: number;
   isAdmin?: boolean;
@@ -45,7 +47,13 @@ export function AccountList<T extends Account>({
               to={`/${profileId}`}
               className="flex min-w-0 flex-1 items-center gap-3 px-4 py-3"
             >
-              <Avatar src={account.avatarUrl} />
+              <Avatar
+                src={
+                  hasSensitiveLabel(account.labels)
+                    ? undefined
+                    : account.avatarUrl
+                }
+              />
               <div className="min-w-0 flex-1">
                 <p className="truncate text-body font-bold">
                   {account.displayName || profileId}

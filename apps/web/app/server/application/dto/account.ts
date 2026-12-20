@@ -7,6 +7,7 @@ export type AccountDto = {
   handle: string;
   displayName?: string;
   avatarUrl?: string;
+  labels?: string[];
   description?: string;
   backfillStatus?: BackfillStatus;
 };

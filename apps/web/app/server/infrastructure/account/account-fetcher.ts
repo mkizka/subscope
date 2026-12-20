@@ -39,13 +39,14 @@ const withReplyParents = (feed: FeedViewPost[]) => {
 const toAccount = (
   profile: Pick<
     ProfileView,
-    "did" | "handle" | "displayName" | "avatar" | "description"
+    "did" | "handle" | "displayName" | "avatar" | "labels" | "description"
   >,
 ): AccountDto => ({
   did: profile.did,
   handle: profile.handle,
   displayName: profile.displayName,
   avatarUrl: profile.avatar,
+  labels: profile.labels?.map(({ val }) => val),
   description: profile.description,
 });
 

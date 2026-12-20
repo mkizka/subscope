@@ -141,3 +141,28 @@ export const KnownFollowersEmpty: Story = {
     ).toBeVisible();
   },
 };
+
+export const SensitiveAvatar: Story = {
+  name: "followList-s7: porn・sexual・nudity・graphic-mediaのラベルが付いたアカウントは、一覧にアイコンを出さない",
+  beforeEach: () => {
+    queryClient.setQueryData(
+      ["follow-list", alice.handle, "follows", "all"],
+      infinite<typeof followListLoader>({
+        subject: alice,
+        accounts: [
+          {
+            ...bob,
+            avatarUrl: "https://cdn.example.com/img/avatar/plain/bob.jpg",
+            labels: ["porn"],
+          },
+        ],
+      }),
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const link = within(canvasElement).getByRole("link", { name: /Bob/ });
+    await expect(
+      link.querySelector('[data-testid="avatar-fallback"]'),
+    ).toBeVisible();
+  },
+};
