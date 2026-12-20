@@ -1,5 +1,5 @@
 import { parseWithZod } from "@conform-to/zod/v4";
-import { data } from "react-router";
+import { data, redirect } from "react-router";
 
 import { didContext } from "@/app/context/did";
 import { postSchema } from "@/app/features/post/post-form-container";
@@ -25,6 +25,11 @@ export const middleware: Route.MiddlewareFunction[] = [
       args.request.method === "GET" && !(await getAgent(args.request));
     if (!guest) {
       await memberRequiredMiddleware(args);
+      return;
+    }
+    const step = await di.getLoginStepUseCase.execute(null);
+    if (step === "setup") {
+      throw redirect("/login");
     }
   },
 ];
