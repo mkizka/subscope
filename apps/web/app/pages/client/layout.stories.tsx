@@ -66,6 +66,16 @@ export const SideNavHandle: Story = {
   },
 };
 
+export const SideNavAccount: Story = {
+  name: "layout-s18: 左カラムのアカウント欄から、自分のプロフィールに移動できる",
+  globals: desktop,
+  play: async ({ canvasElement }) => {
+    await expect(
+      sideNav(canvasElement).getByRole("link", { name: `@${alice.handle}` }),
+    ).toHaveAttribute("href", `/${alice.handle}`);
+  },
+};
+
 export const ServerCard: Story = {
   name: "layout-s3: 右カラムに、Subscopeを紹介する「サーバーについて」カードを表示し、カード全体を `/server` へのリンクにする",
   globals: desktop,
@@ -110,7 +120,7 @@ export const DrawerItems: Story = {
   name: "layout-s5: モバイルのドロワーには、PCの左カラムと同じメニューを並べる",
   globals: mobile,
   play: async ({ canvasElement }) => {
-    const pcItems = [...canvasElement.querySelectorAll("aside nav a")].map(
+    const pcItems = [...canvasElement.querySelectorAll("aside nav li a")].map(
       (a) => a.textContent,
     );
 
