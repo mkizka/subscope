@@ -1,4 +1,5 @@
 import { useRef } from "react";
+import { Link } from "react-router";
 
 import { Avatar } from "@/app/components/ui/avatar";
 
@@ -7,11 +8,19 @@ import { AdminNavMenu, NavMenu } from "./nav-menu";
 
 type Props = {
   avatarUrl?: string;
+  displayName?: string;
+  handle?: string;
   profileId?: string;
   isAdmin?: boolean;
 };
 
-export function MobileHeader({ avatarUrl, profileId, isAdmin }: Props) {
+export function MobileHeader({
+  avatarUrl,
+  displayName,
+  handle,
+  profileId,
+  isAdmin,
+}: Props) {
   const ref = useRef<HTMLDialogElement>(null);
   const close = () => ref.current?.close();
 
@@ -40,6 +49,27 @@ export function MobileHeader({ avatarUrl, profileId, isAdmin }: Props) {
         onClick={(e) => e.target === e.currentTarget && close()}
       >
         <nav className="flex flex-col gap-3">
+          {profileId && (
+            <Link
+              to={`/${profileId}`}
+              onClick={close}
+              className="flex flex-col gap-2 border-b border-line px-3 pb-4"
+            >
+              <Avatar src={avatarUrl} />
+              <span className="min-w-0">
+                {displayName && (
+                  <span className="block truncate text-heading">
+                    {displayName}
+                  </span>
+                )}
+                {handle && (
+                  <span className="block truncate text-label text-muted">
+                    @{handle}
+                  </span>
+                )}
+              </span>
+            </Link>
+          )}
           <NavMenu profileId={profileId} onNavigate={close} />
           {isAdmin && <AdminNavMenu onNavigate={close} />}
         </nav>

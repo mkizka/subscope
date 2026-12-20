@@ -19,6 +19,7 @@ const preview: Preview = {
     queryClient.setQueryData<NonNullable<Data<typeof meLoader>>>(["me"], {
       did: alice.did,
       avatarUrl: undefined,
+      displayName: alice.displayName,
       handle: alice.handle,
       isAdmin: true,
     });

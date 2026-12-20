@@ -126,9 +126,33 @@ export const DrawerItems: Story = {
 
     const drawer = await openDrawer(canvasElement);
 
-    await expect(drawer.getAllByRole("link").map((a) => a.textContent)).toEqual(
-      pcItems,
-    );
+    await expect(
+      drawer.getAllByRole("listitem").map((li) => li.textContent),
+    ).toEqual(pcItems);
+  },
+};
+
+export const DrawerAccount: Story = {
+  name: "layout-s19: モバイルのドロワーの一番上に、自分の表示名とハンドルを表示する",
+  globals: mobile,
+  play: async ({ canvasElement }) => {
+    const drawer = await openDrawer(canvasElement);
+    const [account] = drawer.getAllByRole("link");
+
+    await expect(account).toHaveTextContent(alice.displayName);
+    await expect(account).toHaveTextContent(`@${alice.handle}`);
+  },
+};
+
+export const DrawerAccountLink: Story = {
+  name: "layout-s20: モバイルのドロワーの一番上のアカウント欄から、自分のプロフィールに移動できる",
+  globals: mobile,
+  play: async ({ canvasElement }) => {
+    const drawer = await openDrawer(canvasElement);
+
+    await expect(
+      drawer.getByRole("link", { name: new RegExp(`@${alice.handle}`) }),
+    ).toHaveAttribute("href", `/${alice.handle}`);
   },
 };
 
