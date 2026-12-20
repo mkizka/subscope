@@ -4,13 +4,13 @@
 @theme static {
   --font-sans: "Noto Sans JP", sans-serif;
   --color-surface: #fff;
-  --color-surface-2: color-mix(in srgb, #b8326b 7%, #fff);
-  --color-line: color-mix(in srgb, #b8326b 22%, #fff);
+  --color-surface-2: color-mix(in srgb, #155e80 7%, #fff);
+  --color-line: color-mix(in srgb, #155e80 22%, #fff);
   --color-ink: #17191c;
   --color-muted: color-mix(in srgb, #17191c 62%, transparent);
-  --color-brand: #b8326b;
+  --color-brand: #155e80;
   --color-on-brand: #fff;
-  --color-brand-soft: color-mix(in srgb, #b8326b 12%, transparent);
+  --color-brand-soft: color-mix(in srgb, #155e80 12%, transparent);
   --color-danger: #c62828;
   --color-repost: #1b8a5a;
   --text-title: 1.25rem;
@@ -82,14 +82,14 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --color-surface: #121314;
-    --color-surface-2: color-mix(in srgb, #e8709f 9%, #121314);
-    --color-line: color-mix(in srgb, #e8709f 20%, #24262a);
+    --color-surface: #12171c;
+    --color-surface-2: color-mix(in srgb, #83b9d6 9%, #12171c);
+    --color-line: color-mix(in srgb, #83b9d6 20%, #24262a);
     --color-ink: #eceef0;
     --color-muted: color-mix(in srgb, #eceef0 62%, transparent);
-    --color-brand: #e8709f;
-    --color-on-brand: #17191c;
-    --color-brand-soft: color-mix(in srgb, #e8709f 16%, transparent);
+    --color-brand: #83b9d6;
+    --color-on-brand: #12171c;
+    --color-brand-soft: color-mix(in srgb, #83b9d6 16%, transparent);
     --color-danger: #ef6b6b;
     --color-repost: #4cc38a;
   }
