@@ -135,6 +135,14 @@ export const DrawerItems: Story = {
 export const DrawerAccount: Story = {
   name: "layout-s19: モバイルのドロワーの一番上に、自分の表示名とハンドルを表示する",
   globals: mobile,
+  beforeEach: () => {
+    queryClient.setQueryData(["me"], {
+      did: alice.did,
+      displayName: alice.displayName,
+      handle: alice.handle,
+      isAdmin: false,
+    });
+  },
   play: async ({ canvasElement }) => {
     const drawer = await openDrawer(canvasElement);
     const [account] = drawer.getAllByRole("link");
