@@ -1,5 +1,4 @@
 import type { AtUriString } from "@atproto/syntax";
-import type { ProfileView } from "@repo/client/app/bsky/actor/defs";
 import {
   type ThreadViewPost,
   threadViewPost,
@@ -10,9 +9,9 @@ import getQuotes from "@repo/client/app/bsky/feed/getQuotes";
 import getRepostedBy from "@repo/client/app/bsky/feed/getRepostedBy";
 import threadgate from "@repo/client/app/bsky/feed/threadgate";
 
-import type { AccountDto } from "@/app/server/application/dto/account";
 import type { IOAuthClient } from "@/app/server/application/interfaces/oauth-client";
 import type { IThreadFetcher } from "@/app/server/application/interfaces/thread-fetcher";
+import { toAccount } from "@/app/server/infrastructure/account/account-fetcher";
 import { toTimelinePost } from "@/app/server/infrastructure/timeline/timeline-fetcher";
 
 export const threadFetcherFactory = ({
@@ -36,21 +35,6 @@ export const threadFetcherFactory = ({
   return {
     async findReactors(did, { uri, kind, cursor }) {
       const { agent, uri: postUri } = await restorePost(did, uri);
-      const toAccount = ({
-        did,
-        handle,
-        displayName,
-        avatar,
-        labels,
-        description,
-      }: ProfileView): AccountDto => ({
-        did,
-        handle,
-        displayName,
-        avatarUrl: avatar,
-        labels: labels?.map(({ val }) => val),
-        description,
-      });
       if (kind === "liked-by") {
         const res = await agent.call(getLikes, { uri: postUri, cursor });
         return {

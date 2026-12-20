@@ -36,7 +36,7 @@ const withReplyParents = (feed: FeedViewPost[]) => {
   });
 };
 
-const toAccount = (
+export const toAccount = (
   profile: Pick<
     ProfileView,
     "did" | "handle" | "displayName" | "avatar" | "labels" | "description"
