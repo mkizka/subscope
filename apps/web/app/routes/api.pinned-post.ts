@@ -13,6 +13,10 @@ export const middleware: Route.MiddlewareFunction[] = [
   memberRequiredMiddleware,
 ];
 
+export const loader = () => {
+  throw new Response(null, { status: 405 });
+};
+
 export const action = async ({ request, context }: Route.ActionArgs) => {
   const submission = parseWithZod(await request.formData(), {
     schema: pinPostSchema,

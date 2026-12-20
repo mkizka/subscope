@@ -15,6 +15,10 @@ export const middleware: Route.MiddlewareFunction[] = [
   memberRequiredMiddleware,
 ];
 
+export const loader = () => {
+  throw new Response(null, { status: 405 });
+};
+
 export const action = async ({ request, context }: Route.ActionArgs) => {
   const formData = await request.formData();
   const did = context.get(didContext);
