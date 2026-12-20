@@ -136,6 +136,50 @@ export const IconAndAvatar: Story = {
   },
 };
 
+export const SensitiveAvatar: Story = {
+  name: "notification-s7: porn・sexual・nudity・graphic-mediaのラベルが付いた相手は、アバターを出さない",
+  beforeEach: () => {
+    queryClient.setQueryData(
+      ["notifications"],
+      infinite<typeof notificationsLoader>({
+        notifications: [
+          {
+            uri: "at://did:plc:bob/app.bsky.graph.follow/1",
+            cid: "bafyfollow",
+            author: {
+              ...bob,
+              avatar: avatarUrl,
+              labels: [
+                {
+                  src: "did:plc:labeler",
+                  uri: "did:plc:bob",
+                  val: "porn",
+                  cts: nowIndexedAt,
+                },
+              ],
+            },
+            reason: "follow",
+            record: {},
+            isRead: true,
+            indexedAt: nowIndexedAt,
+          },
+        ],
+        cursor: undefined,
+        subjectTexts: {},
+      }),
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const item = within(
+      within(canvasElement).getByRole("region", { name: "通知" }),
+    ).getByRole("listitem");
+    await expect(
+      item.querySelector('[data-testid="avatar-fallback"]'),
+    ).toBeVisible();
+    await expect(item.querySelector(`img[src="${avatarUrl}"]`)).toBeNull();
+  },
+};
+
 export const OpenNotification: Story = {
   name: "notification-s5: 通知を押すと、対象の投稿（フォローの通知は相手のプロフィール）を開く",
   play: async ({ canvasElement }) => {

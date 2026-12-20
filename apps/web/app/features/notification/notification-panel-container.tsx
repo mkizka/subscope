@@ -3,6 +3,7 @@ import { useInfiniteQuery } from "@tanstack/react-query";
 import { useEffect, useRef } from "react";
 
 import { fetchJson } from "@/app/lib/fetch-json";
+import { hasSensitiveLabel } from "@/app/lib/sensitive-labels";
 import type { loader } from "@/app/routes/api.notifications";
 
 import { NotificationPanel } from "./notification-panel";
@@ -70,7 +71,11 @@ export function NotificationPanelContainer() {
       uri: notification.uri,
       authorName: notification.author.displayName ?? notification.author.handle,
       authorHandle: notification.author.handle,
-      avatarUrl: notification.author.avatar,
+      avatarUrl: hasSensitiveLabel(
+        notification.author.labels?.map(({ val }) => val),
+      )
+        ? undefined
+        : notification.author.avatar,
       reason: notification.reason,
       text: ["reply", "quote", "mention"].includes(notification.reason)
         ? maybeString(notification.record.text)
