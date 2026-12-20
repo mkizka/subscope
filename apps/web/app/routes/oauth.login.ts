@@ -6,6 +6,10 @@ import { di } from "@/app/server/di";
 
 import type { Route } from "./+types/oauth.login";
 
+export const loader = () => {
+  throw new Response(null, { status: 405 });
+};
+
 export const action = async ({ request }: Route.ActionArgs) => {
   const formData = await request.formData();
 
