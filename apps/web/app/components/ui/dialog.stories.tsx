@@ -27,3 +27,8 @@ export const Default: Story = {};
 export const Mobile: Story = {
   globals: { viewport: { value: "mobile1" } },
 };
+
+export const MobileCentered: Story = {
+  args: { centered: true },
+  globals: { viewport: { value: "mobile1" } },
+};

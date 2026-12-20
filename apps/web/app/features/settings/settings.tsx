@@ -69,6 +69,7 @@ export function Settings({
           title="ログアウトしますか？"
           description="この端末からログアウトします。"
           confirmLabel="ログアウト"
+          centered
           onConfirm={onLogout}
         >
           {(open) => (
