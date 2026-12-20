@@ -6,6 +6,19 @@ import { login, register } from "../../helpers/login";
 import { setRegistrationPolicy } from "../../helpers/registration-policy";
 
 test.describe("ログイン", () => {
+  test("login-e15: 管理者がまだいないサーバーでは、ログインしていないときにトップページを開くとログイン画面に移動する", async ({
+    page,
+  }) => {
+    await page.goto("/");
+
+    await expect(page).toHaveURL("/login");
+    await expect(
+      page.getByText(
+        "最初にログインしたアカウントがこのサーバーの管理者になります",
+      ),
+    ).toBeVisible();
+  });
+
   test("login-e1: 最初にログインしたアカウントを管理者として登録する", async ({
     page,
   }) => {
