@@ -723,6 +723,28 @@ export const SensitiveLinkCard: Story = {
   },
 };
 
+export const SensitiveAuthorAvatar: Story = {
+  name: "sensitiveMedia-s5: ラベルが付いたアカウントの投稿には、投稿者のアイコンを出さない（引用された投稿も同じ）",
+  beforeEach: setSensitivePost({
+    images: undefined,
+    authorAvatar: "https://cdn.example.com/img/avatar/plain/alice.jpg",
+    authorLabels: ["porn"],
+    quote: {
+      authorHandle: "bob.bsky.social",
+      authorAvatar: "https://cdn.example.com/img/avatar/plain/bob.jpg",
+      authorLabels: ["nudity"],
+      text: "引用された投稿",
+    },
+  }),
+  play: async ({ canvasElement }) => {
+    const post = within(canvasElement).getByRole("article");
+    await expect(post.querySelectorAll("img")).toHaveLength(0);
+    await expect(
+      post.querySelectorAll('[data-testid="avatar-fallback"]'),
+    ).toHaveLength(2);
+  },
+};
+
 const png = (name: string) =>
   new File(
     [

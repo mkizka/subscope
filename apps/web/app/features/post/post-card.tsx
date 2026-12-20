@@ -11,6 +11,7 @@ import { Link } from "react-router";
 
 import { Avatar } from "@/app/components/ui/avatar";
 import { Badge } from "@/app/components/ui/badge";
+import { hasSensitiveLabel } from "@/app/lib/sensitive-labels";
 import { useHydrated } from "@/app/lib/use-hydrated";
 
 import type { PostImage } from "./post-images";
@@ -21,6 +22,7 @@ import { RichText, type TextLink } from "./rich-text";
 
 export type PostCardProps = {
   authorAvatar?: string;
+  authorLabels?: string[];
   authorDisplayName?: string;
   authorHandle: string;
   text?: string;
@@ -41,6 +43,7 @@ export type PostCardProps = {
   };
   quote?: {
     authorAvatar?: string;
+    authorLabels?: string[];
     authorDisplayName?: string;
     authorHandle: string;
     text?: string;
@@ -134,7 +137,14 @@ export function QuotedPost({
         />
       )}
       <div className="flex items-center gap-2 text-label">
-        <Avatar src={quote.authorAvatar} size="sm" />
+        <Avatar
+          src={
+            hasSensitiveLabel(quote.authorLabels)
+              ? undefined
+              : quote.authorAvatar
+          }
+          size="sm"
+        />
         <span className="truncate font-bold">
           {quote.authorDisplayName ?? quote.authorHandle}
         </span>
@@ -283,6 +293,7 @@ export function ExternalCard({
 
 export function PostCard({
   authorAvatar,
+  authorLabels,
   authorDisplayName,
   authorHandle,
   text,
@@ -361,7 +372,9 @@ export function PostCard({
           aria-label={authorDisplayName ?? authorHandle}
           className="relative shrink-0 self-start"
         >
-          <Avatar src={authorAvatar} />
+          <Avatar
+            src={hasSensitiveLabel(authorLabels) ? undefined : authorAvatar}
+          />
         </ProfileLink>
         <div className="min-w-0 flex-1 text-label">
           <div className="flex items-baseline gap-2">

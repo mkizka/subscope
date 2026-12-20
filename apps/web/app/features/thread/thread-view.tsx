@@ -22,6 +22,7 @@ import {
   threadPath,
   type TimelinePost,
 } from "@/app/features/timeline/timeline-feed";
+import { hasSensitiveLabel } from "@/app/lib/sensitive-labels";
 import { useHydrated } from "@/app/lib/use-hydrated";
 
 type Props = {
@@ -34,6 +35,7 @@ type Props = {
 
 function FocusedPost({
   authorAvatar,
+  authorLabels,
   authorDisplayName,
   authorHandle,
   text,
@@ -84,7 +86,9 @@ function FocusedPost({
           hover:underline
         "
       >
-        <Avatar src={authorAvatar} />
+        <Avatar
+          src={hasSensitiveLabel(authorLabels) ? undefined : authorAvatar}
+        />
         <div className="min-w-0">
           <div className="truncate text-body font-bold">
             {authorDisplayName ?? authorHandle}
