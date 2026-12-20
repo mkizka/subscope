@@ -14,6 +14,7 @@ import {
 
 import type { Route } from "./+types/root";
 import { ComposeProvider } from "./features/post/post-form-container";
+import { FetchJsonError } from "./lib/fetch-json";
 import { ErrorPage } from "./pages/client/error-page";
 
 export const links: Route.LinksFunction = () => [
@@ -42,7 +43,18 @@ export function Layout({ children }: { children: React.ReactNode }) {
 }
 
 export default function App() {
-  const [queryClient] = useState(() => new QueryClient());
+  const [queryClient] = useState(
+    () =>
+      new QueryClient({
+        defaultOptions: {
+          queries: {
+            retry: (failureCount, error) =>
+              !(error instanceof FetchJsonError && error.status === 404) &&
+              failureCount < 3,
+          },
+        },
+      }),
+  );
   const navigation = useNavigation();
   const submitting = [navigation, ...useFetchers()].some(
     (submission) => submission.state === "submitting",

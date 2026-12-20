@@ -19,4 +19,15 @@ test.describe("エラー", () => {
       await expect(page.getByText("404", { exact: true })).toBeVisible();
     }
   });
+
+  test("error-e2: 存在しないアカウントのプロフィールでは「ページが見つかりません」と404を表示する", async ({
+    page,
+  }) => {
+    await page.goto("/not-found.test");
+
+    await expect(
+      page.getByRole("heading", { name: "ページが見つかりません" }),
+    ).toBeVisible();
+    await expect(page.getByText("404", { exact: true })).toBeVisible();
+  });
 });
