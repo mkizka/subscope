@@ -54,6 +54,7 @@ export const listFetcherFactory = ({
           handle: subject.handle,
           displayName: subject.displayName,
           avatarUrl: subject.avatar,
+          labels: subject.labels?.map(({ val }) => val),
           description: subject.description,
         })),
       };
