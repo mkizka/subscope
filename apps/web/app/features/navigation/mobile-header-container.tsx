@@ -7,6 +7,8 @@ export function MobileHeaderContainer() {
   return (
     <MobileHeader
       avatarUrl={me?.avatarUrl}
+      displayName={me?.displayName}
+      handle={me?.handle}
       profileId={me?.profileId}
       isAdmin={me?.isAdmin}
     />
