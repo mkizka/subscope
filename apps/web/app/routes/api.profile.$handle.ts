@@ -1,4 +1,3 @@
-import { XrpcResponseError } from "@atproto/lex";
 import { isAtIdentifierString } from "@atproto/syntax";
 import { data } from "react-router";
 
@@ -6,6 +5,7 @@ import { didContext } from "@/app/context/did";
 import { memberRequiredMiddleware } from "@/app/middlewares/auth";
 import type { ProfileTab } from "@/app/server/application/dto/account";
 import { di } from "@/app/server/di";
+import { rethrowAsNotFound } from "@/app/server/not-found";
 
 import type { Route } from "./+types/api.profile.$handle";
 
@@ -36,11 +36,6 @@ export const loader = async ({
       tab: toTab(searchParams.get("tab")),
       cursor: searchParams.get("cursor") ?? undefined,
     })
-    .catch((e: unknown) => {
-      if (e instanceof XrpcResponseError && e.message === "Profile not found") {
-        throw data("ユーザーが見つかりません", { status: 404 });
-      }
-      throw e;
-    });
+    .catch(rethrowAsNotFound);
   return data(page);
 };

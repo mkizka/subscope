@@ -30,4 +30,31 @@ test.describe("エラー", () => {
     ).toBeVisible();
     await expect(page.getByText("404", { exact: true })).toBeVisible();
   });
+
+  test("error-e3: 存在しないアカウントのフォロー・フォロワーでは「ページが見つかりません」と404を表示する", async ({
+    page,
+  }) => {
+    for (const url of [
+      "/not-found.test/follows",
+      "/not-found.test/followers",
+    ]) {
+      await page.goto(url);
+
+      await expect(
+        page.getByRole("heading", { name: "ページが見つかりません" }),
+      ).toBeVisible();
+      await expect(page.getByText("404", { exact: true })).toBeVisible();
+    }
+  });
+
+  test("error-e4: 存在しないリストでは「ページが見つかりません」と404を表示する", async ({
+    page,
+  }) => {
+    await page.goto("/alice.test/lists/notfound");
+
+    await expect(
+      page.getByRole("heading", { name: "ページが見つかりません" }),
+    ).toBeVisible();
+    await expect(page.getByText("404", { exact: true })).toBeVisible();
+  });
 });
