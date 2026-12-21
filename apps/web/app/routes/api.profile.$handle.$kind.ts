@@ -4,6 +4,7 @@ import { data } from "react-router";
 import { didContext } from "@/app/context/did";
 import { memberRequiredMiddleware } from "@/app/middlewares/auth";
 import { di } from "@/app/server/di";
+import { rethrowAsNotFound } from "@/app/server/not-found";
 
 import type { Route } from "./+types/api.profile.$handle.$kind";
 
@@ -25,12 +26,13 @@ export const loader = async ({
   }
   const { searchParams } = new URL(request.url);
   const filter = searchParams.get("filter");
-  return data(
-    await di.getFollowListUseCase.execute(context.get(didContext), {
+  const list = await di.getFollowListUseCase
+    .execute(context.get(didContext), {
       account: handle,
       kind,
       filter: filter === "member" || filter === "known" ? filter : undefined,
       cursor: searchParams.get("cursor") ?? undefined,
-    }),
-  );
+    })
+    .catch(rethrowAsNotFound);
+  return data(list);
 };

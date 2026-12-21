@@ -4,6 +4,7 @@ import { data } from "react-router";
 import { didContext } from "@/app/context/did";
 import { memberRequiredMiddleware } from "@/app/middlewares/auth";
 import { di } from "@/app/server/di";
+import { rethrowAsNotFound } from "@/app/server/not-found";
 
 import type { Route } from "./+types/api.list.$handle.$rkey";
 
@@ -23,11 +24,12 @@ export const loader = async ({
     new URL(request.url).searchParams.get("tab") === "members"
       ? "members"
       : "posts";
-  return data(
-    await di.getListPageUseCase.execute(context.get(didContext), {
+  const page = await di.getListPageUseCase
+    .execute(context.get(didContext), {
       account: params.handle,
       rkey: params.rkey,
       tab,
-    }),
-  );
+    })
+    .catch(rethrowAsNotFound);
+  return data(page);
 };
