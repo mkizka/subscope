@@ -1,4 +1,4 @@
-import type { LexRouter } from "@atproto/lex-server";
+import { type LexRouter, LexServerError } from "@atproto/lex-server";
 import getFollows from "@repo/client/app/bsky/graph/getFollows";
 
 import type { GetFollowsUseCase } from "../../../../../application/use-cases/graph/get-follows-use-case.js";
@@ -28,7 +28,12 @@ export class GetFollows {
           limit: params.limit,
           cursor: params.cursor,
         });
-
+        if (!result) {
+          throw new LexServerError(400, {
+            error: "InvalidRequest",
+            message: "Profile not found",
+          });
+        }
         return {
           body: result,
         };

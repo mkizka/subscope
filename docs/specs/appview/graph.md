@@ -8,6 +8,7 @@
 | -------------- | ----------------------------------------------------------------------- |
 | getFollowers-1 | 指定したアカウントをsubjectに、フォロワーをfollowersにprofileViewで返す |
 | getFollowers-2 | 新しい順に並べ、cursorより古いものを返す                                |
+| getFollowers-3 | 保存されていないアカウントには400を返す                                 |
 
 ## app.bsky.graph.getFollows
 
@@ -17,6 +18,7 @@
 | ------------ | --------------------------------------------------------------------- |
 | getFollows-1 | 指定したアカウントをsubjectに、フォロー先をfollowsにprofileViewで返す |
 | getFollows-2 | 新しい順に並べ、cursorより古いものを返す                              |
+| getFollows-3 | 保存されていないアカウントには400を返す                               |
 
 getFollowersとgetFollowsは、sort=topを指定しても新しい順で返す。なくても一覧は見られる便利機能なので見送った。
 
@@ -29,6 +31,7 @@ getFollowersとgetFollowsは、sort=topを指定しても新しい順で返す�
 | getKnownFollowers-1 | 認証がなければ401を返す                                                                             |
 | getKnownFollowers-2 | 指定したアカウントをsubjectに、閲覧者がフォローしているフォロワーだけをfollowersにprofileViewで返す |
 | getKnownFollowers-3 | 閲覧者がフォローした新しい順に並べ、cursorより古いものを返す                                        |
+| getKnownFollowers-4 | 保存されていないアカウントには400を返す                                                             |
 
 ## app.bsky.graph.getList
 

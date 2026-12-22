@@ -84,4 +84,17 @@ describe("app.bsky.graph.getFollowers", () => {
     ]);
     expect(secondPage.followers.map((a) => a.did)).toEqual([oldAccount.did]);
   });
+
+  test("getFollowers-3: 保存されていないアカウントには400を返す", async () => {
+    // arrange
+    const { client } = await setupApiTest();
+
+    // act
+    const promise = client.call(getFollowers, {
+      actor: "did:plc:notfound",
+    });
+
+    // assert
+    await expect(promise).rejects.toMatchObject({ status: 400 });
+  });
 });
