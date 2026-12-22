@@ -1,6 +1,5 @@
 import type { Did } from "@atproto/did";
 import type { $OutputBody } from "@repo/client/app/bsky/graph/getKnownFollowers";
-import { required } from "@repo/common/utils";
 
 import type { FollowerDto } from "../../../application/dto/follow-dto.js";
 import { createCursorPaginator } from "../../../application/utils/pagination.js";
@@ -22,7 +21,7 @@ export class GetKnownFollowersUseCase {
     subjectDid: Did;
     limit: number;
     cursor?: string;
-  }): Promise<$OutputBody> {
+  }): Promise<$OutputBody | null> {
     const paginator = createCursorPaginator<FollowerDto>({
       limit: params.limit,
       getCursor: (item) => item.sortAt.toISOString(),
@@ -48,8 +47,10 @@ export class GetKnownFollowersUseCase {
       ),
     ]);
 
+    if (!subject) return null;
+
     return {
-      subject: required(subject),
+      subject,
       cursor: page.cursor,
       followers: followers.filter((profile) => profile !== undefined),
     };

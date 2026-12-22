@@ -1,6 +1,5 @@
 import type { Did } from "@atproto/did";
 import type { $OutputBody } from "@repo/client/app/bsky/graph/getFollows";
-import { required } from "@repo/common/utils";
 
 import type { FolloweeDto } from "../../../application/dto/follow-dto.js";
 import { createCursorPaginator } from "../../../application/utils/pagination.js";
@@ -22,7 +21,7 @@ export class GetFollowsUseCase {
     viewerDid: Did | null;
     limit: number;
     cursor?: string;
-  }): Promise<$OutputBody> {
+  }): Promise<$OutputBody | null> {
     const paginator = createCursorPaginator<FolloweeDto>({
       limit: params.limit,
       getCursor: (item) => item.sortAt.toISOString(),
@@ -47,8 +46,10 @@ export class GetFollowsUseCase {
       ),
     ]);
 
+    if (!subject) return null;
+
     return {
-      subject: required(subject),
+      subject,
       cursor: page.cursor,
       follows: follows.filter((profile) => profile !== undefined),
     };
