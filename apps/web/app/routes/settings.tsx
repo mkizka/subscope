@@ -14,7 +14,7 @@ export const middleware: Route.MiddlewareFunction[] = [
 export const loader = async ({ context }: Route.LoaderArgs) => {
   return {
     accountUrl: await di.oauthClient.getAccountUrl(context.get(didContext)),
-    serverHost: new URL(di.env.PUBLIC_URL).host,
+    serverHost: decodeURIComponent(di.env.APPVIEW_DID.replace(/^did:web:/, "")),
   };
 };
 
