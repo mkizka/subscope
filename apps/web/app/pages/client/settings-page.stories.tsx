@@ -15,7 +15,10 @@ const pushSetting = (state: PushSettingState) => () => {
 const meta = {
   beforeEach: pushSetting("unavailable"),
   component: SettingsPage,
-  args: { accountUrl: "https://bsky.social/account" },
+  args: {
+    accountUrl: "https://bsky.social/account",
+    serverHost: "subsco.me",
+  },
   parameters: {
     path: "/settings",
     layout: "fullscreen",
@@ -126,13 +129,13 @@ export const Member: Story = {
 };
 
 export const LeaveDialog: Story = {
-  name: "settings-s4: 「サーバー登録を解除」を押すと、解除してよいかを確認するダイアログを開く",
+  name: "settings-s4: 「登録を解除」を押すと、解除してよいかを確認するダイアログを開く",
   beforeEach: asMember,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
     await userEvent.click(
-      await canvas.findByRole("button", { name: "サーバー登録を解除" }),
+      await canvas.findByRole("button", { name: "登録を解除" }),
     );
 
     await expect(
@@ -141,15 +144,26 @@ export const LeaveDialog: Story = {
   },
 };
 
-export const LeaveHiddenForAdmin: Story = {
-  name: "settings-s5: 管理者には「サーバー登録を解除」を出さない",
+export const LeaveDisabledForAdmin: Story = {
+  name: "settings-s5: 管理者には「登録を解除」を押せない状態で出し、管理者は解除できないことを表示する",
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
-    await canvas.findByRole("button", { name: "ログアウト" });
     await expect(
-      canvas.queryByRole("button", { name: "サーバー登録を解除" }),
-    ).toBeNull();
+      await canvas.findByRole("button", { name: "登録を解除" }),
+    ).toBeDisabled();
+    await expect(
+      canvas.getByText("管理者は登録を解除できません"),
+    ).toBeVisible();
+  },
+};
+
+export const ServerHost: Story = {
+  name: "settings-s6: 「サーバー」の欄に「{このサーバーのホスト名} に登録中」と表示する",
+  play: async ({ canvasElement }) => {
+    const main = within(await within(canvasElement).findByRole("main"));
+
+    await expect(main.getByText("subsco.me に登録中")).toBeVisible();
   },
 };
 
