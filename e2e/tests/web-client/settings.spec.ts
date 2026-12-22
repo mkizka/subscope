@@ -49,7 +49,7 @@ test.describe("設定（管理者でないメンバー）", () => {
     await login(page, { handle: "heidi.test" });
 
     await page.goto("/settings");
-    await page.getByRole("button", { name: "サーバー登録を解除" }).click();
+    await page.getByRole("button", { name: "登録を解除" }).click();
     await page
       .getByRole("dialog")
       .getByRole("button", { name: "サーバー登録を解除" })

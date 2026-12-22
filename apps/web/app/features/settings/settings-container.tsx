@@ -8,8 +8,10 @@ import { Settings } from "./settings";
 
 export function SettingsContainer({
   accountUrl,
+  serverHost,
 }: {
   accountUrl: string | null;
+  serverHost: string;
 }) {
   const me = useMe();
   const submit = useSubmit();
@@ -31,9 +33,11 @@ export function SettingsContainer({
       displayName={me?.displayName}
       handle={me?.handle}
       accountUrl={accountUrl}
+      serverHost={serverHost}
+      isAdmin={me?.isAdmin !== false}
       pushSetting={<PushSettingContainer />}
       onLogout={() => void logout()}
-      onLeave={me?.isAdmin === false ? () => void leave() : undefined}
+      onLeave={() => void leave()}
     />
   );
 }

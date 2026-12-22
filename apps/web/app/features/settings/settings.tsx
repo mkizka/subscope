@@ -1,4 +1,4 @@
-import { ExternalLinkIcon, LogOutIcon, UserXIcon } from "lucide-react";
+import { ExternalLinkIcon, LogOutIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { Form } from "react-router";
 
@@ -11,9 +11,11 @@ type Props = {
   displayName?: string;
   handle?: string;
   accountUrl: string | null;
+  serverHost: string;
+  isAdmin: boolean;
   pushSetting: ReactNode;
   onLogout: () => void;
-  onLeave?: () => void;
+  onLeave: () => void;
 };
 
 export function Settings({
@@ -21,6 +23,8 @@ export function Settings({
   displayName,
   handle,
   accountUrl,
+  serverHost,
+  isAdmin,
   pushSetting,
   onLogout,
   onLeave,
@@ -64,7 +68,37 @@ export function Settings({
         )}
       </section>
       {pushSetting}
-      <section className="p-4">
+      <section className="space-y-4 p-4">
+        <h2 className="text-label font-bold">サーバー</h2>
+        <div className="flex items-center justify-between gap-3 px-3">
+          <div className="min-w-0">
+            <div className="truncate text-body">{serverHost} に登録中</div>
+            {isAdmin && (
+              <div className="text-caption text-muted">
+                管理者は登録を解除できません
+              </div>
+            )}
+          </div>
+          <ConfirmDialog
+            title="サーバー登録を解除しますか？"
+            description="登録解除後はログアウトします。"
+            confirmLabel="サーバー登録を解除"
+            danger
+            onConfirm={onLeave}
+          >
+            {(open) => (
+              <Button
+                type="button"
+                variant="danger"
+                size="sm"
+                disabled={isAdmin}
+                onClick={open}
+              >
+                登録を解除
+              </Button>
+            )}
+          </ConfirmDialog>
+        </div>
         <ConfirmDialog
           title="ログアウトしますか？"
           description="この端末からログアウトします。"
@@ -80,32 +114,21 @@ export function Settings({
                 open();
               }}
             >
-              <Button type="submit" variant="secondary">
+              <button
+                type="submit"
+                className="
+                  flex w-full items-center gap-2 rounded-xl px-3 py-2 text-body
+                  text-danger
+                  hover:bg-surface-2
+                "
+              >
                 <LogOutIcon className="size-4" />
                 ログアウト
-              </Button>
+              </button>
             </Form>
           )}
         </ConfirmDialog>
       </section>
-      {onLeave && (
-        <section className="p-4">
-          <ConfirmDialog
-            title="サーバー登録を解除しますか？"
-            description="このサーバーの登録を解除してログアウトします。もう一度使うには、新しく登録してください。"
-            confirmLabel="サーバー登録を解除"
-            danger
-            onConfirm={onLeave}
-          >
-            {(open) => (
-              <Button type="button" variant="secondary" onClick={open}>
-                <UserXIcon className="size-4" />
-                サーバー登録を解除
-              </Button>
-            )}
-          </ConfirmDialog>
-        </section>
-      )}
     </>
   );
 }
