@@ -66,6 +66,10 @@ export class MetricReporter implements IMetricReporter {
         labelNames: ["kind", "collection"],
         help: "Total number of events received from Jetstream before filtering",
       }),
+      worker_jetstream_connections_total: new client.Counter({
+        name: "worker_jetstream_connections_total",
+        help: "Total number of times the worker started connecting to Jetstream",
+      }),
       fetch_record_request_total: new client.Counter({
         name: "fetch_record_request_total",
         help: "Total number of record fetch requests",
@@ -79,6 +83,10 @@ export class MetricReporter implements IMetricReporter {
       worker_jetstream_last_event_time_seconds: new client.Gauge({
         name: "worker_jetstream_last_event_time_seconds",
         help: "Unix time of the last event received from Jetstream",
+      }),
+      worker_jetstream_last_event_seq: new client.Gauge({
+        name: "worker_jetstream_last_event_seq",
+        help: "Sequence number of the last event received from Jetstream",
       }),
       worker_account_roster_size: new client.Gauge({
         name: "worker_account_roster_size",

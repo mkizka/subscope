@@ -9,11 +9,14 @@ export type CounterKey =
   | "worker_records_indexed_total"
   | "worker_jetstream_gap_total"
   | "worker_jetstream_events_received_total"
+  | "worker_jetstream_connections_total"
   | "fetch_record_request_total"
   | "fetch_record_error_total";
 
 export type GaugeKey =
-  "worker_jetstream_last_event_time_seconds" | "worker_account_roster_size";
+  | "worker_jetstream_last_event_time_seconds"
+  | "worker_jetstream_last_event_seq"
+  | "worker_account_roster_size";
 
 export type LabelsValue = Record<string, string | number>;
 

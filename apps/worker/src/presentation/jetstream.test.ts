@@ -4,6 +4,7 @@ import { once } from "node:events";
 import { asDid } from "@atproto/did";
 import { asClassArgs } from "@gyaku/di";
 import { InMemoryJobScheduler } from "@repo/common/infrastructure";
+import type { IMetricReporter } from "@repo/common/interface";
 import {
   InMemoryDidCache,
   InMemoryDidResolver,
@@ -88,7 +89,7 @@ describe("Jetstreamからのイベント受信", () => {
   let server: WebSocketServer;
   let jetstreamUrl: string;
 
-  const connect = () => {
+  const connect = (overrides: { metricReporter?: IMetricReporter } = {}) => {
     const connection = new Promise<[WebSocket, URL]>((resolve) =>
       server.once("connection", (socket, req) =>
         resolve([socket, new URL(req.url ?? "", jetstreamUrl)]),
@@ -96,6 +97,7 @@ describe("Jetstreamからのイベント受信", () => {
     );
     const subscriber = new JetstreamSubscriber({
       ...services,
+      ...overrides,
       env: { JETSTREAM_URL: jetstreamUrl },
     });
     void subscriber.start();
@@ -460,6 +462,49 @@ describe("Jetstreamからのイベント受信", () => {
     await vi.waitFor(async () =>
       expect(await findPosts(tracked.did)).toHaveLength(2),
     );
+  });
+
+  test("jetstream-16: 最後に受け取ったイベントの番号を、メトリクスに出す", async () => {
+    // arrange
+    const [socket] = await connect();
+
+    // act
+    send(
+      socket,
+      postEvent("did:plc:stranger", { seq: 29901490671 }),
+      postEvent("did:plc:stranger", { seq: 29901490672 }),
+    );
+
+    // assert
+    await vi.waitFor(async () =>
+      expect(await services.metricReporter.getMetrics()).toContain(
+        "worker_jetstream_last_event_seq 29901490672",
+      ),
+    );
+  });
+
+  test("jetstream-17: Jetstreamにつないだ回数を、メトリクスに出す", async () => {
+    // arrange
+    const increment = vi.fn();
+    const [socket] = await connect({
+      metricReporter: {
+        increment,
+        initialize: vi.fn(),
+        set: vi.fn(),
+        getMetrics: vi.fn(),
+      },
+    });
+    const reconnection = once(server, "connection");
+
+    // act
+    socket.close(1001);
+    await reconnection;
+
+    // assert
+    expect(increment.mock.calls).toEqual([
+      ["worker_jetstream_connections_total"],
+      ["worker_jetstream_connections_total"],
+    ]);
   });
 
   test("Jetstreamから受け取ったレコードでは、アカウントのrevを記録しない", async () => {

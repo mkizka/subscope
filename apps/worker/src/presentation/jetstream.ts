@@ -160,6 +160,7 @@ export class JetstreamSubscriber {
     const cursor = await this.deps.cursorStore.getCursor(url);
     const gap = { detected: false };
     let cursorSavedAt = 0;
+    this.deps.metricReporter.increment("worker_jetstream_connections_total");
     const events = new Jetstream(url).live({
       collections: Object.keys(SUPPORTED_COLLECTION_SCHEMAS).filter(
         isSupportedCollection,
@@ -185,6 +186,9 @@ export class JetstreamSubscriber {
       );
       this.deps.metricReporter.set("worker_jetstream_last_event_time_seconds", {
         value: new Date(event.time).getTime() / 1000,
+      });
+      this.deps.metricReporter.set("worker_jetstream_last_event_seq", {
+        value: event.seq,
       });
       if (gap.detected && cursor !== undefined) {
         gap.detected = false;
