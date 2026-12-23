@@ -2,7 +2,12 @@ import { setTimeout as sleep } from "node:timers/promises";
 
 import { asDid } from "@atproto/did";
 import { AtUri } from "@atproto/syntax";
-import { Jetstream, type RawEvent, type RawRecordJson } from "@bsky/jetstream";
+import {
+  Jetstream,
+  type RawEvent,
+  type RawRecordJson,
+  websocketTransport,
+} from "@bsky/jetstream";
 import type { ILoggerManager, IMetricReporter } from "@repo/common/interface";
 import {
   isSupportedCollection,
@@ -164,6 +169,7 @@ export class JetstreamSubscriber {
         load: () => Promise.resolve(cursor),
         save: () => Promise.resolve(),
       },
+      liveTransport: websocketTransport({ shouldReconnect: false }),
       raw: true,
       onInfo: (info) => {
         gap.detected ||= info.name === "OutdatedCursor";

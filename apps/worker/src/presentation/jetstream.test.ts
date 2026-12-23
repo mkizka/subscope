@@ -439,6 +439,29 @@ describe("Jetstreamからのイベント受信", () => {
     );
   });
 
+  test("jetstream-15: 接続が切れて、つなぎ直した先のイベントの番号が小さくなっていても、受け取り続ける", async () => {
+    // arrange
+    const { tracked } = await createTracked();
+    const [socket] = await connect();
+    const smallerSeqEvent = postEvent(tracked.did, { rkey: "3l3qo2vuowo2c" });
+    send(socket, postEvent(tracked.did));
+    await vi.waitFor(async () =>
+      expect(await findPosts(tracked.did)).toHaveLength(1),
+    );
+    const reconnection = new Promise<WebSocket>((resolve) =>
+      server.once("connection", resolve),
+    );
+
+    // act
+    socket.close(1001);
+    send(await reconnection, smallerSeqEvent);
+
+    // assert
+    await vi.waitFor(async () =>
+      expect(await findPosts(tracked.did)).toHaveLength(2),
+    );
+  });
+
   test("Jetstreamから受け取ったレコードでは、アカウントのrevを記録しない", async () => {
     // arrange
     const { tracked } = await createTracked();
