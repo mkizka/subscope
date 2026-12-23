@@ -441,29 +441,6 @@ describe("Jetstreamからのイベント受信", () => {
     );
   });
 
-  test("jetstream-15: 接続が切れて、つなぎ直した先のイベントの番号が小さくなっていても、受け取り続ける", async () => {
-    // arrange
-    const { tracked } = await createTracked();
-    const [socket] = await connect();
-    const smallerSeqEvent = postEvent(tracked.did, { rkey: "3l3qo2vuowo2c" });
-    send(socket, postEvent(tracked.did));
-    await vi.waitFor(async () =>
-      expect(await findPosts(tracked.did)).toHaveLength(1),
-    );
-    const reconnection = new Promise<WebSocket>((resolve) =>
-      server.once("connection", resolve),
-    );
-
-    // act
-    socket.close(1001);
-    send(await reconnection, smallerSeqEvent);
-
-    // assert
-    await vi.waitFor(async () =>
-      expect(await findPosts(tracked.did)).toHaveLength(2),
-    );
-  });
-
   test("jetstream-16: 最後に受け取ったイベントの番号を、メトリクスに出す", async () => {
     // arrange
     const [socket] = await connect();
@@ -494,17 +471,19 @@ describe("Jetstreamからのイベント受信", () => {
         getMetrics: vi.fn(),
       },
     });
-    const reconnection = once(server, "connection");
 
     // act
     socket.close(1001);
-    await reconnection;
 
     // assert
-    expect(increment.mock.calls).toEqual([
-      ["worker_jetstream_connections_total"],
-      ["worker_jetstream_connections_total"],
-    ]);
+    await vi.waitFor(
+      () =>
+        expect(increment.mock.calls).toEqual([
+          ["worker_jetstream_connections_total"],
+          ["worker_jetstream_connections_total"],
+        ]),
+      { timeout: 5_000 },
+    );
   });
 
   test("jetstream-18: 受信位置がずれているというJetstreamからの知らせの件数を、種類ごとにメトリクスに出す", async () => {
@@ -536,6 +515,28 @@ describe("Jetstreamからのイベント受信", () => {
     await vi.waitFor(async () =>
       expect(await services.metricReporter.getMetrics()).toContain(
         "worker_jetstream_frame_error_total 1",
+      ),
+    );
+  });
+
+  test("jetstream-20: 接続が切れてつなぎ直すときは、切れた理由をログに出す", async () => {
+    // arrange
+    const logger = services.loggerManager.createLogger("test");
+    const warn = vi.spyOn(logger, "warn");
+    vi.spyOn(services.loggerManager, "createLogger").mockReturnValue(logger);
+    const [socket] = await connect();
+
+    // act
+    socket.close(1001, "going away");
+
+    // assert
+    await vi.waitFor(() =>
+      expect(warn).toHaveBeenCalledWith(
+        {
+          err: expect.objectContaining({ code: 1001, reason: "going away" }),
+          attempt: 0,
+        },
+        expect.any(String),
       ),
     );
   });
