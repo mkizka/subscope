@@ -113,6 +113,11 @@ export class JetstreamSubscriber {
   }
 
   private initializeMetrics() {
+    for (const name of ["FutureCursor", "OutdatedCursor"]) {
+      this.deps.metricReporter.initialize("worker_jetstream_info_total", {
+        name,
+      });
+    }
     for (const collection of Object.keys(SUPPORTED_COLLECTION_SCHEMAS)) {
       for (const operation of ["create", "update", "delete"]) {
         this.deps.metricReporter.initialize("worker_records_indexed_total", {
@@ -160,6 +165,7 @@ export class JetstreamSubscriber {
     const cursor = await this.deps.cursorStore.getCursor(url);
     const gap = { detected: false };
     let cursorSavedAt = 0;
+    this.deps.metricReporter.increment("worker_jetstream_connections_total");
     const events = new Jetstream(url).live({
       collections: Object.keys(SUPPORTED_COLLECTION_SCHEMAS).filter(
         isSupportedCollection,
@@ -172,6 +178,9 @@ export class JetstreamSubscriber {
       liveTransport: websocketTransport({ shouldReconnect: false }),
       raw: true,
       onInfo: (info) => {
+        this.deps.metricReporter.increment("worker_jetstream_info_total", {
+          name: info.name,
+        });
         gap.detected ||= info.name === "OutdatedCursor";
       },
     });
@@ -185,6 +194,9 @@ export class JetstreamSubscriber {
       );
       this.deps.metricReporter.set("worker_jetstream_last_event_time_seconds", {
         value: new Date(event.time).getTime() / 1000,
+      });
+      this.deps.metricReporter.set("worker_jetstream_last_event_seq", {
+        value: event.seq,
       });
       if (gap.detected && cursor !== undefined) {
         gap.detected = false;

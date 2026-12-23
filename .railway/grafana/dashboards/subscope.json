@@ -591,12 +591,111 @@
       "type": "stat"
     },
     {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "description": "最後に受け取ったイベントの番号。公式サーバーの番号は https://jetstream.us-east.bsky.network/status の Seq range で見られる",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "decimals": 0,
+          "unit": "none"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 17
+      },
+      "id": 27,
+      "options": {
+        "legend": {
+          "calcs": ["lastNotNull"],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "max(worker_jetstream_last_event_seq > 0)",
+          "legendFormat": "seq",
+          "refId": "A"
+        }
+      ],
+      "title": "seq - Jetstream",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "description": "5分間にJetstreamへつないだ回数と、Jetstreamから届いた知らせの件数。FutureCursorは指定した受信位置がサーバーの最新より先、OutdatedCursorはさかのぼれる範囲より前だったことを示す",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "decimals": 0,
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 17
+      },
+      "id": 28,
+      "options": {
+        "legend": {
+          "calcs": ["lastNotNull"],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum(increase(worker_jetstream_connections_total[5m]))",
+          "legendFormat": "connections",
+          "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum by (name) (increase(worker_jetstream_info_total[5m]))",
+          "legendFormat": "{{name}}",
+          "refId": "B"
+        }
+      ],
+      "title": "connections - Jetstream",
+      "type": "timeseries"
+    },
+    {
       "collapsed": false,
       "gridPos": {
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 17
+        "y": 25
       },
       "id": 1,
       "panels": [],
@@ -669,7 +768,7 @@
         "h": 8,
         "w": 8,
         "x": 0,
-        "y": 18
+        "y": 26
       },
       "id": 2,
       "options": {
@@ -775,7 +874,7 @@
         "h": 8,
         "w": 8,
         "x": 8,
-        "y": 18
+        "y": 26
       },
       "id": 3,
       "options": {
@@ -883,7 +982,7 @@
         "h": 8,
         "w": 8,
         "x": 16,
-        "y": 18
+        "y": 26
       },
       "id": 4,
       "options": {
@@ -938,7 +1037,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 26
+        "y": 34
       },
       "id": 11,
       "panels": [],
@@ -1012,7 +1111,7 @@
         "h": 8,
         "w": 6,
         "x": 0,
-        "y": 27
+        "y": 35
       },
       "id": 12,
       "options": {
@@ -1110,7 +1209,7 @@
         "h": 8,
         "w": 6,
         "x": 6,
-        "y": 27
+        "y": 35
       },
       "id": 13,
       "options": {
@@ -1216,7 +1315,7 @@
         "h": 8,
         "w": 6,
         "x": 12,
-        "y": 27
+        "y": 35
       },
       "id": 14,
       "options": {
@@ -1324,7 +1423,7 @@
         "h": 8,
         "w": 6,
         "x": 18,
-        "y": 27
+        "y": 35
       },
       "id": 15,
       "options": {
@@ -1361,7 +1460,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 35
+        "y": 43
       },
       "id": 16,
       "panels": [],
@@ -1434,7 +1533,7 @@
         "h": 8,
         "w": 12,
         "x": 0,
-        "y": 36
+        "y": 44
       },
       "id": 17,
       "options": {
@@ -1531,7 +1630,7 @@
         "h": 8,
         "w": 12,
         "x": 12,
-        "y": 36
+        "y": 44
       },
       "id": 18,
       "options": {
@@ -1568,7 +1667,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 44
+        "y": 52
       },
       "id": 23,
       "panels": [],
@@ -1641,7 +1740,7 @@
         "h": 8,
         "w": 12,
         "x": 0,
-        "y": 45
+        "y": 53
       },
       "id": 24,
       "options": {
@@ -1738,7 +1837,7 @@
         "h": 8,
         "w": 12,
         "x": 12,
-        "y": 45
+        "y": 53
       },
       "id": 25,
       "options": {
@@ -1835,7 +1934,7 @@
         "h": 8,
         "w": 12,
         "x": 0,
-        "y": 53
+        "y": 61
       },
       "id": 26,
       "options": {
