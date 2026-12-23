@@ -165,7 +165,6 @@ export class JetstreamSubscriber {
     const cursor = await this.deps.cursorStore.getCursor(url);
     const gap = { detected: false };
     let cursorSavedAt = 0;
-    this.deps.metricReporter.increment("worker_jetstream_connections_total");
     const events = new Jetstream(url).live({
       collections: Object.keys(SUPPORTED_COLLECTION_SCHEMAS).filter(
         isSupportedCollection,
@@ -175,7 +174,16 @@ export class JetstreamSubscriber {
         load: () => Promise.resolve(cursor),
         save: () => Promise.resolve(),
       },
-      liveTransport: websocketTransport({ shouldReconnect: false }),
+      liveTransport: websocketTransport({
+        onConnect: () => {
+          this.deps.metricReporter.increment(
+            "worker_jetstream_connections_total",
+          );
+        },
+        onReconnect: (err, { attempt }) => {
+          this.logger.warn({ err, attempt }, "Jetstream reconnecting");
+        },
+      }),
       raw: true,
       onError: () => {
         this.deps.metricReporter.increment(
