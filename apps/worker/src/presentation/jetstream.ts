@@ -177,6 +177,11 @@ export class JetstreamSubscriber {
       },
       liveTransport: websocketTransport({ shouldReconnect: false }),
       raw: true,
+      onError: () => {
+        this.deps.metricReporter.increment(
+          "worker_jetstream_frame_error_total",
+        );
+      },
       onInfo: (info) => {
         this.deps.metricReporter.increment("worker_jetstream_info_total", {
           name: info.name,
