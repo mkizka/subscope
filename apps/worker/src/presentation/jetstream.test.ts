@@ -525,6 +525,21 @@ describe("Jetstreamからのイベント受信", () => {
     );
   });
 
+  test("jetstream-19: 読み取れずに捨てたイベントの件数を、メトリクスに出す", async () => {
+    // arrange
+    const [socket] = await connect();
+
+    // act
+    socket.send("{");
+
+    // assert
+    await vi.waitFor(async () =>
+      expect(await services.metricReporter.getMetrics()).toContain(
+        "worker_jetstream_frame_error_total 1",
+      ),
+    );
+  });
+
   test("Jetstreamから受け取ったレコードでは、アカウントのrevを記録しない", async () => {
     // arrange
     const { tracked } = await createTracked();

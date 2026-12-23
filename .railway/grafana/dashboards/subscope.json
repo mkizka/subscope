@@ -640,7 +640,7 @@
         "type": "prometheus",
         "uid": "prometheus"
       },
-      "description": "5分間にJetstreamへつないだ回数と、Jetstreamから届いた知らせの件数。FutureCursorは指定した受信位置がサーバーの最新より先、OutdatedCursorはさかのぼれる範囲より前だったことを示す",
+      "description": "5分間にJetstreamへつないだ回数、Jetstreamから届いた知らせの件数、読み取れずに捨てたイベントの件数(frame errors)。FutureCursorは指定した受信位置がサーバーの最新より先、OutdatedCursorはさかのぼれる範囲より前だったことを示す",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -684,6 +684,15 @@
           "expr": "sum by (name) (increase(worker_jetstream_info_total[5m]))",
           "legendFormat": "{{name}}",
           "refId": "B"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum(increase(worker_jetstream_frame_error_total[5m]))",
+          "legendFormat": "frame errors",
+          "refId": "C"
         }
       ],
       "title": "connections - Jetstream",

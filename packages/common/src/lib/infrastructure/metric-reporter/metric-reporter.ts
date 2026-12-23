@@ -75,6 +75,10 @@ export class MetricReporter implements IMetricReporter {
         labelNames: ["name"],
         help: "Total number of info messages received from Jetstream",
       }),
+      worker_jetstream_frame_error_total: new client.Counter({
+        name: "worker_jetstream_frame_error_total",
+        help: "Total number of Jetstream messages skipped because they could not be read",
+      }),
       fetch_record_request_total: new client.Counter({
         name: "fetch_record_request_total",
         help: "Total number of record fetch requests",
