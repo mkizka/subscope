@@ -70,6 +70,11 @@ export class MetricReporter implements IMetricReporter {
         name: "worker_jetstream_connections_total",
         help: "Total number of times the worker started connecting to Jetstream",
       }),
+      worker_jetstream_info_total: new client.Counter({
+        name: "worker_jetstream_info_total",
+        labelNames: ["name"],
+        help: "Total number of info messages received from Jetstream",
+      }),
       fetch_record_request_total: new client.Counter({
         name: "fetch_record_request_total",
         help: "Total number of record fetch requests",

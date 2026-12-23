@@ -10,6 +10,7 @@ export type CounterKey =
   | "worker_jetstream_gap_total"
   | "worker_jetstream_events_received_total"
   | "worker_jetstream_connections_total"
+  | "worker_jetstream_info_total"
   | "fetch_record_request_total"
   | "fetch_record_error_total";
 

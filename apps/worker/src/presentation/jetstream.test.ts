@@ -507,6 +507,24 @@ describe("Jetstreamからのイベント受信", () => {
     ]);
   });
 
+  test("jetstream-18: 受信位置がずれているというJetstreamからの知らせの件数を、種類ごとにメトリクスに出す", async () => {
+    // arrange
+    const [socket] = await connect();
+
+    // act
+    send(socket, {
+      $type: "message",
+      payload: { $type: `${NSID}#info`, name: "FutureCursor" },
+    });
+
+    // assert
+    await vi.waitFor(async () =>
+      expect(await services.metricReporter.getMetrics()).toContain(
+        'worker_jetstream_info_total{name="FutureCursor"} 1',
+      ),
+    );
+  });
+
   test("Jetstreamから受け取ったレコードでは、アカウントのrevを記録しない", async () => {
     // arrange
     const { tracked } = await createTracked();
