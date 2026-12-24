@@ -483,14 +483,35 @@ export const TabsStayInPlaceOnSlowScroll: Story = {
       ?.style.setProperty("min-height", "3000px");
     const tablist = within(canvasElement).getByRole("tablist");
     const header = canvasElement.querySelector("header");
-    const firstPost = tablist.nextElementSibling;
+    const tabs = tablist.closest(".sticky");
+    const firstPost = tabs?.nextElementSibling;
     window.scrollTo(0, 100);
     await waitFor(() => expect(header?.dataset.visible).toBe("false"));
     await expect(tablist.getBoundingClientRect().top).toBeGreaterThan(56);
     await new Promise((resolve) => setTimeout(resolve, 400));
     await expect(firstPost?.getBoundingClientRect().top).toBeCloseTo(
-      tablist.getBoundingClientRect().bottom,
+      tabs?.getBoundingClientRect().bottom ?? 0,
       0,
+    );
+  },
+};
+
+export const TabsPinnedOnScroll: Story = {
+  name: "layout-s10: モバイルでは、ヘッダーを隠すと画面の中のタブだけを画面上端に残し、ヘッダーを再び出すとタブもその下に戻す",
+  globals: { viewport: { value: "mobile1" } },
+  play: async ({ canvasElement }) => {
+    canvasElement
+      .querySelector("main")
+      ?.style.setProperty("min-height", "3000px");
+    const tab = within(canvasElement).getByRole("tab", { name: "投稿" });
+    const header = canvasElement.querySelector("header");
+    window.scrollTo(0, 1000);
+    await waitFor(() => expect(header?.dataset.visible).toBe("false"));
+    await waitFor(() => expect(tab.getBoundingClientRect().y).toBeLessThan(64));
+    await expect(tab.getBoundingClientRect().bottom).toBeGreaterThan(0);
+    window.scrollTo(0, 900);
+    await waitFor(() =>
+      expect(tab.getBoundingClientRect().y).toBeGreaterThanOrEqual(64),
     );
   },
 };

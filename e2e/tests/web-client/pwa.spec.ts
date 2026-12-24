@@ -10,8 +10,8 @@ test.describe("PWA", () => {
       name: "Subscope",
       display: "standalone",
       start_url: "/",
-      theme_color: "#ffffff",
-      background_color: "#ffffff",
+      theme_color: "#0d3d55",
+      background_color: "#0d3d55",
       icons: expect.arrayContaining([
         expect.objectContaining({ src: "/icon-192.png", sizes: "192x192" }),
         expect.objectContaining({ src: "/icon-512.png", sizes: "512x512" }),

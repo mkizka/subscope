@@ -25,7 +25,7 @@ const openList = async (
   const rkey = new AtUri(subject.uri).rkey;
 
   await page.goto("/");
-  const link = page.getByRole("link", { name: `1件の${label}` });
+  const link = page.getByRole("link", { name: `1 ${label}` });
   await expect(async () => {
     await page.goto(`/bob.test/post/${rkey}`);
     await expect(page.getByLabel("選んだ投稿")).toBeVisible();
@@ -39,7 +39,7 @@ const openList = async (
   );
 };
 
-test("reactors-e1: 「N件のリポスト」を押すと、リポストしたアカウントの一覧を開く", async ({
+test("reactors-e1: 「N リポスト」を押すと、リポストしたアカウントの一覧を開く", async ({
   page,
 }) => {
   await openList(page, {
@@ -50,7 +50,7 @@ test("reactors-e1: 「N件のリポスト」を押すと、リポストしたア
   });
 });
 
-test("reactors-e2: 「N件のいいね」を押すと、いいねしたアカウントの一覧を開く", async ({
+test("reactors-e2: 「N いいね」を押すと、いいねしたアカウントの一覧を開く", async ({
   page,
 }) => {
   await openList(page, {

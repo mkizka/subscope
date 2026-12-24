@@ -1,4 +1,4 @@
-import { ThreeColumnLayout } from "@/app/components/three-column-layout";
+import { AppLayout } from "@/app/components/app-layout";
 import { ThreadViewContainer } from "@/app/features/thread/thread-view-container";
 
 type Props = {
@@ -8,8 +8,8 @@ type Props = {
 
 export function ThreadPage(props: Props) {
   return (
-    <ThreeColumnLayout>
+    <AppLayout>
       <ThreadViewContainer {...props} />
-    </ThreeColumnLayout>
+    </AppLayout>
   );
 }

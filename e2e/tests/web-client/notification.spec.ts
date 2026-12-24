@@ -163,7 +163,7 @@ test.describe("通知", () => {
     }).toPass();
   });
 
-  test("notification-e5: 未読の通知は背景色で区別し、開いた後に再表示すると既読にする", async ({
+  test("notification-e5: 未読の通知は背景色と点で区別し、開いた後に再表示すると既読にする", async ({
     page,
   }) => {
     await putRecord("bob.test", {
@@ -196,6 +196,7 @@ test.describe("通知", () => {
       .first();
     await expect(notification).toContainText("Bobさんにフォローされました");
     await expect(notification).toHaveClass(/(^|\s)bg-surface-2(\s|$)/);
+    await expect(notification.getByRole("img", { name: "未読" })).toBeVisible();
 
     await expect(async () => {
       await page.reload();

@@ -1,4 +1,4 @@
-import { ThreeColumnLayout } from "@/app/components/three-column-layout";
+import { AppLayout } from "@/app/components/app-layout";
 import { QuotesContainer } from "@/app/features/thread/quotes-container";
 
 type Props = {
@@ -8,8 +8,8 @@ type Props = {
 
 export function QuotesPage(props: Props) {
   return (
-    <ThreeColumnLayout>
+    <AppLayout>
       <QuotesContainer {...props} />
-    </ThreeColumnLayout>
+    </AppLayout>
   );
 }

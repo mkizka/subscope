@@ -6,13 +6,14 @@ import {
   PinIcon,
   RepeatIcon,
 } from "lucide-react";
-import { type ReactNode, useEffect, useRef } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
 
 import { Avatar } from "@/app/components/ui/avatar";
 import { Badge } from "@/app/components/ui/badge";
 import { hasSensitiveLabel } from "@/app/lib/sensitive-labels";
 import { useHydrated } from "@/app/lib/use-hydrated";
+import { useIsPageShown } from "@/app/lib/use-post-transition";
 
 import type { PostImage } from "./post-images";
 import { PostMedia } from "./post-media";
@@ -21,6 +22,7 @@ import { ProfileLink } from "./profile-link";
 import { RichText, type TextLink } from "./rich-text";
 
 export type PostCardProps = {
+  uri?: string;
   authorAvatar?: string;
   authorLabels?: string[];
   authorDisplayName?: string;
@@ -68,7 +70,7 @@ export type PostCardProps = {
   };
   reasonPin?: boolean;
   toolbar?: ReactNode;
-  threadPath?: string;
+  threadLink?: ReactNode;
   connectedAbove?: boolean;
   connectedBelow?: boolean;
 };
@@ -112,11 +114,7 @@ export function UnavailableQuote({
   reason: NonNullable<PostCardProps["quoteUnavailable"]>;
 }) {
   return (
-    <blockquote
-      className="
-        mt-2 rounded-xl border border-line px-3 py-2 text-label text-muted
-      "
-    >
+    <blockquote className="mt-2 rounded-2xl bg-surface-2 px-4 py-3 text-label text-muted">
       {unavailableLabels[reason]}
     </blockquote>
   );
@@ -128,12 +126,12 @@ export function QuotedPost({
   quote: NonNullable<PostCardProps["quote"]>;
 }) {
   return (
-    <blockquote className="relative mt-2 rounded-xl border border-line px-3 py-2">
+    <blockquote className="relative mt-2 rounded-2xl bg-surface-2 px-4 py-3">
       {quote.threadPath && (
         <Link
           to={quote.threadPath}
           aria-label="引用された投稿のスレッドを開く"
-          className="absolute inset-0 rounded-xl"
+          className="absolute inset-0 rounded-2xl"
         />
       )}
       <div className="flex items-center gap-2 text-label">
@@ -143,12 +141,14 @@ export function QuotedPost({
               ? undefined
               : quote.authorAvatar
           }
-          size="sm"
+          size="xs"
         />
         <span className="truncate font-bold">
           {quote.authorDisplayName ?? quote.authorHandle}
         </span>
-        <span className="truncate text-muted">@{quote.authorHandle}</span>
+        {quote.authorDisplayName && (
+          <span className="truncate text-muted">@{quote.authorHandle}</span>
+        )}
       </div>
       <p className="text-label wrap-break-word whitespace-pre-wrap">
         {quote.text && <RichText text={quote.text} links={quote.links} />}
@@ -170,16 +170,16 @@ export function QuotedFeed({
   feed: NonNullable<PostCardProps["quotedFeed"]>;
 }) {
   return (
-    <blockquote className="relative mt-2 rounded-xl border border-line px-3 py-2">
+    <blockquote className="relative mt-2 rounded-2xl bg-surface-2 px-4 py-3">
       <a
         href={feed.url}
         target="_blank"
         rel="noopener noreferrer"
         aria-label="フィードをBlueskyで開く"
-        className="absolute inset-0 rounded-xl"
+        className="absolute inset-0 rounded-2xl"
       />
       <div className="flex items-center gap-2 text-label">
-        <Avatar src={feed.avatar} size="sm" />
+        <Avatar src={feed.avatar} size="xs" />
         <span className="truncate font-bold">{feed.displayName}</span>
       </div>
       <div className="text-caption text-muted">
@@ -265,8 +265,8 @@ export function ExternalCard({
       target="_blank"
       rel="noopener noreferrer"
       className="
-        relative mt-2 block overflow-hidden rounded-xl border border-line
-        hover:bg-surface-2
+        relative mt-2 block overflow-hidden rounded-2xl bg-surface-2
+        hover:bg-groove
       "
     >
       {external.thumb && (
@@ -276,7 +276,7 @@ export function ExternalCard({
           className="aspect-video w-full object-cover"
         />
       )}
-      <div className="px-3 py-2">
+      <div className="px-4 py-3">
         <div className="truncate text-caption text-muted">
           {URL.canParse(external.uri)
             ? new URL(external.uri).host
@@ -292,6 +292,7 @@ export function ExternalCard({
 }
 
 export function PostCard({
+  uri,
   authorAvatar,
   authorLabels,
   authorDisplayName,
@@ -312,49 +313,54 @@ export function PostCard({
   reasonRepost,
   reasonPin,
   toolbar,
-  threadPath,
+  threadLink,
   connectedAbove,
   connectedBelow,
 }: PostCardProps) {
   const hydrated = useHydrated();
+  const pageShown = useIsPageShown();
+  const [appearing] = useState(pageShown);
   return (
     <article
+      data-post-uri={uri}
       className={clsx(
         `
-          relative border-line px-4 pt-3 pb-2
+          relative border-line px-4 pt-4 pb-1
           hover:bg-surface-2
+          lg:px-6 lg:pt-5 lg:pb-2
         `,
+        appearing && "motion-safe:animate-appear",
         !connectedBelow && "border-b",
       )}
     >
       {connectedAbove && (
         <span
           data-testid="thread-line"
-          className="absolute top-0 left-[35px] h-3 w-0.5 bg-line"
+          className="
+            absolute top-0 left-9 h-3 w-0.5 -translate-x-1/2 bg-line
+            lg:left-12 lg:h-4
+          "
         />
       )}
       {connectedBelow && (
         <span
           data-testid="thread-line"
-          className="absolute top-[52px] bottom-0 left-[35px] w-0.5 bg-line"
+          className="
+            absolute top-15 bottom-0 left-9 w-0.5 -translate-x-1/2 bg-line
+            lg:top-18 lg:left-12
+          "
         />
       )}
-      {threadPath && (
-        <Link
-          to={threadPath}
-          aria-label="スレッドを開く"
-          className="absolute inset-0"
-        />
-      )}
+      {threadLink}
       {reasonPin && (
-        <div className="mb-1 flex items-center gap-3 text-caption text-muted">
-          <PinIcon className="ml-6 size-4 shrink-0" />
+        <div className="mb-1 flex items-center gap-2 text-caption text-muted">
+          <PinIcon className="size-4 shrink-0" />
           <span>ピン留め</span>
         </div>
       )}
       {reasonRepost && (
-        <div className="mb-1 flex items-center gap-3 text-caption text-muted">
-          <RepeatIcon className="ml-6 size-4 shrink-0" />
+        <div className="mb-1 flex items-center gap-2 text-caption text-muted">
+          <RepeatIcon className="size-4 shrink-0" />
           <ProfileLink
             handle={reasonRepost.byHandle}
             className="
@@ -366,7 +372,12 @@ export function PostCard({
           </ProfileLink>
         </div>
       )}
-      <div className="flex gap-3">
+      <div
+        className="
+          flex gap-3
+          lg:gap-4
+        "
+      >
         <ProfileLink
           handle={authorHandle}
           aria-label={authorDisplayName ?? authorHandle}
@@ -374,6 +385,7 @@ export function PostCard({
         >
           <Avatar
             src={hasSensitiveLabel(authorLabels) ? undefined : authorAvatar}
+            size="post"
           />
         </ProfileLink>
         <div className="min-w-0 flex-1 text-label">
@@ -387,16 +399,18 @@ export function PostCard({
             >
               {authorDisplayName ?? authorHandle}
             </ProfileLink>
-            <span className="min-w-0 truncate text-label text-muted">
-              @{authorHandle}
-            </span>
-            <span className="shrink-0 text-label text-muted">
+            {authorDisplayName && (
+              <span className="min-w-0 truncate text-label text-muted">
+                @{authorHandle}
+              </span>
+            )}
+            <span className="ml-auto shrink-0 text-label text-muted">
               {createdAt
                 ? hydrated && formatRelativeTime(createdAt)
                 : "日時不明"}
             </span>
           </div>
-          <p className="mt-1 text-body wrap-break-word whitespace-pre-wrap">
+          <p className="text-body wrap-break-word whitespace-pre-wrap">
             {text && <RichText text={text} links={links} />}
           </p>
           <PostMedia images={images} video={video} labels={labels}>

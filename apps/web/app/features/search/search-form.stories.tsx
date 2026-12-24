@@ -11,6 +11,8 @@ const meta = {
     history: [],
     onRemoveHistory: () => {},
     onClearHistory: () => {},
+    suggestions: [],
+    suggestionsLoading: false,
   },
 } satisfies Meta<typeof SearchForm>;
 

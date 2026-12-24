@@ -20,7 +20,7 @@ export default function PostVideoPlayer({ video }: { video: PostVideoData }) {
           : undefined,
       }}
       className="
-        mt-2 block max-h-[80vh] w-full overflow-hidden rounded-xl bg-black
+        mt-2 block max-h-[80vh] w-full overflow-hidden rounded-2xl bg-black
         [--media-control-background:transparent]
         [--media-control-hover-background:transparent]
         [--media-primary-color:white]

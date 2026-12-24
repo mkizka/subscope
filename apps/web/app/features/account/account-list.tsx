@@ -45,7 +45,10 @@ export function AccountList<T extends Account>({
           >
             <Link
               to={`/${profileId}`}
-              className="flex min-w-0 flex-1 items-center gap-3 px-4 py-3"
+              className="
+                flex min-w-0 flex-1 items-center gap-3 px-4 py-3
+                lg:px-6
+              "
             >
               <Avatar
                 src={
@@ -58,7 +61,7 @@ export function AccountList<T extends Account>({
                 <p className="truncate text-body font-bold">
                   {account.displayName || profileId}
                 </p>
-                {account.handle !== "handle.invalid" && (
+                {account.displayName && account.handle !== "handle.invalid" && (
                   <p className="truncate text-label text-muted">@{profileId}</p>
                 )}
                 {account.description && (
@@ -71,6 +74,7 @@ export function AccountList<T extends Account>({
               className="
                 -mt-2 flex w-full flex-wrap gap-1 pb-3 pl-17
                 empty:hidden
+                lg:pl-19
               "
             >
               {account.isAdmin && (

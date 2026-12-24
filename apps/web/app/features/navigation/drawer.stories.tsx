@@ -1,10 +1,10 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { userEvent, within } from "storybook/test";
 
-import { MobileHeader } from "./mobile-header";
+import { Drawer } from "./drawer";
 
 const meta = {
-  component: MobileHeader,
+  component: Drawer,
   args: {
     displayName: "Alice",
     handle: "alice.bsky.social",
@@ -13,7 +13,7 @@ const meta = {
   parameters: {
     layout: "fullscreen",
   },
-} satisfies Meta<typeof MobileHeader>;
+} satisfies Meta<typeof Drawer>;
 
 export default meta;
 

@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, userEvent, waitFor, within } from "storybook/test";
+import { expect, userEvent, within } from "storybook/test";
 
 import { alice, infinite, queryClient } from "@/.storybook/query-client";
 import TimelineFeedStories from "@/app/features/timeline/timeline-feed.stories";
@@ -33,12 +33,6 @@ const sideNav = (canvasElement: HTMLElement) =>
 
 const tabBar = (canvasElement: HTMLElement) =>
   within(within(canvasElement).getByRole("navigation", { name: "タブバー" }));
-
-const rightColumn = (canvasElement: HTMLElement) => {
-  const aside = within(canvasElement).getAllByRole("complementary").at(-1);
-  if (!aside) throw new Error("右カラムがありません");
-  return within(aside);
-};
 
 export const SideNavCurrent: Story = {
   name: "layout-s1: 左カラムのメニューで、今いるページの項目を強調する",
@@ -76,18 +70,11 @@ export const SideNavAccount: Story = {
   },
 };
 
-export const ServerCard: Story = {
-  name: "layout-s3: 右カラムに、Subscopeを紹介する「サーバーについて」カードを表示し、カード全体を `/server` へのリンクにする",
+export const SideNavHost: Story = {
+  name: "layout-s21: 左カラムのロゴの下に、サーバーのホスト名を表示する",
   globals: desktop,
   play: async ({ canvasElement }) => {
-    const card = rightColumn(canvasElement).getByRole("link", {
-      name: /サーバーについて/,
-    });
-
-    await expect(card).toHaveTextContent(
-      "SubscopeはBlueskyでフォローしている人の投稿だけが流れる分散SNSです。",
-    );
-    await expect(card).toHaveAttribute("href", "/server");
+    await expect(sideNav(canvasElement).getByText("subsco.me")).toBeVisible();
   },
 };
 
@@ -230,6 +217,20 @@ export const TabBarIconOnly: Story = {
   },
 };
 
+export const TabBarCompose: Story = {
+  name: "layout-s22: モバイルの下のタブの中央に、新規投稿ボタンを置く",
+  globals: mobile,
+  play: async ({ canvasElement }) => {
+    const bar = within(canvasElement).getByRole("navigation", {
+      name: "タブバー",
+    });
+
+    await expect([...bar.children].at(2)).toBe(
+      within(bar).getByRole("button", { name: "新規投稿" }),
+    );
+  },
+};
+
 export const StackingOrder: Story = {
   name: "layout-s14: 重なり順は下から、本文・埋め込み、浮かせた表示、固定の見出し、固定の下タブ、検索候補の順にする",
   globals: mobile,
@@ -243,43 +244,5 @@ export const StackingOrder: Story = {
 
     await expect(header).toBeGreaterThan(0);
     await expect(tabs).toBeGreaterThan(header);
-  },
-};
-
-export const TabsPinnedOnScroll: Story = {
-  name: "layout-s10: モバイルのタブのあるページでは、ヘッダーを隠すとタブだけを画面上端に残し、ヘッダーを再び出すとタブもその下に戻す",
-  globals: mobile,
-  play: async ({ canvasElement }) => {
-    const main = canvasElement.querySelector("main");
-    main?.style.setProperty("min-height", "3000px");
-    const tab = within(canvasElement).getByRole("tab", { name: "フォロー中" });
-    const menu = within(canvasElement).getByRole("button", {
-      name: "メニューを開く",
-    });
-    window.scrollTo(0, 1000);
-    await waitFor(() =>
-      expect(menu.closest("header")?.dataset.visible).toBe("false"),
-    );
-    await waitFor(() => expect(tab.getBoundingClientRect().y).toBeLessThan(56));
-    await expect(tab.getBoundingClientRect().bottom).toBeGreaterThan(0);
-    window.scrollTo(0, 900);
-    await waitFor(() =>
-      expect(tab.getBoundingClientRect().y).toBeGreaterThanOrEqual(56),
-    );
-  },
-};
-
-export const SearchSuggestionsLoading: Story = {
-  name: "layout-s17: 右カラムの検索ボックスの候補を読み込む間は、候補の場所にスピナーを表示する",
-  globals: desktop,
-  play: async ({ canvasElement }) => {
-    const column = rightColumn(canvasElement);
-    await userEvent.type(
-      column.getByRole("searchbox", { name: "検索語" }),
-      "ali",
-    );
-    await expect(
-      column.getByRole("status", { name: "候補を読み込み中" }),
-    ).toBeVisible();
   },
 };

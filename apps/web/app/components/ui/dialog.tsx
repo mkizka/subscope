@@ -18,8 +18,8 @@ export function Dialog({
     <dialog
       className={clsx(
         `
-          mx-auto w-lg max-w-[calc(100%-2rem)] rounded-xl bg-surface text-left
-          text-ink
+          mx-auto w-lg max-w-[calc(100%-2rem)] pop-in rounded-3xl bg-surface
+          text-left text-ink
           backdrop:bg-black/40
         `,
         alignTop
@@ -35,7 +35,7 @@ export function Dialog({
       }}
       {...props}
     >
-      <div className="flex flex-col gap-4 p-4">
+      <div className="flex flex-col gap-4 p-6">
         <h2 className="text-heading">{title}</h2>
         {children}
         <div className="flex justify-end gap-2">{actions}</div>

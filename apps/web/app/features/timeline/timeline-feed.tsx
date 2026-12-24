@@ -1,4 +1,3 @@
-import { AtUri } from "@atproto/syntax";
 import { LoaderCircle } from "lucide-react";
 import { Fragment, type ReactNode } from "react";
 import { Link } from "react-router";
@@ -8,6 +7,8 @@ import {
   PostToolbarContainer,
   useDeletedPostUris,
 } from "@/app/features/post/post-toolbar-container";
+import { ThreadLink } from "@/app/features/thread/thread-link";
+import { threadPath } from "@/app/features/thread/thread-query";
 
 export type TimelinePost = Omit<PostCardProps, "toolbar"> & {
   uri: string;
@@ -24,9 +25,6 @@ type Props = {
   refreshing?: boolean;
   empty?: ReactNode;
 };
-
-export const threadPath = (post: TimelinePost) =>
-  `/${post.authorHandle}/post/${new AtUri(post.uri).rkey}`;
 
 const postKey = (post: TimelinePost) =>
   `${post.uri}-${post.reasonRepost?.byHandle ?? ""}`;
@@ -66,11 +64,17 @@ function OmittedPosts({ count, to }: { count: number; to: string }) {
       to={to}
       data-testid="omitted-posts"
       className="
-        flex items-center gap-3 px-4 py-2 text-caption text-brand
+        flex items-center gap-7 px-4 py-2 text-caption text-brand
         hover:bg-surface-2
+        lg:gap-9 lg:px-6
       "
     >
-      <span className="ml-[19px] h-6 w-0 border-l-2 border-dotted border-line" />
+      <span
+        className="
+          ml-5 h-6 w-0 -translate-x-1/2 border-l-2 border-dotted border-line
+          lg:ml-6
+        "
+      />
       <span className="underline">{count}件の投稿</span>
     </Link>
   );
@@ -90,13 +94,7 @@ export function TimelineFeed({
   return (
     <section>
       {refreshing && (
-        <div
-          className="
-            sticky top-25.25 z-raised h-0 transition-[top]
-            lg:top-11.25
-            max-lg:[main:has(>header[data-visible=false])_&]:top-11.25
-          "
-        >
+        <div className="sticky top-(--header-bottom) z-raised h-0">
           <div
             className="
               pointer-events-none absolute inset-x-0 top-2 flex justify-center
@@ -135,7 +133,7 @@ export function TimelineFeed({
                     {...post}
                     connectedAbove={i > 0}
                     connectedBelow={i < group.length - 1}
-                    threadPath={threadPath(post)}
+                    threadLink={<ThreadLink post={post} />}
                     toolbar={<PostToolbarContainer {...post} />}
                   />
                 </Fragment>

@@ -11,9 +11,9 @@ export function Badge({ variant = "status", children }: Props) {
     <span
       className={clsx(
         "inline-flex items-center rounded-full px-2 text-caption",
-        variant === "count" && "bg-brand text-on-brand",
-        variant === "status" && "bg-surface-2 text-muted",
-        variant === "danger" && "bg-surface-2 text-danger",
+        variant === "count" && "bg-sky text-on-sky",
+        variant === "status" && "bg-groove text-muted",
+        variant === "danger" && "bg-groove text-danger",
       )}
     >
       {children}

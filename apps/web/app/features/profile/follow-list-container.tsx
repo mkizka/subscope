@@ -1,11 +1,11 @@
 import { useInfiniteQuery } from "@tanstack/react-query";
-import { ArrowLeftIcon } from "lucide-react";
-import { Link, useSearchParams } from "react-router";
+import { useSearchParams } from "react-router";
 
 import { InfiniteScrollTrigger } from "@/app/components/infinite-scroll-trigger";
 import { LoadingSpinner } from "@/app/components/loading-spinner";
+import { BackLink, PageHeader } from "@/app/components/page-header";
 import { AccountsSkeleton } from "@/app/components/rows-skeleton";
-import { Tabs } from "@/app/components/ui/tabs";
+import { StickyTabs } from "@/app/components/ui/tabs";
 import { AccountList } from "@/app/features/account/account-list";
 import { fetchJson } from "@/app/lib/fetch-json";
 import type { loader } from "@/app/routes/api.profile.$handle.$kind";
@@ -57,17 +57,15 @@ export function FollowListContainer({ handle, kind }: Props) {
   const subject = data?.subject;
   return (
     <>
-      <header className="flex items-center gap-2 border-b border-line p-4">
-        <Link to={`/${handle}`} aria-label="戻る" className="text-muted">
-          <ArrowLeftIcon className="size-5" />
-        </Link>
-        <h1 className="text-title">
+      <PageHeader>
+        <BackLink to={`/${handle}`} />
+        <h1 className="truncate text-title">
           {subject ? `${subject.displayName || subject.handle}の` : ""}
           {titles[kind]}
         </h1>
-      </header>
+      </PageHeader>
       {kind === "followers" && (
-        <Tabs
+        <StickyTabs
           tabs={[
             { to: ".", label: "すべて", selected: !filter },
             {

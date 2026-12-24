@@ -40,7 +40,7 @@ test.describe("引用投稿", () => {
 });
 
 test.describe("引用一覧", () => {
-  test("quotes-e1: 選んだ投稿に引用があるときは「N件の引用」を表示し、押すと引用一覧を開く", async ({
+  test("quotes-e1: 選んだ投稿に引用があるときは「N 引用」を表示し、押すと引用一覧を開く", async ({
     page,
   }) => {
     const quoted = await createRecord("alice.test", {
@@ -57,7 +57,7 @@ test.describe("引用一覧", () => {
     const rkey = new AtUri(quoted.uri).rkey;
 
     await page.goto("/");
-    const link = page.getByRole("link", { name: "1件の引用" });
+    const link = page.getByRole("link", { name: "1 引用" });
     await expect(async () => {
       await page.goto(`/alice.test/post/${rkey}`);
       await expect(link).toBeVisible({ timeout: 1000 });

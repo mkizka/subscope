@@ -3,8 +3,9 @@ import { useState } from "react";
 
 import { InfiniteScrollTrigger } from "@/app/components/infinite-scroll-trigger";
 import { LoadingSpinner } from "@/app/components/loading-spinner";
+import { BackButton, PageHeader } from "@/app/components/page-header";
 import { PostsSkeleton } from "@/app/components/posts-skeleton";
-import { Tabs } from "@/app/components/ui/tabs";
+import { StickyTabs } from "@/app/components/ui/tabs";
 import { FollowButtonContainer } from "@/app/features/account/follow-button-container";
 import { ListsContainer } from "@/app/features/list/lists-container";
 import { TimelineFeed } from "@/app/features/timeline/timeline-feed";
@@ -59,6 +60,12 @@ export function ProfileContainer({ handle }: Props) {
   const sensitive = hasSensitiveLabel(profile?.labels?.map(({ val }) => val));
   return (
     <>
+      <PageHeader mobileOnly>
+        <BackButton />
+        <h1 className="truncate text-title">
+          {profile ? profile.displayName || profile.handle : ""}
+        </h1>
+      </PageHeader>
       <ProfileHeader
         loading={!data}
         displayName={profile?.displayName}
@@ -93,7 +100,7 @@ export function ProfileContainer({ handle }: Props) {
         }
       />
       {data && (
-        <Tabs
+        <StickyTabs
           tabs={tabs.map(([value, label]) => ({
             label,
             selected: tab === value,

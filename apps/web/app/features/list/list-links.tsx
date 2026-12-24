@@ -32,6 +32,7 @@ export function ListLinks({ handle, lists }: Props) {
             className="
               flex items-center gap-3 border-b border-line px-4 py-3
               hover:bg-surface-2
+              lg:px-6
             "
           >
             <Avatar

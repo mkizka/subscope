@@ -7,6 +7,13 @@ const meta = {
   args: {
     profileId: "alice.bsky.social",
   },
+  decorators: [
+    (Story) => (
+      <div className="text-on-frame">
+        <Story />
+      </div>
+    ),
+  ],
 } satisfies Meta<typeof NavMenu>;
 
 export default meta;

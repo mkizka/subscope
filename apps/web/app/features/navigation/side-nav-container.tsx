@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 
 import { fetchJson } from "@/app/lib/fetch-json";
+import { useServerHost } from "@/app/lib/use-server-host";
 import type { loader } from "@/app/routes/api.me";
 
 import { SideNav } from "./side-nav";
@@ -26,9 +27,11 @@ export function useMe() {
 
 export function SideNavContainer() {
   const me = useMe();
+  const serverHost = useServerHost();
 
   return (
     <SideNav
+      serverHost={serverHost}
       profileId={me?.profileId}
       avatarUrl={me?.avatarUrl}
       handle={me?.handle}

@@ -48,6 +48,38 @@ test.describe("スレッド", () => {
     ).toBeVisible();
   });
 
+  test("thread-e17: 投稿を選ぶと、返信の読み込みを待たずに、選んだ投稿を先に表示する", async ({
+    page,
+  }) => {
+    const text = "thread-e17: 投稿";
+    const root = await post(text);
+    await post("thread-e17: 返信", root);
+    const article = page.getByRole("article").filter({ hasText: text });
+    await page.goto("/");
+    await expect(async () => {
+      await page.reload();
+      await expect(article.getByTitle("1件の返信")).toBeVisible({
+        timeout: 1000,
+      });
+    }).toPass();
+    let release = () => {};
+    const released = new Promise<void>((resolve) => (release = resolve));
+    await page.route("**/api/thread?*", async (route) => {
+      await released;
+      await route.continue();
+    });
+
+    await article.getByRole("link", { name: "スレッドを開く" }).click();
+
+    await expect(page.getByLabel("選んだ投稿")).toContainText(text);
+    const reply = page
+      .getByRole("region", { name: "スレッド" })
+      .getByText("thread-e17: 返信");
+    await expect(reply).toBeHidden();
+    release();
+    await expect(reply).toBeVisible();
+  });
+
   test("thread-e2: 親投稿はこのサーバーにあるところまでさかのぼって上に、直下の返信は下に並べる", async ({
     page,
   }) => {

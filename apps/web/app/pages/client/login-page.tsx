@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Form } from "react-router";
 
 import { Button } from "@/app/components/ui/button";
+import { Periscope } from "@/app/components/ui/periscope";
 import { Tabs } from "@/app/components/ui/tabs";
 import type { RegistrationPolicy } from "@/app/features/admin/registration-policy-form";
 import { InviteCodeFormContainer } from "@/app/features/login/invite-code-form-container";
@@ -48,15 +49,12 @@ export function LoginPage({
         <section
           className="
             flex flex-col items-center justify-center gap-4 text-center
+            text-on-frame
             lg:w-sm lg:items-start lg:text-left
           "
         >
           <div className="flex items-center gap-2">
-            <img
-              src={`${import.meta.env.BASE_URL}favicon.svg`}
-              alt=""
-              className="size-8"
-            />
+            <Periscope className="size-8 text-on-frame-muted" />
             <h1 className="text-title">Subscope</h1>
           </div>
           <h2 className="text-heading">
@@ -78,7 +76,7 @@ export function LoginPage({
               <button
                 type="button"
                 className="
-                  flex items-center gap-1 text-label text-brand
+                  flex items-center gap-1 text-label text-sky
                   hover:underline
                 "
                 onClick={open}
@@ -91,14 +89,7 @@ export function LoginPage({
         </section>
         <div
           className="
-            hidden w-px self-stretch bg-line
-            lg:block
-          "
-        />
-        <div
-          className="
-            flex w-full max-w-sm flex-col gap-4 rounded-xl border border-line
-            p-6
+            flex w-full max-w-sm flex-col gap-4 rounded-3xl bg-surface p-6
           "
         >
           {step === "login" && (
@@ -140,7 +131,7 @@ export function LoginPage({
                 </li>
                 <li
                   aria-current="step"
-                  className="rounded-full bg-brand-soft px-3 py-1 font-bold"
+                  className="rounded-full bg-groove px-3 py-1 font-bold"
                 >
                   招待コード
                 </li>

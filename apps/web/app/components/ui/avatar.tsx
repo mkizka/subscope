@@ -2,8 +2,22 @@ import { clsx } from "clsx";
 import { User } from "lucide-react";
 import type { ReactNode } from "react";
 
-const SIZES = { xs: "size-6", sm: "size-7", md: "size-10", lg: "size-20" };
-const ICON_SIZES = { xs: "size-4", sm: "size-4", md: "size-6", lg: "size-12" };
+const SIZES = {
+  xs: "size-6",
+  sm: "size-8",
+  md: "size-10",
+  post: "size-10 lg:size-12",
+  lg: "size-12",
+  xl: "size-22",
+};
+const ICON_SIZES = {
+  xs: "size-4",
+  sm: "size-4",
+  md: "size-6",
+  post: "size-6",
+  lg: "size-6",
+  xl: "size-12",
+};
 
 type Props = {
   src?: string;
@@ -19,8 +33,8 @@ export function Avatar({ src, size = "md", icon }: Props) {
     <span
       className={clsx(
         `
-          flex shrink-0 items-center justify-center overflow-hidden rounded-full
-          bg-surface-2
+          flex shrink-0 items-center justify-center overflow-hidden
+          rounded-avatar bg-groove
         `,
         SIZES[size],
       )}

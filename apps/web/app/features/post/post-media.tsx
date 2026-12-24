@@ -23,8 +23,8 @@ export function PostMedia({
     return (
       <div
         className="
-          relative mt-2 flex items-center gap-2 rounded-xl border border-line
-          px-3 py-2 text-label text-muted
+          relative mt-2 flex items-center gap-2 rounded-2xl bg-surface-2 px-4
+          py-3 text-label text-muted
         "
       >
         <EyeOffIcon className="size-4 shrink-0" />

@@ -1,3 +1,4 @@
+import { clsx } from "clsx";
 import {
   CopyIcon,
   EllipsisIcon,
@@ -12,9 +13,10 @@ import {
   RepeatIcon,
   Trash2Icon,
 } from "lucide-react";
+import { type ComponentProps, useState } from "react";
 
 import { ConfirmDialog } from "@/app/components/confirm-dialog";
-import { Menu, menuItemClass } from "@/app/components/ui/menu";
+import { Menu, menuItemClass, PopoverMenu } from "@/app/components/ui/menu";
 
 type Props = {
   replyCount?: number;
@@ -38,39 +40,55 @@ type Props = {
   onDelete?: () => void;
 };
 
-function ToggleButton(props: {
+type ToolbarButtonProps = {
   label: string;
   Icon: LucideIcon;
   count?: number;
   pressed?: boolean;
   fillWhenPressed?: boolean;
   busy?: boolean;
-  onClick: () => void;
-}) {
+} & Pick<ComponentProps<"button">, "onClick" | "popoverTarget" | "style">;
+
+function ToolbarButton({
+  label,
+  Icon,
+  count,
+  pressed,
+  fillWhenPressed,
+  busy,
+  onClick,
+  ...props
+}: ToolbarButtonProps) {
+  const [popping, setPopping] = useState(false);
   return (
     <button
       type="button"
-      aria-label={props.label}
-      aria-pressed={props.pressed}
-      aria-disabled={props.busy}
-      className={`
-        inline-flex h-7 min-w-8 items-center justify-center gap-1 rounded-full
-        px-2 text-label
-        hover:bg-surface-2
-        aria-disabled:cursor-not-allowed
-        ${props.pressed ? "text-brand" : "text-muted"}
-      `}
-      onClick={props.onClick}
-    >
-      <props.Icon
-        className={`
-          size-4
-          ${props.pressed && props.fillWhenPressed ? "fill-current" : ""}
-        `}
-      />
-      {!!props.count && (
-        <span title={`${props.count}件の${props.label}`}>{props.count}</span>
+      aria-label={label}
+      aria-pressed={pressed}
+      aria-disabled={busy}
+      className={clsx(
+        `
+          inline-flex h-10 min-w-18 press items-center gap-1.5 rounded-full
+          px-2.5 text-label
+          hover:bg-current/10
+          aria-disabled:cursor-not-allowed
+        `,
+        pressed && "text-brand",
       )}
+      onClick={(e) => {
+        setPopping(!pressed);
+        onClick?.(e);
+      }}
+      {...props}
+    >
+      <Icon
+        className={clsx(
+          "size-5",
+          pressed && fillWhenPressed && "fill-current",
+          pressed && fillWhenPressed && popping && "motion-safe:animate-pop",
+        )}
+      />
+      {!!count && <span title={`${count}件の${label}`}>{count}</span>}
     </button>
   );
 }
@@ -97,23 +115,37 @@ export function PostToolbar({
   onDelete,
 }: Props) {
   return (
-    <div className="relative mt-1 -ml-2 flex justify-between">
-      <ToggleButton
+    <div className="relative -mx-2.5 mt-1 flex gap-2 text-muted">
+      <ToolbarButton
         label="返信"
         Icon={MessageCircleIcon}
         count={replyCount}
         onClick={onReply}
       />
-      <ToggleButton
-        label="リポスト"
-        Icon={RepeatIcon}
-        count={repostCount}
-        pressed={reposted}
-        busy={repostBusy}
-        onClick={onRepost}
-      />
-      <ToggleButton label="引用" Icon={QuoteIcon} onClick={onQuote} />
-      <ToggleButton
+      <PopoverMenu
+        align="left"
+        renderTrigger={({ popoverTarget, style }) => (
+          <ToolbarButton
+            label="リポスト"
+            Icon={RepeatIcon}
+            count={repostCount}
+            pressed={reposted}
+            busy={repostBusy}
+            popoverTarget={repostBusy ? undefined : popoverTarget}
+            style={style}
+          />
+        )}
+      >
+        <button type="button" className={menuItemClass} onClick={onRepost}>
+          <RepeatIcon className="size-4" />
+          {reposted ? "リポストを取り消す" : "リポスト"}
+        </button>
+        <button type="button" className={menuItemClass} onClick={onQuote}>
+          <QuoteIcon className="size-4" />
+          引用
+        </button>
+      </PopoverMenu>
+      <ToolbarButton
         label="いいね"
         Icon={HeartIcon}
         count={likeCount}
@@ -130,65 +162,68 @@ export function PostToolbar({
         onConfirm={() => onDelete?.()}
       >
         {(open) => (
-          <Menu
-            label="投稿のメニュー"
-            trigger={<EllipsisIcon className="size-4" />}
-          >
-            <button
-              type="button"
-              className={menuItemClass}
-              onClick={onCopyLink}
+          <div className="ml-auto">
+            <Menu
+              label="投稿のメニュー"
+              size="md"
+              trigger={<EllipsisIcon className="size-5" />}
             >
-              <LinkIcon className="size-4" />
-              リンクをコピー
-            </button>
-            <a
-              href={blueskyUrl}
-              target="_blank"
-              rel="noreferrer"
-              className={menuItemClass}
-            >
-              <ExternalLinkIcon className="size-4" />
-              Blueskyで見る
-            </a>
-            <button
-              type="button"
-              className={menuItemClass}
-              onClick={onCopyBlueskyLink}
-            >
-              <CopyIcon className="size-4" />
-              Blueskyのリンクをコピー
-            </button>
-            {onPin && (
               <button
                 type="button"
                 className={menuItemClass}
-                disabled={pinBusy}
-                onClick={onPin}
+                onClick={onCopyLink}
               >
-                {pinned ? (
-                  <PinOffIcon className="size-4" />
-                ) : (
-                  <PinIcon className="size-4" />
-                )}
-                {pinned ? "ピン留めを外す" : "プロフィールにピン留め"}
+                <LinkIcon className="size-4" />
+                リンクをコピー
               </button>
-            )}
-            {onDelete && (
+              <a
+                href={blueskyUrl}
+                target="_blank"
+                rel="noreferrer"
+                className={menuItemClass}
+              >
+                <ExternalLinkIcon className="size-4" />
+                Blueskyで見る
+              </a>
               <button
                 type="button"
-                className={`
-                  ${menuItemClass}
-                  text-danger
-                `}
-                disabled={deleteBusy}
-                onClick={open}
+                className={menuItemClass}
+                onClick={onCopyBlueskyLink}
               >
-                <Trash2Icon className="size-4" />
-                削除
+                <CopyIcon className="size-4" />
+                Blueskyのリンクをコピー
               </button>
-            )}
-          </Menu>
+              {onPin && (
+                <button
+                  type="button"
+                  className={menuItemClass}
+                  disabled={pinBusy}
+                  onClick={onPin}
+                >
+                  {pinned ? (
+                    <PinOffIcon className="size-4" />
+                  ) : (
+                    <PinIcon className="size-4" />
+                  )}
+                  {pinned ? "ピン留めを外す" : "プロフィールにピン留め"}
+                </button>
+              )}
+              {onDelete && (
+                <button
+                  type="button"
+                  className={`
+                    ${menuItemClass}
+                    text-danger
+                  `}
+                  disabled={deleteBusy}
+                  onClick={open}
+                >
+                  <Trash2Icon className="size-4" />
+                  削除
+                </button>
+              )}
+            </Menu>
+          </div>
         )}
       </ConfirmDialog>
     </div>

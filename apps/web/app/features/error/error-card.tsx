@@ -24,12 +24,7 @@ export function ErrorCard({ title, details, status, stack }: Props) {
   };
 
   return (
-    <div
-      className="
-        flex w-full flex-col items-center gap-3 rounded-xl border border-line
-        p-6 text-center
-      "
-    >
+    <div className="flex w-full flex-col items-center gap-3 p-6 text-center">
       <ErrorIcon status={status} />
       <h2 className="text-title">{title}</h2>
       <p className="text-label text-muted">{details}</p>

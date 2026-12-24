@@ -1,15 +1,14 @@
-import { ThreeColumnLayout } from "@/app/components/three-column-layout";
+import { AppLayout } from "@/app/components/app-layout";
 import { SettingsContainer } from "@/app/features/settings/settings-container";
 
 type Props = {
   accountUrl: string | null;
-  serverHost: string;
 };
 
-export function SettingsPage({ accountUrl, serverHost }: Props) {
+export function SettingsPage({ accountUrl }: Props) {
   return (
-    <ThreeColumnLayout hideCompose>
-      <SettingsContainer accountUrl={accountUrl} serverHost={serverHost} />
-    </ThreeColumnLayout>
+    <AppLayout>
+      <SettingsContainer accountUrl={accountUrl} />
+    </AppLayout>
   );
 }

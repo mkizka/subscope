@@ -1,12 +1,12 @@
-import { ThreeColumnLayout } from "@/app/components/three-column-layout";
+import { AppLayout } from "@/app/components/app-layout";
 import { AccountsContainer } from "@/app/features/profile/accounts-container";
 import { ServerInfoContainer } from "@/app/features/server/server-info-container";
 
 export function ServerPage() {
   return (
-    <ThreeColumnLayout hideServerCard>
+    <AppLayout>
       <ServerInfoContainer />
       <AccountsContainer />
-    </ThreeColumnLayout>
+    </AppLayout>
   );
 }

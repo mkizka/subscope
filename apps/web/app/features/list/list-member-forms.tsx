@@ -20,7 +20,10 @@ export function AddListMemberForm({ listUri }: { listUri: string }) {
     <fetcher.Form
       method="post"
       action="/api/list-members"
-      className="flex gap-2 border-b border-line p-4"
+      className="
+        flex gap-2 border-b border-line p-4
+        lg:px-6
+      "
     >
       <input type="hidden" name="listUri" value={listUri} />
       <div className="flex-1">

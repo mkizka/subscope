@@ -188,14 +188,14 @@ export function PostForm({
               onChange={(e) => changeText(e.target.value)}
             />
             {isMentionLoading && (
-              <div className="rounded-lg border border-line">
+              <div className="rounded-xl border border-line">
                 <LoadingSpinner label="候補を読み込み中" />
               </div>
             )}
             {mentionSuggestions.length > 0 && (
               <ul
                 aria-label="メンションの候補"
-                className="overflow-hidden rounded-lg border border-line"
+                className="overflow-hidden rounded-xl border border-line"
               >
                 {mentionSuggestions.map((account) => (
                   <li key={account.did}>

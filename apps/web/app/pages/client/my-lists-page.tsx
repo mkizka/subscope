@@ -1,10 +1,10 @@
-import { ThreeColumnLayout } from "@/app/components/three-column-layout";
+import { AppLayout } from "@/app/components/app-layout";
 import { MyListsContainer } from "@/app/features/list/my-lists-container";
 
 export function MyListsPage() {
   return (
-    <ThreeColumnLayout>
+    <AppLayout>
       <MyListsContainer />
-    </ThreeColumnLayout>
+    </AppLayout>
   );
 }

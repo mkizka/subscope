@@ -10,54 +10,105 @@ type Props = {
     selected: boolean;
     onClick?: () => void;
   }[];
+  onFrame?: boolean;
 };
 
-export function Tabs({ tabs }: Props) {
+export function Tabs({ tabs, onFrame }: Props) {
   const hydrated = useHydrated();
+  const selectedIndex = tabs.findIndex(({ selected }) => selected);
   return (
     <div
-      role="tablist"
+      className={clsx(
+        "w-full scrollbar-none overflow-x-auto rounded-full p-1",
+        onFrame
+          ? `
+            bg-frame-2
+            lg:bg-groove
+          `
+          : "bg-groove",
+      )}
+    >
+      <div className="relative w-max min-w-full">
+        <span
+          aria-hidden
+          className={clsx(
+            `
+              absolute inset-y-0 left-0 rounded-full duration-200 ease-out
+              motion-safe:transition-transform
+            `,
+            onFrame
+              ? `
+                bg-sky
+                lg:bg-brand
+              `
+              : "bg-brand",
+          )}
+          style={{
+            width: `${100 / tabs.length}%`,
+            transform: `translateX(${selectedIndex * 100}%)`,
+          }}
+        />
+        <div role="tablist" className="grid auto-cols-fr grid-flow-col">
+          {tabs.map(({ to, label, selected, onClick }) => {
+            const className = clsx(
+              `
+                relative flex h-10 items-center justify-center rounded-full px-4
+                text-label font-bold
+              `,
+              onFrame
+                ? selected
+                  ? `
+                    text-on-sky
+                    lg:text-on-brand
+                  `
+                  : `
+                    text-on-frame
+                    lg:text-muted
+                  `
+                : selected
+                  ? "text-on-brand"
+                  : "text-muted",
+            );
+            return to === undefined ? (
+              <button
+                key={label}
+                type="button"
+                disabled={!hydrated}
+                onClick={onClick}
+                role="tab"
+                aria-selected={selected}
+                className={className}
+              >
+                {label}
+              </button>
+            ) : (
+              <Link
+                key={to}
+                to={to}
+                role="tab"
+                aria-selected={selected}
+                className={className}
+              >
+                {label}
+              </Link>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function StickyTabs({ tabs }: Pick<Props, "tabs">) {
+  return (
+    <div
       className="
-        sticky top-14 z-sticky flex border-b border-line bg-surface
-        transition-[top]
-        lg:top-0
-        max-lg:[main:has(>header[data-visible=false])_&]:top-0
+        sticky top-(--header-bottom) z-raised border-b border-line bg-surface
+        px-4 py-3 transition-[top]
+        lg:px-6
       "
     >
-      {tabs.map(({ to, label, selected, onClick }) => {
-        const className = clsx(
-          `
-            flex h-11 flex-1 items-center justify-center border-b-3 text-label
-            hover:bg-surface-2
-          `,
-          selected
-            ? "border-brand font-bold text-ink"
-            : "border-transparent text-muted",
-        );
-        return to === undefined ? (
-          <button
-            key={label}
-            type="button"
-            disabled={!hydrated}
-            onClick={onClick}
-            role="tab"
-            aria-selected={selected}
-            className={className}
-          >
-            {label}
-          </button>
-        ) : (
-          <Link
-            key={to}
-            to={to}
-            role="tab"
-            aria-selected={selected}
-            className={className}
-          >
-            {label}
-          </Link>
-        );
-      })}
+      <Tabs tabs={tabs} />
     </div>
   );
 }

@@ -1,9 +1,8 @@
 import { useInfiniteQuery } from "@tanstack/react-query";
-import { ArrowLeftIcon } from "lucide-react";
-import { Link } from "react-router";
 
 import { InfiniteScrollTrigger } from "@/app/components/infinite-scroll-trigger";
 import { LoadingSpinner } from "@/app/components/loading-spinner";
+import { BackLink, PageHeader } from "@/app/components/page-header";
 import { PostsSkeleton } from "@/app/components/posts-skeleton";
 import { TimelineFeed } from "@/app/features/timeline/timeline-feed";
 import { fetchJson } from "@/app/lib/fetch-json";
@@ -33,21 +32,10 @@ export function QuotesContainer({ handle, rkey }: Props) {
   const posts = data?.pages.flatMap((page) => page.posts);
   return (
     <section aria-label="引用">
-      <header
-        className="
-          sticky top-0 z-sticky flex items-center gap-2 border-b border-line
-          bg-surface px-4 py-3
-        "
-      >
-        <Link
-          to={`/${handle}/post/${rkey}`}
-          aria-label="戻る"
-          className="text-muted"
-        >
-          <ArrowLeftIcon className="size-5" />
-        </Link>
+      <PageHeader pinned>
+        <BackLink to={`/${handle}/post/${rkey}`} />
         <h1 className="text-title">引用</h1>
-      </header>
+      </PageHeader>
       {!posts ? (
         <PostsSkeleton />
       ) : posts.length === 0 ? (

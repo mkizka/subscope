@@ -9,9 +9,32 @@ import {
 
 import { createRecord, PDS_URL } from "../../helpers/pds";
 
+const reactionButton = (post: Locator, name: string) =>
+  post.locator("button[aria-pressed]").and(post.getByRole("button", { name }));
+
+const chooseFromRepostMenu = async (post: Locator, name: string) => {
+  await reactionButton(post, "リポスト").click();
+  await post
+    .locator("[popover]")
+    .getByRole("button", { name, exact: true })
+    .click();
+};
+
 const toggleReaction = async (
   { page, request }: { page: Page; request: APIRequestContext },
-  { id, name, collection }: { id: string; name: string; collection: string },
+  {
+    id,
+    name,
+    collection,
+    react,
+    undo,
+  }: {
+    id: string;
+    name: string;
+    collection: string;
+    react: (post: Locator) => Promise<void>;
+    undo: (post: Locator) => Promise<void>;
+  },
 ) => {
   const session = await request.post(
     `${PDS_URL}/xrpc/com.atproto.server.createSession`,
@@ -54,17 +77,17 @@ const toggleReaction = async (
     await page.reload();
     await expect(post).toBeVisible({ timeout: 1000 });
   }).toPass();
-  const button = post.getByRole("button", { name });
+  const button = reactionButton(post, name);
 
   const reacted = page.waitForResponse((res) =>
     res.url().includes("/api/reactions"),
   );
-  await button.click();
+  await react(post);
   await expect(button).toHaveAttribute("aria-pressed", "true");
   await reacted;
   await expect.poll(hasRecord).toBe(true);
 
-  await button.click();
+  await undo(post);
   await expect(button).toHaveAttribute("aria-pressed", "false");
   await expect.poll(hasRecord).toBe(false);
 };
@@ -79,10 +102,12 @@ test("postToolbar-e1: いいねボタンでいいねし、もう一度押すと�
       id: "postToolbar-e1",
       name: "いいね",
       collection: "app.bsky.feed.like",
+      react: (post) => reactionButton(post, "いいね").click(),
+      undo: (post) => reactionButton(post, "いいね").click(),
     },
   ));
 
-test("postToolbar-e2: リポストボタンでリポストし、もう一度押すと取り消す", ({
+test("postToolbar-e2: リポストボタンのメニューの「リポスト」でリポストし、「リポストを取り消す」で取り消す", ({
   page,
   request,
 }) =>
@@ -92,6 +117,8 @@ test("postToolbar-e2: リポストボタンでリポストし、もう一度押�
       id: "postToolbar-e2",
       name: "リポスト",
       collection: "app.bsky.feed.repost",
+      react: (post) => chooseFromRepostMenu(post, "リポスト"),
+      undo: (post) => chooseFromRepostMenu(post, "リポストを取り消す"),
     },
   ));
 
@@ -107,11 +134,13 @@ const composeAndSubmit = async (
     id,
     name,
     submit,
+    open,
     subjectOf,
   }: {
     id: string;
     name: string;
     submit: string;
+    open: (post: Locator) => Promise<void>;
     subjectOf: (record: PostRecord) => string | undefined;
   },
 ) => {
@@ -128,7 +157,7 @@ const composeAndSubmit = async (
     await page.reload();
     await expect(post).toBeVisible({ timeout: 1000 });
   }).toPass();
-  await post.getByRole("button", { name }).click();
+  await open(post);
   await page.getByRole("textbox", { name: "投稿内容" }).fill(`${id}: ${name}`);
   await page
     .getByRole("dialog")
@@ -159,11 +188,12 @@ test("postToolbar-e3: 返信ボタンで投稿欄を開き、その投稿への�
       id: "postToolbar-e3",
       name: "返信",
       submit: "返信",
+      open: (post) => post.getByRole("button", { name: "返信" }).click(),
       subjectOf: (record) => record.reply?.parent.uri,
     },
   ));
 
-test("postToolbar-e4: 引用ボタンで投稿欄を開き、その投稿を引用した投稿をする", ({
+test("postToolbar-e4: リポストボタンのメニューの「引用」で投稿欄を開き、その投稿を引用した投稿をする", ({
   page,
   request,
 }) =>
@@ -173,6 +203,7 @@ test("postToolbar-e4: 引用ボタンで投稿欄を開き、その投稿を引�
       id: "postToolbar-e4",
       name: "引用",
       submit: "投稿",
+      open: (post) => chooseFromRepostMenu(post, "引用"),
       subjectOf: (record) => record.embed?.record?.uri,
     },
   ));
@@ -198,11 +229,19 @@ test("postToolbar-e5: いいね・リポストのボタンは、結果を画面�
     await expect(post).toBeVisible({ timeout: 1000 });
   }).toPass();
 
-  for (const [name, collection] of [
-    ["いいね", "app.bsky.feed.like"],
-    ["リポスト", "app.bsky.feed.repost"],
+  for (const { name, collection, react } of [
+    {
+      name: "いいね",
+      collection: "app.bsky.feed.like",
+      react: () => reactionButton(post, "いいね").click(),
+    },
+    {
+      name: "リポスト",
+      collection: "app.bsky.feed.repost",
+      react: () => chooseFromRepostMenu(post, "リポスト"),
+    },
   ]) {
-    const button = post.getByRole("button", { name });
+    const button = reactionButton(post, name);
     let release = () => {};
     const held = new Promise<void>((resolve) => (release = resolve));
     await page.route(
@@ -213,7 +252,7 @@ test("postToolbar-e5: いいね・リポストのボタンは、結果を画面�
       },
       { times: 1 },
     );
-    await button.click();
+    await react();
     await expect(button).toHaveAttribute("aria-disabled", "true");
     await button.click({ force: true });
     release();

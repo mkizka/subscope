@@ -18,8 +18,8 @@ import { NavLink } from "react-router";
 import { useReloadTimeline } from "@/app/lib/use-reload-timeline";
 
 export const navItemClass = `
-  flex items-center gap-3 rounded-xl px-3 py-2 text-body
-  hover:bg-surface-2
+  flex h-12 items-center gap-3 rounded-full px-4 text-body
+  hover:bg-current/10
 `;
 
 function Item({
@@ -40,7 +40,7 @@ function Item({
         end
         onClick={onNavigate}
         className={({ isActive }) =>
-          `${navItemClass} ${isActive ? "bg-surface-2 font-bold" : ""}`
+          `${navItemClass} ${isActive ? "bg-on-frame font-bold text-on-sky dark:bg-sky" : ""}`
         }
       >
         {icon}
@@ -106,7 +106,9 @@ export function AdminNavMenu({ onNavigate }: { onNavigate?: () => void }) {
   const p = { onNavigate };
   return (
     <section>
-      <h2 className="px-3 py-2 text-caption text-muted">サーバー管理</h2>
+      <h2 className="px-4 py-2 text-caption text-on-frame-muted">
+        サーバー管理
+      </h2>
       <ul className="flex flex-col gap-1">
         <Item
           to="/admin/server-members"

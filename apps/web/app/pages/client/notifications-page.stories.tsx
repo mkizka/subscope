@@ -103,6 +103,37 @@ export const UnreadBadge: Story = {
 const avatarUrl =
   "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'/%3E";
 
+export const WithoutDisplayName: Story = {
+  name: "notification-s8: 表示名のない相手の通知には、ハンドルを1回だけ表示する",
+  beforeEach: () => {
+    queryClient.setQueryData(
+      ["notifications"],
+      infinite<typeof notificationsLoader>({
+        notifications: [
+          {
+            uri: "at://did:plc:bob/app.bsky.graph.follow/1",
+            cid: "bafyfollow",
+            author: { did: bob.did, handle: bob.handle },
+            reason: "follow",
+            record: {},
+            isRead: true,
+            indexedAt: nowIndexedAt,
+          },
+        ],
+        cursor: undefined,
+        subjectTexts: {},
+      }),
+    );
+  },
+  play: async ({ canvasElement }) => {
+    await expect(
+      within(
+        within(canvasElement).getByRole("region", { name: "通知" }),
+      ).getAllByText(/bob\.bsky\.social/),
+    ).toHaveLength(1);
+  },
+};
+
 export const IconAndAvatar: Story = {
   name: "notification-s2: 通知に、種類を表す色付きのアイコンと相手のアバターを表示する",
   beforeEach: () => {

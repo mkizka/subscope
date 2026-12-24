@@ -52,7 +52,14 @@ export function RegistrationPolicyForm({
   loading,
 }: Props) {
   return (
-    <Form method="post" className="flex flex-col gap-3 p-4" {...formProps}>
+    <Form
+      method="post"
+      className="
+        flex flex-col gap-3 p-4
+        lg:p-6
+      "
+      {...formProps}
+    >
       <fieldset className="flex flex-col gap-3">
         <legend className="mb-3 text-heading">新規登録の方式</legend>
         {MODES.map((m) => (

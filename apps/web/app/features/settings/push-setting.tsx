@@ -43,8 +43,8 @@ function BlockedNote({ state }: { state: keyof typeof blocked }) {
         id={id}
         popover="auto"
         className="
-          m-0 w-64 rounded-xl border border-line bg-surface p-3 text-label
-          text-ink shadow-lg
+          m-0 w-64 pop-in rounded-xl border border-line bg-surface p-3
+          text-label text-ink shadow-lg
         "
         style={{
           positionAnchor: anchor,
@@ -61,7 +61,12 @@ function BlockedNote({ state }: { state: keyof typeof blocked }) {
 export function PushSetting({ state, isPending, onToggle }: Props) {
   const isOn = state === "on";
   return (
-    <section className="space-y-4 p-4">
+    <section
+      className="
+        space-y-4 p-4
+        lg:px-6
+      "
+    >
       <h2 className="text-label font-bold">通知</h2>
       {state === "denied" || state === "unsupported" ? (
         <div className="flex items-center gap-3 rounded-xl px-3 py-2">

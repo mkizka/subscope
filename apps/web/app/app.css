@@ -3,16 +3,29 @@
 @import "@fontsource/noto-sans-jp/700.css";
 @theme static {
   --font-sans: "Noto Sans JP", sans-serif;
+  --color-frame: #0d3d55;
+  --color-frame-2: #1a5470;
+  --color-on-frame: #fff;
+  --color-on-frame-muted: #a5c3d1;
+  --color-sky: #a9d6ee;
+  --color-on-sky: #0d3d55;
+  --color-scope: #1f6584;
   --color-surface: #fff;
-  --color-surface-2: color-mix(in srgb, #155e80 7%, #fff);
-  --color-line: color-mix(in srgb, #155e80 22%, #fff);
+  --color-surface-2: #edf4f7;
+  --color-groove: #e4eef2;
+  --color-line: #dce7ec;
   --color-ink: #17191c;
-  --color-muted: color-mix(in srgb, #17191c 62%, transparent);
+  --color-muted: #5c666c;
   --color-brand: #155e80;
   --color-on-brand: #fff;
-  --color-brand-soft: color-mix(in srgb, #155e80 12%, transparent);
   --color-danger: #c62828;
-  --color-repost: #1b8a5a;
+  --color-repost: #1b7a50;
+  --text-hero: 1.75rem;
+  --text-hero--line-height: 1.3;
+  --text-hero--font-weight: 700;
+  --text-display: 1.5rem;
+  --text-display--line-height: 1.3;
+  --text-display--font-weight: 700;
   --text-title: 1.25rem;
   --text-title--line-height: 1.4;
   --text-title--font-weight: 700;
@@ -20,15 +33,41 @@
   --text-heading--line-height: 1.4;
   --text-heading--font-weight: 700;
   --text-body-lg: 1.125rem;
-  --text-body-lg--line-height: 1.6;
+  --text-body-lg--line-height: 1.7;
   --text-body: 1rem;
-  --text-body--line-height: 1.6;
+  --text-body--line-height: 1.7;
   --text-label: 0.875rem;
   --text-label--line-height: 1.4;
   --text-caption: 0.75rem;
   --text-caption--line-height: 1.4;
-  --container-main: 37.5rem;
+  --container-main: 45rem;
+  --radius-avatar: 30%;
   --animate-progress: progress 1s ease-in-out infinite;
+  --animate-pop: pop 0.25s ease-out;
+  --animate-appear: appear 0.2s ease-out;
+  --animate-rise: rise 0.6s cubic-bezier(0.2, 0, 0, 1);
+
+  @keyframes pop {
+    40% {
+      scale: 0.8;
+    }
+    70% {
+      scale: 1.2;
+    }
+  }
+
+  @keyframes appear {
+    from {
+      opacity: 0;
+      translate: 0 4px;
+    }
+  }
+
+  @keyframes rise {
+    from {
+      translate: 0 100%;
+    }
+  }
 
   @keyframes progress {
     from {
@@ -60,6 +99,56 @@
   z-index: 50;
 }
 
+@utility frame-corners {
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 100% 0 auto;
+    height: 1.5rem;
+    pointer-events: none;
+    background:
+      radial-gradient(
+          circle at 100% 100%,
+          transparent calc(1.5rem - 0.5px),
+          var(--color-frame) 1.5rem
+        )
+        left / 1.5rem no-repeat,
+      radial-gradient(
+          circle at 0 100%,
+          transparent calc(1.5rem - 0.5px),
+          var(--color-frame) 1.5rem
+        )
+        right / 1.5rem no-repeat;
+  }
+}
+
+@utility pop-in {
+  @media (prefers-reduced-motion: no-preference) {
+    transition:
+      opacity 0.15s ease-out,
+      scale 0.15s ease-out;
+
+    @starting-style {
+      opacity: 0;
+      scale: 0.96;
+    }
+  }
+}
+
+@utility press {
+  @media (prefers-reduced-motion: no-preference) {
+    transition: scale 0.1s ease-out;
+
+    &:active {
+      scale: 0.96;
+    }
+  }
+}
+
+@utility scrollbar-none {
+  scrollbar-width: none;
+}
+
 @keyframes skeleton-shimmer {
   to {
     background-position: -300% 0;
@@ -82,16 +171,127 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --color-surface: #12171c;
-    --color-surface-2: color-mix(in srgb, #83b9d6 9%, #12171c);
-    --color-line: color-mix(in srgb, #83b9d6 20%, #24262a);
+    --color-frame: #0b3042;
+    --color-frame-2: #174559;
+    --color-surface: #10171c;
+    --color-surface-2: #1a252c;
+    --color-groove: #1f2b33;
+    --color-line: #2b373f;
     --color-ink: #eceef0;
-    --color-muted: color-mix(in srgb, #eceef0 62%, transparent);
-    --color-brand: #83b9d6;
-    --color-on-brand: #12171c;
-    --color-brand-soft: color-mix(in srgb, #83b9d6 16%, transparent);
+    --color-muted: #a3adb3;
+    --color-brand: #a9d6ee;
+    --color-on-brand: #0d3d55;
     --color-danger: #ef6b6b;
-    --color-repost: #4cc38a;
+    --color-repost: #5fd19b;
+  }
+}
+
+@media (width >= 64rem) {
+  :root {
+    --text-hero: 2.5rem;
+    --text-display: 1.75rem;
+    --text-body-lg: 1.25rem;
+  }
+}
+
+::view-transition-group(*),
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.15s;
+}
+
+::view-transition-group(nav),
+::view-transition-group(tabs) {
+  z-index: 2;
+}
+
+::view-transition-old(.page-exit) {
+  animation: none;
+}
+
+::view-transition-new(.page-enter) {
+  animation: 0.15s ease-out fade-in;
+}
+
+[data-move="open"] {
+  &::view-transition-old(.page-exit) {
+    animation: 0.32s ease-out both dim;
+  }
+
+  &::view-transition-new(.page-enter) {
+    animation: 0.32s cubic-bezier(0.2, 0, 0, 1) both grow;
+  }
+}
+
+[data-move="close"] {
+  &::view-transition-group(.page-exit) {
+    z-index: 1;
+  }
+
+  &::view-transition-old(.page-exit) {
+    animation:
+      0.32s cubic-bezier(0.2, 0, 0, 1) both shrink,
+      0.08s 0.24s linear both fade-out;
+  }
+
+  &::view-transition-new(.page-enter) {
+    animation: 0.32s ease-out both reverse dim;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes dim {
+  to {
+    filter: brightness(0.8);
+  }
+}
+
+@keyframes grow {
+  from {
+    transform: translateY(var(--move-y));
+    clip-path: inset(var(--move-post) round 1rem);
+  }
+  to {
+    transform: none;
+    clip-path: inset(var(--move-screen) round 0);
+  }
+}
+
+@keyframes shrink {
+  from {
+    transform: none;
+    clip-path: inset(var(--move-screen) round 0);
+  }
+  to {
+    transform: translateY(var(--move-y));
+    clip-path: inset(var(--move-post) round 1rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+[data-move="none"] {
+  &::view-transition-group(*),
+  &::view-transition-old(*),
+  &::view-transition-new(*) {
+    animation: none !important;
   }
 }
 
@@ -101,7 +301,7 @@
   }
 
   body {
-    @apply bg-surface text-ink h-svh accent-brand;
+    @apply bg-frame text-ink h-svh accent-brand;
   }
 
   :focus-visible {

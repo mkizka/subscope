@@ -391,7 +391,7 @@ test.describe("ローカルタイムライン", () => {
 test.describe("ローカルタイムライン（未ログイン）", () => {
   test.use({ storageState: { cookies: [], origins: [] } });
 
-  test("localTimeline-e5: ログインしていなくてもトップページを開け、「ローカル」タブだけを表示する", async ({
+  test("localTimeline-e5: ログインしていなくてもトップページを開け、タブを出さずにローカルタイムラインを表示する", async ({
     page,
     request,
   }) => {
@@ -404,7 +404,7 @@ test.describe("ローカルタイムライン（未ログイン）", () => {
       });
     }).toPass();
     await expect(page).toHaveURL("/");
-    await expect(page.getByRole("tab")).toHaveText(["ローカル"]);
+    await expect(page.getByRole("tab")).toHaveCount(0);
   });
 
   test("localTimeline-e6: ログインしていないときは、メニューの代わりに「ログイン」「新規登録」のボタンを出す", async ({
@@ -415,6 +415,16 @@ test.describe("ローカルタイムライン（未ログイン）", () => {
     await expect(page.getByRole("link", { name: "ログイン" })).toBeVisible();
     await expect(page.getByRole("link", { name: "新規登録" })).toBeVisible();
     await expect(page.getByRole("link", { name: "通知" })).toBeHidden();
+  });
+
+  test("localTimeline-e12: ログインしていないときは、サーバーのホスト名を表示する", async ({
+    page,
+  }) => {
+    await page.goto("/");
+
+    await expect(
+      page.getByText("localhost:3001").filter({ visible: true }),
+    ).toBeVisible();
   });
 
   test("localTimeline-e7: 「新規登録」のボタンを押すと、ログイン画面の「新規登録」タブを開く", async ({
@@ -466,7 +476,15 @@ test.describe("ローカルタイムライン（未ログイン）", () => {
     );
     for (const name of ["返信", "リポスト", "引用", "いいね"]) {
       await page.goto("/");
-      await article.getByRole("button", { name }).click();
+      if (name === "リポスト" || name === "引用") {
+        await article.locator("button[aria-pressed]").first().click();
+        await article
+          .locator("[popover]")
+          .getByRole("button", { name, exact: true })
+          .click();
+      } else {
+        await article.getByRole("button", { name }).click();
+      }
 
       await expect(page).toHaveURL("/login");
     }
@@ -493,25 +511,5 @@ test.describe("ローカルタイムライン（未ログイン）", () => {
 
       await expect(page).toHaveURL("/");
     }
-  });
-
-  test("localTimeline-e10: ログインしていないときも、モバイルのヘッダーはスクロールで隠れ、ログイン時と同じに動く", async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width: 375, height: 667 });
-    await page.goto("/");
-    await page.waitForFunction(() => "__TANSTACK_QUERY_CLIENT__" in window);
-    await page.evaluate(() => {
-      document.body
-        .querySelector("main")
-        ?.style.setProperty("min-height", "3000px");
-    });
-    const logo = page.getByRole("main").getByRole("img", { name: "Subscope" });
-
-    await page.evaluate(() => window.scrollTo(0, 1000));
-    await expect(logo).not.toBeInViewport();
-
-    await page.evaluate(() => window.scrollTo(0, 900));
-    await expect(logo).toBeInViewport();
   });
 });

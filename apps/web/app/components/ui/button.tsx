@@ -5,13 +5,17 @@ import type { ComponentProps } from "react";
 const VARIANTS = {
   primary: "bg-brand font-bold text-on-brand hover:opacity-90",
   secondary: "border border-line bg-surface text-ink hover:bg-surface-2",
-  ghost: "aspect-square text-muted hover:bg-surface-2",
+  ghost: "aspect-square hover:bg-current/10",
   danger: "bg-danger text-on-brand hover:opacity-90",
+  sky: "bg-sky font-bold text-on-sky hover:opacity-90",
+  frame: "bg-frame-2 font-bold text-on-frame hover:opacity-90",
 };
+
+const SIZES = { sm: "h-8", md: "h-10", lg: "h-12" };
 
 type Options = {
   variant?: keyof typeof VARIANTS;
-  size?: "md" | "sm";
+  size?: keyof typeof SIZES;
 };
 
 export const buttonClass = ({
@@ -20,13 +24,13 @@ export const buttonClass = ({
 }: Options = {}) =>
   clsx(
     `
-      inline-flex shrink-0 items-center justify-center gap-2 rounded-full
+      inline-flex shrink-0 press items-center justify-center gap-2 rounded-full
       text-label
       disabled:cursor-not-allowed disabled:opacity-50
     `,
     VARIANTS[variant],
-    size === "md" ? "h-10" : "h-8",
-    variant !== "ghost" && "px-4",
+    SIZES[size],
+    variant !== "ghost" && (size === "lg" ? "px-6" : "px-4"),
   );
 
 type Props = Omit<ComponentProps<"button">, "className"> &

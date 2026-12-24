@@ -14,7 +14,6 @@ export const middleware: Route.MiddlewareFunction[] = [
 export const loader = async ({ context }: Route.LoaderArgs) => {
   return {
     accountUrl: await di.oauthClient.getAccountUrl(context.get(didContext)),
-    serverHost: decodeURIComponent(di.env.APPVIEW_DID.replace(/^did:web:/, "")),
   };
 };
 
@@ -34,10 +33,5 @@ export function meta() {
 }
 
 export default function Settings({ loaderData }: Route.ComponentProps) {
-  return (
-    <SettingsPage
-      accountUrl={loaderData.accountUrl}
-      serverHost={loaderData.serverHost}
-    />
-  );
+  return <SettingsPage accountUrl={loaderData.accountUrl} />;
 }

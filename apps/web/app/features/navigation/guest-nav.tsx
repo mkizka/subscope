@@ -1,70 +1,114 @@
+import { ChevronRightIcon } from "lucide-react";
 import { Link } from "react-router";
 
 import { buttonClass } from "@/app/components/ui/button";
+import { Periscope } from "@/app/components/ui/periscope";
+import { AboutDialog } from "@/app/features/server/about-dialog";
+import { useServerHost } from "@/app/lib/use-server-host";
 
-import { HeaderBar } from "./header-bar";
+import { Brand } from "./brand";
 
-function LoginLinks({ size }: { size?: "sm" }) {
+function LoginLinks() {
   return (
     <>
       <Link
         to="/login"
         state={{ tab: "register" }}
-        className={buttonClass({ variant: "secondary", size })}
+        className={buttonClass({ variant: "sky", size: "lg" })}
       >
         新規登録
       </Link>
-      <Link to="/login" className={buttonClass({ size })}>
+      <Link
+        to="/login"
+        className={buttonClass({ variant: "frame", size: "lg" })}
+      >
         ログイン
       </Link>
     </>
   );
 }
 
-function SideNav() {
+function AboutButton() {
   return (
-    <nav className="flex flex-col gap-4 p-4">
-      <div className="flex items-center gap-2 px-3 text-title">
-        <img
-          src={`${import.meta.env.BASE_URL}favicon.svg`}
-          alt=""
-          className="size-8"
-        />
-        Subscope
-      </div>
-      <p className="px-3 text-label">
-        ログインすると、フォロー中のタイムラインや通知を使えます
-      </p>
-      <div className="flex flex-col-reverse gap-3">
+    <AboutDialog>
+      {(open) => (
+        <button
+          type="button"
+          className="
+            flex h-10 w-fit items-center gap-1 text-label font-bold text-sky
+            hover:underline
+          "
+          onClick={open}
+        >
+          Subscopeとは
+          <ChevronRightIcon className="size-4" />
+        </button>
+      )}
+    </AboutDialog>
+  );
+}
+
+function GuestSide() {
+  const serverHost = useServerHost();
+  return (
+    <div className="relative flex h-full flex-col overflow-hidden py-6">
+      <Brand />
+      <h1 className="mt-16 text-hero wrap-break-word">{serverHost}</h1>
+      <nav aria-label="ログイン" className="mt-8 flex gap-3">
         <LoginLinks />
+      </nav>
+      <p className="mt-10 text-body">
+        Subscopeは、最小限のデータでBlueskyと連携する、実験的な分散SNS実装です。
+      </p>
+      <AboutButton />
+      <div className="mt-8 flex min-h-0 flex-1 items-start">
+        <Periscope
+          className="
+            size-125 max-w-full shrink-0 text-scope
+            motion-safe:animate-rise
+          "
+        />
       </div>
-    </nav>
+    </div>
   );
 }
 
-function Header() {
+function GuestHero() {
+  const serverHost = useServerHost();
   return (
-    <HeaderBar>
-      <img
-        src={`${import.meta.env.BASE_URL}favicon.svg`}
-        alt="Subscope"
-        className="col-start-2 mx-auto size-8"
-      />
-    </HeaderBar>
+    <header
+      className="
+        relative h-37 bg-frame px-4 pt-5 text-on-frame
+        lg:hidden
+      "
+    >
+      <div className="absolute inset-0 overflow-hidden">
+        <Periscope
+          className="
+            absolute -right-2 -bottom-8 size-30 text-scope
+            motion-safe:animate-rise
+          "
+        />
+      </div>
+      <div className="relative">
+        <p className="text-label font-bold text-sky">Subscope</p>
+        <h1 className="truncate pr-24 text-hero">{serverHost}</h1>
+        <AboutButton />
+      </div>
+      <div className="frame-corners absolute inset-x-0 bottom-0" />
+    </header>
   );
 }
 
-function BottomBar() {
+function GuestBottomBar() {
   return (
     <nav
       aria-label="ログイン"
       className="
-        fixed inset-x-0 bottom-0 z-nav flex items-center gap-2 border-t
-        border-line bg-surface px-4 py-3
+        fixed inset-x-0 bottom-0 z-nav grid grid-cols-2 gap-3 bg-frame p-4
         lg:hidden
       "
     >
-      <p className="flex-1 text-label">このサーバーに参加する</p>
       <LoginLinks />
     </nav>
   );
@@ -75,7 +119,7 @@ export function GuestNav({
 }: {
   placement: "side" | "header" | "bottom";
 }) {
-  if (placement === "side") return <SideNav />;
-  if (placement === "header") return <Header />;
-  return <BottomBar />;
+  if (placement === "side") return <GuestSide />;
+  if (placement === "header") return <GuestHero />;
+  return <GuestBottomBar />;
 }
