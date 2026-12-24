@@ -377,7 +377,7 @@ test.describe("スレッド", () => {
     expect(requests).toBe(1);
   });
 
-  test("thread-e14: スクロールしても見出しは画面上部に残り、投稿やツイートの埋め込みより手前に表示する", async ({
+  test("thread-e14: PCでは、スクロールしても見出しは画面上部に残り、投稿やツイートの埋め込みより手前に表示する", async ({
     page,
   }) => {
     const root = await post("thread-e14: 起点");

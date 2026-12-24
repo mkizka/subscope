@@ -125,7 +125,7 @@ export function PostForm({
 
   return (
     <>
-      <PageHeader pinned>
+      <PageHeader>
         <BackButton />
         <h1 className="text-title">
           {target ? COMPOSE_TITLES[target.type] : "新規投稿"}

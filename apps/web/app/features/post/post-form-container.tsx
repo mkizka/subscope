@@ -233,7 +233,7 @@ function TargetedPostFormContainer({
   if (post) return <PostFormContainer target={{ type, post }} />;
   return (
     <>
-      <PageHeader pinned>
+      <PageHeader>
         <BackButton />
         <h1 className="text-title">{COMPOSE_TITLES[type]}</h1>
       </PageHeader>

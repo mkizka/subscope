@@ -56,15 +56,14 @@ export function BackButton() {
 
 type Props = {
   children: ReactNode;
-  pinned?: boolean;
   mobileOnly?: boolean;
 };
 
-export function PageHeader({ children, pinned, mobileOnly }: Props) {
+export function PageHeader({ children, mobileOnly }: Props) {
   const scrollingUp = useScrollingUp();
   return (
     <header
-      data-visible={pinned || scrollingUp}
+      data-visible={scrollingUp}
       data-mobile-only={mobileOnly}
       className="
         frame-corners sticky top-0 z-sticky flex h-16 items-center gap-2

@@ -39,7 +39,7 @@ export function ReactorsContainer({ handle, rkey, kind }: Props) {
   const accounts = data?.pages.flatMap((page) => page.accounts);
   return (
     <section aria-label={titles[kind]}>
-      <PageHeader pinned>
+      <PageHeader>
         <BackLink to={`/${handle}/post/${rkey}`} />
         <h1 className="text-title">{titles[kind]}</h1>
       </PageHeader>

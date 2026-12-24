@@ -62,23 +62,26 @@ test.describe("レイアウト", () => {
 test.describe("レイアウト（モバイル）", () => {
   test.use({ viewport: { width: 375, height: 667 } });
 
-  test("layout-e6: モバイルでは、下にスクロールするとヘッダーを隠し、上にスクロールすると再び表示する（ホームとスレッドは隠さない）", async ({
+  test("layout-e6: モバイルでは、どの画面でも、下にスクロールするとヘッダーを隠し、上にスクロールすると再び表示する", async ({
     page,
   }) => {
-    await page.goto("/server");
-    await page.waitForFunction(() => "__TANSTACK_QUERY_CLIENT__" in window);
-    await page.evaluate(() => {
-      document.body
-        .querySelector("main")
-        ?.style.setProperty("min-height", "3000px");
-    });
-    const heading = page.getByRole("heading", { name: "サーバー情報" });
+    for (const { path, header } of [
+      { path: "/", header: page.getByRole("tab", { name: "フォロー中" }) },
+      {
+        path: "/server",
+        header: page.getByRole("heading", { name: "サーバー情報" }),
+      },
+    ]) {
+      await page.goto(path);
+      await page.waitForFunction(() => "__TANSTACK_QUERY_CLIENT__" in window);
+      await page.addStyleTag({ content: "main { min-height: 3000px }" });
 
-    await page.evaluate(() => window.scrollTo(0, 1000));
-    await expect(heading).not.toBeInViewport();
+      await page.evaluate(() => window.scrollTo(0, 1000));
+      await expect(header).not.toBeInViewport();
 
-    await page.evaluate(() => window.scrollTo(0, 900));
-    await expect(heading).toBeInViewport();
+      await page.evaluate(() => window.scrollTo(0, 900));
+      await expect(header).toBeInViewport();
+    }
   });
 
   test("cache-e1: 一度表示した画面に戻ると、読み込み直しを待たずに前回の内容を表示する", async ({

@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, within } from "storybook/test";
+import { expect, waitFor, within } from "storybook/test";
 
 import { alice, type Data, queryClient } from "@/.storybook/query-client";
 import type { loader as threadLoader } from "@/app/routes/api.thread";
@@ -120,6 +120,42 @@ export const Loading: Story = {
         queryFn: () => new Promise<never>(() => {}),
       })
       .catch(() => {});
+  },
+};
+
+export const HeaderStaysOnAncestorsLoaded: Story = {
+  name: "thread-s3: モバイルで親投稿を読み込んで表示位置がずれても、見出しは隠さない",
+  globals: { viewport: { value: "mobile1" } },
+  beforeEach: () => {
+    const key = ["thread", alice.handle, "selected"];
+    const thread = queryClient.getQueryData<Data<typeof threadLoader>>(key);
+    queryClient.setQueryData(
+      ["pressed-post", alice.handle, "selected"],
+      thread?.post,
+    );
+    queryClient.removeQueries({ queryKey: key });
+    queryClient
+      .query({
+        queryKey: key,
+        queryFn: () =>
+          new Promise((resolve) => setTimeout(() => resolve(thread), 500)),
+      })
+      .catch(() => {});
+  },
+  play: async ({ canvasElement }) => {
+    canvasElement
+      .querySelector("main")
+      ?.style.setProperty("min-height", "3000px");
+    const canvas = within(canvasElement);
+    await expect(canvas.queryByText("親投稿です")).toBeNull();
+
+    await canvas.findByText("親投稿です");
+
+    await waitFor(() => expect(window.scrollY).toBeGreaterThan(8));
+    await new Promise((resolve) => setTimeout(resolve, 400));
+    await expect(canvasElement.querySelector("header")?.dataset.visible).toBe(
+      "true",
+    );
   },
 };
 

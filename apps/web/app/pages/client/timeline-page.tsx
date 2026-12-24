@@ -36,7 +36,7 @@ export function TimelinePage({
   return (
     <AppLayout guest={guest}>
       {!guest && (
-        <PageHeader pinned>
+        <PageHeader>
           <DrawerContainer />
           <Tabs
             onFrame
