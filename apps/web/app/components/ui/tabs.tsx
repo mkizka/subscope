@@ -1,4 +1,5 @@
 import { clsx } from "clsx";
+import { useRef } from "react";
 import { Link } from "react-router";
 
 import { useHydrated } from "@/app/lib/use-hydrated";
@@ -100,15 +101,43 @@ export function Tabs({ tabs, onFrame }: Props) {
 }
 
 export function StickyTabs({ tabs }: Pick<Props, "tabs">) {
+  const startRef = useRef<HTMLDivElement>(null);
+  const barRef = useRef<HTMLDivElement>(null);
+  const scrollToStart = () => {
+    const start = startRef.current;
+    const bar = barRef.current;
+    if (!start || !bar) return;
+    const stuck =
+      bar.getBoundingClientRect().top > start.getBoundingClientRect().top;
+    if (stuck) start.scrollIntoView();
+  };
   return (
-    <div
-      className="
-        sticky top-(--header-bottom) z-raised border-b border-line bg-surface
-        px-4 py-3 transition-[top]
-        lg:px-6
-      "
-    >
-      <Tabs tabs={tabs} />
-    </div>
+    <>
+      <div
+        ref={startRef}
+        className="
+          scroll-mt-16
+          lg:scroll-mt-(--header-bottom)
+        "
+      />
+      <div
+        ref={barRef}
+        className="
+          sticky top-(--header-bottom) z-raised border-b border-line bg-surface
+          px-4 py-3 transition-[top]
+          lg:px-6
+        "
+      >
+        <Tabs
+          tabs={tabs.map((tab) => ({
+            ...tab,
+            onClick: () => {
+              if (!tab.selected) scrollToStart();
+              tab.onClick?.();
+            },
+          }))}
+        />
+      </div>
+    </>
   );
 }

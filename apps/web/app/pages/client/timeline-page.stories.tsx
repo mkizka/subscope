@@ -368,6 +368,24 @@ export const Local: Story = {
   },
 };
 
+export const TabSwitchShowsStart: Story = {
+  name: "localTimeline-s1: 「フォロー中」「ローカル」のタブを切り替えると、投稿を先頭から表示する",
+  beforeEach: Local.beforeEach,
+  play: async ({ canvasElement }) => {
+    canvasElement
+      .querySelector("main")
+      ?.style.setProperty("min-height", "3000px");
+    window.scrollTo(0, 1000);
+    await waitFor(() => expect(window.scrollY).toBe(1000));
+
+    await userEvent.click(
+      within(canvasElement).getByRole("tab", { name: "ローカル" }),
+    );
+
+    await waitFor(() => expect(window.scrollY).toBe(0));
+  },
+};
+
 export const Guest: Story = {
   args: { guest: true },
   beforeEach: Local.beforeEach,
