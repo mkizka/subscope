@@ -192,6 +192,29 @@ describe("app.bsky.feed.getTimeline", () => {
     ]);
   });
 
+  test("getTimeline-6: 同じ投稿・リポストは1回だけ含める", async () => {
+    // arrange
+    const { client, loginAs } = await setupApiTest();
+    const viewer = await createAccount();
+    const followee = await createAccount();
+    await follow(viewer, followee);
+    await follow(viewer, followee);
+    const createdAt = new Date("2026-01-01T00:00:00.000Z");
+    const posts = [
+      await createPost(followee, { createdAt }),
+      await createPost(followee, { createdAt }),
+    ];
+    loginAs(viewer.did);
+
+    // act
+    const res = await client.call(getTimeline);
+
+    // assert
+    expect(res.feed.map((item) => item.post.uri).sort()).toEqual(
+      posts.map(({ uri }) => uri).sort(),
+    );
+  });
+
   test("feedViewPost-1: リプライには、スレッドの起点と親の投稿をreplyに含める", async () => {
     // arrange
     const { client, loginAs } = await setupApiTest();

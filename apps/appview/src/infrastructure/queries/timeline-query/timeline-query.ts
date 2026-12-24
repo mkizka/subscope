@@ -23,7 +23,7 @@ export class TimelineQuery implements ITimelineQuery {
       .select({ did: sql<string>`${schema.follows.subjectDid}`.as("did") })
       .from(schema.follows)
       .where(eq(schema.follows.accountDid, viewerDid))
-      .unionAll(
+      .union(
         this.db
           .select({ did: sql<string>`${schema.accounts.did}`.as("did") })
           .from(schema.accounts)
@@ -32,7 +32,7 @@ export class TimelineQuery implements ITimelineQuery {
       .as("authors");
 
     const latestOfAuthor = this.db
-      .select({
+      .selectDistinct({
         accountDid: schema.feedItems.accountDid,
         sortAt: schema.feedItems.sortAt,
       })
