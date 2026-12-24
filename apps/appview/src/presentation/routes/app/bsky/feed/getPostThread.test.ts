@@ -161,4 +161,20 @@ describe("app.bsky.feed.getPostThread", () => {
       error: "NotFound",
     });
   });
+
+  test("getPostThread-4: ハンドルを解決できないURIは、存在しない投稿として扱う", async () => {
+    // arrange
+    const { client } = await setupApiTest();
+
+    // act
+    const promise = client.call(getPostThread, {
+      uri: "at://notfound.example/app.bsky.feed.post/notfound",
+    });
+
+    // assert
+    await expect(promise).rejects.toMatchObject({
+      status: 400,
+      error: "NotFound",
+    });
+  });
 });

@@ -38,10 +38,10 @@ test("(条件)場合、(期待値)", async () => {
 ```typescript
 test("handleが解決できない場合、HandleResolutionErrorをスローする", async () => {
   // arrange
-  const uri = new AtUri("at://notfound.example/app.bsky.feed.post/abc123");
+  const handle = asHandle("notfound.example");
 
   // act & assert
-  await expect(atUriService.resolveHostname(uri)).rejects.toThrow(
+  await expect(handleResolver.resolve(handle)).rejects.toThrow(
     HandleResolutionError,
   );
 });

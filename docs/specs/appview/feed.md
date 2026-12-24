@@ -140,6 +140,7 @@ hashtagsなどの4つは、公式AppViewに内蔵の検索も無視している�
 | getPostThread-1 | 指定した投稿の親投稿とリプライをthreadViewPostに含める                              |
 | getPostThread-2 | 存在しない投稿には400とNotFoundを返す                                               |
 | getPostThread-3 | スレッド主がいいねした投稿は、そのいいねのURIをthreadContext.rootAuthorLikeに含める |
+| getPostThread-4 | ハンドルを解決できないURIは、存在しない投稿として扱う                               |
 
 ## app.bsky.unspecced.getPostThreadV2
 
@@ -161,6 +162,7 @@ hashtagsなどの4つは、公式AppViewに内蔵の検索も無視している�
 | getPostThreadV2-12 | アンカー投稿への直接のリプライに含めなかったものがあれば、hasOtherRepliesをtrueにする                  |
 | getPostThreadV2-13 | ルート投稿から、スレッド主の最も古いリプライを順にたどった投稿に、opThreadと連なりでの位置・件数を返す |
 | getPostThreadV2-14 | opThreadの投稿を、ほかのリプライより先に並べる                                                         |
+| getPostThreadV2-15 | ハンドルを解決できないURIは、存在しない投稿として扱う                                                  |
 
 スレッド主が連なりの途中の投稿を消すと、公式と違い、その下の投稿は連なりから外れる。
 
@@ -172,6 +174,7 @@ hashtagsなどの4つは、公式AppViewに内蔵の検索も無視している�
 | ---------------------- | ----------------------------------------------------------------------------------------------------------- |
 | getPostThreadOtherV2-1 | スレッド主が隠した、アンカー投稿への直接のリプライを、depth 1・hiddenByThreadgateをtrueにして新しい順に返す |
 | getPostThreadOtherV2-2 | 閲覧者自身のリプライは返さない                                                                              |
+| getPostThreadOtherV2-3 | ハンドルを解決できないURIには、空の配列を返す                                                               |
 
 ## app.bsky.feed.getAuthorFeed
 

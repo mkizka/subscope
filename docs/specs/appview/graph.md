@@ -41,6 +41,7 @@ getFollowersとgetFollowsは、sort=topを指定しても新しい順で返す�
 | --------- | ------------------------------------------------------------------ |
 | getList-1 | リストのlistViewと、追加されたアカウントのprofileViewをitemsで返す |
 | getList-2 | 保存されていないリストには400を返す                                |
+| getList-3 | ハンドルを解決できないURIは、保存されていないリストとして扱う      |
 
 ## app.bsky.graph.getLists
 

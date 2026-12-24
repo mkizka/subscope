@@ -6,7 +6,6 @@ import type * as AppBskyFeedGetPostThread from "@repo/client/app/bsky/feed/getPo
 import { validateRecord } from "@repo/common/utils";
 
 import type { PostDto } from "../../../application/dto/post-dto.js";
-import type { ResolvedAtUri } from "../../../domain/models/at-uri.js";
 import type { ILikeQuery } from "../../interfaces/queries/like-query.js";
 import type { IPostQuery } from "../../interfaces/queries/post-query.js";
 import type { IRecordQuery } from "../../interfaces/queries/record-query.js";
@@ -36,10 +35,8 @@ export class PostThreadService {
     },
   ) {}
 
-  async findHiddenReplies(anchorUri: ResolvedAtUri) {
-    const [anchor] = await this.deps.postQuery.findByUris([
-      anchorUri.getValue(),
-    ]);
+  async findHiddenReplies(anchorUri: AtUri) {
+    const [anchor] = await this.deps.postQuery.findByUris([anchorUri]);
     if (!anchor) return new Set<string>();
     const rootUri = anchor.replyRootUri ?? anchor.uri;
     const [gate] = await this.deps.recordQuery.findRecords([
@@ -50,27 +47,23 @@ export class PostThreadService {
     return new Set<string>(hiddenReplies);
   }
 
-  async findOpThread(anchorUri: ResolvedAtUri) {
-    const [anchor] = await this.deps.postQuery.findByUris([
-      anchorUri.getValue(),
-    ]);
+  async findOpThread(anchorUri: AtUri) {
+    const [anchor] = await this.deps.postQuery.findByUris([anchorUri]);
     if (!anchor) return [];
     return this.deps.postQuery.findOpThread(anchor.replyRootUri ?? anchor.uri);
   }
 
   async build(params: {
-    uri: ResolvedAtUri;
+    uri: AtUri;
     depth: number;
     parentHeight: number;
     replyLimits?: { direct?: number; nested?: number };
     viewerDid: Did | null;
   }): Promise<AppBskyFeedGetPostThread.$OutputBody> {
     // 1. ターゲット投稿を取得
-    const [targetPost] = await this.deps.postQuery.findByUris([
-      params.uri.getValue(),
-    ]);
+    const [targetPost] = await this.deps.postQuery.findByUris([params.uri]);
     if (!targetPost) {
-      throw new PostNotFoundError(params.uri.getValue());
+      throw new PostNotFoundError(params.uri);
     }
 
     // 2. スレッド全体の構造を収集
@@ -92,7 +85,7 @@ export class PostThreadService {
     // 4. ターゲット投稿を確認
     const targetNode = nodeMap.get(targetPost.uri);
     if (!targetNode) {
-      throw new PostNotFoundError(params.uri.getValue());
+      throw new PostNotFoundError(params.uri);
     }
 
     // 5. スレッド構造を構築して返す

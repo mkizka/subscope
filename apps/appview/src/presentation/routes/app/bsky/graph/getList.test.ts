@@ -61,4 +61,17 @@ describe("app.bsky.graph.getList", () => {
     // assert
     await expect(promise).rejects.toMatchObject({ status: 400 });
   });
+
+  test("getList-3: ハンドルを解決できないURIは、保存されていないリストとして扱う", async () => {
+    // arrange
+    const { client } = await setupApiTest();
+
+    // act
+    const promise = client.call(getList, {
+      list: "at://notfound.example/app.bsky.graph.list/notfound",
+    });
+
+    // assert
+    await expect(promise).rejects.toMatchObject({ status: 400 });
+  });
 });

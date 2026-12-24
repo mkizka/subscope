@@ -23,7 +23,7 @@ export class GetList {
           new AtUri(params.list),
         );
         const result = await this.deps.getListUseCase.execute({
-          listUri: listUri.getValue(),
+          listUri,
           viewerDid,
           limit: params.limit,
           cursor: params.cursor,
