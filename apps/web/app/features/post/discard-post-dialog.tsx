@@ -22,11 +22,7 @@ export function DiscardPostDialog({ onDiscard, onClose }: Props) {
       onClose={onClose}
       actions={
         <>
-          <Button
-            type="button"
-            variant="secondary"
-            onClick={() => ref.current?.close()}
-          >
+          <Button type="button" variant="secondary" onClick={onClose}>
             キャンセル
           </Button>
           <Button type="button" variant="danger" onClick={onDiscard}>
