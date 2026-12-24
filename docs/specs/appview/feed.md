@@ -11,6 +11,7 @@
 | getTimeline-3 | フォロー先以外の投稿・リポストは含めない                                          |
 | getTimeline-4 | 新しい順に並べ、cursorを指定するとそれより古いものだけを返す                      |
 | getTimeline-5 | 投稿者にプロフィールレコードがなくても投稿を含め、authorはDIDとハンドルだけにする |
+| getTimeline-6 | 同じ投稿・リポストは1回だけ含める                                                 |
 
 sinceを無視し、startCursorを返さない。公式アプリはstartCursorが無いと、前回の位置からの読み込みをせず先頭から読み直すため、基本機能には影響しない。
 
