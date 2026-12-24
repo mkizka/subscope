@@ -177,6 +177,17 @@ describe("lexRouter", () => {
     });
   });
 
+  test.each(["referer", "referrer"])(
+    "%sヘッダーがURLとして不正でも応答を返す",
+    async (name) => {
+      const res = await fetch(`${baseUrl}/app.bsky.actor.getPreferences`, {
+        headers: { [name]: "example.com/path" },
+      });
+
+      expect(res.status).toBe(200);
+    },
+  );
+
   test("searchPostsは空白のみのクエリに空の結果を返す", async () => {
     const res = await fetch(`${baseUrl}/app.bsky.feed.searchPosts?q=%20`);
 
