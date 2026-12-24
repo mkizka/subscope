@@ -226,7 +226,7 @@ export const TabBarCompose: Story = {
     });
 
     await expect([...bar.children].at(2)).toBe(
-      within(bar).getByRole("button", { name: "新規投稿" }),
+      within(bar).getByRole("link", { name: "新規投稿" }),
     );
   },
 };
