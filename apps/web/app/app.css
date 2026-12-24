@@ -135,6 +135,37 @@
   }
 }
 
+@utility slide-in {
+  @media (prefers-reduced-motion: no-preference) {
+    &,
+    &::backdrop {
+      transition:
+        translate 0.2s ease-out,
+        opacity 0.2s ease-out,
+        display 0.2s allow-discrete,
+        overlay 0.2s allow-discrete;
+    }
+
+    &:not([open]) {
+      translate: -100%;
+
+      &::backdrop {
+        opacity: 0;
+      }
+    }
+
+    @starting-style {
+      &[open] {
+        translate: -100%;
+      }
+
+      &[open]::backdrop {
+        opacity: 0;
+      }
+    }
+  }
+}
+
 @utility press {
   @media (prefers-reduced-motion: no-preference) {
     transition: scale 0.1s ease-out;
