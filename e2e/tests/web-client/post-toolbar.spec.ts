@@ -12,12 +12,14 @@ import { createRecord, PDS_URL } from "../../helpers/pds";
 const reactionButton = (post: Locator, name: string) =>
   post.locator("button[aria-pressed]").and(post.getByRole("button", { name }));
 
+const menuItemClick = { scroll: "none" } as const;
+
 const chooseFromRepostMenu = async (post: Locator, name: string) => {
   await reactionButton(post, "リポスト").click();
   await post
     .locator("[popover]")
     .getByRole("button", { name, exact: true })
-    .click();
+    .click(menuItemClick);
 };
 
 const toggleReaction = async (
@@ -284,7 +286,7 @@ const openOwnPost = async (page: Page, text: string) => {
 
 const deletePost = async (page: Page, post: Locator) => {
   await post.getByRole("button", { name: "投稿のメニュー" }).click();
-  await post.getByRole("button", { name: "削除" }).click();
+  await post.getByRole("button", { name: "削除" }).click(menuItemClick);
   await page
     .getByRole("dialog", { name: "投稿を削除" })
     .getByRole("button", { name: "削除" })
@@ -375,7 +377,7 @@ test("postToolbar-e8: 「リンクをコピー」で、投稿のスレッドのU
   await post.getByRole("button", { name: "投稿のメニュー" }).click();
   await post
     .getByRole("button", { name: "リンクをコピー", exact: true })
-    .click();
+    .click(menuItemClick);
 
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
     `${new URL(page.url()).origin}/alice.test/post/${new AtUri(uri).rkey}`,
@@ -401,7 +403,9 @@ test("postToolbar-e12: 「Blueskyのリンクをコピー」で、bsky.appの投
     await expect(post).toBeVisible({ timeout: 1000 });
   }).toPass();
   await post.getByRole("button", { name: "投稿のメニュー" }).click();
-  await post.getByRole("button", { name: "Blueskyのリンクをコピー" }).click();
+  await post
+    .getByRole("button", { name: "Blueskyのリンクをコピー" })
+    .click(menuItemClick);
 
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
     `https://bsky.app/profile/alice.test/post/${new AtUri(uri).rkey}`,
@@ -438,13 +442,17 @@ test("postToolbar-e9: 自分の投稿を「プロフィールにピン留め」�
   });
 
   const post = await openPostMenu(page, text);
-  await post.getByRole("button", { name: "プロフィールにピン留め" }).click();
+  await post
+    .getByRole("button", { name: "プロフィールにピン留め" })
+    .click(menuItemClick);
   await expect
     .poll(() => getProfileRecord(request, "alice.test"))
     .toContain(uri);
 
   await post.getByRole("button", { name: "投稿のメニュー" }).click();
-  await post.getByRole("button", { name: "ピン留めを外す" }).click();
+  await post
+    .getByRole("button", { name: "ピン留めを外す" })
+    .click(menuItemClick);
   await expect
     .poll(() => getProfileRecord(request, "alice.test"))
     .not.toContain("pinnedPost");
@@ -472,13 +480,15 @@ test("postToolbar-e10: 別の投稿がピン留め中でも、確認なしにピ
   );
   await firstPost
     .getByRole("button", { name: "プロフィールにピン留め" })
-    .click();
+    .click(menuItemClick);
   await expect
     .poll(() => getProfileRecord(request, "alice.test"))
     .toContain(first.uri);
 
   const post = await openPostMenu(page, text);
-  await post.getByRole("button", { name: "プロフィールにピン留め" }).click();
+  await post
+    .getByRole("button", { name: "プロフィールにピン留め" })
+    .click(menuItemClick);
   await expect
     .poll(() => getProfileRecord(request, "alice.test"))
     .toContain(second.uri);
