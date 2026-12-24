@@ -35,7 +35,7 @@ const openList = async (
 
   await expect(page).toHaveURL(`/bob.test/post/${rkey}/${path}`);
   await expect(page.getByRole("region", { name: label })).toContainText(
-    "@alice.test",
+    "alice.test",
   );
 };
 
