@@ -111,5 +111,10 @@ export const lexRouterFactory = (handlers: {
   for (const handler of Object.values(handlers)) {
     handler.handle(router);
   }
-  return toRequestListener(router.fetch);
+  const listener = toRequestListener(router.fetch);
+  return (req, ...rest) => {
+    delete req.headers.referer;
+    delete req.headers.referrer;
+    listener(req, ...rest);
+  };
 };
