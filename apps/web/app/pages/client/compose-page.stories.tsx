@@ -271,3 +271,18 @@ export const PostFormMobileTabs: Story = {
     ).toBeNull();
   },
 };
+
+export const PostFormTextHeight: Story = {
+  name: "postForm-s13: 長い本文は、入力欄の中でスクロールさせずにすべて表示する",
+  globals: { viewport: { value: "mobile1" } },
+  play: async ({ canvasElement }) => {
+    const textbox = main(canvasElement).getByRole("textbox", {
+      name: "投稿内容",
+    });
+
+    await userEvent.click(textbox);
+    await userEvent.paste("あ".repeat(300));
+
+    await expect(textbox.scrollHeight).toBe(textbox.clientHeight);
+  },
+};

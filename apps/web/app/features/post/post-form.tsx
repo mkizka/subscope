@@ -183,7 +183,10 @@ export function PostForm({
               aria-label="投稿内容"
               rows={4}
               autoFocus
-              className="resize-none bg-transparent text-body outline-none"
+              className="
+                field-sizing-content min-h-[4lh] resize-none bg-transparent
+                text-body outline-none
+              "
               value={text}
               onChange={(e) => changeText(e.target.value)}
             />
