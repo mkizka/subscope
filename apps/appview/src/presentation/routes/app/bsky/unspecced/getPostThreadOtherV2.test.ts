@@ -114,4 +114,17 @@ describe("app.bsky.unspecced.getPostThreadOtherV2", () => {
     // assert
     expect(res.thread).toEqual([]);
   });
+
+  test("getPostThreadOtherV2-3: ハンドルを解決できないURIには、空の配列を返す", async () => {
+    // arrange
+    const { client } = await setupApiTest();
+
+    // act
+    const res = await client.call(getPostThreadOtherV2, {
+      anchor: "at://notfound.example/app.bsky.feed.post/notfound",
+    });
+
+    // assert
+    expect(res.thread).toEqual([]);
+  });
 });

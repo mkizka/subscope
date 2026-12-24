@@ -2,7 +2,6 @@ import { AtUri } from "@atproto/syntax";
 import { beforeEach, describe, expect, test } from "vitest";
 
 import { testRegistry, type TestServices } from "../../shared/test-utils.js";
-import { HandleResolutionError } from "../interfaces/handle-resolver.js";
 
 describe("AtUriService", () => {
   let atUriService: TestServices["atUriService"];
@@ -43,16 +42,16 @@ describe("AtUriService", () => {
       );
     });
 
-    test("handleが解決できない場合、HandleResolutionErrorをスローする", async () => {
+    test("handleが解決できない場合、そのまま返す", async () => {
       // arrange
       const uri = new AtUri("at://notfound.example/app.bsky.feed.post/abc123");
 
-      // act & assert
-      await expect(atUriService.resolveHostname(uri)).rejects.toThrow(
-        HandleResolutionError,
-      );
-      await expect(atUriService.resolveHostname(uri)).rejects.toThrow(
-        "Failed to resolve handle: notfound.example",
+      // act
+      const result = await atUriService.resolveHostname(uri);
+
+      // assert
+      expect(result.toString()).toBe(
+        "at://notfound.example/app.bsky.feed.post/abc123",
       );
     });
   });

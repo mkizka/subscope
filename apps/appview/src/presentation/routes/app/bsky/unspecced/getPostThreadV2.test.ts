@@ -457,4 +457,22 @@ describe("app.bsky.unspecced.getPostThreadV2", () => {
       branch.uri,
     ]);
   });
+
+  test("getPostThreadV2-15: ハンドルを解決できないURIは、存在しない投稿として扱う", async () => {
+    // arrange
+    const { client } = await setupApiTest();
+    const anchor = "at://notfound.example/app.bsky.feed.post/notfound";
+
+    // act
+    const res = await client.call(getPostThreadV2, { anchor });
+
+    // assert
+    expect(res.thread).toEqual([
+      {
+        uri: anchor,
+        depth: 0,
+        value: { $type: "app.bsky.unspecced.defs#threadItemNotFound" },
+      },
+    ]);
+  });
 });
