@@ -94,7 +94,7 @@ export function TimelineFeed({
   return (
     <section>
       {refreshing && (
-        <div className="sticky top-(--header-bottom) z-raised h-0">
+        <div className="sticky top-(--header-bottom) z-raised h-0 transition-[top]">
           <div
             className="
               pointer-events-none absolute inset-x-0 top-2 flex justify-center

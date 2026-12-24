@@ -23,7 +23,7 @@ export function ThreadViewContainer(props: Props) {
 
   return (
     <section aria-label="スレッド">
-      <PageHeader pinned>
+      <PageHeader key={String(isPlaceholderData)}>
         <BackButton />
         <h1 className="text-title">スレッド</h1>
       </PageHeader>

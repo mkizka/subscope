@@ -32,7 +32,7 @@ export function QuotesContainer({ handle, rkey }: Props) {
   const posts = data?.pages.flatMap((page) => page.posts);
   return (
     <section aria-label="引用">
-      <PageHeader pinned>
+      <PageHeader>
         <BackLink to={`/${handle}/post/${rkey}`} />
         <h1 className="text-title">引用</h1>
       </PageHeader>
