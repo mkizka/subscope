@@ -516,6 +516,34 @@ export const TabsPinnedOnScroll: Story = {
   },
 };
 
+export const TabSwitchShowsStart: Story = {
+  name: "layout-s23: 画面の中のタブが上端に固定されているときに切り替えると、選んだタブの内容を先頭から表示する",
+  globals: { viewport: { value: "mobile1" } },
+  beforeEach: () => {
+    seed({}, "replies");
+  },
+  play: async ({ canvasElement }) => {
+    canvasElement
+      .querySelector("main")
+      ?.style.setProperty("min-height", "3000px");
+    const page = within(canvasElement);
+    const header = canvasElement.querySelector("header");
+    const tabs = page.getByRole("tablist").closest(".sticky");
+    window.scrollTo(0, 1000);
+    await waitFor(() => expect(header?.dataset.visible).toBe("false"));
+
+    await userEvent.click(page.getByRole("tab", { name: "リプライ" }));
+
+    await waitFor(async () => {
+      await expect(header?.dataset.visible).toBe("true");
+      await expect(tabs?.getBoundingClientRect().top).toBeCloseTo(64, 0);
+      await expect(
+        tabs?.nextElementSibling?.getBoundingClientRect().top,
+      ).toBeCloseTo(tabs?.getBoundingClientRect().bottom ?? 0, 0);
+    });
+  },
+};
+
 const seedMembership = (lists: Data<typeof membershipLoader>["lists"]) =>
   queryClient.setQueryData(["listMembership", alice.did], { lists });
 
