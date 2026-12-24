@@ -1,13 +1,13 @@
 import { getFormProps, useForm } from "@conform-to/react";
 import { clsx } from "clsx";
 import { Globe, X } from "lucide-react";
-import { type Ref, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { Form } from "react-router";
 
 import { LoadingSpinner } from "@/app/components/loading-spinner";
+import { BackButton, PageHeader } from "@/app/components/page-header";
 import { Avatar } from "@/app/components/ui/avatar";
 import { Button, buttonClass } from "@/app/components/ui/button";
-import { Dialog } from "@/app/components/ui/dialog";
 import { useHydrated } from "@/app/lib/use-hydrated";
 import type { AccountDto } from "@/app/server/application/dto/account";
 
@@ -38,7 +38,7 @@ export type ComposePost = Pick<
   "authorAvatar" | "authorDisplayName" | "authorHandle" | "text" | "createdAt"
 >;
 
-const TITLES = { reply: "返信", quote: "引用" };
+export const COMPOSE_TITLES = { reply: "返信", quote: "引用" };
 
 function Author({
   displayName,
@@ -64,8 +64,6 @@ function Author({
 }
 
 type Props = {
-  ref?: Ref<HTMLDialogElement>;
-  open?: boolean;
   isSubmitting: boolean;
   error?: string;
   author?: { avatarUrl?: string; displayName?: string; handle?: string };
@@ -74,15 +72,12 @@ type Props = {
   mentionSuggestions?: AccountDto[];
   isMentionLoading?: boolean;
   onTextChange?: (text: string) => void;
+  onImageCountChange?: (count: number) => void;
   onRemoveLinkCard?: () => void;
-  onCancel: () => void;
-  onClose?: () => void;
   onSubmit: (formData: FormData) => void;
 };
 
 export function PostForm({
-  ref,
-  open,
   isSubmitting,
   error,
   author,
@@ -91,9 +86,8 @@ export function PostForm({
   mentionSuggestions = [],
   isMentionLoading,
   onTextChange,
+  onImageCountChange,
   onRemoveLinkCard,
-  onCancel,
-  onClose,
   onSubmit,
 }: Props) {
   const [text, setText] = useState("");
@@ -108,6 +102,10 @@ export function PostForm({
   const [images, setImages] = useState<
     { file: File; url: string; alt: string }[]
   >([]);
+  const changeImages = (value: typeof images) => {
+    setImages(value);
+    onImageCountChange?.(value.length);
+  };
   const [editingAlt, setEditingAlt] = useState<number>();
   const length = countGraphemes(text);
   const [form] = useForm({
@@ -126,20 +124,17 @@ export function PostForm({
   });
 
   return (
-    <Dialog
-      ref={ref}
-      alignTop
-      open={open}
-      title={target ? TITLES[target.type] : "新規投稿"}
-      onClose={onClose}
-      actions={
-        <>
-          <Button type="button" variant="secondary" onClick={onCancel}>
-            キャンセル
-          </Button>
+    <>
+      <PageHeader>
+        <BackButton />
+        <h1 className="text-title">
+          {target ? COMPOSE_TITLES[target.type] : "新規投稿"}
+        </h1>
+        <div className="ml-auto">
           <Button
             type="submit"
             form={form.id}
+            variant="header"
             loading={isSubmitting}
             disabled={
               (text.trim() === "" && images.length === 0) ||
@@ -148,10 +143,15 @@ export function PostForm({
           >
             {target?.type === "reply" ? "返信" : "投稿"}
           </Button>
-        </>
-      }
-    >
-      <Form {...getFormProps(form)} className="flex flex-col gap-2">
+        </div>
+      </PageHeader>
+      <Form
+        {...getFormProps(form)}
+        className="
+          flex flex-col gap-2 p-4
+          lg:p-6
+        "
+      >
         {target?.type === "reply" && (
           <article aria-label="返信先" className="flex gap-3">
             <div className="flex flex-col items-center gap-1">
@@ -263,7 +263,7 @@ export function PostForm({
                         bg-surface text-ink
                       `}
                       onClick={() =>
-                        setImages(images.filter((it) => it.file !== file))
+                        changeImages(images.filter((it) => it.file !== file))
                       }
                     >
                       <X className="size-4" />
@@ -294,8 +294,8 @@ export function PostForm({
         </div>
         <div
           className={`
-            flex items-center gap-3 border-t border-line pt-3 text-label
-            text-muted
+            flex flex-wrap items-center gap-2 border-t border-line pt-3
+            text-label text-muted
           `}
         >
           <label
@@ -317,7 +317,7 @@ export function PostForm({
                   url: URL.createObjectURL(file),
                   alt: "",
                 }));
-                setImages([...images, ...files].slice(0, MAX_IMAGES));
+                changeImages([...images, ...files].slice(0, MAX_IMAGES));
                 e.target.value = "";
               }}
             />
@@ -399,6 +399,6 @@ export function PostForm({
           }}
         />
       )}
-    </Dialog>
+    </>
   );
 }

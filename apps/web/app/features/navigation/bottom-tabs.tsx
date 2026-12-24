@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { NavLink } from "react-router";
 
 import { Badge } from "@/app/components/ui/badge";
-import { ComposeButton } from "@/app/features/post/post-form-container";
+import { ComposeLink } from "@/app/features/post/post-form-container";
 import { useReloadTimeline } from "@/app/lib/use-reload-timeline";
 
 type Props = {
@@ -58,7 +58,7 @@ export function BottomTabs({ profileId, unreadCount }: Props) {
         onClick={() => reloadTimeline()}
       />
       <Tab to="/search" label="検索" icon={<SearchIcon className="size-6" />} />
-      <ComposeButton
+      <ComposeLink
         className="
           flex size-12 press items-center justify-center place-self-center
           rounded-full bg-sky text-on-sky

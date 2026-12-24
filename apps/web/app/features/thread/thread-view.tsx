@@ -170,15 +170,7 @@ function ReplyPrompt({ post }: { post: TimelinePost }) {
           h-11 flex-1 rounded-full bg-groove px-5 text-left text-body text-muted
           hover:bg-line
         "
-        onClick={() =>
-          openCompose({
-            type: "reply",
-            uri: post.uri,
-            cid: post.cid,
-            post,
-            root: post.replyRoot,
-          })
-        }
+        onClick={() => openCompose({ type: "reply", post })}
       >
         返信を書く
       </button>

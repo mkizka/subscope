@@ -1,4 +1,6 @@
-import { useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { useEffect, useState } from "react";
+import { useLocation } from "react-router";
 
 import { AppLayout } from "@/app/components/app-layout";
 import { PageHeader } from "@/app/components/page-header";
@@ -16,7 +18,17 @@ export function TimelinePage({
   defaultLocal?: boolean;
   guest?: boolean;
 }) {
-  const [localTab, setLocalTab] = useState(defaultLocal);
+  const { key } = useLocation();
+  const queryClient = useQueryClient();
+  const [localTab, setLocalTab] = useState(
+    () => defaultLocal || !!queryClient.getQueryData(["local-tab", key]),
+  );
+
+  useEffect(() => {
+    queryClient.setQueryDefaults(["local-tab"], { gcTime: Infinity });
+    queryClient.setQueryData(["local-tab", key], localTab);
+  }, [queryClient, key, localTab]);
+
   const local = guest || localTab;
   const reloadTimeline = useReloadTimeline();
   const select = (value: boolean) => {

@@ -3,7 +3,7 @@ import { Link } from "react-router";
 
 import { Avatar } from "@/app/components/ui/avatar";
 import { buttonClass } from "@/app/components/ui/button";
-import { ComposeButton } from "@/app/features/post/post-form-container";
+import { ComposeLink } from "@/app/features/post/post-form-container";
 
 import { Brand } from "./brand";
 import { AdminNavMenu, navItemClass, NavMenu } from "./nav-menu";
@@ -34,14 +34,14 @@ export function SideNav({
         "
       >
         <NavMenu profileId={profileId} />
-        <ComposeButton
+        <ComposeLink
           className={clsx(
             buttonClass({ variant: "sky", size: "lg" }),
             "w-full",
           )}
         >
           新規投稿
-        </ComposeButton>
+        </ComposeLink>
         {isAdmin && (
           <div className="mt-auto">
             <AdminNavMenu />

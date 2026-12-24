@@ -160,7 +160,7 @@ const composeAndSubmit = async (
   await open(post);
   await page.getByRole("textbox", { name: "投稿内容" }).fill(`${id}: ${name}`);
   await page
-    .getByRole("dialog")
+    .getByRole("main")
     .getByRole("button", { name: submit, exact: true })
     .click();
 
@@ -347,7 +347,7 @@ test("postToolbar-e7: 返信すると、再読み込みなしで返信先の返�
     .getByRole("textbox", { name: "投稿内容" })
     .fill("postToolbar-e7: 返信");
   await page
-    .getByRole("dialog")
+    .getByRole("main")
     .getByRole("button", { name: "返信", exact: true })
     .click();
 

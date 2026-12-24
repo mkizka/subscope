@@ -51,14 +51,14 @@ test.describe("投稿欄", () => {
   test.beforeEach(async ({ page }) => {
     await page.goto("/");
     await expect(async () => {
-      await page.getByRole("button", { name: "新規投稿" }).click();
+      await page.getByRole("link", { name: "新規投稿" }).click();
       await expect(page.getByRole("textbox", { name: "投稿内容" })).toBeVisible(
         { timeout: 1000 },
       );
     }).toPass();
   });
 
-  test("postForm-e1: 投稿すると投稿欄を閉じ、再読み込みなしでタイムラインの一番上に表示する", async ({
+  test("postForm-e1: 投稿すると開く前の画面に戻り、再読み込みなしでタイムラインの一番上に表示する", async ({
     page,
     request,
   }) => {
@@ -321,7 +321,7 @@ test.describe("投稿欄", () => {
       .getByRole("textbox", { name: "投稿内容" })
       .fill(`postForm-e8: ${url} https://example.com`);
     const card = page
-      .getByRole("dialog", { name: "新規投稿" })
+      .getByRole("main")
       .getByRole("link", { name: /カードのタイトル & 記号/ });
     await expect(card).toContainText("カードの説明");
     await expect(card.locator("img")).toHaveAttribute(
@@ -339,13 +339,13 @@ test.describe("投稿欄", () => {
 
     const text = `postForm-e10: ${Date.now()} ${url}`;
     await page.getByRole("textbox", { name: "投稿内容" }).fill(text);
-    const dialog = page.getByRole("dialog", { name: "新規投稿" });
+    const main = page.getByRole("main");
     await expect(
-      dialog.getByRole("link", { name: /カードのタイトル/ }),
+      main.getByRole("link", { name: /カードのタイトル/ }),
     ).toBeVisible();
-    await dialog.getByRole("button", { name: "リンクカードを外す" }).click();
+    await main.getByRole("button", { name: "リンクカードを外す" }).click();
     await expect(
-      dialog.getByRole("link", { name: /カードのタイトル/ }),
+      main.getByRole("link", { name: /カードのタイトル/ }),
     ).not.toBeVisible();
     await page.getByRole("button", { name: "投稿", exact: true }).click();
     await expect(
@@ -374,14 +374,50 @@ test.describe("投稿欄", () => {
 
     const textbox = page.getByRole("textbox", { name: "投稿内容" });
     await textbox.fill(`postForm-e11: ${url}`);
-    const dialog = page.getByRole("dialog", { name: "新規投稿" });
-    const card = dialog.getByRole("link", { name: /カードのタイトル/ });
+    const main = page.getByRole("main");
+    const card = main.getByRole("link", { name: /カードのタイトル/ });
     await expect(card).toBeVisible();
-    await dialog.getByRole("button", { name: "リンクカードを外す" }).click();
+    await main.getByRole("button", { name: "リンクカードを外す" }).click();
     await expect(card).not.toBeVisible();
     await textbox.fill(`postForm-e11: ${url}2`);
     await expect(card).toHaveAttribute("href", `${url}2`);
     server.close();
+  });
+
+  test("postForm-e13: 書きかけで別の画面へ移ろうとすると、破棄してよいか確認する", async ({
+    page,
+  }) => {
+    const textbox = page.getByRole("textbox", { name: "投稿内容" });
+    await textbox.fill("postForm-e13: 書きかけ");
+    const dialog = page.getByRole("dialog", { name: "投稿を破棄しますか？" });
+
+    await page.getByRole("button", { name: "戻る" }).click();
+    await dialog.getByRole("button", { name: "キャンセル" }).click();
+    await expect(dialog).toBeHidden();
+    await expect(textbox).toHaveValue("postForm-e13: 書きかけ");
+
+    await page.goBack();
+    await dialog.getByRole("button", { name: "破棄" }).click();
+    await expect(page).toHaveURL("/");
+  });
+
+  test("postForm-e14: 返信のページを読み込み直しても、返信先の投稿を表示する", async ({
+    page,
+  }) => {
+    const text = `postForm-e14: ${Date.now()}`;
+    await page.getByRole("textbox", { name: "投稿内容" }).fill(text);
+    await page.getByRole("button", { name: "投稿", exact: true }).click();
+    await page
+      .getByRole("article")
+      .filter({ hasText: text })
+      .getByRole("button", { name: "返信" })
+      .click();
+    const target = page.getByRole("article", { name: "返信先" });
+    await expect(target).toContainText(text);
+
+    await page.reload();
+
+    await expect(target).toContainText(text);
   });
 
   test.describe(() => {
