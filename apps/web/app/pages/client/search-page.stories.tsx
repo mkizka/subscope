@@ -213,17 +213,17 @@ export const HistoryClosesOnSearch: Story = {
   },
 };
 
-export const NoSidebarSearch: Story = {
-  name: "layout-s11: `/search` では、右カラムの検索ボックスを表示しない",
-  globals: { viewport: { value: "desktop" } },
+export const SuggestionsLoading: Story = {
+  name: "layout-s17: 検索画面の検索欄の候補を読み込む間は、候補の場所にスピナーを表示する",
+  parameters: { path: "/search" },
   play: async ({ canvasElement }) => {
-    const sidebar = within(canvasElement).getAllByRole("complementary").at(-1);
-
+    const canvas = within(canvasElement);
+    await userEvent.type(
+      canvas.getByRole("searchbox", { name: "検索語" }),
+      "ali",
+    );
     await expect(
-      within(canvasElement).getAllByRole("searchbox", { name: "検索語" }),
-    ).toHaveLength(1);
-    await expect(
-      sidebar && within(sidebar).queryByRole("searchbox"),
-    ).toBeNull();
+      canvas.getByRole("status", { name: "候補を読み込み中" }),
+    ).toBeVisible();
   },
 };

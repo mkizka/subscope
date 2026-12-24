@@ -14,8 +14,8 @@ export function AboutDialog({ children }: Props) {
       <dialog
         ref={ref}
         className="
-          m-auto w-lg max-w-[calc(100%-2rem)] rounded-xl bg-surface text-left
-          text-ink
+          m-auto w-lg max-w-[calc(100%-2rem)] pop-in rounded-3xl bg-surface
+          text-left text-ink
           backdrop:bg-black/40
           open:flex open:max-h-[85dvh] open:flex-col
         "
@@ -24,7 +24,11 @@ export function AboutDialog({ children }: Props) {
           if (e.target === e.currentTarget) e.currentTarget.close();
         }}
       >
-        <div className="flex items-center justify-between border-b border-line p-4">
+        <div
+          className="
+            flex items-center justify-between border-b border-line px-6 py-4
+          "
+        >
           <h2 className="text-heading">Subscopeとは</h2>
           <Button
             type="button"
@@ -34,7 +38,7 @@ export function AboutDialog({ children }: Props) {
             閉じる
           </Button>
         </div>
-        <div className="space-y-4 overflow-y-auto p-4 text-label">
+        <div className="space-y-4 overflow-y-auto p-6 text-label">
           <p>
             Subscopeは、最小限のデータでBlueskyと連携する実験的な分散SNS実装です。
           </p>

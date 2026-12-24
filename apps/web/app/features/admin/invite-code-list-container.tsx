@@ -60,7 +60,10 @@ export function InviteCodeListContainer() {
           {[0, 1, 2].map((i) => (
             <div
               key={i}
-              className="flex items-center gap-3 border-b border-line px-4 py-3"
+              className="
+                flex items-center gap-3 border-b border-line px-4 py-3
+                lg:px-6
+              "
             >
               <div className="flex flex-1 flex-col gap-2">
                 <Skeleton className="h-4 w-32" />

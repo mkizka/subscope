@@ -13,6 +13,7 @@ import type { ReactNode } from "react";
 import { Link } from "react-router";
 
 import { InfiniteScrollTrigger } from "@/app/components/infinite-scroll-trigger";
+import { PageHeader } from "@/app/components/page-header";
 import { NotificationsSkeleton } from "@/app/components/rows-skeleton";
 import { Avatar } from "@/app/components/ui/avatar";
 import { buttonClass } from "@/app/components/ui/button";
@@ -83,12 +84,8 @@ export function NotificationPanel({
 }: Props) {
   return (
     <section aria-label="通知">
-      <div
-        className="
-          flex items-center justify-between border-b border-line py-1 pr-2 pl-4
-        "
-      >
-        <h2 className="text-title">通知</h2>
+      <PageHeader>
+        <h1 className="flex-1 text-title">通知</h1>
         <Link
           to="/settings"
           aria-label="通知の設定"
@@ -96,7 +93,7 @@ export function NotificationPanel({
         >
           <SettingsIcon className="size-6" />
         </Link>
-      </div>
+      </PageHeader>
       {pushPrompt}
       {isLoading ? (
         <NotificationsSkeleton />
@@ -114,8 +111,9 @@ export function NotificationPanel({
                 key={notification.uri}
                 className={clsx(
                   `
-                    relative flex gap-3 border-b border-line px-4 py-3
+                    relative flex gap-3 border-b border-line p-4
                     hover:bg-surface-2
+                    lg:gap-4 lg:px-6
                   `,
                   !notification.isRead && "bg-surface-2",
                 )}
@@ -125,24 +123,31 @@ export function NotificationPanel({
                   aria-label="通知を開く"
                   className="absolute inset-0"
                 />
-                <div className="flex w-10 shrink-0 justify-end pt-2">
-                  {Icon && (
-                    <Icon
-                      role="img"
-                      aria-label={reason.name}
-                      className={clsx("size-6", reason.color ?? "text-brand")}
-                    />
-                  )}
-                </div>
-                <div className="min-w-0 flex-1">
+                <div className="relative shrink-0 self-start">
                   <ProfileLink
                     handle={notification.authorHandle}
                     aria-label={notification.authorName}
-                    className="relative block w-fit"
                   >
-                    <Avatar src={notification.avatarUrl} />
+                    <Avatar src={notification.avatarUrl} size="lg" />
                   </ProfileLink>
-                  <p className="mt-2 text-body">
+                  {Icon && (
+                    <span
+                      className="
+                        pointer-events-none absolute -right-1.5 -bottom-1.5 flex
+                        size-6.5 items-center justify-center rounded-full
+                        bg-surface
+                      "
+                    >
+                      <Icon
+                        role="img"
+                        aria-label={reason.name}
+                        className={clsx("size-4", reason.color ?? "text-brand")}
+                      />
+                    </span>
+                  )}
+                </div>
+                <div className="min-w-0 flex-1">
+                  <p className="text-body">
                     <ProfileLink
                       handle={notification.authorHandle}
                       className="
@@ -154,9 +159,11 @@ export function NotificationPanel({
                     </ProfileLink>
                     {reason?.label}
                   </p>
-                  <p className="text-label text-muted">
-                    @{notification.authorHandle}
-                  </p>
+                  {notification.authorName !== notification.authorHandle && (
+                    <p className="text-label text-muted">
+                      @{notification.authorHandle}
+                    </p>
+                  )}
                   {notification.text && (
                     <p
                       className="
@@ -168,6 +175,13 @@ export function NotificationPanel({
                     </p>
                   )}
                 </div>
+                {!notification.isRead && (
+                  <span
+                    role="img"
+                    aria-label="未読"
+                    className="mt-2 size-2.5 shrink-0 rounded-full bg-brand"
+                  />
+                )}
               </li>
             );
           })}

@@ -24,7 +24,7 @@ export function PostVideo({ video }: { video: PostVideoData }) {
             ? `${video.aspectRatio.width} / ${video.aspectRatio.height}`
             : undefined,
         }}
-        className="mt-2 max-h-[80vh] w-full rounded-xl bg-black"
+        className="mt-2 max-h-[80vh] w-full rounded-2xl bg-black"
       />
     );
   }

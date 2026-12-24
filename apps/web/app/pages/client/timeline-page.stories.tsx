@@ -859,7 +859,14 @@ export const PostFormReply: Story = {
 export const PostFormQuote: Story = {
   name: "postForm-s5: 引用では、引用先の投稿を入力欄の下に枠で囲んで表示する",
   play: async ({ canvasElement }) => {
-    const dialog = within(await openComposeFromPost(canvasElement, "引用"));
+    const canvas = within(canvasElement);
+    const [post] = await canvas.findAllByRole("article");
+    if (!post) throw new Error("no post");
+    await userEvent.click(
+      within(post).getByRole("button", { name: "リポスト" }),
+    );
+    await userEvent.click(within(post).getByRole("button", { name: "引用" }));
+    const dialog = within(await canvas.findByRole("dialog"));
     const quote = dialog.getByRole("blockquote");
 
     await expect(quote).toHaveTextContent("Alice");
@@ -1342,7 +1349,7 @@ export const RepostAboveAvatar: Story = {
 };
 
 export const AuthorHandle: Story = {
-  name: "timeline-s8: 投稿には投稿者の名前の隣にハンドルを表示する",
+  name: "timeline-s8: 投稿には投稿者の表示名の隣にハンドルを表示する",
   beforeEach: () => {
     setPosts([post("handle")]);
   },
@@ -1352,6 +1359,20 @@ export const AuthorHandle: Story = {
         "@alice.bsky.social",
       ),
     ).toBeVisible();
+  },
+};
+
+export const AuthorWithoutDisplayName: Story = {
+  name: "timeline-s16: 表示名のないアカウントの投稿には、名前の代わりにハンドルを1回だけ表示する",
+  beforeEach: () => {
+    setPosts([post("no-name", { authorDisplayName: undefined })]);
+  },
+  play: async ({ canvasElement }) => {
+    await expect(
+      within(within(canvasElement).getByRole("article")).getAllByText(
+        /alice\.bsky\.social/,
+      ),
+    ).toHaveLength(1);
   },
 };
 

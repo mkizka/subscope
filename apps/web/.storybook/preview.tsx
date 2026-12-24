@@ -59,6 +59,7 @@ const preview: Preview = {
       /* eslint-disable @typescript-eslint/no-unsafe-argument */
       const Stub = createRoutesStub([
         {
+          id: "root",
           path: "*",
           ...parameters.route,
           Component: Story,
@@ -68,7 +69,12 @@ const preview: Preview = {
       /* eslint-enable @typescript-eslint/no-unsafe-argument */
       return (
         <QueryClientProvider client={queryClient}>
-          <Stub initialEntries={[parameters.path ?? "/"]} />
+          <Stub
+            initialEntries={[parameters.path ?? "/"]}
+            hydrationData={{
+              loaderData: { root: { serverHost: "subsco.me" } },
+            }}
+          />
         </QueryClientProvider>
       );
     },

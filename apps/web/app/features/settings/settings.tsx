@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { Form } from "react-router";
 
 import { ConfirmDialog } from "@/app/components/confirm-dialog";
+import { PageHeader } from "@/app/components/page-header";
 import { Avatar } from "@/app/components/ui/avatar";
 import { Button } from "@/app/components/ui/button";
 
@@ -11,7 +12,7 @@ type Props = {
   displayName?: string;
   handle?: string;
   accountUrl: string | null;
-  serverHost: string;
+  serverHost?: string;
   isAdmin: boolean;
   pushSetting: ReactNode;
   onLogout: () => void;
@@ -31,8 +32,15 @@ export function Settings({
 }: Props) {
   return (
     <>
-      <h1 className="p-4 pb-2 text-title">設定</h1>
-      <section className="p-4">
+      <PageHeader>
+        <h1 className="text-title">設定</h1>
+      </PageHeader>
+      <section
+        className="
+          p-4
+          lg:px-6
+        "
+      >
         <div className="flex items-center gap-3 px-3">
           <Avatar src={avatarUrl} />
           <div className="min-w-0">
@@ -41,7 +49,12 @@ export function Settings({
           </div>
         </div>
       </section>
-      <section className="space-y-4 p-4">
+      <section
+        className="
+          space-y-4 p-4
+          lg:px-6
+        "
+      >
         <h2 className="text-label font-bold">アカウント</h2>
         {accountUrl && (
           <a
@@ -68,7 +81,12 @@ export function Settings({
         )}
       </section>
       {pushSetting}
-      <section className="space-y-4 p-4">
+      <section
+        className="
+          space-y-4 p-4
+          lg:px-6
+        "
+      >
         <h2 className="text-label font-bold">サーバー</h2>
         <div className="flex items-center justify-between gap-3 px-3">
           <div className="min-w-0">

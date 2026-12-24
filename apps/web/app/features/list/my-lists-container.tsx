@@ -1,5 +1,6 @@
 import { useRef } from "react";
 
+import { PageHeader } from "@/app/components/page-header";
 import { ListsSkeleton } from "@/app/components/rows-skeleton";
 import { Button } from "@/app/components/ui/button";
 import { useMe } from "@/app/features/navigation/side-nav-container";
@@ -13,12 +14,12 @@ export function MyListsContainer() {
 
   return (
     <>
-      <header className="flex items-center justify-between border-b border-line p-4">
-        <h1 className="text-title">リスト</h1>
+      <PageHeader>
+        <h1 className="flex-1 text-title">リスト</h1>
         <Button size="sm" onClick={() => ref.current?.showModal()}>
           新しいリスト
         </Button>
-      </header>
+      </PageHeader>
       <ListForm ref={ref} title="新しいリスト" submitLabel="作成する" />
       {me?.profileId ? (
         <ListsContainer handle={me.profileId} />

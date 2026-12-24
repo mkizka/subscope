@@ -17,7 +17,6 @@ const meta = {
   component: SettingsPage,
   args: {
     accountUrl: "https://bsky.social/account",
-    serverHost: "subsco.me",
   },
   parameters: {
     path: "/settings",

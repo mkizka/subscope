@@ -5,6 +5,7 @@ import { Link } from "react-router";
 
 import { ConfirmDialog } from "@/app/components/confirm-dialog";
 import { InfiniteScrollTrigger } from "@/app/components/infinite-scroll-trigger";
+import { PageHeader } from "@/app/components/page-header";
 import { AccountsSkeleton } from "@/app/components/rows-skeleton";
 import { Avatar } from "@/app/components/ui/avatar";
 import { Badge } from "@/app/components/ui/badge";
@@ -31,7 +32,7 @@ function BackfillBadge({ status }: { status: string }) {
 }
 
 const rowClass =
-  "flex items-center gap-3 border-b border-line px-4 py-3 hover:bg-surface-2";
+  "flex items-center gap-3 border-b border-line px-4 py-3 hover:bg-surface-2 lg:px-6";
 
 function ProfileCell({
   account,
@@ -88,10 +89,10 @@ export function ServerMemberList({
 }: Props) {
   return (
     <>
-      <div className="flex items-center justify-between gap-2 px-4 py-3">
-        <h1 className="text-title">アカウント管理</h1>
+      <PageHeader>
+        <h1 className="flex-1 text-title">アカウント管理</h1>
         {addMemberButton}
-      </div>
+      </PageHeader>
       {!isLoading && serverMembers.length === 0 && (
         <p className="py-8 text-center text-label text-muted">
           メンバーはまだありません

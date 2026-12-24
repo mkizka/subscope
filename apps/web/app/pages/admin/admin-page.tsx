@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
-import { ThreeColumnLayout } from "@/app/components/three-column-layout";
+import { AppLayout } from "@/app/components/app-layout";
 
 export function AdminPage({ children }: { children: ReactNode }) {
-  return <ThreeColumnLayout>{children}</ThreeColumnLayout>;
+  return <AppLayout>{children}</AppLayout>;
 }

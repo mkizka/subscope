@@ -1,9 +1,8 @@
 import { useInfiniteQuery } from "@tanstack/react-query";
-import { ArrowLeftIcon } from "lucide-react";
-import { Link } from "react-router";
 
 import { InfiniteScrollTrigger } from "@/app/components/infinite-scroll-trigger";
 import { LoadingSpinner } from "@/app/components/loading-spinner";
+import { BackLink, PageHeader } from "@/app/components/page-header";
 import { AccountsSkeleton } from "@/app/components/rows-skeleton";
 import { AccountList } from "@/app/features/account/account-list";
 import { fetchJson } from "@/app/lib/fetch-json";
@@ -40,21 +39,10 @@ export function ReactorsContainer({ handle, rkey, kind }: Props) {
   const accounts = data?.pages.flatMap((page) => page.accounts);
   return (
     <section aria-label={titles[kind]}>
-      <header
-        className="
-          sticky top-0 z-sticky flex items-center gap-2 border-b border-line
-          bg-surface px-4 py-3
-        "
-      >
-        <Link
-          to={`/${handle}/post/${rkey}`}
-          aria-label="戻る"
-          className="text-muted"
-        >
-          <ArrowLeftIcon className="size-5" />
-        </Link>
+      <PageHeader pinned>
+        <BackLink to={`/${handle}/post/${rkey}`} />
         <h1 className="text-title">{titles[kind]}</h1>
-      </header>
+      </PageHeader>
       {!accounts ? (
         <AccountsSkeleton />
       ) : accounts.length === 0 ? (

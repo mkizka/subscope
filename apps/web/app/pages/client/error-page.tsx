@@ -34,7 +34,7 @@ export function ErrorPage({ error }: Props) {
 
   return (
     <main className="flex min-h-dvh items-center justify-center p-4">
-      <div className="w-full max-w-lg">
+      <div className="w-full max-w-lg rounded-3xl bg-surface">
         <ErrorCard
           title={title}
           details={details}

@@ -2,8 +2,9 @@ import { parseWithZod } from "@conform-to/zod/v4";
 import { useState } from "react";
 import { useSearchParams } from "react-router";
 
-import { ThreeColumnLayout } from "@/app/components/three-column-layout";
-import { Tabs } from "@/app/components/ui/tabs";
+import { AppLayout } from "@/app/components/app-layout";
+import { PageHeader } from "@/app/components/page-header";
+import { StickyTabs } from "@/app/components/ui/tabs";
 import {
   SearchFormContainer,
   searchSchema,
@@ -20,10 +21,12 @@ export function SearchPage({ defaultTab = "posts" }: Props) {
   const q = submission.status === "success" ? submission.value.q : undefined;
   const [tab, setTab] = useState(defaultTab);
   return (
-    <ThreeColumnLayout hideSearch>
-      <h1 className="border-b border-line p-4 text-title">検索</h1>
+    <AppLayout>
+      <PageHeader>
+        <h1 className="text-title">検索</h1>
+      </PageHeader>
       <SearchFormContainer key={q} q={q} />
-      <Tabs
+      <StickyTabs
         tabs={(
           [
             ["posts", "投稿"],
@@ -42,6 +45,6 @@ export function SearchPage({ defaultTab = "posts" }: Props) {
           名前・ハンドル・投稿の本文から、このサーバーに保存されているアカウントと投稿を検索できます
         </p>
       )}
-    </ThreeColumnLayout>
+    </AppLayout>
   );
 }

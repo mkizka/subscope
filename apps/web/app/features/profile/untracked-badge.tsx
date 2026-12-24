@@ -15,7 +15,7 @@ export function UntrackedBadge() {
             popoverTarget={id}
             style={{ anchorName: anchor }}
             className="
-              inline-flex shrink-0 items-center gap-1 rounded-full bg-surface-2
+              inline-flex shrink-0 items-center gap-1 rounded-full bg-groove
               px-2 text-caption text-muted
             "
           >
@@ -26,8 +26,8 @@ export function UntrackedBadge() {
             id={id}
             popover="auto"
             className="
-              m-0 w-64 space-y-1 rounded-xl border border-line bg-surface p-3
-              text-label text-ink shadow-lg
+              m-0 w-64 pop-in space-y-1 rounded-xl border border-line bg-surface
+              p-3 text-label text-ink shadow-lg
             "
             style={{
               positionAnchor: anchor,

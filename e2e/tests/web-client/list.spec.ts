@@ -111,7 +111,7 @@ test.describe("リスト", () => {
       "aria-selected",
       "true",
     );
-    await expect(main.getByText("@bob.test")).toBeVisible();
+    await expect(main.getByText(/^@?bob\.test$/)).toBeVisible();
   });
 
   test("list-e4: 管理画面の「新しいリスト」から、名前と説明を入力してリストを作る", async ({
@@ -251,7 +251,9 @@ test.describe("リスト", () => {
       await main
         .getByRole("tab", { name: "メンバー" })
         .click({ timeout: 1000 });
-      await expect(main.getByText("@bob.test")).toBeVisible({ timeout: 1000 });
+      await expect(main.getByText(/^@?bob\.test$/)).toBeVisible({
+        timeout: 1000,
+      });
     }).toPass();
   });
 
@@ -266,7 +268,9 @@ test.describe("リスト", () => {
       await main
         .getByRole("tab", { name: "メンバー" })
         .click({ timeout: 1000 });
-      await expect(main.getByText("@bob.test")).toBeVisible({ timeout: 1000 });
+      await expect(main.getByText(/^@?bob\.test$/)).toBeVisible({
+        timeout: 1000,
+      });
     }).toPass();
 
     const submitted = page.waitForResponse((res) =>
@@ -280,7 +284,9 @@ test.describe("リスト", () => {
       await main
         .getByRole("tab", { name: "メンバー" })
         .click({ timeout: 1000 });
-      await expect(main.getByText("@bob.test")).toBeHidden({ timeout: 1000 });
+      await expect(main.getByText(/^@?bob\.test$/)).toBeHidden({
+        timeout: 1000,
+      });
     }).toPass();
   });
 
@@ -348,7 +354,7 @@ test.describe("リスト", () => {
     await page.goto("/bob.test");
     await main.getByRole("tab", { name: "リスト" }).click();
 
-    await expect(main.getByText("@bob.test")).toBeVisible();
+    await expect(main.getByText(/^@?bob\.test$/)).toBeVisible();
     await expect(
       page.getByRole("status", { name: "読み込み中", exact: true }),
     ).toBeHidden();

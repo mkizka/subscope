@@ -1,7 +1,9 @@
 import { useState } from "react";
 
-import { ThreeColumnLayout } from "@/app/components/three-column-layout";
+import { AppLayout } from "@/app/components/app-layout";
+import { PageHeader } from "@/app/components/page-header";
 import { Tabs } from "@/app/components/ui/tabs";
+import { DrawerContainer } from "@/app/features/navigation/drawer-container";
 import { BackfillBannerContainer } from "@/app/features/timeline/backfill-banner-container";
 import { FollowingEmpty } from "@/app/features/timeline/following-empty";
 import { TimelineFeedContainer } from "@/app/features/timeline/timeline-feed-container";
@@ -20,21 +22,27 @@ export function TimelinePage({
   const select = (value: boolean) =>
     value === local ? reloadTimeline() : setLocalTab(value);
   return (
-    <ThreeColumnLayout guest={guest}>
-      <Tabs
-        tabs={[
-          ...(guest
-            ? []
-            : [
-                {
-                  label: "フォロー中",
-                  selected: !local,
-                  onClick: () => select(false),
-                },
-              ]),
-          { label: "ローカル", selected: local, onClick: () => select(true) },
-        ]}
-      />
+    <AppLayout guest={guest}>
+      {!guest && (
+        <PageHeader pinned>
+          <DrawerContainer />
+          <Tabs
+            onFrame
+            tabs={[
+              {
+                label: "フォロー中",
+                selected: !local,
+                onClick: () => select(false),
+              },
+              {
+                label: "ローカル",
+                selected: local,
+                onClick: () => select(true),
+              },
+            ]}
+          />
+        </PageHeader>
+      )}
       {!local && <BackfillBannerContainer />}
       <TimelineFeedContainer
         local={local}
@@ -44,6 +52,6 @@ export function TimelinePage({
           )
         }
       />
-    </ThreeColumnLayout>
+    </AppLayout>
   );
 }

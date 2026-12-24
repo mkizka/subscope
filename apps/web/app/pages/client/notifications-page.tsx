@@ -1,10 +1,10 @@
-import { ThreeColumnLayout } from "@/app/components/three-column-layout";
+import { AppLayout } from "@/app/components/app-layout";
 import { NotificationPanelContainer } from "@/app/features/notification/notification-panel-container";
 
 export function NotificationsPage() {
   return (
-    <ThreeColumnLayout>
+    <AppLayout>
       <NotificationPanelContainer />
-    </ThreeColumnLayout>
+    </AppLayout>
   );
 }

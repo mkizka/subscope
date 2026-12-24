@@ -1,4 +1,4 @@
-import { ThreeColumnLayout } from "@/app/components/three-column-layout";
+import { AppLayout } from "@/app/components/app-layout";
 import { FollowListContainer } from "@/app/features/profile/follow-list-container";
 
 type Props = {
@@ -8,8 +8,8 @@ type Props = {
 
 export function FollowListPage({ handle, kind }: Props) {
   return (
-    <ThreeColumnLayout>
+    <AppLayout>
       <FollowListContainer handle={handle} kind={kind} />
-    </ThreeColumnLayout>
+    </AppLayout>
   );
 }

@@ -21,9 +21,17 @@ export function PostsSkeleton({ count }: Props) {
       {rows.slice(0, count).map(({ body, media }) => (
         <div
           key={`${body.join()}${media}`}
-          className="flex gap-3 border-b border-line px-4 py-3"
+          className="
+            flex gap-3 border-b border-line px-4 pt-4 pb-3
+            lg:gap-4 lg:px-6 lg:pt-5
+          "
         >
-          <Skeleton className="size-10 shrink-0" />
+          <Skeleton
+            className="
+              size-10 shrink-0 rounded-avatar!
+              lg:size-12
+            "
+          />
           <div className="flex min-w-0 flex-1 flex-col gap-2">
             <Skeleton className="h-3.5 w-1/2" />
             {body.map((width) => (
@@ -36,19 +44,19 @@ export function PostsSkeleton({ count }: Props) {
               />
             ))}
             {media === "image" && (
-              <Skeleton className="h-32 w-full rounded-xl" />
+              <Skeleton className="h-32 w-full rounded-2xl!" />
             )}
             {media === "quote" && (
               <div
                 className="
-                  flex flex-col gap-2 rounded-xl border border-line px-3 py-2
+                  flex flex-col gap-2 rounded-2xl bg-surface-2 px-4 py-3
                 "
               >
                 <Skeleton className="h-3.5 w-2/5" />
                 <Skeleton className="h-3.5 w-11/12" />
               </div>
             )}
-            <div className="flex gap-7">
+            <div className="flex h-10 items-center gap-13">
               <Skeleton className="h-3.5 w-7" />
               <Skeleton className="h-3.5 w-7" />
               <Skeleton className="h-3.5 w-7" />

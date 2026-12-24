@@ -86,23 +86,14 @@ export const FocusedPost: Story = {
     });
 
     await expect(within(focused).getByText("選んだ投稿です")).toHaveStyle({
-      fontSize: "18px",
+      fontSize: "20px",
     });
     await expect(focused.querySelector("time")).toHaveTextContent(
       /\d{4}\/\d{2}\/\d{2} \d{1,2}:\d{2}/,
     );
-    await expect(
-      within(focused).getByText("件の返信", { exact: false }),
-    ).toBeVisible();
-    await expect(
-      within(focused).getByText("件のリポスト", { exact: false }),
-    ).toBeVisible();
-    await expect(
-      within(focused).getByText("件の引用", { exact: false }),
-    ).toBeVisible();
-    await expect(
-      within(focused).getByText("件のいいね", { exact: false }),
-    ).toBeVisible();
+    await expect(focused).toHaveTextContent(
+      /1 返信\s*1 リポスト\s*2 引用\s*8 いいね/,
+    );
   },
 };
 

@@ -1,14 +1,12 @@
-import { ArrowLeftIcon } from "lucide-react";
-import type { ReactNode } from "react";
-import { Link, useNavigate } from "react-router";
+import { type ReactNode, type Ref, useLayoutEffect, useRef } from "react";
+import { Link } from "react-router";
 
+import { PostsSkeleton } from "@/app/components/posts-skeleton";
 import { Avatar } from "@/app/components/ui/avatar";
-import { Button } from "@/app/components/ui/button";
 import { useMe } from "@/app/features/navigation/side-nav-container";
 import {
   ExternalCard,
   PostCard,
-  type PostCardProps,
   QuotedFeed,
   QuotedPost,
   UnavailableQuote,
@@ -18,12 +16,12 @@ import { PostMedia } from "@/app/features/post/post-media";
 import { PostToolbarContainer } from "@/app/features/post/post-toolbar-container";
 import { ProfileLink } from "@/app/features/post/profile-link";
 import { RichText } from "@/app/features/post/rich-text";
-import {
-  threadPath,
-  type TimelinePost,
-} from "@/app/features/timeline/timeline-feed";
+import { type TimelinePost } from "@/app/features/timeline/timeline-feed";
 import { hasSensitiveLabel } from "@/app/lib/sensitive-labels";
 import { useHydrated } from "@/app/lib/use-hydrated";
+
+import { ThreadLink } from "./thread-link";
+import { threadPath } from "./thread-query";
 
 type Props = {
   thread: {
@@ -31,6 +29,7 @@ type Props = {
     post: TimelinePost;
     replies: TimelinePost[][];
   };
+  pending?: boolean;
 };
 
 function FocusedPost({
@@ -53,8 +52,9 @@ function FocusedPost({
   quoteCount,
   likeCount,
   toolbar,
+  ref,
   ...post
-}: TimelinePost & { toolbar: ReactNode }) {
+}: TimelinePost & { toolbar: ReactNode; ref: Ref<HTMLElement> }) {
   const hydrated = useHydrated();
   const counts = [
     { count: replyCount, label: "返信" },
@@ -76,24 +76,35 @@ function FocusedPost({
   ].filter(({ count }) => !!count);
   return (
     <article
+      ref={ref}
       aria-label="選んだ投稿"
-      className="border-b border-line px-4 pt-3 pb-2"
+      data-focused-post-uri={post.uri}
+      className="
+        border-b border-line px-4 pt-4 pb-1
+        lg:px-6 lg:pt-5 lg:pb-2
+      "
     >
       <ProfileLink
         handle={authorHandle}
         className="
-          flex w-fit items-center gap-3
+          flex w-fit max-w-full items-center gap-3
           hover:underline
+          lg:gap-4
         "
       >
         <Avatar
           src={hasSensitiveLabel(authorLabels) ? undefined : authorAvatar}
+          size="post"
         />
         <div className="min-w-0">
           <div className="truncate text-body font-bold">
             {authorDisplayName ?? authorHandle}
           </div>
-          <div className="truncate text-label text-muted">@{authorHandle}</div>
+          {authorDisplayName && (
+            <div className="truncate text-label text-muted">
+              @{authorHandle}
+            </div>
+          )}
         </div>
       </ProfileLink>
       <p className="mt-3 text-body-lg wrap-break-word whitespace-pre-wrap">
@@ -108,7 +119,9 @@ function FocusedPost({
       {createdAt && (
         <time
           dateTime={createdAt}
-          className="mt-2 block border-b border-line py-2 text-label text-muted"
+          className="
+            mt-2 block border-b border-line pt-1 pb-3 text-label text-muted
+          "
         >
           {hydrated &&
             new Date(createdAt).toLocaleString("ja-JP", {
@@ -118,11 +131,11 @@ function FocusedPost({
         </time>
       )}
       {counts.length > 0 && (
-        <div className="flex gap-4 border-b border-line py-2 text-label text-muted">
+        <div className="flex gap-4 border-b border-line py-3 text-label text-muted">
           {counts.map(({ count, label, to }) => {
             const content = (
               <>
-                <b className="text-ink">{count}</b>件の{label}
+                <b className="text-ink">{count}</b> {label}
               </>
             );
             return to ? (
@@ -135,17 +148,8 @@ function FocusedPost({
           })}
         </div>
       )}
-      <div className="mt-2">{toolbar}</div>
+      {toolbar}
     </article>
-  );
-}
-
-function ConnectedPost(props: PostCardProps) {
-  return (
-    <div className="relative">
-      <div className="absolute top-12 -bottom-1 left-8 w-0.5 bg-line" />
-      <PostCard {...props} />
-    </div>
   );
 }
 
@@ -153,13 +157,17 @@ function ReplyPrompt({ post }: { post: TimelinePost }) {
   const me = useMe();
   const openCompose = useCompose();
   return (
-    <div className="flex items-center gap-3 border-b border-line px-4 py-3">
+    <div
+      className="
+        flex items-center gap-3 border-b border-line px-4 py-3
+        lg:gap-4 lg:px-6
+      "
+    >
       <Avatar src={me?.avatarUrl} />
       <button
         type="button"
         className="
-          flex-1 rounded-full bg-surface-2 px-4 py-2 text-left text-body
-          text-muted
+          h-11 flex-1 rounded-full bg-groove px-5 text-left text-body text-muted
           hover:bg-line
         "
         onClick={() =>
@@ -178,67 +186,64 @@ function ReplyPrompt({ post }: { post: TimelinePost }) {
   );
 }
 
-function BackButton() {
-  const navigate = useNavigate();
-  return (
-    <Button
-      variant="ghost"
-      aria-label="戻る"
-      onClick={() =>
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
-        window.history.state?.idx > 0 ? navigate(-1) : navigate("/")
-      }
-    >
-      <ArrowLeftIcon className="size-4" />
-    </Button>
-  );
-}
+export function ThreadView({ thread, pending }: Props) {
+  const focusedRef = useRef<HTMLElement>(null);
+  const pendingTopRef = useRef<number>(undefined);
 
-export function ThreadView({ thread }: Props) {
-  const toolbar = (post: TimelinePost) => <PostToolbarContainer {...post} />;
+  useLayoutEffect(() => {
+    if (window.scrollY > 0) return;
+    const top = focusedRef.current?.getBoundingClientRect().top ?? 0;
+    if (pending) {
+      pendingTopRef.current = top;
+    } else if (pendingTopRef.current !== undefined) {
+      window.scrollBy(0, top - pendingTopRef.current);
+      pendingTopRef.current = undefined;
+    }
+  }, [pending]);
+
+  const postCard = ({
+    post,
+    connectedAbove,
+    connectedBelow,
+  }: {
+    post: TimelinePost;
+    connectedAbove: boolean;
+    connectedBelow: boolean;
+  }) => (
+    <PostCard
+      key={post.uri}
+      {...post}
+      connectedAbove={connectedAbove}
+      connectedBelow={connectedBelow}
+      toolbar={<PostToolbarContainer {...post} />}
+      threadLink={<ThreadLink post={post} />}
+    />
+  );
   return (
-    <section aria-label="スレッド" className="flex flex-col">
-      <header
-        className="
-          sticky top-0 z-sticky flex items-center gap-2 border-b border-line
-          bg-surface px-4 py-3
-        "
-      >
-        <BackButton />
-        <h1 className="text-title">スレッド</h1>
-      </header>
-      {thread.ancestors.map((post) => (
-        <ConnectedPost
-          key={post.uri}
-          {...post}
-          toolbar={toolbar(post)}
-          threadPath={threadPath(post)}
-        />
-      ))}
+    <>
+      {thread.ancestors.map((post, i) =>
+        postCard({ post, connectedAbove: i > 0, connectedBelow: true }),
+      )}
       <FocusedPost
+        key={thread.post.uri}
+        ref={focusedRef}
         {...thread.post}
         toolbar={<PostToolbarContainer {...thread.post} deleteRedirectTo="/" />}
       />
       <ReplyPrompt post={thread.post} />
-      {thread.replies.map((chain) =>
-        chain.map((post, i) =>
-          i < chain.length - 1 ? (
-            <ConnectedPost
-              key={post.uri}
-              {...post}
-              toolbar={toolbar(post)}
-              threadPath={threadPath(post)}
-            />
-          ) : (
-            <PostCard
-              key={post.uri}
-              {...post}
-              toolbar={toolbar(post)}
-              threadPath={threadPath(post)}
-            />
+      {pending ? (
+        <PostsSkeleton count={2} />
+      ) : (
+        thread.replies.map((chain) =>
+          chain.map((post, i) =>
+            postCard({
+              post,
+              connectedAbove: i > 0,
+              connectedBelow: i < chain.length - 1,
+            }),
           ),
-        ),
+        )
       )}
-    </section>
+    </>
   );
 }

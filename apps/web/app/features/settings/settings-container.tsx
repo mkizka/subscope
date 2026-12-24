@@ -2,18 +2,18 @@ import { useSubmit } from "react-router";
 
 import { useMe } from "@/app/features/navigation/side-nav-container";
 import { disablePush } from "@/app/lib/push-setting";
+import { useServerHost } from "@/app/lib/use-server-host";
 
 import { PushSettingContainer } from "./push-setting-container";
 import { Settings } from "./settings";
 
 export function SettingsContainer({
   accountUrl,
-  serverHost,
 }: {
   accountUrl: string | null;
-  serverHost: string;
 }) {
   const me = useMe();
+  const serverHost = useServerHost();
   const submit = useSubmit();
 
   const logout = async () => {

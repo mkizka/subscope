@@ -43,7 +43,7 @@ export function PostImages({ images }: { images: PostImage[] }) {
                   : undefined
               }
               className={clsx(
-                "w-full rounded-xl object-cover",
+                "w-full rounded-2xl object-cover",
                 images.length > 1 ? "aspect-square" : "max-h-[80vh]",
               )}
             />

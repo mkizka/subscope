@@ -1,11 +1,11 @@
-import { MobileHeader } from "./mobile-header";
+import { Drawer } from "./drawer";
 import { useMe } from "./side-nav-container";
 
-export function MobileHeaderContainer() {
+export function DrawerContainer() {
   const me = useMe();
 
   return (
-    <MobileHeader
+    <Drawer
       avatarUrl={me?.avatarUrl}
       displayName={me?.displayName}
       handle={me?.handle}

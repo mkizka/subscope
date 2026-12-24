@@ -4,7 +4,7 @@ import { useSearchParams } from "react-router";
 
 import { AccountsSkeleton } from "@/app/components/rows-skeleton";
 import { Input } from "@/app/components/ui/input";
-import { Tabs } from "@/app/components/ui/tabs";
+import { StickyTabs } from "@/app/components/ui/tabs";
 import { type Account, AccountList } from "@/app/features/account/account-list";
 import { fetchJson } from "@/app/lib/fetch-json";
 import type { loader as followedLoader } from "@/app/routes/api.followed-accounts";
@@ -48,7 +48,7 @@ export function AccountsContainer() {
 
   return (
     <>
-      <Tabs
+      <StickyTabs
         tabs={[
           {
             label: "メンバー",
@@ -62,7 +62,12 @@ export function AccountsContainer() {
           },
         ]}
       />
-      <div className="p-4">
+      <div
+        className="
+          p-4
+          lg:px-6
+        "
+      >
         <Input
           type="search"
           aria-label="アカウントを検索"

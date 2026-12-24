@@ -1,4 +1,4 @@
-import { ThreeColumnLayout } from "@/app/components/three-column-layout";
+import { AppLayout } from "@/app/components/app-layout";
 import { ReactorsContainer } from "@/app/features/thread/reactors-container";
 
 type Props = {
@@ -9,8 +9,8 @@ type Props = {
 
 export function ReactorsPage(props: Props) {
   return (
-    <ThreeColumnLayout>
+    <AppLayout>
       <ReactorsContainer {...props} />
-    </ThreeColumnLayout>
+    </AppLayout>
   );
 }

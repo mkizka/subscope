@@ -1,7 +1,11 @@
 import { getFormProps, getInputProps, useForm } from "@conform-to/react";
 import { getZodConstraint, parseWithZod } from "@conform-to/zod/v4";
-import { useIsFetching } from "@tanstack/react-query";
+import { useIsFetching, useQuery } from "@tanstack/react-query";
+import { useEffect, useState } from "react";
 import { z } from "zodV4";
+
+import { fetchJson } from "@/app/lib/fetch-json";
+import type { AccountDto } from "@/app/server/application/dto/account";
 
 import { SearchForm } from "./search-form";
 import { useSearchHistory } from "./use-search-history";
@@ -18,6 +22,23 @@ type Props = {
 export const SearchFormContainer = ({ q }: Props) => {
   const { history, remove, clear } = useSearchHistory(q);
   const fetching = useIsFetching({ queryKey: ["search"] }) > 0;
+  const [typed, setTyped] = useState("");
+  const [debounced, setDebounced] = useState("");
+
+  useEffect(() => {
+    const timer = setTimeout(() => setDebounced(typed), 200);
+    return () => clearTimeout(timer);
+  }, [typed]);
+
+  const { data: suggestions, isLoading } = useQuery({
+    queryKey: ["search-typeahead", debounced],
+    queryFn: () =>
+      fetchJson<AccountDto[]>(
+        `/api/search-typeahead?${new URLSearchParams({ q: debounced })}`,
+      ),
+    enabled: debounced !== "",
+  });
+
   const [form, fields] = useForm({
     id: "search-form",
     defaultValue: { q },
@@ -30,11 +51,16 @@ export const SearchFormContainer = ({ q }: Props) => {
   return (
     <SearchForm
       formProps={getFormProps(form)}
-      inputProps={getInputProps(fields.q, { type: "search" })}
+      inputProps={{
+        ...getInputProps(fields.q, { type: "search" }),
+        onChange: (e) => setTyped(e.target.value.trim()),
+      }}
       loading={fetching}
-      history={history}
+      history={typed ? [] : history}
       onRemoveHistory={remove}
       onClearHistory={clear}
+      suggestions={typed ? (suggestions ?? []) : []}
+      suggestionsLoading={typed !== "" && (typed !== debounced || isLoading)}
     />
   );
 };

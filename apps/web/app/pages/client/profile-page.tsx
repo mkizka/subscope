@@ -1,4 +1,4 @@
-import { ThreeColumnLayout } from "@/app/components/three-column-layout";
+import { AppLayout } from "@/app/components/app-layout";
 import { ProfileContainer } from "@/app/features/profile/profile-container";
 
 type Props = {
@@ -7,8 +7,8 @@ type Props = {
 
 export function ProfilePage({ handle }: Props) {
   return (
-    <ThreeColumnLayout>
+    <AppLayout>
       <ProfileContainer key={handle} handle={handle} />
-    </ThreeColumnLayout>
+    </AppLayout>
   );
 }

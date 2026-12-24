@@ -5,12 +5,20 @@ import { SideNav } from "./side-nav";
 const meta = {
   component: SideNav,
   args: {
+    serverHost: "subsco.me",
     profileId: "alice.bsky.social",
     handle: "alice.bsky.social",
   },
   parameters: {
     layout: "fullscreen",
   },
+  decorators: [
+    (Story) => (
+      <div className="text-on-frame">
+        <Story />
+      </div>
+    ),
+  ],
 } satisfies Meta<typeof SideNav>;
 
 export default meta;

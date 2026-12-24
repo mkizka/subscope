@@ -5,6 +5,14 @@ import { GuestNav } from "./guest-nav";
 const meta = {
   component: GuestNav,
   args: { placement: "side" },
+  parameters: { layout: "fullscreen" },
+  decorators: [
+    (Story) => (
+      <div className="h-dvh text-on-frame">
+        <Story />
+      </div>
+    ),
+  ],
 } satisfies Meta<typeof GuestNav>;
 
 export default meta;

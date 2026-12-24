@@ -3,7 +3,6 @@ import { Link } from "react-router";
 
 import { Avatar } from "@/app/components/ui/avatar";
 
-import { HeaderBar } from "./header-bar";
 import { AdminNavMenu, NavMenu } from "./nav-menu";
 
 type Props = {
@@ -14,7 +13,7 @@ type Props = {
   isAdmin?: boolean;
 };
 
-export function MobileHeader({
+export function Drawer({
   avatarUrl,
   displayName,
   handle,
@@ -30,25 +29,23 @@ export function MobileHeader({
   }, [open]);
 
   return (
-    <HeaderBar>
+    <>
       <button
         type="button"
         aria-label="メニューを開く"
-        className="flex size-10 items-center justify-center"
+        className="
+          flex size-11 shrink-0 items-center justify-center
+          lg:hidden
+        "
         onClick={() => setOpen(true)}
       >
-        <Avatar src={avatarUrl} size="sm" />
+        <Avatar src={avatarUrl} />
       </button>
-      <img
-        src={`${import.meta.env.BASE_URL}favicon.svg`}
-        alt="Subscope"
-        className="mx-auto size-8"
-      />
       <dialog
         ref={ref}
         aria-label="メニュー"
         className="
-          m-0 h-full max-h-none w-72 bg-surface p-4 text-ink
+          m-0 h-full max-h-none w-72 bg-frame p-4 text-on-frame
           backdrop:bg-black/40
         "
         onClick={(e) => e.target === e.currentTarget && close()}
@@ -60,7 +57,7 @@ export function MobileHeader({
               <Link
                 to={`/${profileId}`}
                 onClick={close}
-                className="flex flex-col gap-2 border-b border-line px-3 pb-4"
+                className="flex flex-col gap-2 px-4 pb-2"
               >
                 <Avatar src={avatarUrl} />
                 <span className="min-w-0">
@@ -70,7 +67,7 @@ export function MobileHeader({
                     </span>
                   )}
                   {handle && (
-                    <span className="block truncate text-label text-muted">
+                    <span className="block truncate text-label text-on-frame-muted">
                       @{handle}
                     </span>
                   )}
@@ -82,6 +79,6 @@ export function MobileHeader({
           </nav>
         )}
       </dialog>
-    </HeaderBar>
+    </>
   );
 }

@@ -1,3 +1,4 @@
+import { PageHeader } from "@/app/components/page-header";
 import { RegistrationPolicyFormContainer } from "@/app/features/admin/registration-policy-form-container";
 
 type Props = {
@@ -7,7 +8,9 @@ type Props = {
 export function ServerSettingsPage({ policy }: Props) {
   return (
     <>
-      <h1 className="px-4 py-3 text-title">サーバー設定</h1>
+      <PageHeader>
+        <h1 className="text-title">サーバー設定</h1>
+      </PageHeader>
       <RegistrationPolicyFormContainer policy={policy} />
     </>
   );

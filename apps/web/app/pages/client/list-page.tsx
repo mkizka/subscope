@@ -1,4 +1,4 @@
-import { ThreeColumnLayout } from "@/app/components/three-column-layout";
+import { AppLayout } from "@/app/components/app-layout";
 import { ListDetailContainer } from "@/app/features/list/list-detail-container";
 
 type Props = {
@@ -8,8 +8,8 @@ type Props = {
 
 export function ListPage({ handle, rkey }: Props) {
   return (
-    <ThreeColumnLayout>
+    <AppLayout>
       <ListDetailContainer handle={handle} rkey={rkey} />
-    </ThreeColumnLayout>
+    </AppLayout>
   );
 }

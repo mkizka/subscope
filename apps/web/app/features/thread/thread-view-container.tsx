@@ -1,37 +1,41 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 
-import { fetchJson } from "@/app/lib/fetch-json";
-import type { loader } from "@/app/routes/api.thread";
+import { BackButton, PageHeader } from "@/app/components/page-header";
 
+import { getPressedPost, threadQueryOptions } from "./thread-query";
 import { ThreadSkeleton } from "./thread-skeleton";
 import { ThreadView } from "./thread-view";
-
-type ThreadResponse = Awaited<ReturnType<typeof loader>>["data"];
 
 type Props = {
   handle: string;
   rkey: string;
 };
 
-export function ThreadViewContainer({ handle, rkey }: Props) {
-  const { data, isError } = useQuery({
-    queryKey: ["thread", handle, rkey],
-    queryFn: () =>
-      fetchJson<ThreadResponse>(
-        `/api/thread?${new URLSearchParams({ handle, rkey })}`,
-      ),
-    retry: false,
+export function ThreadViewContainer(props: Props) {
+  const queryClient = useQueryClient();
+  const { data, isError, isPlaceholderData } = useQuery({
+    ...threadQueryOptions(props),
+    placeholderData: () => {
+      const post = getPressedPost(queryClient, props);
+      return post && { ancestors: [], post, replies: [] };
+    },
   });
 
-  if (isError) {
-    return (
-      <p className="py-8 text-center text-label text-muted">
-        投稿が見つかりません
-      </p>
-    );
-  }
-  if (!data) {
-    return <ThreadSkeleton />;
-  }
-  return <ThreadView thread={data} />;
+  return (
+    <section aria-label="スレッド">
+      <PageHeader pinned>
+        <BackButton />
+        <h1 className="text-title">スレッド</h1>
+      </PageHeader>
+      {isError ? (
+        <p className="py-8 text-center text-label text-muted">
+          投稿が見つかりません
+        </p>
+      ) : data ? (
+        <ThreadView thread={data} pending={isPlaceholderData} />
+      ) : (
+        <ThreadSkeleton />
+      )}
+    </section>
+  );
 }

@@ -61,9 +61,19 @@ export function ProfileHeader({
         aria-label="読み込み中"
         className="border-b border-line"
       >
-        <div className="h-32 skeleton" />
-        <div className="flex flex-col gap-2 px-4 pb-4">
-          <Skeleton className="-mt-10 size-20 border-4 border-surface" />
+        <div
+          className="
+            h-30 skeleton
+            lg:h-50
+          "
+        />
+        <div
+          className="
+            flex flex-col gap-2 px-4 pb-4
+            lg:px-6
+          "
+        >
+          <Skeleton className="-mt-12 size-24 rounded-avatar! border-4 border-surface" />
           <Skeleton className="h-5 w-40" />
           <div className="flex flex-col gap-2 py-1">
             <Skeleton className="h-3.5 w-full" />
@@ -82,31 +92,50 @@ export function ProfileHeader({
           className="block w-full cursor-zoom-in"
           onClick={() => setViewing(bannerUrl)}
         >
-          <img src={bannerUrl} alt="" className="h-32 w-full object-cover" />
+          <img
+            src={bannerUrl}
+            alt=""
+            className="
+              h-30 w-full object-cover
+              lg:h-50
+            "
+          />
         </button>
       ) : (
-        <div className="h-32 bg-surface-2" />
+        <div
+          className="
+            h-30 bg-groove
+            lg:h-50
+          "
+        />
       )}
-      <div className="flex flex-col gap-2 px-4 pb-4">
+      <div
+        className="
+          flex flex-col gap-2 px-4 pb-4
+          lg:px-6
+        "
+      >
         <div className="flex items-end justify-between">
           <button
             type="button"
             aria-label="アイコンを拡大"
             disabled={!avatarUrl}
             className="
-              -mt-10 cursor-zoom-in rounded-full border-4 border-surface
+              -mt-12 cursor-zoom-in rounded-avatar border-4 border-surface
               disabled:cursor-default
             "
             onClick={() => setViewing(avatarUrl)}
           >
-            <Avatar src={avatarUrl} size="lg" />
+            <Avatar src={avatarUrl} size="xl" />
           </button>
           {action}
         </div>
         <div className="min-w-0">
-          <h1 className="truncate text-title">{displayName || handle}</h1>
+          <h2 className="truncate text-display">{displayName || handle}</h2>
           <div className="flex items-center gap-2">
-            <p className="truncate text-label text-muted">@{handle}</p>
+            {displayName && (
+              <p className="truncate text-label text-muted">@{handle}</p>
+            )}
             {followedBy && <Badge>フォローされています</Badge>}
             {backfillStatus && <BackfillStatusBadge status={backfillStatus} />}
             {untracked && <UntrackedBadge />}
@@ -165,7 +194,7 @@ export function ProfileHeader({
                 <span
                   key={follower.did}
                   className="
-                    -ml-2 rounded-full border-2 border-surface
+                    -ml-2 rounded-avatar border-2 border-surface
                     first:ml-0
                   "
                 >

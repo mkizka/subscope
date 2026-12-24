@@ -4,6 +4,13 @@ import { AdminNavMenu } from "./nav-menu";
 
 const meta = {
   component: AdminNavMenu,
+  decorators: [
+    (Story) => (
+      <div className="text-on-frame">
+        <Story />
+      </div>
+    ),
+  ],
 } satisfies Meta<typeof AdminNavMenu>;
 
 export default meta;

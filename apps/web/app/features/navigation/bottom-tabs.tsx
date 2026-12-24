@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { NavLink } from "react-router";
 
 import { Badge } from "@/app/components/ui/badge";
+import { ComposeButton } from "@/app/features/post/post-form-container";
 import { useReloadTimeline } from "@/app/lib/use-reload-timeline";
 
 type Props = {
@@ -30,7 +31,7 @@ function Tab({
       onClick={onClick}
       aria-label={label}
       className={({ isActive }) =>
-        `relative flex items-center justify-center py-3 ${isActive ? "text-ink" : "text-muted"}`
+        `relative flex items-center justify-center rounded-full ${isActive ? "text-on-frame" : "text-on-frame-muted"}`
       }
     >
       {icon}
@@ -45,8 +46,8 @@ export function BottomTabs({ profileId, unreadCount }: Props) {
     <nav
       aria-label="タブバー"
       className="
-        fixed inset-x-0 bottom-0 z-nav grid grid-cols-4 border-t border-line
-        bg-surface
+        fixed inset-x-4 bottom-4 z-nav grid h-16 grid-cols-5 rounded-full
+        bg-frame px-2 [view-transition-name:tabs]
         lg:hidden
       "
     >
@@ -57,13 +58,20 @@ export function BottomTabs({ profileId, unreadCount }: Props) {
         onClick={() => reloadTimeline()}
       />
       <Tab to="/search" label="検索" icon={<SearchIcon className="size-6" />} />
+      <ComposeButton
+        className="
+          flex size-12 press items-center justify-center place-self-center
+          rounded-full bg-sky text-on-sky
+          hover:opacity-90
+        "
+      />
       <Tab
         to="/notifications"
         label="通知"
         icon={<BellIcon className="size-6" />}
       >
         {unreadCount > 0 && (
-          <span className="absolute top-1 left-1/2 ml-1">
+          <span className="absolute top-2 left-1/2 ml-1">
             <Badge variant="count">{unreadCount}</Badge>
           </span>
         )}

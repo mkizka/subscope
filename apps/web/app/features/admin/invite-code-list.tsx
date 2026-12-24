@@ -2,6 +2,7 @@ import { CheckIcon, CopyIcon, Trash2Icon } from "lucide-react";
 import { type ReactNode, useState } from "react";
 
 import { ConfirmDialog } from "@/app/components/confirm-dialog";
+import { PageHeader } from "@/app/components/page-header";
 import { Avatar } from "@/app/components/ui/avatar";
 import { Button } from "@/app/components/ui/button";
 import { formatDate } from "@/app/lib/format-date";
@@ -74,7 +75,10 @@ export function InviteCodeItems({
   return codes.map((code) => (
     <li
       key={code.code}
-      className="flex items-center gap-3 border-b border-line px-4 py-3"
+      className="
+        flex items-center gap-3 border-b border-line px-4 py-3
+        lg:px-6
+      "
     >
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-2">
@@ -137,17 +141,12 @@ export function InviteCodeList({
 }: Props) {
   return (
     <div>
-      <div
-        className="
-          sticky top-0 z-sticky flex items-center justify-between border-b
-          border-line bg-surface px-4 py-3
-        "
-      >
-        <h1 className="text-title">招待コード</h1>
+      <PageHeader pinned>
+        <h1 className="flex-1 text-title">招待コード</h1>
         <Button type="button" onClick={onCreateCode} loading={isCreating}>
           新規作成
         </Button>
-      </div>
+      </PageHeader>
       <ul aria-label="招待コード">
         {!isLoading && codes.length === 0 ? (
           <li className="py-8 text-center text-label text-muted">

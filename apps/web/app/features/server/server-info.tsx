@@ -2,6 +2,7 @@ import { CheckIcon, CopyIcon } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router";
 
+import { PageHeader } from "@/app/components/page-header";
 import { Avatar } from "@/app/components/ui/avatar";
 import { Button } from "@/app/components/ui/button";
 import { Skeleton } from "@/app/components/ui/skeleton";
@@ -25,12 +26,8 @@ export function ServerInfo({ operator, serviceDid }: Props) {
 
   return (
     <>
-      <div
-        className="
-          flex items-center justify-between border-b border-line px-4 py-3
-        "
-      >
-        <h1 className="text-title">サーバー情報</h1>
+      <PageHeader>
+        <h1 className="flex-1 text-title">サーバー情報</h1>
         <AboutDialog>
           {(open) => (
             <Button variant="secondary" size="sm" onClick={open}>
@@ -38,9 +35,14 @@ export function ServerInfo({ operator, serviceDid }: Props) {
             </Button>
           )}
         </AboutDialog>
-      </div>
+      </PageHeader>
       <dl className="text-label">
-        <div className="flex items-center gap-4 border-b border-line px-4 py-3">
+        <div
+          className="
+            flex items-center gap-4 border-b border-line px-4 py-3
+            lg:px-6
+          "
+        >
           <dt className="w-20 shrink-0 text-muted">運営者</dt>
           <dd className="flex min-w-0 flex-wrap gap-x-3">
             {!serviceDid && (
@@ -64,7 +66,12 @@ export function ServerInfo({ operator, serviceDid }: Props) {
             )}
           </dd>
         </div>
-        <div className="flex items-center gap-4 border-b border-line px-4 py-3">
+        <div
+          className="
+            flex items-center gap-4 border-b border-line px-4 py-3
+            lg:px-6
+          "
+        >
           <dt className="w-20 shrink-0 text-muted">サーバーDID</dt>
           <dd className="min-w-0 flex-1">
             <button
@@ -72,7 +79,7 @@ export function ServerInfo({ operator, serviceDid }: Props) {
               aria-label="サーバーDIDをコピー"
               disabled={!serviceDid}
               className="
-                flex w-full min-w-0 items-center gap-1 rounded-md py-1 text-left
+                flex w-full min-w-0 items-center gap-1 rounded-xl py-1 text-left
                 hover:bg-surface-2
               "
               onClick={() =>

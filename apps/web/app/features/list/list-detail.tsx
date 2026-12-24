@@ -1,15 +1,10 @@
-import {
-  ArrowLeftIcon,
-  EllipsisIcon,
-  PencilIcon,
-  TrashIcon,
-} from "lucide-react";
+import { EllipsisIcon, PencilIcon, TrashIcon } from "lucide-react";
 import { useRef } from "react";
-import { Link } from "react-router";
 
 import { ConfirmDialog } from "@/app/components/confirm-dialog";
+import { BackLink, PageHeader } from "@/app/components/page-header";
 import { Menu, menuItemClass } from "@/app/components/ui/menu";
-import { Tabs } from "@/app/components/ui/tabs";
+import { StickyTabs } from "@/app/components/ui/tabs";
 import { type Account, AccountList } from "@/app/features/account/account-list";
 import {
   TimelineFeed,
@@ -49,17 +44,11 @@ export function ListDetail({
   const editRef = useRef<HTMLDialogElement>(null);
   return (
     <>
-      <header className="flex items-center gap-2 border-b border-line p-4">
-        <Link
-          to={`/${handle}`}
-          aria-label="戻る"
-          className="shrink-0 text-muted"
-        >
-          <ArrowLeftIcon className="size-5" />
-        </Link>
+      <PageHeader>
+        <BackLink to={`/${handle}`} />
         <div className="flex min-w-0 flex-1 flex-col">
-          <h1 className="text-title">{name}</h1>
-          <p className="text-caption text-muted">@{handle} が作成</p>
+          <h1 className="truncate text-title">{name}</h1>
+          <p className="truncate text-caption">@{handle} が作成</p>
         </div>
         {isSelf && (
           <ConfirmDialog
@@ -98,11 +87,12 @@ export function ListDetail({
             )}
           </ConfirmDialog>
         )}
-      </header>
+      </PageHeader>
       {description && (
         <p
           className="
             border-b border-line p-4 wrap-break-word whitespace-pre-wrap
+            lg:px-6
           "
         >
           {description}
@@ -117,7 +107,7 @@ export function ListDetail({
           description={description}
         />
       )}
-      <Tabs
+      <StickyTabs
         tabs={[
           {
             label: "投稿",
