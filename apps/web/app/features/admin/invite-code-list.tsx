@@ -141,7 +141,7 @@ export function InviteCodeList({
 }: Props) {
   return (
     <div>
-      <PageHeader pinned>
+      <PageHeader>
         <h1 className="flex-1 text-title">招待コード</h1>
         <Button type="button" onClick={onCreateCode} loading={isCreating}>
           新規作成
