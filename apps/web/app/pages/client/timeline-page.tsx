@@ -19,8 +19,14 @@ export function TimelinePage({
   const [localTab, setLocalTab] = useState(defaultLocal);
   const local = guest || localTab;
   const reloadTimeline = useReloadTimeline();
-  const select = (value: boolean) =>
-    value === local ? reloadTimeline() : setLocalTab(value);
+  const select = (value: boolean) => {
+    if (value === local) {
+      reloadTimeline();
+      return;
+    }
+    window.scrollTo({ top: 0 });
+    setLocalTab(value);
+  };
   return (
     <AppLayout guest={guest}>
       {!guest && (
