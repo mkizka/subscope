@@ -13,7 +13,6 @@ import {
 } from "react-router";
 
 import type { Route } from "./+types/root";
-import { ComposeProvider } from "./features/post/post-form-container";
 import { FetchJsonError } from "./lib/fetch-json";
 import { usePostTransition } from "./lib/use-post-transition";
 import { ErrorPage } from "./pages/client/error-page";
@@ -95,9 +94,7 @@ export default function App() {
           <div className="h-full w-1/3 animate-progress bg-sky" />
         </div>
       )}
-      <ComposeProvider>
-        <Outlet />
-      </ComposeProvider>
+      <Outlet />
     </QueryClientProvider>
   );
 }

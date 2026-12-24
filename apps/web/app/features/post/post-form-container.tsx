@@ -1,30 +1,41 @@
-import { useQuery } from "@tanstack/react-query";
+import { AtUri } from "@atproto/syntax";
+import { skipToken, useQuery, useQueryClient } from "@tanstack/react-query";
 import { PenSquareIcon } from "lucide-react";
+import { type ReactNode, useEffect, useEffectEvent, useState } from "react";
 import {
-  createContext,
-  type ReactNode,
-  use,
-  useEffect,
-  useRef,
-  useState,
-} from "react";
-import { useFetcher } from "react-router";
+  Link,
+  useBlocker,
+  useFetcher,
+  useNavigate,
+  useSearchParams,
+} from "react-router";
 import { z } from "zodV4";
 
+import {
+  BackButton,
+  PageHeader,
+  useGoBack,
+} from "@/app/components/page-header";
+import { PostsSkeleton } from "@/app/components/posts-skeleton";
 import { useMe } from "@/app/features/navigation/side-nav-container";
+import type { TimelinePost } from "@/app/features/timeline/timeline-feed";
 import { fetchJson } from "@/app/lib/fetch-json";
-import type { action } from "@/app/routes/_index";
+import type { loader as threadLoader } from "@/app/routes/api.thread";
+import type { action } from "@/app/routes/compose";
 import type { AccountDto } from "@/app/server/application/dto/account";
 import type { LinkCardDto } from "@/app/server/application/post/get-link-card-use-case";
 
+import { DiscardPostDialog } from "./discard-post-dialog";
 import {
-  type ComposePost,
+  COMPOSE_TITLES,
   countGraphemes,
   MAX_IMAGES,
   MAX_POST_LENGTH,
   PostForm,
   REPLY_RULES,
 } from "./post-form";
+
+type ThreadResponse = Awaited<ReturnType<typeof threadLoader>>["data"];
 
 export const linkCardUrlSchema = z.url({ protocol: /^https?$/ }).max(2000);
 
@@ -57,33 +68,50 @@ export const postSchema = z
   })
   .refine(({ text, image }) => text.trim() !== "" || image.length > 0);
 
-export type ComposeTarget = {
-  type: "reply" | "quote";
-  uri: string;
-  cid: string;
-  post: ComposePost;
-  root?: { uri: string; cid: string };
-  onPosted?: () => void;
+type ComposeType = "reply" | "quote";
+
+const composeTargetKey = (uri: string) => ["compose-target", uri];
+
+const minReplyCountKey = (uri: string) => ["min-reply-count", uri];
+
+export function useMinReplyCount(uri: string) {
+  const { data = 0 } = useQuery<number>({
+    queryKey: minReplyCountKey(uri),
+    queryFn: skipToken,
+  });
+  return data;
+}
+
+export function useCompose() {
+  const queryClient = useQueryClient();
+  const navigate = useNavigate();
+  return ({ type, post }: { type: ComposeType; post: TimelinePost }) => {
+    queryClient.setQueryData(composeTargetKey(post.uri), post);
+    void navigate(`/compose?${new URLSearchParams({ [type]: post.uri })}`);
+  };
+}
+
+const fetchTarget = async (uri: string): Promise<TimelinePost> => {
+  const { host, rkey } = new AtUri(uri);
+  const { post } = await fetchJson<ThreadResponse>(
+    `/api/thread?${new URLSearchParams({ handle: host, rkey })}`,
+  );
+  return post;
 };
 
-type OpenCompose = (target?: ComposeTarget) => void;
-
-const ComposeContext = createContext<OpenCompose>(() => {});
-
-export const useCompose = () => use(ComposeContext);
-
-function PostFormDialogContainer({
+function PostFormContainer({
   target,
-  onClose,
 }: {
-  target?: ComposeTarget;
-  onClose: () => void;
+  target?: { type: ComposeType; post: TimelinePost };
 }) {
-  const ref = useRef<HTMLDialogElement>(null);
   const me = useMe();
+  const goBack = useGoBack();
+  const queryClient = useQueryClient();
   const fetcher = useFetcher<typeof action>();
   const uri =
     fetcher.data && "uri" in fetcher.data ? fetcher.data.uri : undefined;
+  const isSubmitting = fetcher.state !== "idle";
+  const [imageCount, setImageCount] = useState(0);
   const [text, setText] = useState("");
   const [link, setLink] = useState<string>();
   const [removedLink, setRemovedLink] = useState<string>();
@@ -121,82 +149,127 @@ function PostFormDialogContainer({
     enabled: debouncedMentionQuery !== undefined,
   });
 
-  useEffect(() => ref.current?.showModal(), []);
+  const isDirty = text.trim() !== "" || imageCount > 0;
+  const blocker = useBlocker(
+    ({ currentLocation, nextLocation }) =>
+      isDirty &&
+      !isSubmitting &&
+      !uri &&
+      currentLocation.pathname + currentLocation.search !==
+        nextLocation.pathname + nextLocation.search,
+  );
+
+  const onPosted = useEffectEvent(() => {
+    if (target?.type === "reply") {
+      queryClient.setQueryData(
+        minReplyCountKey(target.post.uri),
+        (target.post.replyCount ?? 0) + 1,
+      );
+    }
+    void goBack();
+  });
 
   useEffect(() => {
-    if (!uri) return;
-    target?.onPosted?.();
-    ref.current?.close();
-  }, [uri, target]);
+    if (uri) onPosted();
+  }, [uri]);
 
   return (
-    <PostForm
-      ref={ref}
-      onClose={onClose}
-      author={me}
-      target={target}
-      linkCard={link !== removedLink ? (linkCard ?? undefined) : undefined}
-      mentionSuggestions={mentionQuery ? mentionSuggestions : []}
-      isMentionLoading={!!mentionQuery && isMentionPending}
-      onTextChange={setText}
-      onRemoveLinkCard={() => setRemovedLink(link)}
-      onCancel={() => ref.current?.close()}
-      isSubmitting={fetcher.state !== "idle"}
-      error={
-        fetcher.data && "error" in fetcher.data ? fetcher.data.error : undefined
-      }
-      onSubmit={(formData) => {
-        const url = findUrl(text);
-        if (url && url !== removedLink) formData.set("linkCard", url);
-        if (target) {
-          formData.set("type", target.type);
-          formData.set("uri", target.uri);
-          formData.set("cid", target.cid);
-          formData.set("rootUri", target.root?.uri ?? "");
-          formData.set("rootCid", target.root?.cid ?? "");
+    <>
+      <PostForm
+        author={me}
+        target={target}
+        linkCard={link !== removedLink ? (linkCard ?? undefined) : undefined}
+        mentionSuggestions={mentionQuery ? mentionSuggestions : []}
+        isMentionLoading={!!mentionQuery && isMentionPending}
+        onTextChange={setText}
+        onImageCountChange={setImageCount}
+        onRemoveLinkCard={() => setRemovedLink(link)}
+        isSubmitting={isSubmitting}
+        error={
+          fetcher.data && "error" in fetcher.data
+            ? fetcher.data.error
+            : undefined
         }
-        return fetcher.submit(formData, {
-          method: "POST",
-          action: "/?index",
-          encType: "multipart/form-data",
-        });
-      }}
-    />
-  );
-}
-
-export function ComposeProvider({ children }: { children: ReactNode }) {
-  const [compose, setCompose] = useState<{ target?: ComposeTarget }>();
-  return (
-    <ComposeContext value={(target) => setCompose({ target })}>
-      {children}
-      {compose && (
-        <PostFormDialogContainer
-          target={compose.target}
-          onClose={() => setCompose(undefined)}
+        onSubmit={(formData) => {
+          const url = findUrl(text);
+          if (url && url !== removedLink) formData.set("linkCard", url);
+          if (target) {
+            formData.set("type", target.type);
+            formData.set("uri", target.post.uri);
+            formData.set("cid", target.post.cid);
+            formData.set("rootUri", target.post.replyRoot?.uri ?? "");
+            formData.set("rootCid", target.post.replyRoot?.cid ?? "");
+          }
+          return fetcher.submit(formData, {
+            method: "POST",
+            action: "/compose",
+            encType: "multipart/form-data",
+          });
+        }}
+      />
+      {blocker.state === "blocked" && (
+        <DiscardPostDialog
+          onDiscard={() => blocker.proceed()}
+          onClose={() => blocker.reset()}
         />
       )}
-    </ComposeContext>
+    </>
   );
 }
 
-export function ComposeButton({
+function TargetedPostFormContainer({
+  type,
+  uri,
+}: {
+  type: ComposeType;
+  uri: string;
+}) {
+  const { data: post, isError } = useQuery({
+    queryKey: composeTargetKey(uri),
+    queryFn: () => fetchTarget(uri),
+    retry: false,
+    staleTime: Infinity,
+  });
+  if (post) return <PostFormContainer target={{ type, post }} />;
+  return (
+    <>
+      <PageHeader pinned>
+        <BackButton />
+        <h1 className="text-title">{COMPOSE_TITLES[type]}</h1>
+      </PageHeader>
+      {isError ? (
+        <p className="py-8 text-center text-label text-muted">
+          投稿が見つかりません
+        </p>
+      ) : (
+        <PostsSkeleton count={1} />
+      )}
+    </>
+  );
+}
+
+export function ComposeContainer() {
+  const [params] = useSearchParams();
+  const type = params.has("reply") ? "reply" : "quote";
+  const uri = params.get(type);
+  return uri ? (
+    <TargetedPostFormContainer key={uri} type={type} uri={uri} />
+  ) : (
+    <PostFormContainer key="new" />
+  );
+}
+
+export function ComposeLink({
   className,
   children,
 }: {
   className: string;
   children?: ReactNode;
 }) {
-  const openCompose = useCompose();
   return (
-    <button
-      type="button"
-      className={className}
-      aria-label="新規投稿"
-      onClick={() => openCompose()}
-    >
+    <Link to="/compose" className={className} aria-label="新規投稿">
       <PenSquareIcon className="size-5" />
       {children}
-    </button>
+    </Link>
   );
 }

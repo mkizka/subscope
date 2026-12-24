@@ -4,7 +4,6 @@ import {
   useMutationState,
   useQueryClient,
 } from "@tanstack/react-query";
-import { useState } from "react";
 import { useFetcher, useNavigate } from "react-router";
 import { z } from "zodV4";
 
@@ -14,7 +13,7 @@ import { fetchJson } from "@/app/lib/fetch-json";
 import type { action as pinPostAction } from "@/app/routes/api.pinned-post";
 import type { action } from "@/app/routes/api.reactions";
 
-import { useCompose } from "./post-form-container";
+import { useCompose, useMinReplyCount } from "./post-form-container";
 import { PostToolbar } from "./post-toolbar";
 
 export const reactionSchema = z.object({
@@ -107,8 +106,10 @@ export function PostToolbarContainer(props: Props) {
   const pinned = pinner.formData
     ? pinner.formData.get("pinned") === "true"
     : (pinner.data?.pinned ?? !!props.viewerPinned);
-  const [minReplyCount, setMinReplyCount] = useState(0);
-  const replyCount = Math.max(props.replyCount ?? 0, minReplyCount);
+  const replyCount = Math.max(
+    props.replyCount ?? 0,
+    useMinReplyCount(props.uri),
+  );
   const { host, rkey } = new AtUri(props.uri);
   const blueskyUrl = `https://bsky.app/profile/${
     props.authorHandle === "handle.invalid" ? host : props.authorHandle
@@ -152,27 +153,9 @@ export function PostToolbarContainer(props: Props) {
       blueskyUrl={blueskyUrl}
       onCopyBlueskyLink={() => void navigator.clipboard.writeText(blueskyUrl)}
       onReply={() =>
-        me
-          ? openCompose({
-              type: "reply",
-              uri: props.uri,
-              cid: props.cid,
-              post: props,
-              root: props.replyRoot,
-              onPosted: () => setMinReplyCount(replyCount + 1),
-            })
-          : void navigate("/login")
+        openCompose({ type: "reply", post: { ...props, replyCount } })
       }
-      onQuote={() =>
-        me
-          ? openCompose({
-              type: "quote",
-              uri: props.uri,
-              cid: props.cid,
-              post: props,
-            })
-          : void navigate("/login")
-      }
+      onQuote={() => openCompose({ type: "quote", post: props })}
     />
   );
 }

@@ -10,9 +10,10 @@ import { SplashContainer } from "@/app/features/navigation/splash-container";
 type Props = {
   children: ReactNode;
   guest?: boolean;
+  hideTabs?: boolean;
 };
 
-export const AppLayout = ({ children, guest }: Props) => {
+export const AppLayout = ({ children, guest, hideTabs }: Props) => {
   const { pathname } = useLocation();
   return (
     <ViewTransition
@@ -59,7 +60,11 @@ export const AppLayout = ({ children, guest }: Props) => {
           {guest && <GuestNav placement="header" />}
           {children}
         </main>
-        {guest ? <GuestNav placement="bottom" /> : <BottomTabsContainer />}
+        {guest ? (
+          <GuestNav placement="bottom" />
+        ) : (
+          !hideTabs && <BottomTabsContainer />
+        )}
       </div>
     </ViewTransition>
   );

@@ -5,10 +5,8 @@ import { PostForm } from "./post-form";
 const meta = {
   component: PostForm,
   args: {
-    open: true,
     isSubmitting: false,
     author: { displayName: "アリス", handle: "alice.test" },
-    onCancel: () => {},
     onSubmit: () => {},
   },
 } satisfies Meta<typeof PostForm>;

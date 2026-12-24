@@ -256,7 +256,7 @@ test.describe("スレッド", () => {
       .getByRole("textbox", { name: "投稿内容" })
       .fill("thread-e7: 返信");
     await page
-      .getByRole("dialog")
+      .getByRole("main")
       .getByRole("button", { name: "返信", exact: true })
       .click();
 
@@ -304,14 +304,14 @@ test.describe("スレッド", () => {
     await openThread(page, { uri: target.uri, text: "thread-e9: 投稿" });
     const thread = page.getByRole("region", { name: "スレッド" });
     await thread.getByRole("button", { name: "返信を書く" }).click();
-    const dialog = page.getByRole("dialog");
-    await expect(dialog.getByRole("article", { name: "返信先" })).toContainText(
+    const main = page.getByRole("main");
+    await expect(main.getByRole("article", { name: "返信先" })).toContainText(
       "thread-e9: 投稿",
     );
-    await dialog
+    await main
       .getByRole("textbox", { name: "投稿内容" })
       .fill("thread-e9: 返信");
-    await dialog.getByRole("button", { name: "返信", exact: true }).click();
+    await main.getByRole("button", { name: "返信", exact: true }).click();
 
     await expect(
       thread.getByRole("article").filter({ hasText: "thread-e9: 返信" }),

@@ -8,6 +8,8 @@ const VARIANTS = {
   ghost: "aspect-square hover:bg-current/10",
   danger: "bg-danger text-on-brand hover:opacity-90",
   sky: "bg-sky font-bold text-on-sky hover:opacity-90",
+  header:
+    "bg-sky font-bold text-on-sky hover:opacity-90 lg:bg-brand lg:text-on-brand",
   frame: "bg-frame-2 font-bold text-on-frame hover:opacity-90",
 };
 

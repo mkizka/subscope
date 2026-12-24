@@ -36,18 +36,18 @@ export function BackLink({ to }: { to: string }) {
   );
 }
 
-export function BackButton() {
+export function useGoBack() {
   const navigate = useNavigate();
+  return () =>
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
+    window.history.state?.idx > 0 ? navigate(-1) : navigate("/");
+}
+
+export function BackButton() {
+  const goBack = useGoBack();
   return (
     <span className="-ml-2.5">
-      <Button
-        variant="ghost"
-        aria-label="戻る"
-        onClick={() =>
-          // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
-          window.history.state?.idx > 0 ? navigate(-1) : navigate("/")
-        }
-      >
+      <Button variant="ghost" aria-label="戻る" onClick={goBack}>
         <ArrowLeftIcon className="size-6" />
       </Button>
     </span>

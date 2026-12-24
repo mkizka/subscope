@@ -386,6 +386,21 @@ test.describe("ローカルタイムライン", () => {
     );
     await expect(page).toHaveURL("/");
   });
+
+  test("localTimeline-e13: 「ローカル」タブから別の画面へ移って戻ると、「ローカル」タブを選んだまま表示する", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    await page.getByRole("tab", { name: "ローカル" }).click();
+    await page.getByRole("link", { name: "新規投稿" }).click();
+    await expect(page).toHaveURL("/compose");
+    await page.getByRole("button", { name: "戻る" }).click();
+
+    await expect(page.getByRole("tab", { name: "ローカル" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+  });
 });
 
 test.describe("ローカルタイムライン（未ログイン）", () => {
