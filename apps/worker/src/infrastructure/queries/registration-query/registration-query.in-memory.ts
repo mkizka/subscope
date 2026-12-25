@@ -32,6 +32,10 @@ export class InMemoryRegistrationQuery implements IRegistrationQuery {
     return dids.some((did) => this.registrations.has(did));
   }
 
+  async filterMembers(_ctx: TransactionContext, dids: string[]) {
+    return dids.filter((did) => this.registrations.has(did)).map(asDid);
+  }
+
   async isFollowedByAnyServerMember(
     _ctx: TransactionContext,
     subjectDid: string,

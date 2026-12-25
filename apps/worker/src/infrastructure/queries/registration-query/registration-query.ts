@@ -34,6 +34,17 @@ export class RegistrationQuery implements IRegistrationQuery {
     return result.length > 0;
   }
 
+  async filterMembers(ctx: TransactionContext, dids: string[]) {
+    if (dids.length === 0) {
+      return [];
+    }
+    const rows = await ctx.db
+      .select({ did: schema.registrations.accountDid })
+      .from(schema.registrations)
+      .where(inArray(schema.registrations.accountDid, dids));
+    return rows.map((row) => asDid(row.did));
+  }
+
   async isFollowedByAnyServerMember(
     ctx: TransactionContext,
     subjectDid: string,

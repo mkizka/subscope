@@ -1,39 +1,27 @@
-import type { TransactionContext } from "@repo/common/interface";
-
-import type { IRegistrationQuery } from "../interfaces/registration-query.js";
 import type { Notification } from "../notification.js";
-import type { Origin } from "../origin.js";
 
 const STALE_THRESHOLD_MS = 2 * 24 * 60 * 60 * 1000;
 
 export class NotificationPolicy {
-  constructor(private readonly registrationQuery: IRegistrationQuery) {}
-
-  async selectDeliverable({
-    ctx,
-    origin,
+  selectDeliverable({
+    receivedAt,
     candidates,
+    memberDids,
   }: {
-    ctx: TransactionContext;
-    origin: Origin;
-    candidates: () => Notification[] | Promise<Notification[]>;
+    receivedAt: Date;
+    candidates: Notification[];
+    memberDids: string[];
   }) {
-    if (!origin.notifies) {
-      return [];
-    }
-    const staleBefore = origin.receivedAt.getTime() - STALE_THRESHOLD_MS;
+    const staleBefore = receivedAt.getTime() - STALE_THRESHOLD_MS;
     const byRecipient = new Map<string, Notification>();
-    for (const candidate of await candidates()) {
+    for (const candidate of candidates) {
       const { recipientDid, authorDid, sortAt } = candidate;
       if (
-        recipientDid === authorDid ||
-        byRecipient.has(recipientDid) ||
-        sortAt.getTime() < staleBefore
+        recipientDid !== authorDid &&
+        !byRecipient.has(recipientDid) &&
+        sortAt.getTime() >= staleBefore &&
+        memberDids.includes(recipientDid)
       ) {
-        continue;
-      }
-      const isMember = await this.registrationQuery.isMember(ctx, recipientDid);
-      if (isMember) {
         byRecipient.set(recipientDid, candidate);
       }
     }

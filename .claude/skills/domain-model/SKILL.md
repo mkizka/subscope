@@ -49,6 +49,8 @@ async savesFeedRecord({ ctx, origin, record }) {
 
 アプリケーション層は、ドメインサービスに聞いた結果で分岐するだけにする。メンバーかどうかなどを自分でDBに聞いて条件を組み立てない。
 
+`NotificationPolicy` はDBに聞かず、アプリケーション層が先に読んだ値を受け取って判定する。
+
 例: `apps/worker/src/domain/services/storage-policy.ts` の `StoragePolicy`(何を保存し、何を取りに行くか)、`notification-policy.ts` の `NotificationPolicy`(誰に通知するか)
 
 ## 基準に合っていない既存の型
