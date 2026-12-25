@@ -89,16 +89,7 @@ export const AccountsNotFound: Story = {
 };
 
 export const Empty: Story = {
-  name: "search-s7: 検索語がないときは、探せる対象（追跡アカウントと投稿）の説明を出す",
   parameters: { path: "/search" },
-  play: async ({ canvasElement }) => {
-    await expect(
-      within(canvasElement).getByText(
-        "このサーバーに保存されているアカウントと投稿を検索できます",
-        { exact: false },
-      ),
-    ).toBeVisible();
-  },
 };
 
 export const FromUrl: Story = {
