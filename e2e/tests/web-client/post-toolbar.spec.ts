@@ -7,12 +7,11 @@ import {
   test,
 } from "@playwright/test";
 
+import { menuItemClick } from "../../helpers/menu";
 import { createRecord, PDS_URL } from "../../helpers/pds";
 
 const reactionButton = (post: Locator, name: string) =>
   post.locator("button[aria-pressed]").and(post.getByRole("button", { name }));
-
-const menuItemClick = { scroll: "none" } as const;
 
 const chooseFromRepostMenu = async (post: Locator, name: string) => {
   await reactionButton(post, "リポスト").click();

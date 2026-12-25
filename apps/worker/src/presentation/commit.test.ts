@@ -1,378 +1,275 @@
-import { asDid } from "@atproto/did";
+import type { Did } from "@atproto/did";
 import type { LexValue } from "@atproto/lex";
 import { AtUri } from "@atproto/syntax";
 import type { RecordEvent } from "@atproto/tap";
-import { asClassArgs } from "@gyaku/di";
-import {
-  fakeCid,
-  InMemoryDidCache,
-  InMemoryDidResolver,
-  InMemoryJobQueue,
-  InMemoryJobScheduler,
-} from "@repo/common-dev";
+import { fakeCid } from "@repo/common-dev";
+import { test } from "@repo/common-dev/db";
 import { schema } from "@repo/db";
-import {
-  accountFactory,
-  followFactory,
-  listItemFactory,
-  recordFactory,
-  registrationFactory,
-  testSetup,
-} from "@repo/test-utils";
 import { eq } from "drizzle-orm";
-import { describe, expect, test } from "vitest";
+import { describe, expect } from "vitest";
 
-import { InMemoryTapClient } from "../infrastructure/tap-client/tap-client.in-memory.js";
-import { createWorkerRegistry } from "../shared/registry.js";
-import { testEnv } from "../shared/test-utils.js";
-import { indexCommitCommandFactory } from "./tap.js";
+import { setupJobTest } from "../shared/job-test-utils.js";
 
-// prettier-ignore
-const services = await createWorkerRegistry(testEnv)
-  .replaceValue("db", testSetup.ctx.db)
-  .replaceService("jobQueue", asClassArgs(InMemoryJobQueue))
-  .replaceService("jobScheduler", asClassArgs(InMemoryJobScheduler))
-  .replaceService("didCache", asClassArgs(InMemoryDidCache))
-  .replaceService("didResolver", asClassArgs(InMemoryDidResolver))
-  .replaceService("tapClient", asClassArgs(InMemoryTapClient))
-  // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
-  .replaceValue("syncWorker", {} as never)
-  .resolve();
+const cid = fakeCid();
 
-describe("commit", () => {
-  const { ctx } = testSetup;
-  const processCommit = async (event: RecordEvent) => {
-    await services.indexCommitUseCase.execute(indexCommitCommandFactory(event));
-  };
+const postEvent = (
+  did: Did,
+  {
+    rkey = "123",
+    live = true,
+    ...value
+  }: { rkey?: string; live?: boolean; [key: string]: LexValue | undefined },
+): RecordEvent => ({
+  id: 1,
+  type: "record",
+  action: "create",
+  did,
+  rev: "3aaaaaaaaaaaa",
+  collection: "app.bsky.feed.post",
+  rkey,
+  cid,
+  record: {
+    $type: "app.bsky.feed.post",
+    text: "本文",
+    createdAt: new Date().toISOString(),
+    ...value,
+  },
+  live,
+});
 
-  const postEvent = (did: string, text: string): RecordEvent => ({
-    id: 1,
-    type: "record",
-    action: "create",
-    did: asDid(did),
-    rev: "3aaaaaaaaaaaa",
-    collection: "app.bsky.feed.post",
-    rkey: "123",
-    cid: "bafyreie5737gdxlw5i64vzichcalba3z2v5n6icifvx5xytvske7mr3hpm",
-    record: {
-      $type: "app.bsky.feed.post",
-      text,
-      createdAt: new Date().toISOString(),
+const replyTo = ({ uri, cid }: { uri: string; cid: string }) => ({
+  root: { uri, cid },
+  parent: { uri, cid },
+});
+
+const postUri = (did: Did, rkey: string) =>
+  AtUri.make(did, "app.bsky.feed.post", rkey).toString();
+
+const withQuote = (uri: string, media: LexValue) => ({
+  $type: "app.bsky.embed.recordWithMedia",
+  record: { $type: "app.bsky.embed.record", record: { uri, cid } },
+  media,
+});
+
+describe("返信制限の違反", () => {
+  type Relation = "mention" | "following" | "follower" | "list";
+
+  test.for<{
+    name: string;
+    allow: Relation[];
+    relation?: Relation;
+    violates: boolean;
+  }>([
+    { name: "誰も返信できない", allow: [], violates: true },
+    { name: "フォローしていない人", allow: ["following"], violates: true },
+    {
+      name: "フォローしている人",
+      allow: ["following"],
+      relation: "following",
+      violates: false,
     },
-    live: true,
-  });
-
-  describe("返信制限の違反", () => {
-    type Rule = "mention" | "following" | "follower" | "list";
-
-    const setup = async ({
-      allow,
-      ownerFollows = false,
-      replierFollows = false,
-      mentioned = false,
-      listed = false,
-    }: {
-      allow: Rule[];
-      ownerFollows?: boolean;
-      replierFollows?: boolean;
-      mentioned?: boolean;
-      listed?: boolean;
-    }) => {
-      const owner = await accountFactory(ctx.db)
-        .use((t) => t.serverMember())
-        .create();
-      const replier = await accountFactory(ctx.db).create();
-      const follow = (from: string, to: typeof owner) =>
-        followFactory(ctx.db)
-          .vars({
-            record: () =>
-              recordFactory(ctx.db, "app.bsky.graph.follow")
-                .vars({ accountDid: () => from })
-                .create(),
-            followee: () => to,
+    {
+      name: "フォロワー",
+      allow: ["follower"],
+      relation: "follower",
+      violates: false,
+    },
+    {
+      name: "メンションした人",
+      allow: ["mention"],
+      relation: "mention",
+      violates: false,
+    },
+    { name: "リストの人", allow: ["list"], relation: "list", violates: false },
+  ])(
+    "index-26: スレッドの起点の投稿の返信制限で許されていない返信は、返信制限の違反として保存する($name)",
+    async ({ allow, relation, violates }, { db, seed }) => {
+      // arrange
+      const { indexCommit } = await setupJobTest(db);
+      const alice = await seed.member("alice");
+      const bob = await seed.account("bob");
+      const list = await alice.list("リスト");
+      const post = await alice.post("@bob.test");
+      if (relation === "following") await alice.follow(bob);
+      if (relation === "follower") await bob.follow(alice);
+      if (relation === "list") await alice.listItem(list, bob);
+      if (relation === "mention") {
+        const mention = {
+          index: { byteStart: 0, byteEnd: 9 },
+          features: [
+            { $type: "app.bsky.richtext.facet#mention", did: bob.did },
+          ],
+        };
+        await db
+          .update(schema.records)
+          .set({
+            json: {
+              $type: "app.bsky.feed.post",
+              text: "@bob.test",
+              facets: [mention],
+              createdAt: post.createdAt.toISOString(),
+            },
           })
-          .create();
-      if (ownerFollows) await follow(owner.did, replier);
-      if (replierFollows) await follow(replier.did, owner);
-      const listItem = await listItemFactory(ctx.db)
-        .vars({ subject: () => (listed ? replier : owner) })
-        .create();
-      const mention = {
-        index: { byteStart: 0, byteEnd: 1 },
-        features: [
-          { $type: "app.bsky.richtext.facet#mention", did: replier.did },
-        ],
-      };
-      const root = await recordFactory(ctx.db, "app.bsky.feed.post")
-        .vars({ account: () => owner })
-        .props({
-          json: () => ({
-            $type: "app.bsky.feed.post",
-            text: "@",
-            facets: mentioned ? [mention] : [],
-            createdAt: new Date().toISOString(),
-          }),
-        })
-        .create();
-      await recordFactory(ctx.db, "app.bsky.feed.threadgate")
-        .vars({ account: () => owner })
-        .props({
-          uri: () =>
-            AtUri.make(
-              owner.did,
-              "app.bsky.feed.threadgate",
-              new AtUri(root.uri).rkey,
-            ).toString(),
-          json: () => ({
-            $type: "app.bsky.feed.threadgate",
-            post: root.uri,
-            allow: allow.map((rule) =>
-              rule === "list"
-                ? {
-                    $type: "app.bsky.feed.threadgate#listRule",
-                    list: listItem.listUri,
-                  }
-                : { $type: `app.bsky.feed.threadgate#${rule}Rule` },
-            ),
-            createdAt: new Date().toISOString(),
-          }),
-        })
-        .create();
-      const ref = { uri: root.uri, cid: root.cid };
-      const replyEvent = (live: boolean): RecordEvent => ({
-        ...postEvent(replier.did, "reply"),
-        record: {
-          $type: "app.bsky.feed.post",
-          text: "reply",
-          reply: { root: ref, parent: ref },
-          createdAt: new Date().toISOString(),
-        },
-        live,
+          .where(eq(schema.records.uri, post.uri));
+      }
+      await alice.threadgate(post, {
+        allow: allow.map((rule) =>
+          rule === "list"
+            ? { $type: "app.bsky.feed.threadgate#listRule", list: list.uri }
+            : { $type: `app.bsky.feed.threadgate#${rule}Rule` },
+        ),
       });
-      return { owner, replier, replyEvent };
-    };
 
-    const findReply = async (did: string) => {
-      const [post] = await ctx.db
+      // act
+      await indexCommit(postEvent(bob.did, { reply: replyTo(post) }));
+
+      // assert
+      const replies = await db
         .select()
         .from(schema.posts)
-        .where(eq(schema.posts.accountDid, did));
-      return post;
-    };
+        .where(eq(schema.posts.accountDid, bob.did));
+      expect(replies).toMatchObject([{ violatesThreadgate: violates }]);
+    },
+  );
 
-    test.each([
-      { name: "誰も返信できない", allow: [], violates: true },
-      { name: "フォローしていない人", allow: ["following"], violates: true },
-      {
-        name: "フォローしている人",
-        allow: ["following"],
-        ownerFollows: true,
-        violates: false,
-      },
-      {
-        name: "フォロワー",
-        allow: ["follower"],
-        replierFollows: true,
-        violates: false,
-      },
-      {
-        name: "メンションした人",
-        allow: ["mention"],
-        mentioned: true,
-        violates: false,
-      },
-      { name: "リストの人", allow: ["list"], listed: true, violates: false },
-    ] satisfies (Parameters<typeof setup>[0] & {
-      name: string;
-      violates: boolean;
-    })[])(
-      "index-26: スレッドの起点の投稿の返信制限で許されていない返信は、返信制限の違反として保存する($name)",
-      async ({ violates, ...params }) => {
-        // arrange
-        const { replier, replyEvent } = await setup(params);
-
-        // act
-        await processCommit(replyEvent(true));
-
-        // assert
-        expect(await findReply(replier.did)).toMatchObject({
-          violatesThreadgate: violates,
-        });
-      },
-    );
-
-    test("index-27: 返信制限の違反は、リアルタイムに受け取った投稿でだけ判定する", async () => {
-      // arrange
-      const { replier, replyEvent } = await setup({ allow: [] });
-      await registrationFactory(ctx.db)
-        .vars({ account: () => replier })
-        .create();
-
-      // act
-      await processCommit(replyEvent(false));
-
-      // assert
-      expect(await findReply(replier.did)).toMatchObject({
-        violatesThreadgate: false,
-      });
-    });
-
-    test("notify-11: 返信制限に違反した返信では reply の通知を作らない", async () => {
-      // arrange
-      const { owner, replyEvent } = await setup({ allow: [] });
-
-      // act
-      await processCommit(replyEvent(true));
-
-      // assert
-      const notifications = await ctx.db
-        .select()
-        .from(schema.notifications)
-        .where(eq(schema.notifications.recipientDid, owner.did));
-      expect(notifications).toEqual([]);
-    });
-  });
-
-  test("index-15: 投稿のgallery埋め込みの画像を、images埋め込みと区別して保存する", async () => {
+  test("index-27: 返信制限の違反は、リアルタイムに受け取った投稿でだけ判定する", async ({
+    db,
+    seed,
+  }) => {
     // arrange
-    const account = await accountFactory(ctx.db)
-      .use((t) => t.serverMember())
-      .create();
-    const imageCid = fakeCid();
-    const galleryEmbed = {
-      $type: "app.bsky.embed.gallery",
-      items: [
-        {
-          $type: "app.bsky.embed.gallery#image",
-          image: {
-            $type: "blob",
-            ref: { $link: imageCid },
-            mimeType: "image/jpeg",
-            size: 1000,
-          },
-          alt: "alt",
-          aspectRatio: { width: 4, height: 3 },
-        },
-      ],
-    };
-    const embedPostEvent = (rkey: string, embed: LexValue): RecordEvent => ({
-      ...postEvent(account.did, "gallery"),
-      rkey,
-      record: {
-        $type: "app.bsky.feed.post",
-        text: "gallery",
-        embed,
-        createdAt: new Date().toISOString(),
-      },
-    });
+    const { indexCommit } = await setupJobTest(db);
+    const alice = await seed.member("alice");
+    const bob = await seed.member("bob");
+    const post = await alice.post("本文");
+    await alice.threadgate(post, { allow: [] });
 
     // act
-    await processCommit(embedPostEvent("1", galleryEmbed));
-    await processCommit(
-      embedPostEvent("2", {
-        $type: "app.bsky.embed.recordWithMedia",
-        record: {
-          $type: "app.bsky.embed.record",
-          record: {
-            uri: AtUri.make(account.did, "app.bsky.feed.post", "1").toString(),
-            cid: "bafyreie5737gdxlw5i64vzichcalba3z2v5n6icifvx5xytvske7mr3hpm",
-          },
-        },
-        media: galleryEmbed,
-      }),
+    await indexCommit(
+      postEvent(bob.did, { reply: replyTo(post), live: false }),
     );
 
     // assert
-    const images = await ctx.db
+    const replies = await db
       .select()
-      .from(schema.postEmbedImages)
-      .orderBy(schema.postEmbedImages.postUri);
-    const expected = {
-      cid: imageCid,
-      position: 0,
-      embedType: "gallery",
-      alt: "alt",
-      aspectRatioWidth: 4,
-      aspectRatioHeight: 3,
-    };
-    expect(images).toEqual([
-      {
-        ...expected,
-        postUri: AtUri.make(account.did, "app.bsky.feed.post", "1").toString(),
-      },
-      {
-        ...expected,
-        postUri: AtUri.make(account.did, "app.bsky.feed.post", "2").toString(),
-      },
-    ]);
+      .from(schema.posts)
+      .where(eq(schema.posts.accountDid, bob.did));
+    expect(replies).toMatchObject([{ violatesThreadgate: false }]);
   });
 
-  test("index-16: 投稿のvideo埋め込みのメタデータを保存する", async () => {
+  test("notify-11: 返信制限に違反した返信では reply の通知を作らない", async ({
+    db,
+    seed,
+  }) => {
     // arrange
-    const account = await accountFactory(ctx.db)
-      .use((t) => t.serverMember())
-      .create();
-    const videoCid = fakeCid();
-    const videoEmbed = {
-      $type: "app.bsky.embed.video",
-      video: {
-        $type: "blob",
-        ref: { $link: videoCid },
-        mimeType: "video/mp4",
-        size: 1000,
-      },
-      alt: "alt",
-      aspectRatio: { width: 16, height: 9 },
-      presentation: "gif",
-    };
-    const embedPostEvent = (rkey: string, embed: LexValue): RecordEvent => ({
-      ...postEvent(account.did, "video"),
-      rkey,
-      record: {
-        $type: "app.bsky.feed.post",
-        text: "video",
-        embed,
-        createdAt: new Date().toISOString(),
-      },
-    });
+    const { indexCommit } = await setupJobTest(db);
+    const alice = await seed.member("alice");
+    const bob = await seed.account("bob");
+    const post = await alice.post("本文");
+    await alice.threadgate(post, { allow: [] });
 
     // act
-    await processCommit(embedPostEvent("1", videoEmbed));
-    await processCommit(
-      embedPostEvent("2", {
-        $type: "app.bsky.embed.recordWithMedia",
-        record: {
-          $type: "app.bsky.embed.record",
-          record: {
-            uri: AtUri.make(account.did, "app.bsky.feed.post", "1").toString(),
-            cid: "bafyreie5737gdxlw5i64vzichcalba3z2v5n6icifvx5xytvske7mr3hpm",
-          },
-        },
-        media: videoEmbed,
-      }),
-    );
+    await indexCommit(postEvent(bob.did, { reply: replyTo(post) }));
 
     // assert
-    const videos = await ctx.db
-      .select()
-      .from(schema.postEmbedVideos)
-      .orderBy(schema.postEmbedVideos.postUri);
-    const expected = {
-      cid: videoCid,
-      alt: "alt",
-      aspectRatioWidth: 16,
-      aspectRatioHeight: 9,
-      presentation: "gif",
-    };
-    expect(videos).toEqual([
-      {
-        ...expected,
-        postUri: AtUri.make(account.did, "app.bsky.feed.post", "1").toString(),
-      },
-      {
-        ...expected,
-        postUri: AtUri.make(account.did, "app.bsky.feed.post", "2").toString(),
-      },
-    ]);
+    expect(await db.select().from(schema.notifications)).toEqual([]);
   });
+});
+
+test("index-15: 投稿のgallery埋め込みの画像を、images埋め込みと区別して保存する", async ({
+  db,
+  seed,
+}) => {
+  // arrange
+  const { indexCommit } = await setupJobTest(db);
+  const alice = await seed.member("alice");
+  const imageCid = fakeCid();
+  const gallery = {
+    $type: "app.bsky.embed.gallery",
+    items: [
+      {
+        $type: "app.bsky.embed.gallery#image",
+        image: {
+          $type: "blob",
+          ref: { $link: imageCid },
+          mimeType: "image/jpeg",
+          size: 1000,
+        },
+        alt: "alt",
+        aspectRatio: { width: 4, height: 3 },
+      },
+    ],
+  };
+  const uri = postUri(alice.did, "1");
+  const quotingUri = postUri(alice.did, "2");
+
+  // act
+  await indexCommit(postEvent(alice.did, { rkey: "1", embed: gallery }));
+  await indexCommit(
+    postEvent(alice.did, { rkey: "2", embed: withQuote(uri, gallery) }),
+  );
+
+  // assert
+  const images = await db
+    .select()
+    .from(schema.postEmbedImages)
+    .orderBy(schema.postEmbedImages.postUri);
+  const expected = {
+    cid: imageCid,
+    position: 0,
+    embedType: "gallery",
+    alt: "alt",
+    aspectRatioWidth: 4,
+    aspectRatioHeight: 3,
+  };
+  expect(images).toEqual([
+    { ...expected, postUri: uri },
+    { ...expected, postUri: quotingUri },
+  ]);
+});
+
+test("index-16: 投稿のvideo埋め込みのメタデータを保存する", async ({
+  db,
+  seed,
+}) => {
+  // arrange
+  const { indexCommit } = await setupJobTest(db);
+  const alice = await seed.member("alice");
+  const videoCid = fakeCid();
+  const video = {
+    $type: "app.bsky.embed.video",
+    video: {
+      $type: "blob",
+      ref: { $link: videoCid },
+      mimeType: "video/mp4",
+      size: 1000,
+    },
+    alt: "alt",
+    aspectRatio: { width: 16, height: 9 },
+    presentation: "gif",
+  };
+  const uri = postUri(alice.did, "1");
+  const quotingUri = postUri(alice.did, "2");
+
+  // act
+  await indexCommit(postEvent(alice.did, { rkey: "1", embed: video }));
+  await indexCommit(
+    postEvent(alice.did, { rkey: "2", embed: withQuote(uri, video) }),
+  );
+
+  // assert
+  const videos = await db
+    .select()
+    .from(schema.postEmbedVideos)
+    .orderBy(schema.postEmbedVideos.postUri);
+  const expected = {
+    cid: videoCid,
+    alt: "alt",
+    aspectRatioWidth: 16,
+    aspectRatioHeight: 9,
+    presentation: "gif",
+  };
+  expect(videos).toEqual([
+    { ...expected, postUri: uri },
+    { ...expected, postUri: quotingUri },
+  ]);
 });

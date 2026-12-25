@@ -1,6 +1,7 @@
 import { expect, type Page, request, test } from "@playwright/test";
 
 import { login } from "../../helpers/login";
+import { menuItemClick } from "../../helpers/menu";
 import { registerAccount, resolveHandle } from "../../helpers/pds";
 
 const ADMIN_API_TOKEN = "sP3M1s3vK7jvA0pZ2bUuC5mD8qL4xN6tR9wE1yH0aB2c";
@@ -136,7 +137,9 @@ test.describe("メンバー", () => {
       .filter({ has: page.getByTitle(bobDid) });
 
     await row.getByRole("button", { name: "操作" }).click();
-    await row.getByRole("button", { name: "管理者にする" }).click();
+    await row
+      .getByRole("button", { name: "管理者にする" })
+      .click(menuItemClick);
     await page
       .getByRole("dialog")
       .getByRole("button", { name: "管理者にする" })
@@ -165,7 +168,9 @@ test.describe("メンバー", () => {
       .filter({ has: page.getByTitle(daveDid) });
 
     await row.getByRole("button", { name: "操作" }).click();
-    await row.getByRole("button", { name: "メンバーから外す" }).click();
+    await row
+      .getByRole("button", { name: "メンバーから外す" })
+      .click(menuItemClick);
     await page
       .getByRole("dialog")
       .getByRole("button", { name: "外す" })
@@ -197,7 +202,9 @@ test.describe("メンバー", () => {
       .getByRole("listitem")
       .filter({ has: page.getByTitle(ivanDid) });
     await row.getByRole("button", { name: "操作" }).click();
-    await row.getByRole("button", { name: "メンバーから外す" }).click();
+    await row
+      .getByRole("button", { name: "メンバーから外す" })
+      .click(menuItemClick);
     await page
       .getByRole("dialog")
       .getByRole("button", { name: "外す" })

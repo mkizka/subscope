@@ -5,18 +5,6 @@ import type { IAccountFetcher } from "@/app/server/application/interfaces/accoun
 import type { IBackfillFetcher } from "@/app/server/application/interfaces/backfill-fetcher";
 import type { IFollowFetcher } from "@/app/server/application/interfaces/follow-fetcher";
 
-export interface IGetFollowListUseCase {
-  execute: (
-    did: string,
-    params: {
-      account: AtIdentifierString;
-      kind: "follows" | "followers";
-      filter?: "member" | "known";
-      cursor?: string;
-    },
-  ) => Promise<FollowListDto>;
-}
-
 export const getFollowListUseCaseFactory = ({
   accountFetcher,
   backfillFetcher,
@@ -25,8 +13,21 @@ export const getFollowListUseCaseFactory = ({
   accountFetcher: IAccountFetcher;
   backfillFetcher: IBackfillFetcher;
   followFetcher: IFollowFetcher;
-}): IGetFollowListUseCase => ({
-  async execute(did, { account, kind, filter, cursor }) {
+}) => ({
+  async execute(
+    did: string,
+    {
+      account,
+      kind,
+      filter,
+      cursor,
+    }: {
+      account: AtIdentifierString;
+      kind: "follows" | "followers";
+      filter?: "member" | "known";
+      cursor?: string;
+    },
+  ): Promise<FollowListDto> {
     let list =
       kind === "followers" && filter === "known"
         ? await accountFetcher.findKnownFollowers(did, { account, cursor })

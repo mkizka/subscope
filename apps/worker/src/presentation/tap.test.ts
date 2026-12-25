@@ -8,10 +8,10 @@ import {
   InMemoryJobQueue,
   InMemoryJobScheduler,
 } from "@repo/common-dev";
+import { test as base } from "@repo/common-dev/db";
 import { schema } from "@repo/db";
-import { accountFactory, testSetup } from "@repo/test-utils";
 import { eq } from "drizzle-orm";
-import { afterEach, describe, expect, test, vi } from "vitest";
+import { describe, expect, vi } from "vitest";
 import type { WebSocket } from "ws";
 import { WebSocketServer } from "ws";
 import { z } from "zod";
@@ -22,16 +22,14 @@ import { testEnv } from "../shared/test-utils.js";
 import { MAX_IN_FLIGHT, TapSubscriber } from "./tap.js";
 
 // prettier-ignore
-const services = await createWorkerRegistry(testEnv)
-  .replaceValue("db", testSetup.ctx.db)
+const registry = createWorkerRegistry(testEnv)
   .replaceService("jobQueue", asClassArgs(InMemoryJobQueue))
   .replaceService("jobScheduler", asClassArgs(InMemoryJobScheduler))
   .replaceService("didCache", asClassArgs(InMemoryDidCache))
   .replaceService("didResolver", asClassArgs(InMemoryDidResolver))
   .replaceService("tapClient", asClassArgs(InMemoryTapClient))
   // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
-  .replaceValue("syncWorker", {} as never)
-  .resolve();
+  .replaceValue("syncWorker", {} as never);
 
 const cid = "bafyreie5737gdxlw5i64vzichcalba3z2v5n6icifvx5xytvske7mr3hpm";
 
@@ -61,65 +59,71 @@ const recordEvent = ({
   },
 });
 
-describe("Tapからのイベント受信", () => {
-  const { ctx } = testSetup;
-  let server: WebSocketServer;
-  let socket: WebSocket;
-  let acks: number[];
-
-  const connect = async () => {
-    acks = [];
-    server = new WebSocketServer({ port: 0 });
-    await once(server, "listening");
-    const address = server.address();
-    assert(typeof address === "object" && address);
-    const connection = new Promise<WebSocket>((resolve) =>
-      server.once("connection", resolve),
-    );
-    const subscriber = new TapSubscriber({
-      loggerManager: services.loggerManager,
-      metricReporter: services.metricReporter,
-      indexCommitUseCase: services.indexCommitUseCase,
-      upsertIdentityUseCase: services.upsertIdentityUseCase,
-      env: { TAP_URL: `http://localhost:${address.port}` },
-    });
-    void subscriber.start();
-    socket = await connection;
-    socket.on("message", (data) => {
-      assert(Buffer.isBuffer(data));
-      const { id } = z
-        .object({ id: z.number() })
-        .parse(JSON.parse(data.toString()));
-      acks.push(id);
-    });
-  };
-
-  const send = (...events: object[]) => {
-    for (const event of events) socket.send(JSON.stringify(event));
-  };
-
-  const findPosts = (did: string) =>
-    ctx.db.select().from(schema.posts).where(eq(schema.posts.accountDid, did));
-
-  afterEach(async () => {
-    vi.restoreAllMocks();
+const test = base.extend("tap", async ({ db }, { onCleanup }) => {
+  const services = await registry.replaceValue("db", db).resolve();
+  const server = new WebSocketServer({ port: 0 });
+  await once(server, "listening");
+  const address = server.address();
+  assert(typeof address === "object" && address);
+  const connection = new Promise<WebSocket>((resolve) =>
+    server.once("connection", resolve),
+  );
+  const subscriber = new TapSubscriber({
+    loggerManager: services.loggerManager,
+    metricReporter: services.metricReporter,
+    indexCommitUseCase: services.indexCommitUseCase,
+    upsertIdentityUseCase: services.upsertIdentityUseCase,
+    env: { TAP_URL: `http://localhost:${address.port}` },
+  });
+  void subscriber.start();
+  const socket = await connection;
+  onCleanup(async () => {
     socket.close(1000);
     await new Promise((resolve) => server.close(resolve));
   });
 
-  test("channel-1: イベントは処理を終えてからTapにackする", async () => {
+  const acks: number[] = [];
+  socket.on("message", (data) => {
+    assert(Buffer.isBuffer(data));
+    const { id } = z
+      .object({ id: z.number() })
+      .parse(JSON.parse(data.toString()));
+    acks.push(id);
+  });
+
+  return {
+    ...services,
+    acks,
+    send: (...events: object[]) => {
+      for (const event of events) socket.send(JSON.stringify(event));
+    },
+    findPosts: (did: string) =>
+      db.select().from(schema.posts).where(eq(schema.posts.accountDid, did)),
+    findRev: async (did: string) => {
+      const [found] = await db
+        .select({ rev: schema.accounts.rev })
+        .from(schema.accounts)
+        .where(eq(schema.accounts.did, did));
+      return found?.rev;
+    },
+  };
+});
+
+describe("Tapからのイベント受信", () => {
+  test("channel-1: イベントは処理を終えてからTapにackする", async ({
+    db,
+    seed,
+    tap,
+  }) => {
     // arrange
-    await connect();
-    const account = await accountFactory(ctx.db)
-      .use((t) => t.serverMember())
-      .create();
+    const alice = await seed.member("alice");
 
     // act
-    send(recordEvent({ id: 1, did: account.did }), {
+    tap.send(recordEvent({ id: 1, did: alice.did }), {
       id: 2,
       type: "identity",
       identity: {
-        did: account.did,
+        did: alice.did,
         handle: "alice.test",
         is_active: false,
         status: "takendown",
@@ -127,92 +131,93 @@ describe("Tapからのイベント受信", () => {
     });
 
     // assert
-    await vi.waitFor(() => expect(acks.toSorted()).toEqual([1, 2]));
-    expect(await findPosts(account.did)).toHaveLength(1);
-    const [found] = await ctx.db
+    await vi.waitFor(() => expect(tap.acks.toSorted()).toEqual([1, 2]));
+    expect(await tap.findPosts(alice.did)).toHaveLength(1);
+    const [found] = await db
       .select()
       .from(schema.accounts)
-      .where(eq(schema.accounts.did, account.did));
+      .where(eq(schema.accounts.did, alice.did));
     expect(found?.status).toBe("takendown");
   });
 
-  test("channel-2: サポートしないコレクションのrecordイベントは、保存せずにackする", async () => {
+  test("channel-2: サポートしないコレクションのrecordイベントは、保存せずにackする", async ({
+    db,
+    seed,
+    tap,
+  }) => {
     // arrange
-    await connect();
-    const account = await accountFactory(ctx.db)
-      .use((t) => t.serverMember())
-      .create();
+    const alice = await seed.member("alice");
 
     // act
-    send(
+    tap.send(
       recordEvent({
         id: 1,
-        did: account.did,
+        did: alice.did,
         collection: "com.example.unknown",
       }),
     );
 
     // assert
-    await vi.waitFor(() => expect(acks).toEqual([1]));
-    expect(await ctx.db.select().from(schema.records)).toEqual([]);
+    await vi.waitFor(() => expect(tap.acks).toEqual([1]));
+    expect(await db.select().from(schema.records)).toEqual([]);
   });
 
-  test("channel-3: DBに保存できなかったイベントはackしない", async () => {
+  test("channel-3: DBに保存できなかったイベントはackしない", async ({
+    seed,
+    tap,
+  }) => {
     // arrange
-    await connect();
-    const account = await accountFactory(ctx.db)
-      .use((t) => t.serverMember())
-      .create();
-    vi.spyOn(services.transactionManager, "transaction").mockRejectedValueOnce(
+    const alice = await seed.member("alice");
+    vi.spyOn(tap.transactionManager, "transaction").mockRejectedValueOnce(
       new Error("db down"),
     );
 
     // act
-    send(
-      recordEvent({ id: 1, did: account.did }),
-      recordEvent({ id: 2, did: account.did }),
+    tap.send(
+      recordEvent({ id: 1, did: alice.did }),
+      recordEvent({ id: 2, did: alice.did }),
     );
 
     // assert
-    await vi.waitFor(() => expect(acks).toEqual([2]));
+    await vi.waitFor(() => expect(tap.acks).toEqual([2]));
   });
 
-  test("channel-4: スキーマに合わないレコードなど、処理しないと決めたイベントはackする", async () => {
+  test("channel-4: スキーマに合わないレコードなど、処理しないと決めたイベントはackする", async ({
+    seed,
+    tap,
+  }) => {
     // arrange
-    await connect();
-    const account = await accountFactory(ctx.db)
-      .use((t) => t.serverMember())
-      .create();
+    const alice = await seed.member("alice");
 
     // act
-    send(
+    tap.send(
       recordEvent({
         id: 1,
-        did: account.did,
+        did: alice.did,
         record: { $type: "app.bsky.feed.post", text: "no createdAt" },
       }),
     );
 
     // assert
-    await vi.waitFor(() => expect(acks).toEqual([1]));
-    expect(await findPosts(account.did)).toEqual([]);
+    await vi.waitFor(() => expect(tap.acks).toEqual([1]));
+    expect(await tap.findPosts(alice.did)).toEqual([]);
   });
 
-  test("channel-5: 処理中のイベントが上限に達したら、どれかを処理し終えるまで次のイベントを読まない", async () => {
+  test("channel-5: 処理中のイベントが上限に達したら、どれかを処理し終えるまで次のイベントを読まない", async ({
+    seed,
+    tap,
+  }) => {
     // arrange
-    await connect();
-    const account = await accountFactory(ctx.db)
-      .use((t) => t.serverMember())
-      .create();
+    const alice = await seed.member("alice");
     const blocker = Promise.withResolvers<never>();
     const transaction = vi
-      .spyOn(services.transactionManager, "transaction")
+      .spyOn(tap.transactionManager, "transaction")
       .mockImplementation(() => blocker.promise);
 
     // act
-    send(
+    tap.send(
       ...Array.from({ length: MAX_IN_FLIGHT + 1 }, (_, i) =>
-        recordEvent({ id: i + 1, did: account.did }),
+        recordEvent({ id: i + 1, did: alice.did }),
       ),
     );
     await vi.waitFor(() =>
@@ -228,57 +233,53 @@ describe("Tapからのイベント受信", () => {
     );
   });
 
-  test("channel-6: 処理中のイベントを待たずに、次のイベントを処理する", async () => {
+  test("channel-6: 処理中のイベントを待たずに、次のイベントを処理する", async ({
+    seed,
+    tap,
+  }) => {
     // arrange
-    await connect();
-    const account = await accountFactory(ctx.db)
-      .use((t) => t.serverMember())
-      .create();
+    const alice = await seed.member("alice");
     const blocker = Promise.withResolvers<never>();
-    vi.spyOn(services.transactionManager, "transaction").mockImplementationOnce(
+    vi.spyOn(tap.transactionManager, "transaction").mockImplementationOnce(
       () => blocker.promise,
     );
 
     // act
-    send(
-      recordEvent({ id: 1, did: account.did }),
-      recordEvent({ id: 2, did: account.did, rkey: "3l3qo2vuowo2c" }),
+    tap.send(
+      recordEvent({ id: 1, did: alice.did }),
+      recordEvent({ id: 2, did: alice.did, rkey: "3l3qo2vuowo2c" }),
     );
 
     // assert
-    await vi.waitFor(() => expect(acks).toEqual([2]));
+    await vi.waitFor(() => expect(tap.acks).toEqual([2]));
     blocker.reject(new Error("db down"));
   });
 
-  const findRev = async (did: string) => {
-    const [found] = await ctx.db
-      .select({ rev: schema.accounts.rev })
-      .from(schema.accounts)
-      .where(eq(schema.accounts.did, did));
-    return found?.rev;
-  };
-
-  test("repoRev-1: recordイベントを処理したら、そのアカウントのrevをイベントのrevにする", async () => {
+  test("repoRev-1: recordイベントを処理したら、そのアカウントのrevをイベントのrevにする", async ({
+    seed,
+    tap,
+  }) => {
     // arrange
-    await connect();
-    const account = await accountFactory(ctx.db).create();
+    const alice = await seed.account("alice");
 
     // act
-    send(recordEvent({ id: 1, did: account.did, rev: "3aaaaaaaaaaaa" }));
+    tap.send(recordEvent({ id: 1, did: alice.did, rev: "3aaaaaaaaaaaa" }));
 
     // assert
-    await vi.waitFor(() => expect(acks).toEqual([1]));
-    expect(await findRev(account.did)).toBe("3aaaaaaaaaaaa");
+    await vi.waitFor(() => expect(tap.acks).toEqual([1]));
+    expect(await tap.findRev(alice.did)).toBe("3aaaaaaaaaaaa");
   });
 
-  test("repoRev-2: 保存しないレコードやサポートしないコレクションのイベントでも、revを記録する", async () => {
+  test("repoRev-2: 保存しないレコードやサポートしないコレクションのイベントでも、revを記録する", async ({
+    seed,
+    tap,
+  }) => {
     // arrange
-    await connect();
-    const unsupported = await accountFactory(ctx.db).create();
-    const invalid = await accountFactory(ctx.db).create();
+    const unsupported = await seed.account("unsupported");
+    const invalid = await seed.account("invalid");
 
     // act
-    send(
+    tap.send(
       recordEvent({
         id: 1,
         did: unsupported.did,
@@ -294,74 +295,77 @@ describe("Tapからのイベント受信", () => {
     );
 
     // assert
-    await vi.waitFor(() => expect(acks.toSorted()).toEqual([1, 2]));
-    expect(await findRev(unsupported.did)).toBe("3aaaaaaaaaaaa");
-    expect(await findRev(invalid.did)).toBe("3bbbbbbbbbbbb");
+    await vi.waitFor(() => expect(tap.acks.toSorted()).toEqual([1, 2]));
+    expect(await tap.findRev(unsupported.did)).toBe("3aaaaaaaaaaaa");
+    expect(await tap.findRev(invalid.did)).toBe("3bbbbbbbbbbbb");
   });
 
-  test("repoRev-3: 記録済みより古いrevでは更新しない", async () => {
+  test("repoRev-3: 記録済みより古いrevでは更新しない", async ({
+    db,
+    seed,
+    tap,
+  }) => {
     // arrange
-    await connect();
-    const account = await accountFactory(ctx.db).create();
-    await ctx.db
+    const alice = await seed.account("alice");
+    await db
       .update(schema.accounts)
       .set({ rev: "3bbbbbbbbbbbb" })
-      .where(eq(schema.accounts.did, account.did));
+      .where(eq(schema.accounts.did, alice.did));
 
     // act
-    send(recordEvent({ id: 1, did: account.did, rev: "3aaaaaaaaaaaa" }));
+    tap.send(recordEvent({ id: 1, did: alice.did, rev: "3aaaaaaaaaaaa" }));
 
     // assert
-    await vi.waitFor(() => expect(acks).toEqual([1]));
-    expect(await findRev(account.did)).toBe("3bbbbbbbbbbbb");
+    await vi.waitFor(() => expect(tap.acks).toEqual([1]));
+    expect(await tap.findRev(alice.did)).toBe("3bbbbbbbbbbbb");
   });
 
-  test("repoRev-4: DBに保存できなかったイベントのrevは記録しない", async () => {
+  test("repoRev-4: DBに保存できなかったイベントのrevは記録しない", async ({
+    seed,
+    tap,
+  }) => {
     // arrange
-    await connect();
-    const account = await accountFactory(ctx.db)
-      .use((t) => t.serverMember())
-      .create();
+    const alice = await seed.member("alice");
     const transaction = vi
-      .spyOn(services.transactionManager, "transaction")
+      .spyOn(tap.transactionManager, "transaction")
       .mockRejectedValueOnce(new Error("db down"));
 
     // act
-    send(recordEvent({ id: 1, did: account.did, rev: "3aaaaaaaaaaaa" }));
+    tap.send(recordEvent({ id: 1, did: alice.did, rev: "3aaaaaaaaaaaa" }));
     await vi.waitFor(() => expect(transaction).toHaveBeenCalledOnce());
     await new Promise((resolve) => setTimeout(resolve, 200));
 
     // assert
-    expect(acks).toEqual([]);
-    expect(await findRev(account.did)).toBeNull();
+    expect(tap.acks).toEqual([]);
+    expect(await tap.findRev(alice.did)).toBeNull();
   });
 
-  test("repoRev-5: revを記録できなかったイベントのレコードは保存しない", async () => {
+  test("repoRev-5: revを記録できなかったイベントのレコードは保存しない", async ({
+    seed,
+    tap,
+  }) => {
     // arrange
-    await connect();
-    const account = await accountFactory(ctx.db)
-      .use((t) => t.serverMember())
-      .create();
+    const alice = await seed.member("alice");
     const save = vi
-      .spyOn(services.repoRevRepository, "save")
+      .spyOn(tap.repoRevRepository, "save")
       .mockRejectedValueOnce(new Error("db down"));
 
     // act
-    send(recordEvent({ id: 1, did: account.did }));
+    tap.send(recordEvent({ id: 1, did: alice.did }));
     await vi.waitFor(() => expect(save).toHaveBeenCalledOnce());
     await new Promise((resolve) => setTimeout(resolve, 200));
 
     // assert
-    expect(acks).toEqual([]);
-    expect(await findPosts(account.did)).toEqual([]);
+    expect(tap.acks).toEqual([]);
+    expect(await tap.findPosts(alice.did)).toEqual([]);
   });
 
-  test("channel-7: 保存・削除したレコードの件数を、コレクションと操作ごとにメトリクスに出す", async () => {
+  test("channel-7: 保存・削除したレコードの件数を、コレクションと操作ごとにメトリクスに出す", async ({
+    seed,
+    tap,
+  }) => {
     // arrange
-    await connect();
-    const account = await accountFactory(ctx.db)
-      .use((t) => t.serverMember())
-      .create();
+    const alice = await seed.member("alice");
     const like = {
       collection: "app.bsky.feed.like",
       record: {
@@ -372,11 +376,11 @@ describe("Tapからのイベント受信", () => {
     };
 
     // act
-    send(
-      recordEvent({ id: 1, did: account.did, ...like }),
+    tap.send(
+      recordEvent({ id: 1, did: alice.did, ...like }),
       recordEvent({
         id: 2,
-        did: account.did,
+        did: alice.did,
         ...like,
         rkey: "unsaved",
         action: "delete",
@@ -384,8 +388,8 @@ describe("Tapからのイベント受信", () => {
     );
 
     // assert
-    await vi.waitFor(() => expect(acks.toSorted()).toEqual([1, 2]));
-    const metrics = await services.metricReporter.getMetrics();
+    await vi.waitFor(() => expect(tap.acks.toSorted()).toEqual([1, 2]));
+    const metrics = await tap.metricReporter.getMetrics();
     expect(metrics).toContain(
       'worker_records_indexed_total{source="tap",collection="app.bsky.feed.like",operation="create"} 1',
     );
@@ -394,12 +398,11 @@ describe("Tapからのイベント受信", () => {
     );
   });
 
-  test("channel-8: まだ保存・削除していないコレクションと操作の件数も、起動時から0件としてメトリクスに出す", async () => {
-    // act
-    await connect();
-
-    // assert
-    const metrics = await services.metricReporter.getMetrics();
+  test("channel-8: まだ保存・削除していないコレクションと操作の件数も、起動時から0件としてメトリクスに出す", async ({
+    tap,
+  }) => {
+    // act & assert
+    const metrics = await tap.metricReporter.getMetrics();
     expect(metrics).toContain(
       'worker_records_indexed_total{source="tap",collection="app.bsky.graph.listitem",operation="update"} 0',
     );

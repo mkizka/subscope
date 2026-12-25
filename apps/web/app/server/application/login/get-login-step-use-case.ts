@@ -1,17 +1,13 @@
 import type { ISubscopeFetcher } from "@/app/server/application/interfaces/subscope-fetcher";
 
-export interface IGetLoginStepUseCase {
-  execute: (
-    did: string | null,
-  ) => Promise<"setup" | "login" | "inviteCode" | "register" | "member">;
-}
-
 export const getLoginStepUseCaseFactory = ({
   subscopeFetcher,
 }: {
   subscopeFetcher: ISubscopeFetcher;
-}): IGetLoginStepUseCase => ({
-  async execute(did) {
+}) => ({
+  async execute(
+    did: string | null,
+  ): Promise<"setup" | "login" | "inviteCode" | "register" | "member"> {
     if (!did) {
       return (await subscopeFetcher.isInitialized()) ? "login" : "setup";
     }
