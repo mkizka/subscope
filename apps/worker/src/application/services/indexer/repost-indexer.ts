@@ -1,9 +1,10 @@
 import type { AfterCommitContext } from "@repo/common/interface";
 
+import type { IRegistrationQuery } from "../../../domain/interfaces/registration-query.js";
 import type { Origin } from "../../../domain/origin.js";
 import type { Record } from "../../../domain/record.js";
 import { Repost } from "../../../domain/repost.js";
-import type { StoragePolicy } from "../../../domain/services/storage-policy.js";
+import { storagePolicy } from "../../../domain/services/storage-policy.js";
 import type { IFeedItemRepository } from "../../interfaces/repositories/feed-item-repository.js";
 import type { IRepostRepository } from "../../interfaces/repositories/repost-repository.js";
 import type { IRecordIndexer } from "../../interfaces/services/record-indexer.js";
@@ -17,7 +18,7 @@ export class RepostIndexer implements IRecordIndexer {
     private readonly deps: {
       repostRepository: IRepostRepository;
       feedItemRepository: IFeedItemRepository;
-      storagePolicy: StoragePolicy;
+      registrationQuery: IRegistrationQuery;
       recordSaveService: RecordSaveService;
       notificationService: NotificationService;
       relatedRecordService: RelatedRecordService;
@@ -35,11 +36,11 @@ export class RepostIndexer implements IRecordIndexer {
     origin: Origin;
   }) {
     const repost = Repost.fromRecord(record);
-    const saves = await this.deps.storagePolicy.saves({
-      ctx,
-      origin,
-      record: repost,
+    const relation = await this.deps.registrationQuery.findMemberRelation(ctx, {
+      accountDid: record.uri.did,
+      addresseeDids: repost.addresseeDids,
     });
+    const saves = storagePolicy.saves({ origin, record: repost, relation });
     if (!saves) {
       return false;
     }
@@ -49,6 +50,7 @@ export class RepostIndexer implements IRecordIndexer {
       ctx,
       origin,
       record: repost,
+      relation,
     });
     await this.deps.repostRepository.save({ ctx, repost });
     await this.deps.feedItemRepository.save({ ctx, feedItem: repost.feedItem });

@@ -1,13 +1,14 @@
 import type { Did } from "@atproto/did";
 import type { TransactionContext } from "@repo/common/interface";
 
+import type { MemberRelation } from "../member-relation.js";
+
 export interface IRegistrationQuery {
   isMember: (ctx: TransactionContext, accountDid: string) => Promise<boolean>;
-  includesMember: (ctx: TransactionContext, dids: string[]) => Promise<boolean>;
-  isFollowedByAnyServerMember: (
+  findMemberRelation: (
     ctx: TransactionContext,
-    subjectDid: string,
-  ) => Promise<boolean>;
+    params: { accountDid: Did; addresseeDids: Did[] },
+  ) => Promise<MemberRelation>;
   findMemberDids: (ctx: TransactionContext) => Promise<Did[]>;
   findTrackedDids: (ctx: TransactionContext) => Promise<Did[]>;
 }

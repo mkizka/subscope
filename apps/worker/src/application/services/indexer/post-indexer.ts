@@ -1,10 +1,11 @@
 import type { AfterCommitContext } from "@repo/common/interface";
 
+import type { IRegistrationQuery } from "../../../domain/interfaces/registration-query.js";
 import type { Origin } from "../../../domain/origin.js";
 import { Post } from "../../../domain/post.js";
 import type { Record } from "../../../domain/record.js";
 import type { GatePolicy } from "../../../domain/services/gate-policy.js";
-import type { StoragePolicy } from "../../../domain/services/storage-policy.js";
+import { storagePolicy } from "../../../domain/services/storage-policy.js";
 import type { IPostQuery } from "../../interfaces/queries/post-query.js";
 import type { IAccountStatsRepository } from "../../interfaces/repositories/account-stats-repository.js";
 import type { IFeedItemRepository } from "../../interfaces/repositories/feed-item-repository.js";
@@ -21,7 +22,7 @@ export class PostIndexer implements IRecordIndexer {
       postRepository: IPostRepository;
       feedItemRepository: IFeedItemRepository;
       postQuery: IPostQuery;
-      storagePolicy: StoragePolicy;
+      registrationQuery: IRegistrationQuery;
       gatePolicy: GatePolicy;
       recordSaveService: RecordSaveService;
       notificationService: NotificationService;
@@ -41,11 +42,11 @@ export class PostIndexer implements IRecordIndexer {
     origin: Origin;
   }) {
     const post = Post.fromRecord(record);
-    const saves = await this.deps.storagePolicy.saves({
-      ctx,
-      origin,
-      record: post,
+    const relation = await this.deps.registrationQuery.findMemberRelation(ctx, {
+      accountDid: record.uri.did,
+      addresseeDids: post.addresseeDids,
     });
+    const saves = storagePolicy.saves({ origin, record: post, relation });
     if (!saves) {
       return false;
     }
@@ -69,6 +70,7 @@ export class PostIndexer implements IRecordIndexer {
       ctx,
       origin,
       record: post,
+      relation,
     });
     const inserted = await this.deps.postRepository.save({ ctx, post });
     if (inserted) {

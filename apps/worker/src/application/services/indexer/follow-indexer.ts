@@ -1,9 +1,10 @@
 import type { AfterCommitContext, IJobScheduler } from "@repo/common/interface";
 
 import { Follow } from "../../../domain/follow.js";
+import type { IRegistrationQuery } from "../../../domain/interfaces/registration-query.js";
 import type { Origin } from "../../../domain/origin.js";
 import type { Record } from "../../../domain/record.js";
-import type { StoragePolicy } from "../../../domain/services/storage-policy.js";
+import { storagePolicy } from "../../../domain/services/storage-policy.js";
 import type {
   AccountStatsDelta,
   IAccountStatsRepository,
@@ -27,7 +28,7 @@ export class FollowIndexer implements IRecordIndexer {
   constructor(
     private readonly deps: {
       followRepository: IFollowRepository;
-      storagePolicy: StoragePolicy;
+      registrationQuery: IRegistrationQuery;
       indexAccountService: IndexAccountService;
       recordSaveService: RecordSaveService;
       notificationService: NotificationService;
@@ -47,24 +48,22 @@ export class FollowIndexer implements IRecordIndexer {
     origin: Origin;
   }) {
     const follow = Follow.fromRecord(record);
-    const saves = await this.deps.storagePolicy.saves({
-      ctx,
-      origin,
-      record: follow,
+    const relation = await this.deps.registrationQuery.findMemberRelation(ctx, {
+      accountDid: record.uri.did,
+      addresseeDids: follow.addresseeDids,
     });
+    const saves = storagePolicy.saves({ origin, record: follow, relation });
     if (!saves) {
       return false;
     }
-    const tracksFollowee = await this.deps.storagePolicy.tracksFollowee(
-      ctx,
-      follow,
-    );
+    const tracksFollowee = storagePolicy.tracksFollowee(relation);
 
     await this.deps.recordSaveService.save({ ctx, record });
     await this.deps.relatedRecordService.requestFor({
       ctx,
       origin,
       record: follow,
+      relation,
     });
     await this.deps.indexAccountService.upsert({ ctx, did: follow.subjectDid });
     const inserted = await this.deps.followRepository.save({ ctx, follow });
@@ -98,10 +97,11 @@ export class FollowIndexer implements IRecordIndexer {
     record: Record;
   }) {
     const follow = Follow.fromRecord(record);
-    const tracksFollowee = await this.deps.storagePolicy.tracksFollowee(
-      ctx,
-      follow,
-    );
+    const relation = await this.deps.registrationQuery.findMemberRelation(ctx, {
+      accountDid: record.uri.did,
+      addresseeDids: follow.addresseeDids,
+    });
+    const tracksFollowee = storagePolicy.tracksFollowee(relation);
     if (tracksFollowee) {
       ctx.afterCommit(() =>
         this.deps.jobScheduler.scheduleSyncAccountKind(follow.subjectDid, {
