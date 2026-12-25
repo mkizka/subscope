@@ -1,8 +1,7 @@
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { useSearchParams } from "react-router";
 
-import { InfiniteScrollTrigger } from "@/app/components/infinite-scroll-trigger";
-import { LoadingSpinner } from "@/app/components/loading-spinner";
+import { LoadMore } from "@/app/components/load-more";
 import { BackLink, PageHeader } from "@/app/components/page-header";
 import { AccountsSkeleton } from "@/app/components/rows-skeleton";
 import { StickyTabs } from "@/app/components/ui/tabs";
@@ -30,20 +29,15 @@ export function FollowListContainer({ handle, kind }: Props) {
     kind === "followers"
       ? filters.find((value) => value === filterParam)
       : undefined;
-  const {
-    data: pages,
-    fetchNextPage,
-    hasNextPage,
-    isFetchingNextPage,
-  } = useInfiniteQuery({
+  const query = useInfiniteQuery({
     queryKey: ["follow-list", handle, kind, filter ?? "all"],
     queryFn: ({ pageParam }) => {
-      const query = new URLSearchParams({
+      const search = new URLSearchParams({
         ...(filter && { filter }),
         ...(pageParam && { cursor: pageParam }),
       }).toString();
       return fetchJson<FollowListResponse>(
-        `/api/profile/${encodeURIComponent(handle)}/${kind}${query && `?${query}`}`,
+        `/api/profile/${encodeURIComponent(handle)}/${kind}${search && `?${search}`}`,
       );
     },
     // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
@@ -51,6 +45,7 @@ export function FollowListContainer({ handle, kind }: Props) {
     getNextPageParam: (lastPage) => lastPage.cursor,
     throwOnError: true,
   });
+  const { data: pages } = query;
   const data = pages?.pages[0];
   const accounts = pages?.pages.flatMap((page) => page.accounts);
 
@@ -92,14 +87,7 @@ export function FollowListContainer({ handle, kind }: Props) {
       ) : (
         <>
           <AccountList accounts={accounts} />
-          {hasNextPage && (
-            <LoadingSpinner label="続きを読み込み中">
-              <InfiniteScrollTrigger
-                onIntersect={() => void fetchNextPage({ cancelRefetch: false })}
-                enabled={!isFetchingNextPage}
-              />
-            </LoadingSpinner>
-          )}
+          <LoadMore query={query} />
         </>
       )}
     </>

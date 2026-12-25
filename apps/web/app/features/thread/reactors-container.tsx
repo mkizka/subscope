@@ -1,7 +1,6 @@
 import { useInfiniteQuery } from "@tanstack/react-query";
 
-import { InfiniteScrollTrigger } from "@/app/components/infinite-scroll-trigger";
-import { LoadingSpinner } from "@/app/components/loading-spinner";
+import { LoadMore } from "@/app/components/load-more";
 import { BackLink, PageHeader } from "@/app/components/page-header";
 import { AccountsSkeleton } from "@/app/components/rows-skeleton";
 import { AccountList } from "@/app/features/account/account-list";
@@ -23,18 +22,18 @@ type Props = {
 };
 
 export function ReactorsContainer({ handle, rkey, kind }: Props) {
-  const { data, fetchNextPage, hasNextPage, isFetchingNextPage } =
-    useInfiniteQuery({
-      queryKey: ["reactors", kind, handle, rkey],
-      queryFn: ({ pageParam }) =>
-        fetchJson<ReactorsResponse>(
-          `/api/reactors/${kind}?${new URLSearchParams({ handle, rkey, ...(pageParam && { cursor: pageParam }) })}`,
-        ),
-      // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
-      initialPageParam: undefined as string | undefined,
-      getNextPageParam: (lastPage) => lastPage.cursor,
-      throwOnError: true,
-    });
+  const query = useInfiniteQuery({
+    queryKey: ["reactors", kind, handle, rkey],
+    queryFn: ({ pageParam }) =>
+      fetchJson<ReactorsResponse>(
+        `/api/reactors/${kind}?${new URLSearchParams({ handle, rkey, ...(pageParam && { cursor: pageParam }) })}`,
+      ),
+    // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
+    initialPageParam: undefined as string | undefined,
+    getNextPageParam: (lastPage) => lastPage.cursor,
+    throwOnError: true,
+  });
+  const { data } = query;
 
   const accounts = data?.pages.flatMap((page) => page.accounts);
   return (
@@ -52,14 +51,7 @@ export function ReactorsContainer({ handle, rkey, kind }: Props) {
       ) : (
         <AccountList accounts={accounts} />
       )}
-      {hasNextPage && (
-        <LoadingSpinner label="続きを読み込み中">
-          <InfiniteScrollTrigger
-            onIntersect={() => void fetchNextPage({ cancelRefetch: false })}
-            enabled={!isFetchingNextPage}
-          />
-        </LoadingSpinner>
-      )}
+      <LoadMore query={query} />
     </section>
   );
 }

@@ -3,9 +3,8 @@ import {
   useMutation,
   useQueryClient,
 } from "@tanstack/react-query";
-import { LoaderCircle } from "lucide-react";
 
-import { InfiniteScrollTrigger } from "@/app/components/infinite-scroll-trigger";
+import { LoadMore } from "@/app/components/load-more";
 import { Skeleton } from "@/app/components/ui/skeleton";
 import { fetchJson } from "@/app/lib/fetch-json";
 import type { loader } from "@/app/routes/admin.api.invite-codes";
@@ -33,18 +32,18 @@ export function InviteCodeListContainer() {
       }),
     onSuccess,
   });
-  const { data, fetchNextPage, hasNextPage, isFetchingNextPage } =
-    useInfiniteQuery({
-      queryKey: ["inviteCodes"],
-      queryFn: ({ pageParam }) =>
-        fetchJson<InviteCodesResponse>(
-          `${apiUrl}?${new URLSearchParams(pageParam ? { cursor: pageParam } : {})}`,
-        ),
-      // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
-      initialPageParam: undefined as string | undefined,
-      getNextPageParam: (lastPage) => lastPage.cursor,
-      throwOnError: true,
-    });
+  const query = useInfiniteQuery({
+    queryKey: ["inviteCodes"],
+    queryFn: ({ pageParam }) =>
+      fetchJson<InviteCodesResponse>(
+        `${apiUrl}?${new URLSearchParams(pageParam ? { cursor: pageParam } : {})}`,
+      ),
+    // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
+    initialPageParam: undefined as string | undefined,
+    getNextPageParam: (lastPage) => lastPage.cursor,
+    throwOnError: true,
+  });
+  const { data } = query;
 
   return (
     <InviteCodeList
@@ -75,17 +74,9 @@ export function InviteCodeListContainer() {
           ))}
         </li>
       )}
-      {data && hasNextPage && (
-        <li
-          role="status"
-          aria-label="続きを読み込み中"
-          className="flex justify-center py-6"
-        >
-          <LoaderCircle className="size-6 animate-spin text-muted" />
-          <InfiniteScrollTrigger
-            onIntersect={() => void fetchNextPage({ cancelRefetch: false })}
-            enabled={!isFetchingNextPage}
-          />
+      {query.hasNextPage && (
+        <li>
+          <LoadMore query={query} />
         </li>
       )}
     </InviteCodeList>
