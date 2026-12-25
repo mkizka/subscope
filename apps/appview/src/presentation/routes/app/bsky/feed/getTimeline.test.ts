@@ -1,18 +1,16 @@
 import getTimeline from "@repo/client/app/bsky/feed/getTimeline";
 import { fakeCid } from "@repo/common-dev";
+import { test } from "@repo/common-dev/db";
 import { schema } from "@repo/db";
-import { seed, testSetup } from "@repo/test-utils";
 import { eq } from "drizzle-orm";
-import { describe, expect, test } from "vitest";
+import { describe, expect } from "vitest";
 
 import { setupApiTest } from "../../../../../shared/api-test-utils.js";
 
 describe("app.bsky.feed.getTimeline", () => {
-  const { ctx } = testSetup;
-
-  test("getTimeline-1: 認証がないリクエストには401を返す", async () => {
+  test("getTimeline-1: 認証がないリクエストには401を返す", async ({ db }) => {
     // arrange
-    const { client } = await setupApiTest();
+    const { client } = await setupApiTest(db);
 
     // act
     const promise = client.call(getTimeline);
@@ -21,9 +19,12 @@ describe("app.bsky.feed.getTimeline", () => {
     await expect(promise).rejects.toMatchObject({ status: 401 });
   });
 
-  test("getTimeline-2: 閲覧者本人とフォロー先の投稿・リポストを含める", async () => {
+  test("getTimeline-2: 閲覧者本人とフォロー先の投稿・リポストを含める", async ({
+    db,
+    seed,
+  }) => {
     // arrange
-    const { client, loginAs } = await setupApiTest();
+    const { client, loginAs } = await setupApiTest(db);
     const viewer = await seed.member("viewer");
     const followee = await seed.account("followee");
     const stranger = await seed.account("stranger");
@@ -57,9 +58,12 @@ describe("app.bsky.feed.getTimeline", () => {
     );
   });
 
-  test("getTimeline-3: フォロー先以外の投稿・リポストは含めない", async () => {
+  test("getTimeline-3: フォロー先以外の投稿・リポストは含めない", async ({
+    db,
+    seed,
+  }) => {
     // arrange
-    const { client, loginAs } = await setupApiTest();
+    const { client, loginAs } = await setupApiTest(db);
     const viewer = await seed.member("viewer");
     const stranger = await seed.account("stranger");
     const post = await stranger.post("フォロー先以外の投稿");
@@ -73,9 +77,12 @@ describe("app.bsky.feed.getTimeline", () => {
     expect(res.feed).toEqual([]);
   });
 
-  test("getTimeline-4: 新しい順に並べ、cursorを指定するとそれより古いものだけを返す", async () => {
+  test("getTimeline-4: 新しい順に並べ、cursorを指定するとそれより古いものだけを返す", async ({
+    db,
+    seed,
+  }) => {
     // arrange
-    const { client, loginAs } = await setupApiTest();
+    const { client, loginAs } = await setupApiTest(db);
     const viewer = await seed.member("viewer");
     const oldPost = await viewer.post("古い投稿");
     const middlePost = await viewer.post("間の投稿");
@@ -97,9 +104,12 @@ describe("app.bsky.feed.getTimeline", () => {
     expect(secondPage.feed.map((item) => item.post.uri)).toEqual([oldPost.uri]);
   });
 
-  test("getTimeline-5: 投稿者にプロフィールレコードがなくても投稿を含め、authorはDIDとハンドルだけにする", async () => {
+  test("getTimeline-5: 投稿者にプロフィールレコードがなくても投稿を含め、authorはDIDとハンドルだけにする", async ({
+    db,
+    seed,
+  }) => {
     // arrange
-    const { client, loginAs } = await setupApiTest();
+    const { client, loginAs } = await setupApiTest(db);
     const viewer = await seed.member("viewer");
     const followee = await seed.account("followee");
     await viewer.follow(followee);
@@ -120,9 +130,12 @@ describe("app.bsky.feed.getTimeline", () => {
     ]);
   });
 
-  test("getTimeline-6: 同じ投稿・リポストは1回だけ含める", async () => {
+  test("getTimeline-6: 同じ投稿・リポストは1回だけ含める", async ({
+    db,
+    seed,
+  }) => {
     // arrange
-    const { client, loginAs } = await setupApiTest();
+    const { client, loginAs } = await setupApiTest(db);
     const viewer = await seed.member("viewer");
     const followee = await seed.account("followee");
     await viewer.follow(followee);
@@ -143,9 +156,12 @@ describe("app.bsky.feed.getTimeline", () => {
     );
   });
 
-  test("feedViewPost-1: リプライには、スレッドの起点と親の投稿をreplyに含める", async () => {
+  test("feedViewPost-1: リプライには、スレッドの起点と親の投稿をreplyに含める", async ({
+    db,
+    seed,
+  }) => {
     // arrange
-    const { client, loginAs } = await setupApiTest();
+    const { client, loginAs } = await setupApiTest(db);
     const viewer = await seed.member("viewer");
     const root = await viewer.post("起点");
     const parent = await viewer.reply(root, "親");
@@ -166,13 +182,16 @@ describe("app.bsky.feed.getTimeline", () => {
     ]);
   });
 
-  test("threadgate-10: 返信制限に違反した返信のfeedViewPostには、replyを含めない", async () => {
+  test("threadgate-10: 返信制限に違反した返信のfeedViewPostには、replyを含めない", async ({
+    db,
+    seed,
+  }) => {
     // arrange
-    const { client, loginAs } = await setupApiTest();
+    const { client, loginAs } = await setupApiTest(db);
     const viewer = await seed.member("viewer");
     const root = await viewer.post("起点");
     const reply = await viewer.reply(root, "違反した返信");
-    await ctx.db
+    await db
       .update(schema.posts)
       .set({ violatesThreadgate: true })
       .where(eq(schema.posts.uri, reply.uri));
@@ -186,9 +205,12 @@ describe("app.bsky.feed.getTimeline", () => {
     expect(res.feed[0]?.reply).toBeUndefined();
   });
 
-  test("feedViewPost-2: 起点や親が見つからないときは、その投稿をnotFoundPostにする", async () => {
+  test("feedViewPost-2: 起点や親が見つからないときは、その投稿をnotFoundPostにする", async ({
+    db,
+    seed,
+  }) => {
     // arrange
-    const { client, loginAs } = await setupApiTest();
+    const { client, loginAs } = await setupApiTest(db);
     const viewer = await seed.member("viewer");
     const missing = {
       uri: `at://${viewer.did}/app.bsky.feed.post/missing`,
@@ -211,9 +233,12 @@ describe("app.bsky.feed.getTimeline", () => {
     ]);
   });
 
-  test("feedViewPost-3: リポストには、リポストしたアカウントと日時をreasonに含める", async () => {
+  test("feedViewPost-3: リポストには、リポストしたアカウントと日時をreasonに含める", async ({
+    db,
+    seed,
+  }) => {
     // arrange
-    const { client, loginAs } = await setupApiTest();
+    const { client, loginAs } = await setupApiTest(db);
     const viewer = await seed.member("viewer");
     const author = await seed.account("author");
     const post = await author.post("本文");

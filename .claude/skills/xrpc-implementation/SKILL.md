@@ -71,7 +71,7 @@ export class GetFollows {
 ## APIテスト
 
 ```typescript
-const { client } = await setupApiTest();
+const { client } = await setupApiTest(db);
 const res = await client.call(getFollows, {
   account: asAtIdentifierString(account.did),
 });
