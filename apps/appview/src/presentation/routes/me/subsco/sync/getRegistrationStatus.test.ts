@@ -1,18 +1,17 @@
 import getRegistrationStatus from "@repo/client/me/subsco/sync/getRegistrationStatus";
-import { accountFactory, testSetup } from "@repo/test-utils";
-import { describe, expect, test } from "vitest";
+import { test } from "@repo/common-dev/db";
+import { describe, expect } from "vitest";
 
 import { setupApiTest } from "../../../../../shared/api-test-utils.js";
 
 describe("me.subsco.sync.getRegistrationStatus", () => {
-  const { ctx } = testSetup;
-
-  test("getRegistrationStatus-1: 閲覧者がメンバーならisMemberをtrueにする", async () => {
+  test("getRegistrationStatus-1: 閲覧者がメンバーならisMemberをtrueにする", async ({
+    db,
+    seed,
+  }) => {
     // arrange
-    const { client, loginAs } = await setupApiTest();
-    const serverMember = await accountFactory(ctx.db)
-      .use((t) => t.serverMember())
-      .create();
+    const { client, loginAs } = await setupApiTest(db);
+    const serverMember = await seed.member("serverMember");
     loginAs(serverMember.did);
 
     // act
@@ -25,10 +24,13 @@ describe("me.subsco.sync.getRegistrationStatus", () => {
     });
   });
 
-  test("getRegistrationStatus-2: 閲覧者がメンバーでなければisMemberをfalseにする", async () => {
+  test("getRegistrationStatus-2: 閲覧者がメンバーでなければisMemberをfalseにする", async ({
+    db,
+    seed,
+  }) => {
     // arrange
-    const { client, loginAs } = await setupApiTest();
-    const account = await accountFactory(ctx.db).create();
+    const { client, loginAs } = await setupApiTest(db);
+    const account = await seed.account("account");
     loginAs(account.did);
 
     // act

@@ -88,10 +88,18 @@ export const setupJobTest = async (
       });
     }
   };
+  const aggregatePostStats = async (uris: string[]) => {
+    await services.jobQueue.addBatchItems({
+      queueName: "aggregatePostStats",
+      items: uris,
+    });
+    await services.aggregatePostStatsUseCase.execute();
+  };
   return {
     indexCommit,
     indexJetstreamCommit,
     fetchRecord,
+    aggregatePostStats,
     sendPushNotification,
     runSendPushNotificationJobs,
     webPushSender: services.webPushSender,

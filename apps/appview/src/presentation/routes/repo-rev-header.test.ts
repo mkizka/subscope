@@ -1,4 +1,4 @@
-import { asDid } from "@atproto/did";
+import type { Did } from "@atproto/did";
 import { type Client, XrpcResponseError } from "@atproto/lex";
 import { asAtUriString } from "@atproto/syntax";
 import getProfile from "@repo/client/app/bsky/actor/getProfile";
@@ -8,82 +8,67 @@ import getAuthorFeed from "@repo/client/app/bsky/feed/getAuthorFeed";
 import getListFeed from "@repo/client/app/bsky/feed/getListFeed";
 import getPostThread from "@repo/client/app/bsky/feed/getPostThread";
 import getTimeline from "@repo/client/app/bsky/feed/getTimeline";
-import {
-  accountFactory,
-  postFactory,
-  recordFactory,
-  testSetup,
-} from "@repo/test-utils";
-import { assert, describe, expect, test } from "vitest";
+import { test } from "@repo/common-dev/db";
+import { schema } from "@repo/db";
+import { eq } from "drizzle-orm";
+import { assert, describe, expect } from "vitest";
 
 import { setupApiTest } from "../../shared/api-test-utils.js";
 
 describe("atproto-repo-revヘッダー", () => {
-  const { ctx } = testSetup;
-
-  type Account = Awaited<
-    ReturnType<ReturnType<typeof accountFactory>["create"]>
-  >;
-
   const requests: Record<
     string,
-    (client: Client, viewer: Account) => Promise<{ headers: Headers }>
+    (
+      client: Client,
+      viewer: { did: Did; postUri: string },
+    ) => Promise<{ headers: Headers }>
   > = {
     getProfile: (client, { did }) =>
-      client.xrpc(getProfile, { params: { actor: asDid(did) } }),
+      client.xrpc(getProfile, { params: { actor: did } }),
     getProfiles: (client, { did }) =>
-      client.xrpc(getProfiles, { params: { actors: [asDid(did)] } }),
+      client.xrpc(getProfiles, { params: { actors: [did] } }),
     getTimeline: (client) => client.xrpc(getTimeline, { params: {} }),
     getListFeed: (client, { did }) =>
       client.xrpc(getListFeed, {
         params: { list: asAtUriString(`at://${did}/app.bsky.graph.list/1`) },
       }),
-    getPostThread: async (client, viewer) => {
-      const post = await postFactory(ctx.db)
-        .vars({
-          record: () =>
-            recordFactory(ctx.db, "app.bsky.feed.post")
-              .vars({ account: () => viewer })
-              .create(),
-        })
-        .create();
-      return client.xrpc(getPostThread, {
-        params: { uri: asAtUriString(post.uri) },
-      });
-    },
+    getPostThread: (client, { postUri }) =>
+      client.xrpc(getPostThread, { params: { uri: asAtUriString(postUri) } }),
     getAuthorFeed: (client, { did }) =>
-      client.xrpc(getAuthorFeed, { params: { actor: asDid(did) } }),
+      client.xrpc(getAuthorFeed, { params: { actor: did } }),
     getActorLikes: (client, { did }) =>
-      client.xrpc(getActorLikes, { params: { actor: asDid(did) } }),
+      client.xrpc(getActorLikes, { params: { actor: did } }),
   };
 
-  const setupViewer = async (rev: string | null) => {
-    const { client, loginAs } = await setupApiTest();
-    const viewer = await accountFactory(ctx.db)
-      .use((t) => t.withProfile({}))
-      .props({ rev: () => rev })
-      .create();
-    loginAs(viewer.did);
-    return { client, viewer };
-  };
-
-  test.each(Object.entries(requests))(
+  test.for(Object.entries(requests))(
     "repoRevHeader-1: ログイン中なら、本人のrevを応答のatproto-repo-revヘッダーで返す(%s)",
-    async (_, request) => {
+    async ([, request], { db, seed }) => {
       // arrange
-      const { client, viewer } = await setupViewer("3kabc");
+      const { client, loginAs } = await setupApiTest(db);
+      const viewer = await seed.member("viewer");
+      const post = await viewer.post("本文");
+      await db
+        .update(schema.accounts)
+        .set({ rev: "3kabc" })
+        .where(eq(schema.accounts.did, viewer.did));
+      loginAs(viewer.did);
 
       // act
-      const res = await request(client, viewer);
+      const res = await request(client, { did: viewer.did, postUri: post.uri });
 
       // assert
       expect(res.headers.get("atproto-repo-rev")).toBe("3kabc");
     },
   );
 
-  test("repoRevHeader-2: revを記録していないときは、ヘッダーを付けない", async () => {
+  test("repoRevHeader-2: revを記録していないときは、ヘッダーを付けない", async ({
+    db,
+    seed,
+  }) => {
     // arrange
-    const { client } = await setupViewer(null);
+    const { client, loginAs } = await setupApiTest(db);
+    const viewer = await seed.member("viewer");
+    loginAs(viewer.did);
 
     // act
     const res = await client.xrpc(getTimeline, { params: {} });
@@ -92,9 +77,18 @@ describe("atproto-repo-revヘッダー", () => {
     expect(res.headers.get("atproto-repo-rev")).toBeNull();
   });
 
-  test("repoRevHeader-3: getPostThreadは、投稿が見つからないエラーでもヘッダーを返す", async () => {
+  test("repoRevHeader-3: getPostThreadは、投稿が見つからないエラーでもヘッダーを返す", async ({
+    db,
+    seed,
+  }) => {
     // arrange
-    const { client } = await setupViewer("3kabc");
+    const { client, loginAs } = await setupApiTest(db);
+    const viewer = await seed.member("viewer");
+    await db
+      .update(schema.accounts)
+      .set({ rev: "3kabc" })
+      .where(eq(schema.accounts.did, viewer.did));
+    loginAs(viewer.did);
 
     // act
     const error = await client

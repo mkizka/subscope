@@ -1,49 +1,25 @@
-import { asAtIdentifierString } from "@atproto/syntax";
 import getFollowers from "@repo/client/app/bsky/graph/getFollowers";
-import {
-  accountFactory,
-  followFactory,
-  recordFactory,
-  testSetup,
-} from "@repo/test-utils";
-import { describe, expect, test } from "vitest";
+import { test } from "@repo/common-dev/db";
+import { describe, expect } from "vitest";
 
 import { setupApiTest } from "../../shared/api-test-utils.js";
 
 describe("フォロー状態", () => {
-  const { ctx } = testSetup;
-
-  test("viewerFollowing-1: 閲覧者がフォローしているアカウントのビューには、viewer.followingにフォローのURIを含める", async () => {
+  test("viewerFollowing-1: 閲覧者がフォローしているアカウントのビューには、viewer.followingにフォローのURIを含める", async ({
+    db,
+    seed,
+  }) => {
     // arrange
-    const { client, loginAs } = await setupApiTest();
-    const create = () =>
-      accountFactory(ctx.db)
-        .use((t) => t.withProfile({}))
-        .create();
-    const follow = (
-      account: Awaited<ReturnType<typeof create>>,
-      followee: Awaited<ReturnType<typeof create>>,
-    ) =>
-      followFactory(ctx.db)
-        .vars({
-          record: () =>
-            recordFactory(ctx.db, "app.bsky.graph.follow")
-              .vars({ accountDid: () => account.did })
-              .create(),
-          followee: () => followee,
-        })
-        .create();
-    const viewer = await create();
-    const account = await create();
-    const other = await create();
-    await follow(other, account);
-    const viewerFollow = await follow(viewer, other);
+    const { client, loginAs } = await setupApiTest(db);
+    const viewer = await seed.member("viewer");
+    const account = await seed.account("account");
+    const other = await seed.account("other");
+    await other.follow(account);
+    const viewerFollow = await viewer.follow(other);
     loginAs(viewer.did);
 
     // act
-    const res = await client.call(getFollowers, {
-      actor: asAtIdentifierString(account.did),
-    });
+    const res = await client.call(getFollowers, { actor: account.did });
 
     // assert
     expect(res.followers[0]?.viewer?.following).toBe(viewerFollow.uri);

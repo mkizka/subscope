@@ -1,16 +1,17 @@
 import getSetupStatus from "@repo/client/me/subsco/server/getSetupStatus";
-import { accountFactory, testSetup } from "@repo/test-utils";
-import { describe, expect, test } from "vitest";
+import { test } from "@repo/common-dev/db";
+import { describe, expect } from "vitest";
 
 import { setupApiTest } from "../../../../../shared/api-test-utils.js";
 
 describe("me.subsco.server.getSetupStatus", () => {
-  const { ctx } = testSetup;
-
-  test("getSetupStatus-1: 管理者が未登録ならinitializedをfalseにする", async () => {
+  test("getSetupStatus-1: 管理者が未登録ならinitializedをfalseにする", async ({
+    db,
+    seed,
+  }) => {
     // arrange
-    const { client } = await setupApiTest();
-    await accountFactory(ctx.db).create();
+    const { client } = await setupApiTest(db);
+    await seed.account("account");
 
     // act
     const result = await client.call(getSetupStatus);
@@ -19,12 +20,13 @@ describe("me.subsco.server.getSetupStatus", () => {
     expect(result).toEqual({ initialized: false });
   });
 
-  test("getSetupStatus-2: 管理者が登録済みならinitializedをtrueにする", async () => {
+  test("getSetupStatus-2: 管理者が登録済みならinitializedをtrueにする", async ({
+    db,
+    seed,
+  }) => {
     // arrange
-    const { client } = await setupApiTest();
-    await accountFactory(ctx.db)
-      .props({ isAdmin: () => true })
-      .create();
+    const { client } = await setupApiTest(db);
+    await seed.admin("admin");
 
     // act
     const result = await client.call(getSetupStatus);

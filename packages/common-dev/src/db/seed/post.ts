@@ -1,17 +1,21 @@
 import { schema } from "@repo/db";
 
 import type { ActorContext } from "./context.js";
+import { selfLabels } from "./label.js";
 import { saveRecord, type StrongRef } from "./record.js";
 
 export type ReplyParent = StrongRef & { root?: StrongRef };
 
+export type PostOptions = { createdAt?: Date; labels?: string[] };
+
 export const post = async (
   ctx: ActorContext,
-  { text, createdAt }: { text: string; createdAt?: Date },
+  { text, createdAt, labels }: PostOptions & { text: string },
 ) => {
   const record = await saveRecord(ctx, {
     $type: "app.bsky.feed.post",
     text,
+    ...(labels && { labels: selfLabels(labels) }),
     createdAt,
   });
   await ctx.db.insert(schema.posts).values({ ...record, text, langs: [] });

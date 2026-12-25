@@ -1,166 +1,120 @@
-import { asAtIdentifierString, asAtUriString } from "@atproto/syntax";
+import { asAtUriString } from "@atproto/syntax";
 import getProfiles from "@repo/client/app/bsky/actor/getProfiles";
 import getPosts from "@repo/client/app/bsky/feed/getPosts";
 import getLocalTimeline from "@repo/client/me/subsco/server/getLocalTimeline";
+import { test } from "@repo/common-dev/db";
 import { schema } from "@repo/db";
-import {
-  accountFactory,
-  labelFactory,
-  postFactory,
-  recordFactory,
-  repostFactory,
-  repostFeedItemFactory,
-  testSetup,
-} from "@repo/test-utils";
 import { eq } from "drizzle-orm";
-import { describe, expect, test } from "vitest";
+import { describe, expect } from "vitest";
 
 import { setupApiTest } from "../../shared/api-test-utils.js";
 
 describe("テイクダウン", () => {
-  const { ctx } = testSetup;
-
-  const createAccount = () =>
-    accountFactory(ctx.db)
-      .use((t) => t.withProfile({}))
-      .create();
-
-  const createPost = () =>
-    postFactory(ctx.db)
-      .vars({
-        record: () =>
-          recordFactory(ctx.db, "app.bsky.feed.post")
-            .vars({ account: createAccount })
-            .create(),
-      })
-      .create();
-
-  const fetchPostUris = async (uris: string[]) => {
-    const { client } = await setupApiTest();
-    const res = await client.call(getPosts, {
-      uris: uris.map((uri) => asAtUriString(uri)),
-    });
-    return res.posts.map((post) => post.uri);
-  };
-
-  const fetchProfileDids = async (dids: string[]) => {
-    const { client } = await setupApiTest();
-    const res = await client.call(getProfiles, {
-      actors: dids.map((did) => asAtIdentifierString(did)),
-    });
-    return res.profiles.map((profile) => profile.did);
-  };
-
-  test.each(["!takedown", "!suspend"])(
+  test.for(["!takedown", "!suspend"])(
     "takedown-1: !takedown か !suspend のラベルが付いたアカウントと投稿は応答に含めない(%s)",
-    async (val) => {
+    async (val, { db, seed }) => {
       // arrange
-      const account = await createAccount();
-      const visibleAccount = await createAccount();
-      const post = await createPost();
-      const visiblePost = await createPost();
-      await labelFactory(ctx.db)
-        .vars({ account: () => account })
-        .props({ val: () => val })
-        .create();
-      await labelFactory(ctx.db)
-        .props({
-          uri: () => post.uri,
-          accountDid: () => post.accountDid,
-          val: () => val,
-        })
-        .create();
+      const { client } = await setupApiTest(db);
+      const alice = await seed.account("alice");
+      const bob = await seed.account("bob");
+      const post = await bob.post("ラベルが付いた投稿");
+      const visiblePost = await bob.post("ラベルのない投稿");
+      await seed.label(alice, val);
+      await seed.label(post, val);
 
       // act
-      const dids = await fetchProfileDids([account.did, visibleAccount.did]);
-      const uris = await fetchPostUris([post.uri, visiblePost.uri]);
+      const { profiles } = await client.call(getProfiles, {
+        actors: [alice.did, bob.did],
+      });
+      const { posts } = await client.call(getPosts, {
+        uris: [asAtUriString(post.uri), asAtUriString(visiblePost.uri)],
+      });
 
       // assert
-      expect(dids).toEqual([visibleAccount.did]);
-      expect(uris).toEqual([visiblePost.uri]);
+      expect(profiles.map(({ did }) => did)).toEqual([bob.did]);
+      expect(posts.map(({ uri }) => uri)).toEqual([visiblePost.uri]);
     },
   );
 
-  test("takedown-2: テイクダウンされたアカウントの投稿は応答に含めない", async () => {
+  test("takedown-2: テイクダウンされたアカウントの投稿は応答に含めない", async ({
+    db,
+    seed,
+  }) => {
     // arrange
-    const post = await createPost();
-    const visiblePost = await createPost();
-    await labelFactory(ctx.db)
-      .props({ uri: () => post.accountDid, accountDid: () => post.accountDid })
-      .create();
+    const { client } = await setupApiTest(db);
+    const alice = await seed.account("alice");
+    const bob = await seed.account("bob");
+    const post = await alice.post("テイクダウンされたアカウントの投稿");
+    const visiblePost = await bob.post("ほかのアカウントの投稿");
+    await seed.label(alice, "!takedown");
 
     // act
-    const uris = await fetchPostUris([post.uri, visiblePost.uri]);
+    const { posts } = await client.call(getPosts, {
+      uris: [asAtUriString(post.uri), asAtUriString(visiblePost.uri)],
+    });
 
     // assert
-    expect(uris).toEqual([visiblePost.uri]);
+    expect(posts.map(({ uri }) => uri)).toEqual([visiblePost.uri]);
   });
 
-  test.each(["takendown", "suspended", "deactivated"] as const)(
+  test("takedown-3: 期限が切れたラベルは無視する", async ({ db, seed }) => {
+    // arrange
+    const { client } = await setupApiTest(db);
+    const alice = await seed.account("alice");
+    const post = await alice.post("本文");
+    const label = await seed.label(post, "!takedown");
+    await db
+      .update(schema.labels)
+      .set({ exp: new Date(Date.now() - 1000) })
+      .where(eq(schema.labels.uri, label.uri));
+
+    // act
+    const { posts } = await client.call(getPosts, {
+      uris: [asAtUriString(post.uri)],
+    });
+
+    // assert
+    expect(posts).toMatchObject([{ uri: post.uri, labels: [] }]);
+  });
+
+  test.for(["takendown", "suspended", "deactivated"] as const)(
     "takedown-4: PDSでテイクダウン・停止・無効化されたアカウントとその投稿は応答に含めない(%s)",
-    async (status) => {
+    async (status, { db, seed }) => {
       // arrange
-      const post = await createPost();
-      const visiblePost = await createPost();
-      await ctx.db
+      const { client } = await setupApiTest(db);
+      const alice = await seed.account("alice");
+      const bob = await seed.account("bob");
+      const post = await alice.post("停止されたアカウントの投稿");
+      const visiblePost = await bob.post("ほかのアカウントの投稿");
+      await db
         .update(schema.accounts)
         .set({ status })
-        .where(eq(schema.accounts.did, post.accountDid));
+        .where(eq(schema.accounts.did, alice.did));
 
       // act
-      const dids = await fetchProfileDids([
-        post.accountDid,
-        visiblePost.accountDid,
-      ]);
-      const uris = await fetchPostUris([post.uri, visiblePost.uri]);
+      const { profiles } = await client.call(getProfiles, {
+        actors: [alice.did, bob.did],
+      });
+      const { posts } = await client.call(getPosts, {
+        uris: [asAtUriString(post.uri), asAtUriString(visiblePost.uri)],
+      });
 
       // assert
-      expect(dids).toEqual([visiblePost.accountDid]);
-      expect(uris).toEqual([visiblePost.uri]);
+      expect(profiles.map(({ did }) => did)).toEqual([bob.did]);
+      expect(posts.map(({ uri }) => uri)).toEqual([visiblePost.uri]);
     },
   );
 
-  test("takedown-3: 期限が切れたラベルは無視する", async () => {
+  test("takedown-5: テイクダウンされたアカウントのリポストは応答に含めない", async ({
+    db,
+    seed,
+  }) => {
     // arrange
-    const post = await createPost();
-    await labelFactory(ctx.db)
-      .props({
-        uri: () => post.uri,
-        accountDid: () => post.accountDid,
-        exp: () => new Date(Date.now() - 1000),
-      })
-      .create();
-
-    // act
-    const uris = await fetchPostUris([post.uri]);
-
-    // assert
-    expect(uris).toEqual([post.uri]);
-  });
-
-  test("takedown-5: テイクダウンされたアカウントのリポストは応答に含めない", async () => {
-    // arrange
-    const { client } = await setupApiTest();
-    const member = await accountFactory(ctx.db)
-      .use((t) => t.serverMember())
-      .use((t) => t.withProfile({}))
-      .create();
-    const subject = await createPost();
-    const repost = await repostFactory(ctx.db)
-      .vars({
-        record: () =>
-          recordFactory(ctx.db, "app.bsky.feed.repost")
-            .vars({ account: () => member })
-            .create(),
-        subject: () => subject,
-      })
-      .create();
-    await repostFeedItemFactory(ctx.db)
-      .vars({ repost: () => repost })
-      .create();
-    await labelFactory(ctx.db)
-      .vars({ account: () => member })
-      .create();
+    const { client } = await setupApiTest(db);
+    const member = await seed.member("member");
+    const bob = await seed.account("bob");
+    await member.repost(await bob.post("本文"));
+    await seed.label(member, "!takedown");
 
     // act
     const res = await client.call(getLocalTimeline);
