@@ -7,27 +7,27 @@ import type { TimelinePostDto } from "@/app/server/application/dto/timeline-post
 import type { IAccountFetcher } from "@/app/server/application/interfaces/account-fetcher";
 import type { IBackfillFetcher } from "@/app/server/application/interfaces/backfill-fetcher";
 
-export interface IGetProfilePageUseCase {
-  execute: (
-    did: string,
-    params: { account: AtIdentifierString; tab: ProfileTab; cursor?: string },
-  ) => Promise<{
-    profile: ProfileViewDetailed;
-    isSelf: boolean;
-    backfillStatus?: BackfillStatus;
-    posts: TimelinePostDto[];
-    cursor?: string;
-  }>;
-}
-
 export const getProfilePageUseCaseFactory = ({
   accountFetcher,
   backfillFetcher,
 }: {
   accountFetcher: IAccountFetcher;
   backfillFetcher: IBackfillFetcher;
-}): IGetProfilePageUseCase => ({
-  async execute(did, { account, tab, cursor }) {
+}) => ({
+  async execute(
+    did: string,
+    {
+      account,
+      tab,
+      cursor,
+    }: { account: AtIdentifierString; tab: ProfileTab; cursor?: string },
+  ): Promise<{
+    profile: ProfileViewDetailed;
+    isSelf: boolean;
+    backfillStatus?: BackfillStatus;
+    posts: TimelinePostDto[];
+    cursor?: string;
+  }> {
     const [profile, { posts, cursor: next }] = await Promise.all([
       accountFetcher.findProfile(did, account),
       accountFetcher.findPosts(did, { account, tab, cursor }),

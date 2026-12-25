@@ -5,16 +5,12 @@ export type BackfillStatusDto = {
   status: BackfillStatus;
 };
 
-export interface IGetBackfillStatusUseCase {
-  execute: (did: string) => Promise<BackfillStatusDto>;
-}
-
 export const getBackfillStatusUseCaseFactory = ({
   backfillFetcher,
 }: {
   backfillFetcher: IBackfillFetcher;
-}): IGetBackfillStatusUseCase => ({
-  async execute(did) {
+}) => ({
+  async execute(did: string): Promise<BackfillStatusDto> {
     const statuses = await backfillFetcher.findMemberStatuses([did]);
     return { status: statuses[did] ?? "inProgress" };
   },

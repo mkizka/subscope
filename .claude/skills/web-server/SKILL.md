@@ -44,6 +44,7 @@ export const timelineFetcherFactory = ({
 ```
 
 - 名前は `{名前}Factory`、戻り値の interface は `I{名前}` とし、同じファイルから export する
+- ユースケースは差し替えないので interface を作らず、引数の型は `execute` に書く
 - 環境変数は `di.ts` で `.value("env", env)` の1つのvalueとして載せ、factoryは `{ env }: { env: Pick<Env, "XXX"> }` で必要なキーだけ受け取る
 - ライブラリのクラスは関数内に閉じ込め、interface に出さない(例: `oauthClientFactory` は `NodeOAuthClient` を内部に持つ)
 
