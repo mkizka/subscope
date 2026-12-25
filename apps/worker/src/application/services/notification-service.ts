@@ -5,7 +5,7 @@ import type { AfterCommitContext, IJobScheduler } from "@repo/common/interface";
 import type { IRegistrationQuery } from "../../domain/interfaces/registration-query.js";
 import type { Notification } from "../../domain/notification.js";
 import type { Origin } from "../../domain/origin.js";
-import type { NotificationPolicy } from "../../domain/services/notification-policy.js";
+import { notificationPolicy } from "../../domain/services/notification-policy.js";
 import type { INotificationRepository } from "../interfaces/repositories/notification-repository.js";
 
 export class NotificationService {
@@ -13,7 +13,6 @@ export class NotificationService {
     private readonly deps: {
       notificationRepository: INotificationRepository;
       registrationQuery: IRegistrationQuery;
-      notificationPolicy: NotificationPolicy;
       jobScheduler: IJobScheduler;
     },
   ) {}
@@ -35,7 +34,7 @@ export class NotificationService {
       ctx,
       candidates.map(({ recipientDid }) => recipientDid),
     );
-    const deliverable = this.deps.notificationPolicy.selectDeliverable({
+    const deliverable = notificationPolicy.selectDeliverable({
       receivedAt: origin.receivedAt,
       candidates,
       memberDids,

@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 
 import type { Notification } from "../notification.js";
-import { NotificationPolicy } from "./notification-policy.js";
+import { notificationPolicy } from "./notification-policy.js";
 
 const author = "did:plc:author";
 const member = "did:plc:member";
@@ -23,9 +23,7 @@ const notification = (params: Partial<Notification> = {}): Notification => ({
   ...params,
 });
 
-describe("NotificationPolicy", () => {
-  const notificationPolicy = new NotificationPolicy();
-
+describe("notificationPolicy", () => {
   test.each(
     [
       { recipient: "メンバー", recipientDid: member, isDeliverable: true },

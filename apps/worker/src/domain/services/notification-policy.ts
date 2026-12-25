@@ -2,7 +2,7 @@ import type { Notification } from "../notification.js";
 
 const STALE_THRESHOLD_MS = 2 * 24 * 60 * 60 * 1000;
 
-export class NotificationPolicy {
+export const notificationPolicy = {
   selectDeliverable({
     receivedAt,
     candidates,
@@ -26,5 +26,5 @@ export class NotificationPolicy {
       }
     }
     return [...byRecipient.values()];
-  }
-}
+  },
+};
