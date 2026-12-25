@@ -122,6 +122,39 @@ test.describe("プロフィール", () => {
     await expect(main.getByText(reply)).toHaveCount(0);
   });
 
+  test("profile-e17: 「リプライ」タブにはリポストを出さない", async ({
+    page,
+  }) => {
+    const text = `profile-e17の投稿 ${Date.now()}`;
+    const repostedText = `profile-e17のリポスト元 ${Date.now()}`;
+    const subject = await createRecord("bob.test", {
+      $type: "app.bsky.feed.post",
+      text: repostedText,
+      createdAt: new Date().toISOString(),
+    });
+    await createRecord("alice.test", {
+      $type: "app.bsky.feed.post",
+      text,
+      createdAt: new Date().toISOString(),
+    });
+    await createRecord("alice.test", {
+      $type: "app.bsky.feed.repost",
+      subject,
+      createdAt: new Date().toISOString(),
+    });
+    await page.goto("/alice.test");
+    const main = page.getByRole("main");
+    await expect(async () => {
+      await page.reload();
+      await expect(main.getByText(repostedText)).toBeVisible({ timeout: 1000 });
+    }).toPass();
+
+    await main.getByRole("tab", { name: "リプライ" }).click();
+
+    await expect(main.getByText(text)).toBeVisible();
+    await expect(main.getByText(repostedText)).toHaveCount(0);
+  });
+
   test("profile-e4: 「いいね」タブは、どのアカウントでも、そのアカウントがいいねした投稿を表示する", async ({
     page,
   }) => {

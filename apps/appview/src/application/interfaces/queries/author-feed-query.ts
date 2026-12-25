@@ -9,6 +9,7 @@ type FindParams = {
 export interface IAuthorFeedQuery {
   findFeedItems: (params: FindParams) => Promise<FeedItemDto[]>;
   findFeedItemsWithoutReplies: (params: FindParams) => Promise<FeedItemDto[]>;
+  findFeedItemsWithoutReposts: (params: FindParams) => Promise<FeedItemDto[]>;
   findFeedItemsWithMedia: (params: FindParams) => Promise<FeedItemDto[]>;
   findFeedItemsWithVideo: (params: FindParams) => Promise<FeedItemDto[]>;
   findFeedItemsWithAuthorThreads: (

@@ -293,4 +293,31 @@ describe("app.bsky.feed.getAuthorFeed", () => {
     expect(paged.feed.map((item) => item.post.uri)).toEqual([own.uri]);
     expect(paged.feed[0]?.reason).toBeUndefined();
   });
+
+  test("getAuthorFeed-9: filterがposts_and_replies_onlyのとき、投稿とすべてのリプライを返し、リポストは含めない", async () => {
+    // arrange
+    const { client } = await setupApiTest();
+    const author = await accountFactory(ctx.db)
+      .props({ handle: () => "alice.test" })
+      .create();
+    const other = await accountFactory(ctx.db).create();
+    const post = await createPost(author);
+    const otherPost = await createPost(other);
+    const reply = await createPost(author, {
+      parent: otherPost,
+      root: otherPost,
+    });
+    await createRepost(author, otherPost);
+
+    // act
+    const res = await client.call(getAuthorFeed, {
+      actor: "alice.test",
+      filter: "posts_and_replies_only",
+    });
+
+    // assert
+    expect(res.feed.map((item) => item.post.uri).toSorted()).toEqual(
+      [post.uri, reply.uri].toSorted(),
+    );
+  });
 });

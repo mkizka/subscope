@@ -68,6 +68,10 @@ export class AuthorFeedQuery implements IAuthorFeedQuery {
     );
   }
 
+  findFeedItemsWithoutReposts(params: FindParams): Promise<FeedItemDto[]> {
+    return this.findFeedItems(params, eq(schema.feedItems.type, "post"));
+  }
+
   findFeedItemsWithMedia(params: FindParams): Promise<FeedItemDto[]> {
     return this.findFeedItems(
       params,
