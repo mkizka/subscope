@@ -14,7 +14,7 @@
   },
   "devDependencies": {
     "@atproto/syntax": "0.8.0",
-    "@playwright/test": "1.66.0",
+    "@playwright/test": "1.66.1",
     "@repo/eslint-config": "workspace:*",
     "@repo/web-push-mock": "workspace:*",
     "@tsconfig/node-lts": "26.0.1",

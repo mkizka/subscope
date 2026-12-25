@@ -20,7 +20,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@atproto/lex": "0.8.3"
+    "@atproto/lex": "0.8.4"
   },
   "devDependencies": {
     "@repo/eslint-config": "workspace:*",
