@@ -1,35 +1,23 @@
 import { asAtUriString } from "@atproto/syntax";
 import getRepostedBy from "@repo/client/app/bsky/feed/getRepostedBy";
-import {
-  accountFactory,
-  postFactory,
-  recordFactory,
-  repostFactory,
-  testSetup,
-} from "@repo/test-utils";
-import { describe, expect, test } from "vitest";
+import { test } from "@repo/common-dev/db";
+import { describe, expect } from "vitest";
 
 import { setupApiTest } from "../../../../../shared/api-test-utils.js";
 
 describe("app.bsky.feed.getRepostedBy", () => {
-  const { ctx } = testSetup;
-
-  test("getRepostedBy-1: 指定した投稿をリポストしたアカウントをprofileViewで返す", async () => {
+  test("getRepostedBy-1: 指定した投稿をリポストしたアカウントをprofileViewで返す", async ({
+    db,
+    seed,
+  }) => {
     // arrange
-    const { client } = await setupApiTest();
-    const account = await accountFactory(ctx.db)
-      .use((t) => t.withProfile({}))
-      .create();
-    const post = await postFactory(ctx.db).create();
-    await repostFactory(ctx.db)
-      .vars({
-        record: () =>
-          recordFactory(ctx.db, "app.bsky.feed.repost")
-            .vars({ account: () => account })
-            .create(),
-        subject: () => post,
-      })
-      .create();
+    const { client } = await setupApiTest(db);
+    const alice = await seed.account("alice");
+    const bob = await seed.account("bob");
+    const post = await bob.post("指定した投稿");
+    const otherPost = await bob.post("別の投稿");
+    await alice.repost(post);
+    await bob.repost(otherPost);
 
     // act
     const res = await client.call(getRepostedBy, {
@@ -39,31 +27,23 @@ describe("app.bsky.feed.getRepostedBy", () => {
     // assert
     expect(res).toMatchObject({
       uri: post.uri,
-      repostedBy: [{ did: account.did }],
+      repostedBy: [{ did: alice.did }],
     });
   });
 
-  test("getRepostedBy-2: 新しい順に並べ、cursorを指定するとそれより古いものだけを返す", async () => {
+  test("getRepostedBy-2: 新しい順に並べ、cursorを指定するとそれより古いものだけを返す", async ({
+    db,
+    seed,
+  }) => {
     // arrange
-    const { client } = await setupApiTest();
-    const post = await postFactory(ctx.db).create();
-    const create = async (date: Date) => {
-      const account = await accountFactory(ctx.db).create();
-      await repostFactory(ctx.db)
-        .vars({
-          record: () =>
-            recordFactory(ctx.db, "app.bsky.feed.repost")
-              .vars({ account: () => account })
-              .create(),
-          subject: () => post,
-        })
-        .props({ createdAt: () => date, indexedAt: () => date })
-        .create();
-      return account;
-    };
-    const oldAccount = await create(new Date("2024-01-01"));
-    const middleAccount = await create(new Date("2024-01-02"));
-    const newAccount = await create(new Date("2024-01-03"));
+    const { client } = await setupApiTest(db);
+    const alice = await seed.account("alice");
+    const bob = await seed.account("bob");
+    const carol = await seed.account("carol");
+    const post = await alice.post("本文");
+    await alice.repost(post);
+    await bob.repost(post);
+    await carol.repost(post);
 
     // act
     const firstPage = await client.call(getRepostedBy, {
@@ -77,10 +57,12 @@ describe("app.bsky.feed.getRepostedBy", () => {
     });
 
     // assert
-    expect(firstPage.repostedBy.map((a) => a.did)).toEqual([
-      newAccount.did,
-      middleAccount.did,
+    expect(firstPage.repostedBy.map((account) => account.did)).toEqual([
+      carol.did,
+      bob.did,
     ]);
-    expect(secondPage.repostedBy.map((a) => a.did)).toEqual([oldAccount.did]);
+    expect(secondPage.repostedBy.map((account) => account.did)).toEqual([
+      alice.did,
+    ]);
   });
 });
