@@ -1,53 +1,42 @@
-import { asDatetimeString } from "@atproto/syntax";
+import { asDatetimeString, toDatetimeString } from "@atproto/syntax";
 import getUnreadCount from "@repo/client/app/bsky/notification/getUnreadCount";
 import updateSeen from "@repo/client/app/bsky/notification/updateSeen";
-import { schema } from "@repo/db";
-import { accountFactory, recordFactory, testSetup } from "@repo/test-utils";
-import { describe, expect, test } from "vitest";
+import { test } from "@repo/common-dev/db";
+import { describe, expect } from "vitest";
 
 import { setupApiTest } from "../../../../../shared/api-test-utils.js";
 
 describe("app.bsky.notification.updateSeen", () => {
-  const { ctx } = testSetup;
-
-  test("updateSeen-1: 認証がないリクエストには401を返す", async () => {
+  test("updateSeen-1: 認証がないリクエストには401を返す", async ({ db }) => {
     // arrange
-    const { client } = await setupApiTest();
+    const { client } = await setupApiTest(db);
 
     // act
     const promise = client.call(updateSeen, {
-      seenAt: asDatetimeString(new Date().toISOString()),
+      seenAt: asDatetimeString("2024-01-01T00:00:00.000Z"),
     });
 
     // assert
     await expect(promise).rejects.toMatchObject({ status: 401 });
   });
 
-  test("updateSeen-2: 指定した時刻以前の通知を既読にする", async () => {
+  test("updateSeen-2: 指定した時刻以前の通知を既読にする", async ({
+    db,
+    seed,
+  }) => {
     // arrange
-    const { client, loginAs } = await setupApiTest();
-    const viewer = await accountFactory(ctx.db)
-      .use((t) => t.serverMember())
-      .create();
-    const author = await accountFactory(ctx.db).create();
-    for (const sortAt of ["2024-01-01", "2024-01-03"]) {
-      const record = await recordFactory(ctx.db, "app.bsky.graph.follow")
-        .vars({ account: () => author })
-        .create();
-      await ctx.db.insert(schema.notifications).values({
-        recordUri: record.uri,
-        recipientDid: viewer.did,
-        authorDid: author.did,
-        reason: "follow",
-        sortAt: new Date(sortAt),
-      });
-    }
-    loginAs(viewer.did);
+    const { client, loginAs } = await setupApiTest(db);
+    const alice = await seed.member("alice");
+    const bob = await seed.account("bob");
+    const carol = await seed.account("carol");
+    const read = await bob.follow(alice);
+    const unread = await carol.follow(alice);
+    await seed.notification(alice, { reason: "follow", record: read });
+    await seed.notification(alice, { reason: "follow", record: unread });
+    loginAs(alice.did);
 
     // act
-    await client.call(updateSeen, {
-      seenAt: asDatetimeString(new Date("2024-01-02").toISOString()),
-    });
+    await client.call(updateSeen, { seenAt: toDatetimeString(read.createdAt) });
 
     // assert
     const res = await client.call(getUnreadCount);

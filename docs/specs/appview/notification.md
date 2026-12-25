@@ -4,15 +4,15 @@
 
 閲覧者宛ての通知を返す。認証が必要。
 
-| ID                  | 仕様                                             |
-| ------------------- | ------------------------------------------------ |
-| listNotifications-1 | 認証がないリクエストには401を返す                |
-| listNotifications-2 | 閲覧者宛ての通知を新しい順に返す                 |
-| listNotifications-3 | 既読時刻以前の通知を既読、それより後を未読にする |
-| listNotifications-4 | reasonsを指定すると、その種類の通知だけを返す    |
-| listNotifications-5 | seenAtに閲覧者の既読時刻を返す                   |
-| listNotifications-6 | 閲覧者がスレッドで隠したリプライの通知は返さない |
-| listNotifications-7 | seenAtを指定すると400を返す                      |
+| ID                  | 仕様                                                       |
+| ------------------- | ---------------------------------------------------------- |
+| listNotifications-1 | 認証がないリクエストには401を返す                          |
+| listNotifications-2 | 閲覧者宛ての通知を新しい順に並べ、cursorより古いものを返す |
+| listNotifications-3 | 既読時刻以前の通知を既読、それより後を未読にする           |
+| listNotifications-4 | reasonsを指定すると、その種類の通知だけを返す              |
+| listNotifications-5 | seenAtに閲覧者の既読時刻を返す                             |
+| listNotifications-6 | 閲覧者がスレッドで隠したリプライの通知は返さない           |
+| listNotifications-7 | seenAtを指定すると400を返す                                |
 
 ## app.bsky.notification.getGroupedNotifications
 

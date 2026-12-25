@@ -112,14 +112,13 @@ describe("返信制限の違反", () => {
           })
           .where(eq(schema.records.uri, post.uri));
       }
-      await alice.threadgate(
-        post,
-        allow.map((rule) =>
+      await alice.threadgate(post, {
+        allow: allow.map((rule) =>
           rule === "list"
             ? { $type: "app.bsky.feed.threadgate#listRule", list: list.uri }
             : { $type: `app.bsky.feed.threadgate#${rule}Rule` },
         ),
-      );
+      });
 
       // act
       await indexCommit(postEvent(bob.did, { reply: replyTo(post) }));
@@ -142,7 +141,7 @@ describe("返信制限の違反", () => {
     const alice = await seed.member("alice");
     const bob = await seed.member("bob");
     const post = await alice.post("本文");
-    await alice.threadgate(post, []);
+    await alice.threadgate(post, { allow: [] });
 
     // act
     await indexCommit(
@@ -166,7 +165,7 @@ describe("返信制限の違反", () => {
     const alice = await seed.member("alice");
     const bob = await seed.account("bob");
     const post = await alice.post("本文");
-    await alice.threadgate(post, []);
+    await alice.threadgate(post, { allow: [] });
 
     // act
     await indexCommit(postEvent(bob.did, { reply: replyTo(post) }));
