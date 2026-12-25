@@ -1,12 +1,15 @@
 import getPreferences from "@repo/client/app/bsky/actor/getPreferences";
-import { describe, expect, test } from "vitest";
+import { test } from "@repo/common-dev/db";
+import { describe, expect } from "vitest";
 
 import { setupApiTest } from "../../../../../shared/api-test-utils.js";
 
 describe("app.bsky.actor.getPreferences", () => {
-  test("getPreferences-1: Followingフィードをピン留めした設定を返す", async () => {
+  test("getPreferences-1: Followingフィードをピン留めした設定を返す", async ({
+    db,
+  }) => {
     // arrange
-    const { client } = await setupApiTest();
+    const { client } = await setupApiTest(db);
 
     // act
     const res = await client.call(getPreferences);
