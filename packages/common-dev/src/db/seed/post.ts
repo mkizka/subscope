@@ -1,24 +1,64 @@
 import { schema } from "@repo/db";
 
+import { fakeCid } from "../../fake.js";
 import type { ActorContext } from "./context.js";
 import { selfLabels } from "./label.js";
 import { saveRecord, type StrongRef } from "./record.js";
 
 export type ReplyParent = StrongRef & { root?: StrongRef };
 
-export type PostOptions = { createdAt?: Date; labels?: string[] };
+export type PostOptions = {
+  createdAt?: Date;
+  labels?: string[];
+  image?: { alt: string };
+  video?: { alt: string };
+};
+
+const blob = (cid: string, mimeType: string) => ({
+  $type: "blob",
+  ref: { $link: cid },
+  mimeType,
+  size: 1000,
+});
 
 export const post = async (
   ctx: ActorContext,
-  { text, createdAt, labels }: PostOptions & { text: string },
+  { text, createdAt, labels, image, video }: PostOptions & { text: string },
 ) => {
+  const embedCid = fakeCid();
+  const embed = image
+    ? {
+        $type: "app.bsky.embed.images",
+        images: [{ image: blob(embedCid, "image/jpeg"), alt: image.alt }],
+      }
+    : video && {
+        $type: "app.bsky.embed.video",
+        video: blob(embedCid, "video/mp4"),
+        alt: video.alt,
+      };
   const record = await saveRecord(ctx, {
     $type: "app.bsky.feed.post",
     text,
     ...(labels && { labels: selfLabels(labels) }),
+    ...(embed && { embed }),
     createdAt,
   });
   await ctx.db.insert(schema.posts).values({ ...record, text, langs: [] });
+  if (image) {
+    await ctx.db.insert(schema.postEmbedImages).values({
+      postUri: record.uri,
+      cid: embedCid,
+      position: 0,
+      alt: image.alt,
+    });
+  }
+  if (video) {
+    await ctx.db.insert(schema.postEmbedVideos).values({
+      postUri: record.uri,
+      cid: embedCid,
+      alt: video.alt,
+    });
+  }
   await ctx.db.insert(schema.feedItems).values({
     ...record,
     type: "post",
