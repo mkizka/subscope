@@ -1,8 +1,7 @@
 import { keepPreviousData, useInfiniteQuery } from "@tanstack/react-query";
 import { useState } from "react";
 
-import { InfiniteScrollTrigger } from "@/app/components/infinite-scroll-trigger";
-import { LoadingSpinner } from "@/app/components/loading-spinner";
+import { LoadMore } from "@/app/components/load-more";
 import { BackButton, PageHeader } from "@/app/components/page-header";
 import { PostsSkeleton } from "@/app/components/posts-skeleton";
 import { StickyTabs } from "@/app/components/ui/tabs";
@@ -36,13 +35,7 @@ type Props = {
 export function ProfileContainer({ handle }: Props) {
   const [tab, setTab] = useState<(typeof tabs)[number][0]>("posts");
   const postsTab = tab === "lists" ? "posts" : tab;
-  const {
-    data: pages,
-    isPlaceholderData,
-    fetchNextPage,
-    hasNextPage,
-    isFetchingNextPage,
-  } = useInfiniteQuery({
+  const query = useInfiniteQuery({
     queryKey: ["profile", handle, postsTab],
     queryFn: ({ pageParam }) =>
       fetchJson<ProfileResponse>(
@@ -54,6 +47,7 @@ export function ProfileContainer({ handle }: Props) {
     placeholderData: keepPreviousData,
     throwOnError: true,
   });
+  const { data: pages, isPlaceholderData } = query;
 
   const data = pages?.pages[0];
   const { profile } = data ?? {};
@@ -116,14 +110,7 @@ export function ProfileContainer({ handle }: Props) {
         // ponytail: 返信・引用は投稿欄のあるタイムラインでだけ動く。全体ページに投稿欄を置くときにつなぐ
         <>
           <TimelineFeed posts={pages.pages.flatMap((page) => page.posts)} />
-          {hasNextPage && (
-            <LoadingSpinner label="続きを読み込み中">
-              <InfiniteScrollTrigger
-                onIntersect={() => void fetchNextPage({ cancelRefetch: false })}
-                enabled={!isFetchingNextPage}
-              />
-            </LoadingSpinner>
-          )}
+          <LoadMore query={query} />
         </>
       ) : (
         <PostsSkeleton />
