@@ -1,10 +1,10 @@
 import { asDid } from "@atproto/did";
 import type { RecordEvent } from "@atproto/tap";
+import { fakeCid } from "@repo/common/test";
 import { schema } from "@repo/db";
 import {
   accountFactory,
   postFactory,
-  randomCid,
   recordFactory,
   testSetup,
 } from "@repo/test-utils";
@@ -21,7 +21,7 @@ const setupJobTest = async () => {
 
 let count = 0;
 
-const likeEvent = async ({
+const likeEvent = ({
   did,
   post,
   action = "create",
@@ -29,7 +29,7 @@ const likeEvent = async ({
   did: string;
   post: { uri: string; cid: string };
   action?: "create" | "update";
-}): Promise<RecordEvent> => ({
+}): RecordEvent => ({
   id: 1,
   type: "record",
   action,
@@ -37,7 +37,7 @@ const likeEvent = async ({
   rev: String(++count).padStart(13, "0"),
   collection: "app.bsky.feed.like",
   rkey: "like",
-  cid: await randomCid(),
+  cid: fakeCid(),
   record: {
     $type: "app.bsky.feed.like",
     createdAt: new Date().toISOString(),
@@ -86,7 +86,7 @@ describe("プッシュ通知の送信(通知作成時)", () => {
     await subscribe(liker.did);
 
     // act
-    await indexCommit(await likeEvent({ did: liker.did, post }));
+    await indexCommit(likeEvent({ did: liker.did, post }));
     await runSendPushNotificationJobs();
 
     // assert
@@ -100,10 +100,8 @@ describe("プッシュ通知の送信(通知作成時)", () => {
     const liker = await accountFactory(ctx.db).create();
 
     // act
-    await indexCommit(await likeEvent({ did: liker.did, post }));
-    await indexCommit(
-      await likeEvent({ did: liker.did, post, action: "update" }),
-    );
+    await indexCommit(likeEvent({ did: liker.did, post }));
+    await indexCommit(likeEvent({ did: liker.did, post, action: "update" }));
 
     // assert
     expect(jobScheduler.getSendPushNotificationJobs()).toMatchObject([

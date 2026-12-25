@@ -1,27 +1,14 @@
 /* eslint-disable @typescript-eslint/consistent-type-assertions */
-import { AtUri } from "@atproto/syntax";
 import { factory, later } from "@factory-js/factory";
 import { faker } from "@faker-js/faker";
+import { fakeAtUri, fakeCid, fakeDid, fakeHandle } from "@repo/common/test";
 import type { AccountStatus } from "@repo/db";
 import { schema } from "@repo/db";
 import type { NodePgDatabase } from "drizzle-orm/node-postgres";
 
-import { randomCid } from "./cid.js";
 import { create } from "./create.js";
 
 type Database = NodePgDatabase<typeof schema>;
-
-const fakeDid = () =>
-  `did:plc:${faker.string.alphanumeric({ length: 24, casing: "lower" })}`;
-
-const fakeHandle = () => faker.internet.domainName();
-
-const fakeAtUri = ({ did, collection }: { did?: string; collection: string }) =>
-  AtUri.make(
-    did ?? fakeDid(),
-    collection,
-    faker.string.alphanumeric({ length: 13, casing: "lower" }),
-  ).toString();
 
 export const accountFactory = (db: Database) =>
   factory
@@ -70,7 +57,7 @@ export const recordFactory = (db: Database, collection: string) =>
       {
         props: {
           uri: later<string>(),
-          cid: () => randomCid(),
+          cid: () => fakeCid(),
           accountDid: later<string>(),
           json: () => ({ $type: collection }),
           indexedAt: () => faker.date.recent(),
@@ -87,7 +74,7 @@ export const recordFactory = (db: Database, collection: string) =>
         fakeAtUri({
           did: (await vars.accountDid) ?? (await vars.account).did,
           collection,
-        }),
+        }).toString(),
       accountDid: async ({ vars }) =>
         (await vars.accountDid) ?? (await vars.account).did,
     });
@@ -165,8 +152,8 @@ export const profileFactory = (db: Database) =>
           uri: later<string>(),
           cid: later<string>(),
           accountDid: later<string>(),
-          avatarCid: () => randomCid(),
-          bannerCid: () => randomCid(),
+          avatarCid: () => fakeCid(),
+          bannerCid: () => fakeCid(),
           description: () => faker.lorem.sentence(),
           displayName: () => faker.person.fullName() as string | null,
           createdAt: () => faker.date.recent(),
@@ -366,7 +353,7 @@ export const postEmbedImageFactory = (db: Database) =>
       {
         props: {
           postUri: later<string>(),
-          cid: () => randomCid(),
+          cid: () => fakeCid(),
           position: () => faker.number.int({ min: 0, max: 3 }),
           embedType: (): "images" | "gallery" => "images",
           alt: () => faker.lorem.sentence(),
@@ -389,7 +376,7 @@ export const postEmbedVideoFactory = (db: Database) =>
       {
         props: {
           postUri: later<string>(),
-          cid: () => randomCid(),
+          cid: () => fakeCid(),
           alt: () => faker.lorem.sentence(),
           aspectRatioWidth: () => faker.number.int({ min: 100, max: 2000 }),
           aspectRatioHeight: () => faker.number.int({ min: 100, max: 2000 }),
@@ -414,7 +401,7 @@ export const postEmbedExternalFactory = (db: Database) =>
           uri: () => faker.internet.url(),
           title: () => faker.lorem.sentence(),
           description: () => faker.lorem.paragraph(),
-          thumbCid: () => randomCid(),
+          thumbCid: () => fakeCid(),
         },
         vars: {
           post: () => postFactory(db).create(),

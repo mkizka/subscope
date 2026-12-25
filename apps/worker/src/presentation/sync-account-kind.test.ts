@@ -1,7 +1,8 @@
 import { asDid } from "@atproto/did";
 import type { RecordEvent } from "@atproto/tap";
+import { fakeCid } from "@repo/common/test";
 import { schema } from "@repo/db";
-import { accountFactory, randomCid, testSetup } from "@repo/test-utils";
+import { accountFactory, testSetup } from "@repo/test-utils";
 import { eq } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
 
@@ -12,10 +13,7 @@ const nextRev = () => String(++revCount).padStart(13, "0");
 
 const rkeyOf = (subjectDid: string) => subjectDid.replaceAll(":", "-");
 
-const followEvent = async (
-  accountDid: string,
-  subjectDid: string,
-): Promise<RecordEvent> => ({
+const followEvent = (accountDid: string, subjectDid: string): RecordEvent => ({
   id: 1,
   type: "record",
   action: "create",
@@ -23,7 +21,7 @@ const followEvent = async (
   rev: nextRev(),
   collection: "app.bsky.graph.follow",
   rkey: rkeyOf(subjectDid),
-  cid: await randomCid(),
+  cid: fakeCid(),
   record: {
     $type: "app.bsky.graph.follow",
     subject: subjectDid,
@@ -59,7 +57,7 @@ describe("Tapへの追加", () => {
     const followee = await accountFactory(ctx.db).create();
 
     // act
-    await indexCommit(await followEvent(serverMember.did, followee.did));
+    await indexCommit(followEvent(serverMember.did, followee.did));
     await runSyncAccountKindJobs();
 
     // assert
@@ -203,7 +201,7 @@ describe("バックフィルの状態の確認", () => {
       .use((t) => t.serverMember())
       .create();
     const followee = await accountFactory(ctx.db).create();
-    await indexCommit(await followEvent(serverMember.did, followee.did));
+    await indexCommit(followEvent(serverMember.did, followee.did));
     await accountFactory(ctx.db)
       .use((t) => t.serverMember())
       .props({ backfillStatus: () => "completed" })
