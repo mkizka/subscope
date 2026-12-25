@@ -34,6 +34,31 @@ export const createRecord = async (
   });
 };
 
+export const createRecords = async (
+  handle: string,
+  records: ({ $type: string } & Record<string, unknown>)[],
+) => {
+  const { did, accessJwt } = await xrpc<{ did: string; accessJwt: string }>(
+    "com.atproto.server.createSession",
+    { body: { identifier: handle, password: "password" } },
+  );
+  const { results } = await xrpc<{ results: { uri: string }[] }>(
+    "com.atproto.repo.applyWrites",
+    {
+      body: {
+        repo: did,
+        writes: records.map((record) => ({
+          $type: "com.atproto.repo.applyWrites#create",
+          collection: record.$type,
+          value: record,
+        })),
+      },
+      accessJwt,
+    },
+  );
+  return results.map(({ uri }) => uri);
+};
+
 const PNG_BASE64 =
   "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=";
 
@@ -95,6 +120,27 @@ export const deleteRecord = async (handle: string, uri: string) => {
   const { collection, rkey } = new AtUri(uri);
   await xrpc("com.atproto.repo.deleteRecord", {
     body: { repo: did, collection, rkey },
+    accessJwt,
+  });
+};
+
+export const deleteRecords = async (handle: string, uris: string[]) => {
+  const { did, accessJwt } = await xrpc<{ did: string; accessJwt: string }>(
+    "com.atproto.server.createSession",
+    { body: { identifier: handle, password: "password" } },
+  );
+  await xrpc("com.atproto.repo.applyWrites", {
+    body: {
+      repo: did,
+      writes: uris.map((uri) => {
+        const { collection, rkey } = new AtUri(uri);
+        return {
+          $type: "com.atproto.repo.applyWrites#delete",
+          collection,
+          rkey,
+        };
+      }),
+    },
     accessJwt,
   });
 };
