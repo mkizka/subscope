@@ -5,6 +5,7 @@ import type { databaseFactory } from "@repo/common/infrastructure";
 import {
   InMemoryDidCache,
   InMemoryDidResolver,
+  InMemoryHandleResolver,
   InMemoryJobQueue,
   InMemoryJobScheduler,
 } from "@repo/common-dev";
@@ -28,6 +29,7 @@ const jobTestRegistry = createWorkerRegistry(testEnv)
   .replaceService("jobScheduler", asClassArgs(InMemoryJobScheduler))
   .replaceService("didCache", asClassArgs(InMemoryDidCache))
   .replaceService("didResolver", asClassArgs(InMemoryDidResolver))
+  .replaceService("handleResolver", asClassArgs(InMemoryHandleResolver))
   .replaceService("labelFetcher", asClassArgs(InMemoryLabelFetcher))
   .replaceService("webPushSender", asClassArgs(InMemoryWebPushSender))
   // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
@@ -87,6 +89,9 @@ export const setupJobTest = async (
       services.syncAccountKindUseCase.execute({ did }),
     checkBackfill: (did: Did, attempt = 0) =>
       services.checkBackfillUseCase.execute({ did, attempt }),
+    resolveDid: (did: Did) => services.resolveDidUseCase.execute(did),
+    didResolver: services.didResolver,
+    handleResolver: services.handleResolver,
     indexLabel: (label: LabelData) => services.indexLabelUseCase.execute(label),
     tapClient: services.tapClient,
     repoStatusFetcher: services.repoStatusFetcher,
