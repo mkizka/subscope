@@ -5,6 +5,7 @@ import {
   test,
 } from "@playwright/test";
 
+import { menuItemClick } from "../../helpers/menu";
 import { createRecord, follow, PDS_URL, putRecord } from "../../helpers/pds";
 
 const createPosts = async (request: APIRequestContext, texts: string[]) => {
@@ -496,7 +497,7 @@ test.describe("ローカルタイムライン（未ログイン）", () => {
         await article
           .locator("[popover]")
           .getByRole("button", { name, exact: true })
-          .click();
+          .click(menuItemClick);
       } else {
         await article.getByRole("button", { name }).click();
       }
