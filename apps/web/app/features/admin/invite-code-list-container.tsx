@@ -75,7 +75,7 @@ export function InviteCodeListContainer() {
         </li>
       )}
       {query.hasNextPage && (
-        <li>
+        <li role="presentation">
           <LoadMore query={query} />
         </li>
       )}
