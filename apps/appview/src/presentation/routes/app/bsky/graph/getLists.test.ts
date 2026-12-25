@@ -1,70 +1,74 @@
-import { asAtIdentifierString } from "@atproto/syntax";
 import getLists from "@repo/client/app/bsky/graph/getLists";
-import {
-  accountFactory,
-  listFactory,
-  recordFactory,
-  testSetup,
-} from "@repo/test-utils";
-import { describe, expect, test } from "vitest";
+import { test } from "@repo/common-dev/db";
+import { describe, expect } from "vitest";
 
 import { setupApiTest } from "../../../../../shared/api-test-utils.js";
 
 describe("app.bsky.graph.getLists", () => {
-  const { ctx } = testSetup;
-
-  const createList = (accountDid: string, purpose: string) =>
-    listFactory(ctx.db)
-      .vars({
-        record: () =>
-          recordFactory(ctx.db, "app.bsky.graph.list")
-            .vars({ accountDid: () => accountDid })
-            .create(),
-      })
-      .props({ purpose: () => purpose })
-      .create();
-
-  test("getLists-1: 指定したアカウントが作成したリストをlistViewで返す", async () => {
+  test("getLists-1: 指定したアカウントが作成したリストをlistViewで返す", async ({
+    db,
+    seed,
+  }) => {
     // arrange
-    const { client } = await setupApiTest();
-    const account = await accountFactory(ctx.db)
-      .use((t) => t.withProfile({}))
-      .create();
-    const list = await createList(
-      account.did,
-      "app.bsky.graph.defs#curatelist",
-    );
+    const { client } = await setupApiTest(db);
+    const creator = await seed.member("creator");
+    const other = await seed.account("other");
+    const list = await creator.list("リスト");
+    await other.list("別のアカウントのリスト");
 
     // act
-    const res = await client.call(getLists, {
-      actor: asAtIdentifierString(account.did),
-    });
+    const res = await client.call(getLists, { actor: creator.did });
 
     // assert
     expect(res.lists).toMatchObject([
-      { uri: list.uri, name: list.name, creator: { did: account.did } },
+      { uri: list.uri, name: list.name, creator: { did: creator.did } },
     ]);
   });
 
-  test("getLists-2: purposesを指定すると、その用途のリストだけを返す", async () => {
+  test("getLists-2: purposesを指定すると、その用途のリストだけを返す", async ({
+    db,
+    seed,
+  }) => {
     // arrange
-    const { client } = await setupApiTest();
-    const account = await accountFactory(ctx.db)
-      .use((t) => t.withProfile({}))
-      .create();
-    const curatelist = await createList(
-      account.did,
-      "app.bsky.graph.defs#curatelist",
-    );
-    await createList(account.did, "app.bsky.graph.defs#modlist");
+    const { client } = await setupApiTest(db);
+    const creator = await seed.member("creator");
+    const curatelist = await creator.list("ユーザーリスト");
+    await creator.list("モデレーションリスト", { purpose: "modlist" });
 
     // act
     const res = await client.call(getLists, {
-      actor: asAtIdentifierString(account.did),
+      actor: creator.did,
       purposes: ["curatelist"],
     });
 
     // assert
     expect(res.lists).toMatchObject([{ uri: curatelist.uri }]);
+  });
+
+  test("getLists-3: 新しい順に並べ、cursorより古いものを返す", async ({
+    db,
+    seed,
+  }) => {
+    // arrange
+    const { client } = await setupApiTest(db);
+    const creator = await seed.member("creator");
+    const oldList = await creator.list("古いリスト");
+    const middleList = await creator.list("間のリスト");
+    const newList = await creator.list("新しいリスト");
+    const params = { actor: creator.did, limit: 2 };
+
+    // act
+    const firstPage = await client.call(getLists, params);
+    const secondPage = await client.call(getLists, {
+      ...params,
+      cursor: firstPage.cursor,
+    });
+
+    // assert
+    expect(firstPage.lists.map((list) => list.uri)).toEqual([
+      newList.uri,
+      middleList.uri,
+    ]);
+    expect(secondPage.lists.map((list) => list.uri)).toEqual([oldList.uri]);
   });
 });
