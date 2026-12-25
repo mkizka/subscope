@@ -32,6 +32,7 @@ import type { ITapClient } from "../application/interfaces/external/tap-client.j
 import type { IWebPushSender } from "../application/interfaces/external/web-push-sender.js";
 import type { IAccountQuery } from "../application/interfaces/queries/account-query.js";
 import type { IAccountStatsQuery } from "../application/interfaces/queries/account-stats-query.js";
+import type { IGateQuery } from "../application/interfaces/queries/gate-query.js";
 import type { IPostQuery } from "../application/interfaces/queries/post-query.js";
 import type { IPostStatsQuery } from "../application/interfaces/queries/post-stats-query.js";
 import type { IProfileQuery } from "../application/interfaces/queries/profile-query.js";
@@ -55,6 +56,7 @@ import type { IPushSubscriptionRepository } from "../application/interfaces/repo
 import type { IRecordRepository } from "../application/interfaces/repositories/record-repository.js";
 import type { IRepoRevRepository } from "../application/interfaces/repositories/repo-rev-repository.js";
 import type { IRepostRepository } from "../application/interfaces/repositories/repost-repository.js";
+import { GateService } from "../application/services/gate-service.js";
 import { IndexAccountService } from "../application/services/index-account-service.js";
 import { IndexLabelService } from "../application/services/index-label-service.js";
 import { FollowIndexer } from "../application/services/indexer/follow-indexer.js";
@@ -87,8 +89,6 @@ import { UpsertIdentityUseCase } from "../application/use-cases/identity/upsert-
 import { IndexLabelUseCase } from "../application/use-cases/label/index-label-use-case.js";
 import { RefreshAccountRosterUseCase } from "../application/use-cases/roster/refresh-account-roster-use-case.js";
 import { AccountRoster } from "../domain/account-roster.js";
-import type { IGateQuery } from "../domain/interfaces/gate-query.js";
-import { GatePolicy } from "../domain/services/gate-policy.js";
 import { CursorStore } from "../infrastructure/cursor-store/cursor-store.js";
 import { LabelFetcher } from "../infrastructure/fetchers/label-fetcher.js";
 import { RecordFetcher } from "../infrastructure/fetchers/record-fetcher.js";
@@ -179,9 +179,9 @@ export const createWorkerRegistry = (env: Env) =>
     .service("jobScheduler", ["jobQueue"], asClassArgs<IJobScheduler>()(JobScheduler))
     // domain(service)
     .service("accountRoster", asClassArgs(AccountRoster))
-    .service("gatePolicy", ["gateQuery"], asClassArgs(GatePolicy))
     // application(service)
     .service("notificationService", ["notificationRepository", "registrationQuery", "jobScheduler"], asClass(NotificationService))
+    .service("gateService", ["gateQuery"], asClassArgs(GateService))
     .service("statsService", ["jobScheduler"], asClassArgs(StatsService))
     .service("relatedRecordService", ["recordQuery", "profileQuery", "accountRepository", "jobScheduler"], asClass(RelatedRecordService))
     .service("indexLabelService", ["labelRepository", "accountQuery"], asClassArgs(IndexLabelService))
@@ -189,7 +189,7 @@ export const createWorkerRegistry = (env: Env) =>
     .service("indexAccountService", ["accountRepository"], asClassArgs(IndexAccountService))
     .service("resolveDidService", ["didResolver", "handleResolver", "accountRepository", "transactionManager"], asClass(ResolveDidService))
     .service("recordSaveService", ["recordRepository", "indexAccountService"], asClassArgs(RecordSaveService))
-    .service("postIndexer", ["postRepository", "feedItemRepository", "postQuery", "registrationQuery", "gatePolicy", "recordSaveService", "notificationService", "relatedRecordService", "statsService", "accountStatsRepository"], asClass(PostIndexer))
+    .service("postIndexer", ["postRepository", "feedItemRepository", "postQuery", "registrationQuery", "gateService", "recordSaveService", "notificationService", "relatedRecordService", "statsService", "accountStatsRepository"], asClass(PostIndexer))
     .service("repostIndexer", ["repostRepository", "feedItemRepository", "registrationQuery", "recordSaveService", "notificationService", "relatedRecordService", "statsService"], asClass(RepostIndexer))
     .service("likeIndexer", ["likeRepository", "registrationQuery", "recordSaveService", "notificationService", "relatedRecordService", "statsService"], asClass(LikeIndexer))
     .service("followIndexer", ["followRepository", "registrationQuery", "indexAccountService", "recordSaveService", "notificationService", "relatedRecordService", "accountStatsRepository", "jobScheduler"], asClass(FollowIndexer))

@@ -3,7 +3,6 @@ import type { AfterCommitContext } from "@repo/common/interface";
 import type { Origin } from "../../../domain/origin.js";
 import { Post } from "../../../domain/post.js";
 import type { Record } from "../../../domain/record.js";
-import type { GatePolicy } from "../../../domain/services/gate-policy.js";
 import { storagePolicy } from "../../../domain/services/storage-policy.js";
 import type { IPostQuery } from "../../interfaces/queries/post-query.js";
 import type { IRegistrationQuery } from "../../interfaces/queries/registration-query.js";
@@ -11,6 +10,7 @@ import type { IAccountStatsRepository } from "../../interfaces/repositories/acco
 import type { IFeedItemRepository } from "../../interfaces/repositories/feed-item-repository.js";
 import type { IPostRepository } from "../../interfaces/repositories/post-repository.js";
 import type { IRecordIndexer } from "../../interfaces/services/record-indexer.js";
+import type { GateService } from "../gate-service.js";
 import type { NotificationService } from "../notification-service.js";
 import type { RecordSaveService } from "../record-save-service.js";
 import type { RelatedRecordService } from "../related-record-service.js";
@@ -23,7 +23,7 @@ export class PostIndexer implements IRecordIndexer {
       feedItemRepository: IFeedItemRepository;
       postQuery: IPostQuery;
       registrationQuery: IRegistrationQuery;
-      gatePolicy: GatePolicy;
+      gateService: GateService;
       recordSaveService: RecordSaveService;
       notificationService: NotificationService;
       relatedRecordService: RelatedRecordService;
@@ -51,20 +51,7 @@ export class PostIndexer implements IRecordIndexer {
       return false;
     }
 
-    const violatesEmbeddingRules =
-      await this.deps.gatePolicy.violatesEmbeddingRules({ ctx, origin, post });
-    if (violatesEmbeddingRules) {
-      post.markEmbeddingRulesViolated();
-    }
-    const violatesThreadgate = await this.deps.gatePolicy.violatesThreadgate({
-      ctx,
-      origin,
-      post,
-    });
-    if (violatesThreadgate) {
-      post.markThreadgateViolated();
-    }
-
+    await this.deps.gateService.markViolations({ ctx, origin, post });
     await this.deps.recordSaveService.save({ ctx, record });
     await this.deps.relatedRecordService.requestFor({
       ctx,
