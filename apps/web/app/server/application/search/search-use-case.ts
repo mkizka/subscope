@@ -4,13 +4,6 @@ import type { IAccountFetcher } from "@/app/server/application/interfaces/accoun
 import type { IBackfillFetcher } from "@/app/server/application/interfaces/backfill-fetcher";
 import type { ITimelineFetcher } from "@/app/server/application/interfaces/timeline-fetcher";
 
-export interface ISearchUseCase {
-  execute: (
-    did: string,
-    params: { q: string; tab: "accounts" | "posts" },
-  ) => Promise<{ accounts: AccountDto[]; posts: TimelinePostDto[] }>;
-}
-
 export const searchUseCaseFactory = ({
   accountFetcher,
   timelineFetcher,
@@ -19,8 +12,11 @@ export const searchUseCaseFactory = ({
   accountFetcher: IAccountFetcher;
   backfillFetcher: IBackfillFetcher;
   timelineFetcher: ITimelineFetcher;
-}): ISearchUseCase => ({
-  async execute(did, { q, tab }) {
+}) => ({
+  async execute(
+    did: string,
+    { q, tab }: { q: string; tab: "accounts" | "posts" },
+  ): Promise<{ accounts: AccountDto[]; posts: TimelinePostDto[] }> {
     if (tab === "posts") {
       return { accounts: [], posts: await timelineFetcher.searchPosts(did, q) };
     }

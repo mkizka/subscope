@@ -1,13 +1,10 @@
 import type { IListWriter } from "@/app/server/application/interfaces/list-writer";
 
-export interface ICreateListUseCase {
-  execute: IListWriter["create"];
-}
-
 export const createListUseCaseFactory = ({
   listWriter,
 }: {
   listWriter: IListWriter;
-}): ICreateListUseCase => ({
-  execute: (did, input) => listWriter.create(did, input),
+}) => ({
+  execute: (did: string, input: Parameters<IListWriter["create"]>[1]) =>
+    listWriter.create(did, input),
 });
