@@ -1,7 +1,6 @@
 import assert from "node:assert";
 import { once } from "node:events";
 
-import { asDid } from "@atproto/did";
 import { asClassArgs } from "@gyaku/di";
 import type { IMetricReporter } from "@repo/common/interface";
 import {
@@ -10,15 +9,10 @@ import {
   InMemoryJobQueue,
   InMemoryJobScheduler,
 } from "@repo/common-dev";
+import { test as base } from "@repo/common-dev/db";
 import { schema } from "@repo/db";
-import {
-  accountFactory,
-  followFactory,
-  recordFactory,
-  testSetup,
-} from "@repo/test-utils";
 import { eq } from "drizzle-orm";
-import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import { describe, expect, vi } from "vitest";
 import type { WebSocket } from "ws";
 import { WebSocketServer } from "ws";
 
@@ -30,8 +24,7 @@ import { testEnv } from "../shared/test-utils.js";
 import { JetstreamSubscriber } from "./jetstream.js";
 
 // prettier-ignore
-const services = await createWorkerRegistry(testEnv)
-  .replaceValue("db", testSetup.ctx.db)
+const registry = createWorkerRegistry(testEnv)
   .replaceService("jobQueue", asClassArgs(InMemoryJobQueue))
   .replaceService("jobScheduler", asClassArgs(InMemoryJobScheduler))
   .replaceService("didCache", asClassArgs(InMemoryDidCache))
@@ -40,8 +33,7 @@ const services = await createWorkerRegistry(testEnv)
   .replaceService("labelFetcher", asClassArgs(InMemoryLabelFetcher))
   .replaceService("cursorStore", asClassArgs(InMemoryCursorStore))
   // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
-  .replaceValue("syncWorker", {} as never)
-  .resolve();
+  .replaceValue("syncWorker", {} as never);
 
 const NSID = "network.bsky.jetstream.subscribeEvents";
 const cid = "bafyreie5737gdxlw5i64vzichcalba3z2v5n6icifvx5xytvske7mr3hpm";
@@ -84,105 +76,89 @@ const followEvent = (did: string, subject: string) =>
     },
   });
 
-describe("Jetstreamからのイベント受信", () => {
-  const { ctx } = testSetup;
-  let server: WebSocketServer;
-  let jetstreamUrl: string;
-
-  const connect = (overrides: { metricReporter?: IMetricReporter } = {}) => {
-    const connection = new Promise<[WebSocket, URL]>((resolve) =>
-      server.once("connection", (socket, req) =>
-        resolve([socket, new URL(req.url ?? "", jetstreamUrl)]),
-      ),
-    );
-    const subscriber = new JetstreamSubscriber({
-      ...services,
-      ...overrides,
-      env: { JETSTREAM_URL: jetstreamUrl },
-    });
-    void subscriber.start();
-    return connection;
-  };
-
-  const send = (socket: WebSocket, ...events: object[]) => {
-    for (const event of events) socket.send(JSON.stringify(event));
-  };
-
-  const createMember = () =>
-    accountFactory(ctx.db)
-      .use((t) => t.serverMember())
-      .create();
-
-  const createTracked = async () => {
-    const member = await createMember();
-    const tracked = await accountFactory(ctx.db).create();
-    const follow = await followFactory(ctx.db)
-      .vars({
-        record: () =>
-          recordFactory(ctx.db, "app.bsky.graph.follow")
-            .vars({ account: () => member })
-            .create(),
-        followee: () => tracked,
-      })
-      .create();
-    return { member, tracked, follow };
-  };
-
-  const findPosts = (did: string) =>
-    ctx.db.select().from(schema.posts).where(eq(schema.posts.accountDid, did));
-
-  const findFollows = (did: string) =>
-    ctx.db
-      .select()
-      .from(schema.follows)
-      .where(eq(schema.follows.accountDid, did));
-
-  const findAccount = async (did: string) => {
-    const [found] = await ctx.db
-      .select()
-      .from(schema.accounts)
-      .where(eq(schema.accounts.did, did));
-    return found;
-  };
-
-  beforeEach(async () => {
-    services.cursorStore.clear();
-    server = new WebSocketServer({ port: 0 });
-    await once(server, "listening");
-    const address = server.address();
-    assert(typeof address === "object" && address);
-    jetstreamUrl = `http://localhost:${address.port}`;
-  });
-
-  afterEach(async () => {
-    vi.restoreAllMocks();
+const test = base.extend("jetstream", async ({ db }, { onCleanup }) => {
+  const services = await registry.replaceValue("db", db).resolve();
+  const server = new WebSocketServer({ port: 0 });
+  await once(server, "listening");
+  const address = server.address();
+  assert(typeof address === "object" && address);
+  const url = `http://localhost:${address.port}`;
+  onCleanup(async () => {
     for (const client of server.clients) {
       client.close(1000);
     }
     await new Promise((resolve) => server.close(resolve));
   });
 
-  test("jetstream-2: メンバーのレコードは保存しない", async () => {
+  return {
+    ...services,
+    server,
+    url,
+    connect: (overrides: { metricReporter?: IMetricReporter } = {}) => {
+      const connection = new Promise<[WebSocket, URL]>((resolve) =>
+        server.once("connection", (socket, req) =>
+          resolve([socket, new URL(req.url ?? "", url)]),
+        ),
+      );
+      const subscriber = new JetstreamSubscriber({
+        ...services,
+        ...overrides,
+        env: { JETSTREAM_URL: url },
+      });
+      void subscriber.start();
+      return connection;
+    },
+    findPosts: (did: string) =>
+      db.select().from(schema.posts).where(eq(schema.posts.accountDid, did)),
+    findFollows: (did: string) =>
+      db
+        .select()
+        .from(schema.follows)
+        .where(eq(schema.follows.accountDid, did)),
+    findAccount: async (did: string) => {
+      const [found] = await db
+        .select()
+        .from(schema.accounts)
+        .where(eq(schema.accounts.did, did));
+      return found;
+    },
+  };
+});
+
+const send = (socket: WebSocket, ...events: object[]) => {
+  for (const event of events) socket.send(JSON.stringify(event));
+};
+
+describe("Jetstreamからのイベント受信", () => {
+  test("jetstream-2: メンバーのレコードは保存しない", async ({
+    seed,
+    jetstream,
+  }) => {
     // arrange
-    const { member, tracked } = await createTracked();
-    const [socket] = await connect();
+    const member = await seed.member("member");
+    const tracked = await seed.account("tracked");
+    await member.follow(tracked);
+    const [socket] = await jetstream.connect();
 
     // act
     send(socket, postEvent(member.did), postEvent(tracked.did));
 
     // assert
     await vi.waitFor(async () =>
-      expect(await findPosts(tracked.did)).toHaveLength(1),
+      expect(await jetstream.findPosts(tracked.did)).toHaveLength(1),
     );
-    expect(await findPosts(member.did)).toEqual([]);
+    expect(await jetstream.findPosts(member.did)).toEqual([]);
   });
 
-  test("jetstream-3: メンバー以外のレコードは、宛先にメンバーがいるものだけ保存する", async () => {
+  test("jetstream-3: メンバー以外のレコードは、宛先にメンバーがいるものだけ保存する", async ({
+    seed,
+    jetstream,
+  }) => {
     // arrange
-    const member = await createMember();
-    const other = await accountFactory(ctx.db).create();
-    const stranger = await accountFactory(ctx.db).create();
-    const [socket] = await connect();
+    const member = await seed.member("member");
+    const other = await seed.account("other");
+    const stranger = await seed.account("stranger");
+    const [socket] = await jetstream.connect();
 
     // act
     send(
@@ -194,20 +170,25 @@ describe("Jetstreamからのイベント受信", () => {
 
     // assert
     await vi.waitFor(async () =>
-      expect(await findFollows(other.did)).toEqual([
+      expect(await jetstream.findFollows(other.did)).toEqual([
         expect.objectContaining({ subjectDid: member.did }),
       ]),
     );
-    expect(await findPosts(other.did)).toEqual([]);
+    expect(await jetstream.findPosts(other.did)).toEqual([]);
   });
 
-  test("jetstream-4: 保存済みのレコードが削除されたら削除する", async () => {
+  test("jetstream-4: 保存済みのレコードが削除されたら削除する", async ({
+    seed,
+    jetstream,
+  }) => {
     // arrange
-    const { tracked } = await createTracked();
-    const [socket] = await connect();
+    const member = await seed.member("member");
+    const tracked = await seed.account("tracked");
+    await member.follow(tracked);
+    const [socket] = await jetstream.connect();
     send(socket, postEvent(tracked.did));
     await vi.waitFor(async () =>
-      expect(await findPosts(tracked.did)).toHaveLength(1),
+      expect(await jetstream.findPosts(tracked.did)).toHaveLength(1),
     );
 
     // act
@@ -215,14 +196,19 @@ describe("Jetstreamからのイベント受信", () => {
 
     // assert
     await vi.waitFor(async () =>
-      expect(await findPosts(tracked.did)).toEqual([]),
+      expect(await jetstream.findPosts(tracked.did)).toEqual([]),
     );
   });
 
-  test("jetstream-5: 追跡アカウントのハンドルを保存する", async () => {
+  test("jetstream-5: 追跡アカウントのハンドルを保存する", async ({
+    seed,
+    jetstream,
+  }) => {
     // arrange
-    const { tracked } = await createTracked();
-    const [socket] = await connect();
+    const member = await seed.member("member");
+    const tracked = await seed.account("tracked");
+    await member.follow(tracked);
+    const [socket] = await jetstream.connect();
 
     // act
     send(
@@ -235,14 +221,21 @@ describe("Jetstreamからのイベント受信", () => {
 
     // assert
     await vi.waitFor(async () =>
-      expect((await findAccount(tracked.did))?.handle).toBe("renamed.test"),
+      expect((await jetstream.findAccount(tracked.did))?.handle).toBe(
+        "renamed.test",
+      ),
     );
   });
 
-  test("jetstream-6: 追跡アカウントの状態を保存する", async () => {
+  test("jetstream-6: 追跡アカウントの状態を保存する", async ({
+    seed,
+    jetstream,
+  }) => {
     // arrange
-    const { tracked } = await createTracked();
-    const [socket] = await connect();
+    const member = await seed.member("member");
+    const tracked = await seed.account("tracked");
+    await member.follow(tracked);
+    const [socket] = await jetstream.connect();
 
     // act
     send(
@@ -255,24 +248,31 @@ describe("Jetstreamからのイベント受信", () => {
 
     // assert
     await vi.waitFor(async () =>
-      expect((await findAccount(tracked.did))?.status).toBe("takendown"),
+      expect((await jetstream.findAccount(tracked.did))?.status).toBe(
+        "takendown",
+      ),
     );
   });
 
-  test("jetstream-7: 止まっていた間のイベントは、再開したときに受け取る", async () => {
+  test("jetstream-7: 止まっていた間のイベントは、再開したときに受け取る", async ({
+    seed,
+    jetstream,
+  }) => {
     // arrange
-    const { tracked } = await createTracked();
-    const [socket, firstUrl] = await connect();
+    const member = await seed.member("member");
+    const tracked = await seed.account("tracked");
+    await member.follow(tracked);
+    const [socket, firstUrl] = await jetstream.connect();
     const time = "2026-01-01T00:00:00.000Z";
 
     // act
     send(socket, postEvent(tracked.did, { time }));
     await vi.waitFor(async () =>
-      expect(await services.cursorStore.getCursor(jetstreamUrl)).toBe(
+      expect(await jetstream.cursorStore.getCursor(jetstream.url)).toBe(
         new Date(time).getTime() * 1000,
       ),
     );
-    const [, secondUrl] = await connect();
+    const [, secondUrl] = await jetstream.connect();
 
     // assert
     expect(firstUrl.searchParams.has("cursor")).toBe(false);
@@ -281,15 +281,20 @@ describe("Jetstreamからのイベント受信", () => {
     );
   });
 
-  test("jetstream-8: 保存できなかったイベントは、受け取り直して保存する", async () => {
+  test("jetstream-8: 保存できなかったイベントは、受け取り直して保存する", async ({
+    seed,
+    jetstream,
+  }) => {
     // arrange
-    const { tracked } = await createTracked();
-    const [socket] = await connect();
+    const member = await seed.member("member");
+    const tracked = await seed.account("tracked");
+    await member.follow(tracked);
+    const [socket] = await jetstream.connect();
     const event = postEvent(tracked.did);
     const reconnection = new Promise<WebSocket>((resolve) =>
-      server.once("connection", resolve),
+      jetstream.server.once("connection", resolve),
     );
-    vi.spyOn(services.transactionManager, "transaction").mockRejectedValueOnce(
+    vi.spyOn(jetstream.transactionManager, "transaction").mockRejectedValueOnce(
       new Error("db down"),
     );
 
@@ -299,65 +304,69 @@ describe("Jetstreamからのイベント受信", () => {
 
     // assert
     await vi.waitFor(async () =>
-      expect(await findPosts(tracked.did)).toHaveLength(1),
+      expect(await jetstream.findPosts(tracked.did)).toHaveLength(1),
     );
   });
 
-  test("jetstream-9: メンバーがフォローしたアカウントの、以後の投稿を保存する", async () => {
+  test("jetstream-9: メンバーがフォローしたアカウントの、以後の投稿を保存する", async ({
+    seed,
+    jetstream,
+  }) => {
     // arrange
-    const member = await createMember();
-    const followee = await accountFactory(ctx.db).create();
-    const [socket] = await connect();
-    await followFactory(ctx.db)
-      .vars({
-        record: () =>
-          recordFactory(ctx.db, "app.bsky.graph.follow")
-            .vars({ account: () => member })
-            .create(),
-        followee: () => followee,
-      })
-      .create();
+    const member = await seed.member("member");
+    const followee = await seed.account("followee");
+    const [socket] = await jetstream.connect();
+    await member.follow(followee);
 
     // act
-    await services.syncAccountKindUseCase.execute({ did: asDid(followee.did) });
+    await jetstream.syncAccountKindUseCase.execute({ did: followee.did });
     send(socket, postEvent(followee.did));
 
     // assert
     await vi.waitFor(async () =>
-      expect(await findPosts(followee.did)).toHaveLength(1),
+      expect(await jetstream.findPosts(followee.did)).toHaveLength(1),
     );
   });
 
-  test("jetstream-10: メンバーの誰もフォローしなくなったアカウントの、以後のレコードは、メンバー宛てのものだけ保存する", async () => {
+  test("jetstream-10: メンバーの誰もフォローしなくなったアカウントの、以後のレコードは、メンバー宛てのものだけ保存する", async ({
+    db,
+    seed,
+    jetstream,
+  }) => {
     // arrange
-    const { member, tracked, follow } = await createTracked();
-    const [socket] = await connect();
-    await ctx.db
-      .delete(schema.follows)
-      .where(eq(schema.follows.uri, follow.uri));
+    const member = await seed.member("member");
+    const tracked = await seed.account("tracked");
+    const follow = await member.follow(tracked);
+    const [socket] = await jetstream.connect();
+    await db.delete(schema.follows).where(eq(schema.follows.uri, follow.uri));
 
     // act
-    await services.syncAccountKindUseCase.execute({ did: asDid(tracked.did) });
+    await jetstream.syncAccountKindUseCase.execute({ did: tracked.did });
     send(socket, postEvent(tracked.did), followEvent(tracked.did, member.did));
 
     // assert
     await vi.waitFor(async () =>
-      expect(await findFollows(tracked.did)).toHaveLength(1),
+      expect(await jetstream.findFollows(tracked.did)).toHaveLength(1),
     );
-    expect(await findPosts(tracked.did)).toEqual([]);
+    expect(await jetstream.findPosts(tracked.did)).toEqual([]);
   });
 
-  test("jetstream-11: Jetstreamがさかのぼれる期間より長く止まっていたときは、欠けた期間をログとメトリクスに出す", async () => {
+  test("jetstream-11: Jetstreamがさかのぼれる期間より長く止まっていたときは、欠けた期間をログとメトリクスに出す", async ({
+    seed,
+    jetstream,
+  }) => {
     // arrange
-    const { tracked } = await createTracked();
-    await services.cursorStore.setCursor(
-      jetstreamUrl,
+    const member = await seed.member("member");
+    const tracked = await seed.account("tracked");
+    await member.follow(tracked);
+    await jetstream.cursorStore.setCursor(
+      jetstream.url,
       new Date("2026-01-01T00:00:00.000Z").getTime() * 1000,
     );
-    const logger = services.loggerManager.createLogger("test");
+    const logger = jetstream.loggerManager.createLogger("test");
     const warn = vi.spyOn(logger, "warn");
-    vi.spyOn(services.loggerManager, "createLogger").mockReturnValue(logger);
-    const [socket] = await connect();
+    vi.spyOn(jetstream.loggerManager, "createLogger").mockReturnValue(logger);
+    const [socket] = await jetstream.connect();
 
     // act
     send(
@@ -376,16 +385,21 @@ describe("Jetstreamからのイベント受信", () => {
         expect.any(String),
       ),
     );
-    expect(await services.metricReporter.getMetrics()).toContain(
+    expect(await jetstream.metricReporter.getMetrics()).toContain(
       "worker_jetstream_gap_total 1",
     );
   });
 
-  test("jetstream-12: 保存・削除したレコードの件数を、コレクションと操作ごとにメトリクスに出す", async () => {
+  test("jetstream-12: 保存・削除したレコードの件数を、コレクションと操作ごとにメトリクスに出す", async ({
+    seed,
+    jetstream,
+  }) => {
     // arrange
-    const { tracked } = await createTracked();
-    const stranger = await accountFactory(ctx.db).create();
-    const [socket] = await connect();
+    const member = await seed.member("member");
+    const tracked = await seed.account("tracked");
+    await member.follow(tracked);
+    const stranger = await seed.account("stranger");
+    const [socket] = await jetstream.connect();
     const repost = {
       collection: "app.bsky.feed.repost",
       record: {
@@ -407,43 +421,52 @@ describe("Jetstreamからのイベント受信", () => {
 
     // assert
     await vi.waitFor(async () =>
-      expect(await services.metricReporter.getMetrics()).toContain(
+      expect(await jetstream.metricReporter.getMetrics()).toContain(
         metric("delete"),
       ),
     );
-    expect(await services.metricReporter.getMetrics()).toContain(
+    expect(await jetstream.metricReporter.getMetrics()).toContain(
       metric("create"),
     );
   });
 
-  test("jetstream-13: メンバーと追跡アカウントの数を、メトリクスに出す", async () => {
+  test("jetstream-13: メンバーと追跡アカウントの数を、メトリクスに出す", async ({
+    seed,
+    jetstream,
+  }) => {
     // arrange
-    await createTracked();
-    await createMember();
+    const member = await seed.member("member");
+    const tracked = await seed.account("tracked");
+    await member.follow(tracked);
+    await seed.member("other");
 
     // act
-    await connect();
+    await jetstream.connect();
 
     // assert
-    const metrics = await services.metricReporter.getMetrics();
+    const metrics = await jetstream.metricReporter.getMetrics();
     expect(metrics).toContain('worker_account_roster_size{kind="member"} 2');
     expect(metrics).toContain('worker_account_roster_size{kind="tracked"} 1');
   });
 
-  test("jetstream-14: まだ保存・削除していないコレクションと操作の件数も、起動時から0件としてメトリクスに出す", async () => {
+  test("jetstream-14: まだ保存・削除していないコレクションと操作の件数も、起動時から0件としてメトリクスに出す", async ({
+    jetstream,
+  }) => {
     // act
-    await connect();
+    await jetstream.connect();
 
     // assert
-    const metrics = await services.metricReporter.getMetrics();
+    const metrics = await jetstream.metricReporter.getMetrics();
     expect(metrics).toContain(
       'worker_records_indexed_total{source="jetstream",collection="app.bsky.graph.listitem",operation="update"} 0',
     );
   });
 
-  test("jetstream-16: 最後に受け取ったイベントの番号を、メトリクスに出す", async () => {
+  test("jetstream-16: 最後に受け取ったイベントの番号を、メトリクスに出す", async ({
+    jetstream,
+  }) => {
     // arrange
-    const [socket] = await connect();
+    const [socket] = await jetstream.connect();
 
     // act
     send(
@@ -454,16 +477,18 @@ describe("Jetstreamからのイベント受信", () => {
 
     // assert
     await vi.waitFor(async () =>
-      expect(await services.metricReporter.getMetrics()).toContain(
+      expect(await jetstream.metricReporter.getMetrics()).toContain(
         "worker_jetstream_last_event_seq 29901490672",
       ),
     );
   });
 
-  test("jetstream-17: Jetstreamにつないだ回数を、メトリクスに出す", async () => {
+  test("jetstream-17: Jetstreamにつないだ回数を、メトリクスに出す", async ({
+    jetstream,
+  }) => {
     // arrange
     const increment = vi.fn();
-    const [socket] = await connect({
+    const [socket] = await jetstream.connect({
       metricReporter: {
         increment,
         initialize: vi.fn(),
@@ -486,9 +511,11 @@ describe("Jetstreamからのイベント受信", () => {
     );
   });
 
-  test("jetstream-18: 受信位置がずれているというJetstreamからの知らせの件数を、種類ごとにメトリクスに出す", async () => {
+  test("jetstream-18: 受信位置がずれているというJetstreamからの知らせの件数を、種類ごとにメトリクスに出す", async ({
+    jetstream,
+  }) => {
     // arrange
-    const [socket] = await connect();
+    const [socket] = await jetstream.connect();
 
     // act
     send(socket, {
@@ -498,33 +525,37 @@ describe("Jetstreamからのイベント受信", () => {
 
     // assert
     await vi.waitFor(async () =>
-      expect(await services.metricReporter.getMetrics()).toContain(
+      expect(await jetstream.metricReporter.getMetrics()).toContain(
         'worker_jetstream_info_total{name="FutureCursor"} 1',
       ),
     );
   });
 
-  test("jetstream-19: 読み取れずに捨てたイベントの件数を、メトリクスに出す", async () => {
+  test("jetstream-19: 読み取れずに捨てたイベントの件数を、メトリクスに出す", async ({
+    jetstream,
+  }) => {
     // arrange
-    const [socket] = await connect();
+    const [socket] = await jetstream.connect();
 
     // act
     socket.send("{");
 
     // assert
     await vi.waitFor(async () =>
-      expect(await services.metricReporter.getMetrics()).toContain(
+      expect(await jetstream.metricReporter.getMetrics()).toContain(
         "worker_jetstream_frame_error_total 1",
       ),
     );
   });
 
-  test("jetstream-20: 接続が切れてつなぎ直すときは、切れた理由をログに出す", async () => {
+  test("jetstream-20: 接続が切れてつなぎ直すときは、切れた理由をログに出す", async ({
+    jetstream,
+  }) => {
     // arrange
-    const logger = services.loggerManager.createLogger("test");
+    const logger = jetstream.loggerManager.createLogger("test");
     const warn = vi.spyOn(logger, "warn");
-    vi.spyOn(services.loggerManager, "createLogger").mockReturnValue(logger);
-    const [socket] = await connect();
+    vi.spyOn(jetstream.loggerManager, "createLogger").mockReturnValue(logger);
+    const [socket] = await jetstream.connect();
 
     // act
     socket.close(1001, "going away");
@@ -541,18 +572,23 @@ describe("Jetstreamからのイベント受信", () => {
     );
   });
 
-  test("Jetstreamから受け取ったレコードでは、アカウントのrevを記録しない", async () => {
+  test("Jetstreamから受け取ったレコードでは、アカウントのrevを記録しない", async ({
+    seed,
+    jetstream,
+  }) => {
     // arrange
-    const { tracked } = await createTracked();
-    const [socket] = await connect();
+    const member = await seed.member("member");
+    const tracked = await seed.account("tracked");
+    await member.follow(tracked);
+    const [socket] = await jetstream.connect();
 
     // act
     send(socket, postEvent(tracked.did));
 
     // assert
     await vi.waitFor(async () =>
-      expect(await findPosts(tracked.did)).toHaveLength(1),
+      expect(await jetstream.findPosts(tracked.did)).toHaveLength(1),
     );
-    expect((await findAccount(tracked.did))?.rev).toBeNull();
+    expect((await jetstream.findAccount(tracked.did))?.rev).toBeNull();
   });
 });
