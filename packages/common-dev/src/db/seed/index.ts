@@ -5,6 +5,7 @@ import { createSeedContext } from "./context.js";
 import { follow } from "./follow.js";
 import { like } from "./like.js";
 import { post, reply, type ReplyParent } from "./post.js";
+import { profile } from "./profile.js";
 import type { StrongRef } from "./record.js";
 import { repost } from "./repost.js";
 
@@ -19,6 +20,7 @@ export const createSeed = (db: DatabaseClient) => {
       like: (subject: StrongRef) => like(actorCtx, subject),
       post: (text: string, options?: { createdAt?: Date }) =>
         post(actorCtx, { text, ...options }),
+      profile: (values: { displayName: string }) => profile(actorCtx, values),
       reply: (parent: ReplyParent, text: string) =>
         reply(actorCtx, { parent, text }),
       repost: (subject: StrongRef) => repost(actorCtx, subject),
