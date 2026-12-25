@@ -1,36 +1,21 @@
 import { asAtIdentifierString } from "@atproto/syntax";
 import getFollows from "@repo/client/app/bsky/graph/getFollows";
-import {
-  accountFactory,
-  followFactory,
-  recordFactory,
-  testSetup,
-} from "@repo/test-utils";
-import { describe, expect, test } from "vitest";
+import { test } from "@repo/common-dev/db";
+import { describe, expect } from "vitest";
 
 import { setupApiTest } from "../../../../../shared/api-test-utils.js";
 
 describe("app.bsky.graph.getFollows", () => {
-  const { ctx } = testSetup;
-
-  test("getFollows-1: 指定したアカウントをsubjectに、フォロー先をfollowsにprofileViewで返す", async () => {
+  test("getFollows-1: 指定したアカウントをsubjectに、フォロー先をfollowsにprofileViewで返す", async ({
+    db,
+    seed,
+  }) => {
     // arrange
-    const { client } = await setupApiTest();
-    const account = await accountFactory(ctx.db)
-      .use((t) => t.withProfile({}))
-      .create();
-    const followee = await accountFactory(ctx.db)
-      .use((t) => t.withProfile({}))
-      .create();
-    await followFactory(ctx.db)
-      .vars({
-        record: () =>
-          recordFactory(ctx.db, "app.bsky.graph.follow")
-            .vars({ account: () => account })
-            .create(),
-        followee: () => followee,
-      })
-      .create();
+    const { client } = await setupApiTest(db);
+    const account = await seed.account("account");
+    const followee = await seed.account("followee");
+    await account.follow(followee);
+    await followee.follow(account);
 
     // act
     const res = await client.call(getFollows, {
@@ -44,27 +29,19 @@ describe("app.bsky.graph.getFollows", () => {
     });
   });
 
-  test("getFollows-2: 新しい順に並べ、cursorより古いものを返す", async () => {
+  test("getFollows-2: 新しい順に並べ、cursorより古いものを返す", async ({
+    db,
+    seed,
+  }) => {
     // arrange
-    const { client } = await setupApiTest();
-    const account = await accountFactory(ctx.db).create();
-    const createFollow = async (date: Date) => {
-      const other = await accountFactory(ctx.db).create();
-      await followFactory(ctx.db)
-        .vars({
-          record: () =>
-            recordFactory(ctx.db, "app.bsky.graph.follow")
-              .vars({ account: () => account })
-              .create(),
-          followee: () => other,
-        })
-        .props({ createdAt: () => date, indexedAt: () => date })
-        .create();
-      return other;
-    };
-    const oldAccount = await createFollow(new Date("2024-01-01"));
-    const middleAccount = await createFollow(new Date("2024-01-02"));
-    const newAccount = await createFollow(new Date("2024-01-03"));
+    const { client } = await setupApiTest(db);
+    const account = await seed.account("account");
+    const oldAccount = await seed.account("old");
+    const middleAccount = await seed.account("middle");
+    const newAccount = await seed.account("new");
+    await account.follow(oldAccount);
+    await account.follow(middleAccount);
+    await account.follow(newAccount);
 
     // act
     const firstPage = await client.call(getFollows, {
@@ -85,9 +62,11 @@ describe("app.bsky.graph.getFollows", () => {
     expect(secondPage.follows.map((a) => a.did)).toEqual([oldAccount.did]);
   });
 
-  test("getFollows-3: 保存されていないアカウントには400を返す", async () => {
+  test("getFollows-3: 保存されていないアカウントには400を返す", async ({
+    db,
+  }) => {
     // arrange
-    const { client } = await setupApiTest();
+    const { client } = await setupApiTest(db);
 
     // act
     const promise = client.call(getFollows, {

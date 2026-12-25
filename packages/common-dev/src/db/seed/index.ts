@@ -3,6 +3,7 @@ import type { DatabaseClient } from "@repo/common/interface";
 import { account, type Actor, member } from "./account.js";
 import { createSeedContext } from "./context.js";
 import { follow } from "./follow.js";
+import { like } from "./like.js";
 import { post, type PostOptions, reply, type ReplyParent } from "./post.js";
 import { profile } from "./profile.js";
 import type { StrongRef } from "./record.js";
@@ -16,6 +17,7 @@ export const createSeed = (db: DatabaseClient) => {
     return {
       ...actor,
       follow: (subject: Actor) => follow(actorCtx, subject),
+      like: (subject: StrongRef) => like(actorCtx, subject),
       post: (text: string, options?: PostOptions) =>
         post(actorCtx, { text, ...options }),
       profile: (value: { pinnedPost: StrongRef }) => profile(actorCtx, value),

@@ -1,49 +1,15 @@
 import { asAtIdentifierString } from "@atproto/syntax";
 import getKnownFollowers from "@repo/client/app/bsky/graph/getKnownFollowers";
-import {
-  accountFactory,
-  followFactory,
-  recordFactory,
-  testSetup,
-} from "@repo/test-utils";
-import { describe, expect, test } from "vitest";
+import { test } from "@repo/common-dev/db";
+import { describe, expect } from "vitest";
 
 import { setupApiTest } from "../../../../../shared/api-test-utils.js";
 
 describe("app.bsky.graph.getKnownFollowers", () => {
-  const { ctx } = testSetup;
-
-  const createAccount = () =>
-    accountFactory(ctx.db)
-      .use((t) => t.withProfile({}))
-      .create();
-
-  type Account = Awaited<ReturnType<typeof createAccount>>;
-
-  const createFollow = ({
-    account,
-    followee,
-    date = new Date(),
-  }: {
-    account: Account;
-    followee: Account;
-    date?: Date;
-  }) =>
-    followFactory(ctx.db)
-      .vars({
-        record: () =>
-          recordFactory(ctx.db, "app.bsky.graph.follow")
-            .vars({ accountDid: () => account.did })
-            .create(),
-        followee: () => followee,
-      })
-      .props({ createdAt: () => date, indexedAt: () => date })
-      .create();
-
-  test("getKnownFollowers-1: 認証がなければ401を返す", async () => {
+  test("getKnownFollowers-1: 認証がなければ401を返す", async ({ db, seed }) => {
     // arrange
-    const { client } = await setupApiTest();
-    const subject = await createAccount();
+    const { client } = await setupApiTest(db);
+    const subject = await seed.account("subject");
 
     // act
     const promise = client.call(getKnownFollowers, {
@@ -54,18 +20,21 @@ describe("app.bsky.graph.getKnownFollowers", () => {
     await expect(promise).rejects.toMatchObject({ status: 401 });
   });
 
-  test("getKnownFollowers-2: 指定したアカウントをsubjectに、閲覧者がフォローしているフォロワーだけをfollowersにprofileViewで返す", async () => {
+  test("getKnownFollowers-2: 指定したアカウントをsubjectに、閲覧者がフォローしているフォロワーだけをfollowersにprofileViewで返す", async ({
+    db,
+    seed,
+  }) => {
     // arrange
-    const { client, loginAs } = await setupApiTest();
-    const viewer = await createAccount();
-    const subject = await createAccount();
-    const known = await createAccount();
-    const unknown = await createAccount();
-    const followedOnly = await createAccount();
-    await createFollow({ account: viewer, followee: known });
-    await createFollow({ account: viewer, followee: followedOnly });
-    await createFollow({ account: known, followee: subject });
-    await createFollow({ account: unknown, followee: subject });
+    const { client, loginAs } = await setupApiTest(db);
+    const viewer = await seed.member("viewer");
+    const subject = await seed.account("subject");
+    const known = await seed.account("known");
+    const unknown = await seed.account("unknown");
+    const followedOnly = await seed.account("followedOnly");
+    await viewer.follow(known);
+    await viewer.follow(followedOnly);
+    await known.follow(subject);
+    await unknown.follow(subject);
     loginAs(viewer.did);
 
     // act
@@ -80,20 +49,23 @@ describe("app.bsky.graph.getKnownFollowers", () => {
     });
   });
 
-  test("getKnownFollowers-3: 閲覧者がフォローした新しい順に並べ、cursorより古いものを返す", async () => {
+  test("getKnownFollowers-3: 閲覧者がフォローした新しい順に並べ、cursorより古いものを返す", async ({
+    db,
+    seed,
+  }) => {
     // arrange
-    const { client, loginAs } = await setupApiTest();
-    const viewer = await createAccount();
-    const subject = await createAccount();
-    const create = async (date: Date) => {
-      const other = await createAccount();
-      await createFollow({ account: viewer, followee: other, date: date });
-      await createFollow({ account: other, followee: subject });
-      return other;
-    };
-    const oldAccount = await create(new Date("2024-01-01"));
-    const middleAccount = await create(new Date("2024-01-02"));
-    const newAccount = await create(new Date("2024-01-03"));
+    const { client, loginAs } = await setupApiTest(db);
+    const viewer = await seed.member("viewer");
+    const subject = await seed.account("subject");
+    const oldAccount = await seed.account("old");
+    const middleAccount = await seed.account("middle");
+    const newAccount = await seed.account("new");
+    await newAccount.follow(subject);
+    await middleAccount.follow(subject);
+    await oldAccount.follow(subject);
+    await viewer.follow(oldAccount);
+    await viewer.follow(middleAccount);
+    await viewer.follow(newAccount);
     loginAs(viewer.did);
 
     // act
@@ -115,10 +87,13 @@ describe("app.bsky.graph.getKnownFollowers", () => {
     expect(secondPage.followers.map((a) => a.did)).toEqual([oldAccount.did]);
   });
 
-  test("getKnownFollowers-4: 保存されていないアカウントには400を返す", async () => {
+  test("getKnownFollowers-4: 保存されていないアカウントには400を返す", async ({
+    db,
+    seed,
+  }) => {
     // arrange
-    const { client, loginAs } = await setupApiTest();
-    const viewer = await createAccount();
+    const { client, loginAs } = await setupApiTest(db);
+    const viewer = await seed.member("viewer");
     loginAs(viewer.did);
 
     // act
