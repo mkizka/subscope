@@ -1,24 +1,19 @@
 import getInviteCodes from "@repo/client/me/subsco/admin/getInviteCodes";
-import {
-  accountFactory,
-  labelFactory,
-  registrationFactory,
-  testSetup,
-} from "@repo/test-utils";
-import { describe, expect, test } from "vitest";
+import { test } from "@repo/common-dev/db";
+import { describe, expect } from "vitest";
 
 import { setupApiTest } from "../../../../../shared/api-test-utils.js";
 
 describe("me.subsco.admin.getInviteCodes", () => {
-  const { ctx } = testSetup;
-
-  test("getInviteCodes-1: 使用済みの招待コードには、使ったアカウントのprofileViewを含める", async () => {
+  test("getInviteCodes-1: 使用済みの招待コードには、使ったアカウントのprofileViewを含める", async ({
+    db,
+    seed,
+  }) => {
     // arrange
-    const { client, loginAs } = await setupApiTest();
-    const admin = await accountFactory(ctx.db)
-      .props({ isAdmin: () => true })
-      .create();
-    const registration = await registrationFactory(ctx.db).create();
+    const { client, loginAs } = await setupApiTest(db);
+    const admin = await seed.admin("admin");
+    const inviteCode = await seed.inviteCode("used-code");
+    const member = await seed.member("member", { inviteCode });
     loginAs(admin.did);
 
     // act
@@ -27,25 +22,22 @@ describe("me.subsco.admin.getInviteCodes", () => {
     // assert
     expect(res.codes).toMatchObject([
       {
-        code: registration.inviteCode,
-        usedBy: { did: registration.accountDid },
+        code: inviteCode.code,
+        usedBy: { did: member.did },
       },
     ]);
   });
 
-  test("getInviteCodes-2: 使ったアカウントがテイクダウンされていてもprofileViewを含める", async () => {
+  test("getInviteCodes-2: 使ったアカウントがテイクダウンされていてもprofileViewを含める", async ({
+    db,
+    seed,
+  }) => {
     // arrange
-    const { client, loginAs } = await setupApiTest();
-    const admin = await accountFactory(ctx.db)
-      .props({ isAdmin: () => true })
-      .create();
-    const account = await accountFactory(ctx.db).create();
-    const registration = await registrationFactory(ctx.db)
-      .vars({ account: () => account })
-      .create();
-    await labelFactory(ctx.db)
-      .vars({ account: () => account })
-      .create();
+    const { client, loginAs } = await setupApiTest(db);
+    const admin = await seed.admin("admin");
+    const inviteCode = await seed.inviteCode("used-code");
+    const member = await seed.member("member", { inviteCode });
+    await seed.label(member, "!takedown");
     loginAs(admin.did);
 
     // act
@@ -54,9 +46,33 @@ describe("me.subsco.admin.getInviteCodes", () => {
     // assert
     expect(res.codes).toMatchObject([
       {
-        code: registration.inviteCode,
-        usedBy: { did: account.did },
+        code: inviteCode.code,
+        usedBy: { did: member.did },
       },
     ]);
+  });
+
+  test("getInviteCodes-3: 新しい順に並べ、ページ送りする", async ({
+    db,
+    seed,
+  }) => {
+    // arrange
+    const { client, loginAs } = await setupApiTest(db);
+    const admin = await seed.admin("admin");
+    await seed.inviteCode("oldest");
+    await seed.inviteCode("middle");
+    await seed.inviteCode("newest");
+    loginAs(admin.did);
+
+    // act
+    const page1 = await client.call(getInviteCodes, { limit: 2 });
+    const page2 = await client.call(getInviteCodes, {
+      limit: 2,
+      cursor: page1.cursor,
+    });
+
+    // assert
+    expect(page1.codes.map(({ code }) => code)).toEqual(["newest", "middle"]);
+    expect(page2.codes.map(({ code }) => code)).toEqual(["oldest"]);
   });
 });

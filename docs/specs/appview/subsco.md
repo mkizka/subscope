@@ -242,6 +242,7 @@ qは大文字と小文字を区別しない。
 | ---------------- | --------------------------------------------------------------- |
 | getInviteCodes-1 | 使用済みの招待コードには、使ったアカウントのprofileViewを含める |
 | getInviteCodes-2 | 使ったアカウントがテイクダウンされていてもprofileViewを含める   |
+| getInviteCodes-3 | 新しい順に並べ、ページ送りする                                  |
 
 ## me.subsco.admin.deleteInviteCode
 

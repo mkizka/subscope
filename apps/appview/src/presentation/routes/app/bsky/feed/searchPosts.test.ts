@@ -1,50 +1,23 @@
 import { asDid } from "@atproto/did";
 import searchPosts from "@repo/client/app/bsky/feed/searchPosts";
-import {
-  accountFactory,
-  postFactory,
-  recordFactory,
-  testSetup,
-} from "@repo/test-utils";
-import { describe, expect, test } from "vitest";
+import { test } from "@repo/common-dev/db";
+import { describe, expect } from "vitest";
 
 import { setupApiTest } from "../../../../../shared/api-test-utils.js";
 
 describe("app.bsky.feed.searchPosts", () => {
-  const { ctx } = testSetup;
-
-  const createPost = (
-    account: Awaited<ReturnType<ReturnType<typeof accountFactory>["create"]>>,
-    text: string,
-  ) =>
-    postFactory(ctx.db)
-      .vars({
-        record: () =>
-          recordFactory(ctx.db, "app.bsky.feed.post")
-            .vars({ account: () => account })
-            .create(),
-      })
-      .props({ text: () => text })
-      .create();
-
-  test("searchPosts-1: 本文がクエリに一致する投稿をpostViewで返す", async () => {
+  test("searchPosts-1: 本文がクエリに一致する投稿をpostViewで返す", async ({
+    db,
+    seed,
+  }) => {
     // arrange
-    const { client } = await setupApiTest();
-    const author = await accountFactory(ctx.db)
-      .use((t) => t.withProfile({}))
-      .create();
-    const post = await postFactory(ctx.db)
-      .vars({
-        record: () =>
-          recordFactory(ctx.db, "app.bsky.feed.post")
-            .vars({ account: () => author })
-            .create(),
-      })
-      .props({ text: () => "searchPostsで探す投稿" })
-      .create();
+    const { client } = await setupApiTest(db);
+    const author = await seed.account("author");
+    const post = await author.post("探す投稿");
+    await author.post("別の内容");
 
     // act
-    const res = await client.call(searchPosts, { q: "searchPosts" });
+    const res = await client.call(searchPosts, { q: "探す" });
 
     // assert
     expect(res.posts).toMatchObject([
@@ -52,51 +25,37 @@ describe("app.bsky.feed.searchPosts", () => {
     ]);
   });
 
-  test("searchPosts-2: 返信も除かずに返す", async () => {
+  test("searchPosts-2: 返信も除かずに返す", async ({ db, seed }) => {
     // arrange
-    const { client } = await setupApiTest();
-    const author = await accountFactory(ctx.db).create();
-    const create = (props: object) =>
-      postFactory(ctx.db)
-        .vars({
-          record: () =>
-            recordFactory(ctx.db, "app.bsky.feed.post")
-              .vars({ account: () => author })
-              .create(),
-        })
-        .props({ text: () => "searchPosts2の投稿", ...props })
-        .create();
-    const root = await create({});
-    const reply = await create({
-      replyParentUri: () => root.uri,
-      replyParentCid: () => root.cid,
-      replyRootUri: () => root.uri,
-      replyRootCid: () => root.cid,
-    });
+    const { client } = await setupApiTest(db);
+    const author = await seed.account("author");
+    const root = await author.post("本文");
+    const reply = await author.reply(root, "本文への返信");
 
     // act
-    const res = await client.call(searchPosts, { q: "searchPosts2" });
+    const res = await client.call(searchPosts, { q: "本文" });
 
     // assert
-    expect(res.posts.map((p) => p.uri).sort()).toEqual(
-      [root.uri, reply.uri].sort(),
-    );
+    expect(res.posts.map((p) => p.uri)).toEqual([reply.uri, root.uri]);
   });
 
-  test("searchPosts-3: qにfrom:{ハンドルかDID}が含まれる場合、それを語として扱わず、その投稿者の投稿だけを返す", async () => {
+  test("searchPosts-3: qにfrom:{ハンドルかDID}が含まれる場合、それを語として扱わず、その投稿者の投稿だけを返す", async ({
+    db,
+    seed,
+  }) => {
     // arrange
-    const { client } = await setupApiTest();
-    const author = await accountFactory(ctx.db).create();
-    const other = await accountFactory(ctx.db).create();
-    const post = await createPost(author, "searchPosts3の投稿");
-    await createPost(other, "searchPosts3の投稿");
+    const { client } = await setupApiTest(db);
+    const author = await seed.account("author");
+    const other = await seed.account("other");
+    const post = await author.post("本文");
+    await other.post("本文");
 
     // act
     const byHandle = await client.call(searchPosts, {
-      q: `searchPosts3 from:${author.handle}`,
+      q: `本文 from:${author.handle}`,
     });
     const byDid = await client.call(searchPosts, {
-      q: `searchPosts3 from:${author.did}`,
+      q: `本文 from:${author.did}`,
     });
 
     // assert
@@ -104,17 +63,20 @@ describe("app.bsky.feed.searchPosts", () => {
     expect(byDid.posts.map((p) => p.uri)).toEqual([post.uri]);
   });
 
-  test("searchPosts-4: authorを指定した場合、その投稿者の投稿だけを返す", async () => {
+  test("searchPosts-4: authorを指定した場合、その投稿者の投稿だけを返す", async ({
+    db,
+    seed,
+  }) => {
     // arrange
-    const { client } = await setupApiTest();
-    const author = await accountFactory(ctx.db).create();
-    const other = await accountFactory(ctx.db).create();
-    const post = await createPost(author, "searchPosts4の投稿");
-    await createPost(other, "searchPosts4の投稿");
+    const { client } = await setupApiTest(db);
+    const author = await seed.account("author");
+    const other = await seed.account("other");
+    const post = await author.post("本文");
+    await other.post("本文");
 
     // act
     const res = await client.call(searchPosts, {
-      q: "searchPosts4",
+      q: "本文",
       author: asDid(author.did),
     });
 
@@ -122,40 +84,124 @@ describe("app.bsky.feed.searchPosts", () => {
     expect(res.posts.map((p) => p.uri)).toEqual([post.uri]);
   });
 
-  test("searchPosts-5: 投稿者のハンドルが解決できない場合、空の配列を返す", async () => {
+  test("searchPosts-5: 投稿者のハンドルが解決できない場合、空の配列を返す", async ({
+    db,
+    seed,
+  }) => {
     // arrange
-    const { client } = await setupApiTest();
-    const author = await accountFactory(ctx.db).create();
-    await createPost(author, "searchPosts5の投稿");
+    const { client } = await setupApiTest(db);
+    const author = await seed.account("author");
+    await author.post("本文");
 
     // act
     const res = await client.call(searchPosts, {
-      q: "searchPosts5 from:unknown.example.com",
+      q: "本文 from:unknown.example.com",
     });
 
     // assert
     expect(res.posts).toEqual([]);
   });
 
-  test("searchPosts-6: qにfrom:meが含まれる場合、閲覧者の投稿だけを返す。未ログインなら空の配列を返す", async () => {
+  test("searchPosts-6: qにfrom:meが含まれる場合、閲覧者の投稿だけを返す。未ログインなら空の配列を返す", async ({
+    db,
+    seed,
+  }) => {
     // arrange
-    const { client, loginAs } = await setupApiTest();
-    const viewer = await accountFactory(ctx.db).create();
-    const other = await accountFactory(ctx.db).create();
-    const post = await createPost(viewer, "searchPosts6の投稿");
-    await createPost(other, "searchPosts6の投稿");
+    const { client, loginAs } = await setupApiTest(db);
+    const viewer = await seed.account("viewer");
+    const other = await seed.account("other");
+    const post = await viewer.post("本文");
+    await other.post("本文");
 
     // act
-    const loggedOut = await client.call(searchPosts, {
-      q: "searchPosts6 from:me",
-    });
+    const loggedOut = await client.call(searchPosts, { q: "本文 from:me" });
     loginAs(viewer.did);
-    const loggedIn = await client.call(searchPosts, {
-      q: "searchPosts6 from:me",
-    });
+    const loggedIn = await client.call(searchPosts, { q: "本文 from:me" });
 
     // assert
     expect(loggedOut.posts).toEqual([]);
     expect(loggedIn.posts.map((p) => p.uri)).toEqual([post.uri]);
+  });
+
+  test("searchPosts-7: 投稿日時の新しい順に並べる", async ({ db, seed }) => {
+    // arrange
+    const { client } = await setupApiTest(db);
+    const author = await seed.account("author");
+    const newPost = await author.post("本文", {
+      createdAt: new Date("2026-01-02T00:00:00.000Z"),
+    });
+    const oldPost = await author.post("本文", {
+      createdAt: new Date("2026-01-01T00:00:00.000Z"),
+    });
+
+    // act
+    const res = await client.call(searchPosts, { q: "本文" });
+
+    // assert
+    expect(res.posts.map((p) => p.uri)).toEqual([newPost.uri, oldPost.uri]);
+  });
+
+  test("searchPosts-8: cursorを指定すると、それより古い投稿だけを返す", async ({
+    db,
+    seed,
+  }) => {
+    // arrange
+    const { client } = await setupApiTest(db);
+    const author = await seed.account("author");
+    const oldPost = await author.post("本文");
+    const middlePost = await author.post("本文");
+    const newPost = await author.post("本文");
+
+    // act
+    const firstPage = await client.call(searchPosts, { q: "本文", limit: 2 });
+    const secondPage = await client.call(searchPosts, {
+      q: "本文",
+      limit: 2,
+      cursor: firstPage.cursor,
+    });
+
+    // assert
+    expect(firstPage.posts.map((p) => p.uri)).toEqual([
+      newPost.uri,
+      middlePost.uri,
+    ]);
+    expect(secondPage.posts.map((p) => p.uri)).toEqual([oldPost.uri]);
+  });
+
+  test("searchPosts-9: 大文字と小文字を区別しない", async ({ db, seed }) => {
+    // arrange
+    const { client } = await setupApiTest(db);
+    const author = await seed.account("author");
+    const post = await author.post("Hello World");
+
+    // act
+    const res = await client.call(searchPosts, { q: "hELLO" });
+
+    // assert
+    expect(res.posts.map((p) => p.uri)).toEqual([post.uri]);
+  });
+
+  test("searchPosts-10: クエリに含まれる記号は、その文字のまま本文と照らし合わせる", async ({
+    db,
+    seed,
+  }) => {
+    // arrange
+    const { client } = await setupApiTest(db);
+    const author = await seed.account("author");
+    const percent = await author.post("100% success");
+    const underscore = await author.post("foo_bar");
+    const backslash = await author.post("foo\\bar");
+    await author.post("1000 success");
+    await author.post("foo-bar");
+
+    // act
+    const byPercent = await client.call(searchPosts, { q: "100%" });
+    const byUnderscore = await client.call(searchPosts, { q: "foo_bar" });
+    const byBackslash = await client.call(searchPosts, { q: "foo\\bar" });
+
+    // assert
+    expect(byPercent.posts.map((p) => p.uri)).toEqual([percent.uri]);
+    expect(byUnderscore.posts.map((p) => p.uri)).toEqual([underscore.uri]);
+    expect(byBackslash.posts.map((p) => p.uri)).toEqual([backslash.uri]);
   });
 });

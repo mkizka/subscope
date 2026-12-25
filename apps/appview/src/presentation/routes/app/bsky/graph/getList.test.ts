@@ -1,39 +1,23 @@
 import { asAtUriString } from "@atproto/syntax";
 import getList from "@repo/client/app/bsky/graph/getList";
-import {
-  accountFactory,
-  listFactory,
-  listItemFactory,
-  recordFactory,
-  testSetup,
-} from "@repo/test-utils";
-import { describe, expect, test } from "vitest";
+import { test } from "@repo/common-dev/db";
+import { describe, expect } from "vitest";
 
 import { setupApiTest } from "../../../../../shared/api-test-utils.js";
 
 describe("app.bsky.graph.getList", () => {
-  const { ctx } = testSetup;
-
-  test("getList-1: リストのlistViewと、追加されたアカウントのprofileViewをitemsで返す", async () => {
+  test("getList-1: リストのlistViewと、追加されたアカウントのprofileViewをitemsで返す", async ({
+    db,
+    seed,
+  }) => {
     // arrange
-    const { client } = await setupApiTest();
-    const creator = await accountFactory(ctx.db)
-      .use((t) => t.withProfile({}))
-      .create();
-    const list = await listFactory(ctx.db)
-      .vars({
-        record: () =>
-          recordFactory(ctx.db, "app.bsky.graph.list")
-            .vars({ accountDid: () => creator.did })
-            .create(),
-      })
-      .create();
-    const subject = await accountFactory(ctx.db)
-      .use((t) => t.withProfile({}))
-      .create();
-    const listItem = await listItemFactory(ctx.db)
-      .vars({ list: () => list, subject: () => subject })
-      .create();
+    const { client } = await setupApiTest(db);
+    const creator = await seed.member("creator");
+    const subject = await seed.account("subject");
+    const list = await creator.list("リスト");
+    const listItem = await creator.listItem(list, subject);
+    const otherList = await creator.list("別のリスト");
+    await creator.listItem(otherList, creator);
 
     // act
     const res = await client.call(getList, { list: asAtUriString(list.uri) });
@@ -49,9 +33,9 @@ describe("app.bsky.graph.getList", () => {
     ]);
   });
 
-  test("getList-2: 保存されていないリストには400を返す", async () => {
+  test("getList-2: 保存されていないリストには400を返す", async ({ db }) => {
     // arrange
-    const { client } = await setupApiTest();
+    const { client } = await setupApiTest(db);
 
     // act
     const promise = client.call(getList, {
@@ -62,9 +46,11 @@ describe("app.bsky.graph.getList", () => {
     await expect(promise).rejects.toMatchObject({ status: 400 });
   });
 
-  test("getList-3: ハンドルを解決できないURIは、保存されていないリストとして扱う", async () => {
+  test("getList-3: ハンドルを解決できないURIは、保存されていないリストとして扱う", async ({
+    db,
+  }) => {
     // arrange
-    const { client } = await setupApiTest();
+    const { client } = await setupApiTest(db);
 
     // act
     const promise = client.call(getList, {
@@ -73,5 +59,36 @@ describe("app.bsky.graph.getList", () => {
 
     // assert
     await expect(promise).rejects.toMatchObject({ status: 400 });
+  });
+
+  test("getList-4: 新しい順に並べ、cursorより古いものを返す", async ({
+    db,
+    seed,
+  }) => {
+    // arrange
+    const { client } = await setupApiTest(db);
+    const creator = await seed.member("creator");
+    const list = await creator.list("リスト");
+    const oldItem = await creator.listItem(list, await seed.account("old"));
+    const middleItem = await creator.listItem(
+      list,
+      await seed.account("middle"),
+    );
+    const newItem = await creator.listItem(list, await seed.account("new"));
+    const params = { list: asAtUriString(list.uri), limit: 2 };
+
+    // act
+    const firstPage = await client.call(getList, params);
+    const secondPage = await client.call(getList, {
+      ...params,
+      cursor: firstPage.cursor,
+    });
+
+    // assert
+    expect(firstPage.items.map((item) => item.uri)).toEqual([
+      newItem.uri,
+      middleItem.uri,
+    ]);
+    expect(secondPage.items.map((item) => item.uri)).toEqual([oldItem.uri]);
   });
 });

@@ -36,6 +36,8 @@
 | searchActors-2 | ハンドルが一致するアカウントは、プロフィールレコードがなくても返す    |
 | searchActors-3 | 空白だけの検索語には何も返さない                                      |
 | searchActors-4 | cursorを指定すると、前のページの続きを返す                            |
+| searchActors-5 | 新しく保存したアカウントから順に返す                                  |
+| searchActors-6 | 検索語の%と_は、ワイルドカードではなくその文字として扱う              |
 
 ## app.bsky.actor.searchActorsTypeahead
 

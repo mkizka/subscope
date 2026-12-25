@@ -1,50 +1,42 @@
-import { asDid } from "@atproto/did";
 import grantAdmin from "@repo/client/me/subsco/admin/grantAdmin";
+import { test } from "@repo/common-dev/db";
 import { schema } from "@repo/db";
-import {
-  accountFactory,
-  registrationFactory,
-  testSetup,
-} from "@repo/test-utils";
 import { eq } from "drizzle-orm";
-import { describe, expect, test } from "vitest";
+import { describe, expect } from "vitest";
 
 import { setupApiTest } from "../../../../../shared/api-test-utils.js";
 
 describe("me.subsco.admin.grantAdmin", () => {
-  const { ctx } = testSetup;
-
-  test("grantAdmin-1: 指定したメンバーを管理者にする", async () => {
+  test("grantAdmin-1: 指定したメンバーを管理者にする", async ({ db, seed }) => {
     // arrange
-    const { client, loginAs } = await setupApiTest();
-    const admin = await accountFactory(ctx.db)
-      .props({ isAdmin: () => true })
-      .create();
+    const { client, loginAs } = await setupApiTest(db);
+    const admin = await seed.admin("admin");
     loginAs(admin.did);
-    const registration = await registrationFactory(ctx.db).create();
+    const member = await seed.member("member");
 
     // act
-    await client.call(grantAdmin, { did: asDid(registration.accountDid) });
+    await client.call(grantAdmin, { did: member.did });
 
     // assert
-    const [account] = await ctx.db
+    const [account] = await db
       .select()
       .from(schema.accounts)
-      .where(eq(schema.accounts.did, registration.accountDid));
+      .where(eq(schema.accounts.did, member.did));
     expect(account?.isAdmin).toBe(true);
   });
 
-  test("grantAdmin-2: メンバーでなければ400とNotMemberを返す", async () => {
+  test("grantAdmin-2: メンバーでなければ400とNotMemberを返す", async ({
+    db,
+    seed,
+  }) => {
     // arrange
-    const { client, loginAs } = await setupApiTest();
-    const admin = await accountFactory(ctx.db)
-      .props({ isAdmin: () => true })
-      .create();
+    const { client, loginAs } = await setupApiTest(db);
+    const admin = await seed.admin("admin");
     loginAs(admin.did);
-    const account = await accountFactory(ctx.db).create();
+    const account = await seed.account("account");
 
     // act
-    const promise = client.call(grantAdmin, { did: asDid(account.did) });
+    const promise = client.call(grantAdmin, { did: account.did });
 
     // assert
     await expect(promise).rejects.toMatchObject({
