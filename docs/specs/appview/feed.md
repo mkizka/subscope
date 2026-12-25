@@ -136,6 +136,7 @@ hashtagsなどの4つは、公式AppViewに内蔵の検索も無視している�
 | getPosts-2 | 存在しない投稿は含めない                                                        |
 | getPosts-3 | 閲覧者がいいね・リポストした投稿は、そのURIをviewer.likeとviewer.repostに含める |
 | getPosts-4 | 閲覧者のプロフィールにピン留めされた投稿は、viewer.pinnedをtrueにする           |
+| getPosts-5 | 投稿のいいね・リポスト・リプライ・引用の数を含める                              |
 
 ## app.bsky.feed.getPostThread
 

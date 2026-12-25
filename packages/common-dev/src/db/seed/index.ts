@@ -18,6 +18,7 @@ import {
   reply,
   type ReplyParent,
 } from "./post.js";
+import { postgate, type PostgateValues } from "./postgate.js";
 import { profile, type ProfileValues } from "./profile.js";
 import type { StrongRef } from "./record.js";
 import { repost } from "./repost.js";
@@ -42,6 +43,8 @@ export const createSeed = (db: DatabaseClient) => {
       link: (url: string) => link(actorCtx, url),
       post: (text: string, options?: PostOptions) =>
         post(actorCtx, { text, ...options }),
+      postgate: (post: StrongRef, values: PostgateValues) =>
+        postgate(actorCtx, { post, ...values }),
       quote: (subject: StrongRef, text: string) =>
         quote(actorCtx, { subject, text }),
       profile: (values: ProfileValues) => profile(actorCtx, values),

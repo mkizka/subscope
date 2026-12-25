@@ -9,6 +9,7 @@ export type ReplyParent = StrongRef & { root?: StrongRef };
 
 export type PostOptions = {
   createdAt?: Date;
+  facets?: unknown[];
   labels?: string[];
   image?: { alt: string };
   video?: { alt: string };
@@ -23,7 +24,14 @@ const blob = (cid: string, mimeType: string) => ({
 
 export const post = async (
   ctx: ActorContext,
-  { text, createdAt, labels, image, video }: PostOptions & { text: string },
+  {
+    text,
+    createdAt,
+    facets,
+    labels,
+    image,
+    video,
+  }: PostOptions & { text: string },
 ) => {
   const embedCid = fakeCid();
   const embed = image
@@ -39,6 +47,7 @@ export const post = async (
   const record = await saveRecord(ctx, {
     $type: "app.bsky.feed.post",
     text,
+    ...(facets && { facets }),
     ...(labels && { labels: selfLabels(labels) }),
     ...(embed && { embed }),
     createdAt,
