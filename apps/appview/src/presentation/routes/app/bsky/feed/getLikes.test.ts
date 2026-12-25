@@ -1,67 +1,49 @@
 import { asAtUriString } from "@atproto/syntax";
 import getLikes from "@repo/client/app/bsky/feed/getLikes";
-import {
-  accountFactory,
-  likeFactory,
-  postFactory,
-  recordFactory,
-  testSetup,
-} from "@repo/test-utils";
-import { describe, expect, test } from "vitest";
+import { test } from "@repo/common-dev/db";
+import { describe, expect } from "vitest";
 
 import { setupApiTest } from "../../../../../shared/api-test-utils.js";
 
 describe("app.bsky.feed.getLikes", () => {
-  const { ctx } = testSetup;
-
-  test("getLikes-1: 指定した投稿にいいねしたアカウントをprofileViewで返す", async () => {
+  test("getLikes-1: 指定した投稿にいいねしたアカウントをprofileViewで返す", async ({
+    db,
+    seed,
+  }) => {
     // arrange
-    const { client } = await setupApiTest();
-    const account = await accountFactory(ctx.db)
-      .use((t) => t.withProfile({}))
-      .create();
-    const post = await postFactory(ctx.db).create();
-    await likeFactory(ctx.db)
-      .vars({
-        record: () =>
-          recordFactory(ctx.db, "app.bsky.feed.like")
-            .vars({ account: () => account })
-            .create(),
-        subject: () => post,
-      })
-      .create();
+    const { client } = await setupApiTest(db);
+    const alice = await seed.account("alice");
+    const bob = await seed.account("bob");
+    const post = await bob.post("指定した投稿");
+    const otherPost = await bob.post("別の投稿");
+    await alice.like(post);
+    await bob.like(otherPost);
 
     // act
-    const res = await client.call(getLikes, { uri: asAtUriString(post.uri) });
+    const res = await client.call(getLikes, {
+      uri: asAtUriString(post.uri),
+    });
 
     // assert
     expect(res).toMatchObject({
       uri: post.uri,
-      likes: [{ actor: { did: account.did } }],
+      likes: [{ actor: { did: alice.did } }],
     });
   });
 
-  test("getLikes-2: 新しい順に並べ、cursorを指定するとそれより古いものだけを返す", async () => {
+  test("getLikes-2: 新しい順に並べ、cursorを指定するとそれより古いものだけを返す", async ({
+    db,
+    seed,
+  }) => {
     // arrange
-    const { client } = await setupApiTest();
-    const post = await postFactory(ctx.db).create();
-    const create = async (date: Date) => {
-      const account = await accountFactory(ctx.db).create();
-      await likeFactory(ctx.db)
-        .vars({
-          record: () =>
-            recordFactory(ctx.db, "app.bsky.feed.like")
-              .vars({ account: () => account })
-              .create(),
-          subject: () => post,
-        })
-        .props({ createdAt: () => date, indexedAt: () => date })
-        .create();
-      return account;
-    };
-    const oldAccount = await create(new Date("2024-01-01"));
-    const middleAccount = await create(new Date("2024-01-02"));
-    const newAccount = await create(new Date("2024-01-03"));
+    const { client } = await setupApiTest(db);
+    const alice = await seed.account("alice");
+    const bob = await seed.account("bob");
+    const carol = await seed.account("carol");
+    const post = await alice.post("本文");
+    await alice.like(post);
+    await bob.like(post);
+    await carol.like(post);
 
     // act
     const firstPage = await client.call(getLikes, {
@@ -75,10 +57,10 @@ describe("app.bsky.feed.getLikes", () => {
     });
 
     // assert
-    expect(firstPage.likes.map((l) => l.actor.did)).toEqual([
-      newAccount.did,
-      middleAccount.did,
+    expect(firstPage.likes.map((like) => like.actor.did)).toEqual([
+      carol.did,
+      bob.did,
     ]);
-    expect(secondPage.likes.map((l) => l.actor.did)).toEqual([oldAccount.did]);
+    expect(secondPage.likes.map((like) => like.actor.did)).toEqual([alice.did]);
   });
 });

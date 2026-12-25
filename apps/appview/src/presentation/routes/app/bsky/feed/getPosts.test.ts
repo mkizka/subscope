@@ -193,6 +193,12 @@ describe("app.bsky.feed.getPosts", () => {
         subject: () => post,
       })
       .create();
+    await likeFactory(ctx.db)
+      .vars({ subject: () => post })
+      .create();
+    await repostFactory(ctx.db)
+      .vars({ subject: () => post })
+      .create();
     loginAs(viewer.did);
 
     // act
