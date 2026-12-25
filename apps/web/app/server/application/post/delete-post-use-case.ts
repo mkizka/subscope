@@ -5,18 +5,14 @@ import { AtUri } from "@atproto/syntax";
 import type { IPostFetcher } from "@/app/server/application/interfaces/post-fetcher";
 import type { IPostWriter } from "@/app/server/application/interfaces/post-writer";
 
-export interface IDeletePostUseCase {
-  execute: (did: string, uri: string) => Promise<void>;
-}
-
 export const deletePostUseCaseFactory = ({
   postWriter,
   postFetcher,
 }: {
   postWriter: IPostWriter;
   postFetcher: IPostFetcher;
-}): IDeletePostUseCase => ({
-  async execute(did, uri) {
+}) => ({
+  async execute(did: string, uri: string): Promise<void> {
     if (new AtUri(uri).host !== did) {
       throw new Error("Cannot delete another user's post");
     }
