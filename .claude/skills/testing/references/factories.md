@@ -13,6 +13,7 @@ test("(条件)場合、(期待値)", async ({ db, seed }) => {
   const bob = await seed.account("bob"); // メンバーではないアカウント
   const carol = await seed.admin("carol"); // 管理者。メンバーでもある
 
+  await bob.profile({ displayName: "Bob" });
   await alice.follow(bob);
   const post = await bob.post("本文");
   const reply = await alice.reply(post, "返信"); // 起点は親から決まる

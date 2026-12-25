@@ -1,10 +1,10 @@
-import { asDid } from "@atproto/did";
+import type { Did } from "@atproto/did";
 import type { RecordEvent } from "@atproto/tap";
 import { fakeCid } from "@repo/common-dev";
+import { test as base } from "@repo/common-dev/db";
 import { schema } from "@repo/db";
-import { accountFactory, testSetup } from "@repo/test-utils";
 import { eq } from "drizzle-orm";
-import { describe, expect, test } from "vitest";
+import { describe, expect } from "vitest";
 
 import { setupJobTest } from "../shared/job-test-utils.js";
 
@@ -15,7 +15,7 @@ const recordEvent = ({
   action = "create",
   record,
 }: {
-  did: string;
+  did: Did;
   collection: "app.bsky.graph.follow" | "app.bsky.feed.post";
   rkey: string;
   action?: "create" | "delete";
@@ -24,7 +24,7 @@ const recordEvent = ({
   id: 1,
   type: "record",
   action,
-  did: asDid(did),
+  did,
   rev: "3aaaaaaaaaaaa",
   collection,
   rkey,
@@ -35,22 +35,17 @@ const recordEvent = ({
 });
 
 describe("アカウントの統計", () => {
-  const { ctx } = testSetup;
-
-  const statsOf = async (did: string) => {
-    const [row] = await ctx.db
-      .select()
-      .from(schema.accountStats)
-      .where(eq(schema.accountStats.accountDid, did));
-    return row;
-  };
-
-  const setup = async () => {
-    const { indexCommit } = await setupJobTest();
-    const member = await accountFactory(ctx.db)
-      .use((t) => t.serverMember())
-      .create();
-    const followee = await accountFactory(ctx.db).create();
+  const test = base.extend("setup", async ({ db, seed }) => {
+    const { indexCommit } = await setupJobTest(db);
+    const member = await seed.member("member");
+    const followee = await seed.account("followee");
+    const statsOf = async (did: Did) => {
+      const [row] = await db
+        .select()
+        .from(schema.accountStats)
+        .where(eq(schema.accountStats.accountDid, did));
+      return row;
+    };
     const follow = (action?: "create" | "delete") =>
       recordEvent({
         did: member.did,
@@ -67,12 +62,14 @@ describe("アカウントの統計", () => {
         action,
         record: { text: "投稿", createdAt: new Date().toISOString() },
       });
-    return { indexCommit, member, followee, follow, post };
-  };
+    return { indexCommit, member, followee, statsOf, follow, post };
+  });
 
-  test("accountStats-1: フォローを保存・削除すると、フォロー数とフォロワー数をすぐ増減する", async () => {
+  test("accountStats-1: フォローを保存・削除すると、フォロー数とフォロワー数をすぐ増減する", async ({
+    setup,
+  }) => {
     // arrange
-    const { indexCommit, member, followee, follow } = await setup();
+    const { indexCommit, member, followee, follow, statsOf } = setup;
 
     // act
     await indexCommit(follow());
@@ -88,9 +85,11 @@ describe("アカウントの統計", () => {
     expect(await statsOf(followee.did)).toMatchObject({ followersCount: 0 });
   });
 
-  test("accountStats-2: 投稿を保存・削除すると、投稿数をすぐ増減する", async () => {
+  test("accountStats-2: 投稿を保存・削除すると、投稿数をすぐ増減する", async ({
+    setup,
+  }) => {
     // arrange
-    const { indexCommit, member, post } = await setup();
+    const { indexCommit, member, post, statsOf } = setup;
 
     // act
     await indexCommit(post());
@@ -102,9 +101,11 @@ describe("アカウントの統計", () => {
     expect(await statsOf(member.did)).toMatchObject({ postsCount: 0 });
   });
 
-  test("accountStats-3: 保存済みのレコードがもう一度届いても、数を変えない", async () => {
+  test("accountStats-3: 保存済みのレコードがもう一度届いても、数を変えない", async ({
+    setup,
+  }) => {
     // arrange
-    const { indexCommit, member, followee, follow, post } = await setup();
+    const { indexCommit, member, followee, follow, post, statsOf } = setup;
 
     // act
     await indexCommit(follow());
@@ -120,9 +121,11 @@ describe("アカウントの統計", () => {
     expect(await statsOf(followee.did)).toMatchObject({ followersCount: 1 });
   });
 
-  test("accountStats-4: 保存していないレコードの削除が届いても、数を変えない", async () => {
+  test("accountStats-4: 保存していないレコードの削除が届いても、数を変えない", async ({
+    setup,
+  }) => {
     // arrange
-    const { indexCommit, member, followee, follow, post } = await setup();
+    const { indexCommit, member, followee, follow, post, statsOf } = setup;
     await indexCommit(follow());
     await indexCommit(post());
 
