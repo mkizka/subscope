@@ -78,7 +78,7 @@ function GuestHero() {
   return (
     <header
       className="
-        relative h-37 bg-frame px-4 pt-5 text-on-frame
+        relative mb-2 h-37 bg-frame px-4 pt-5 text-on-frame
         lg:hidden
       "
     >
