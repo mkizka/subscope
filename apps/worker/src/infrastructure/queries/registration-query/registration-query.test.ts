@@ -1,3 +1,4 @@
+import { asDid } from "@atproto/did";
 import {
   accountFactory,
   followFactory,
@@ -14,114 +15,76 @@ describe("RegistrationQuery", () => {
 
   const registrationQuery = new RegistrationQuery();
 
-  describe("isFollowedByAnyServerMember", () => {
-    test("サブスクライバーからフォローされている場合、trueを返す", async () => {
-      // arrange
-      const serverMember = await accountFactory(ctx.db).create();
-      const followee = await accountFactory(ctx.db).create();
+  describe("findMemberRelation", () => {
+    test.each([
+      {
+        name: "メンバー",
+        author: "member",
+        addressees: [],
+        expected: { isMember: true },
+      },
+      {
+        name: "メンバーがフォローしているアカウント",
+        author: "followee",
+        addressees: [],
+        expected: { isFollowedByMember: true },
+      },
+      {
+        name: "メンバー以外だけがフォローしているアカウント",
+        author: "nonMemberFollowee",
+        addressees: [],
+        expected: {},
+      },
+      {
+        name: "メンバー宛てのレコードの作者",
+        author: "nonMember",
+        addressees: ["followee", "member"],
+        expected: { addressesMember: true },
+      },
+      {
+        name: "メンバー以外宛てのレコードの作者",
+        author: "nonMember",
+        addressees: ["followee"],
+        expected: {},
+      },
+    ] as const)(
+      "$nameの場合、当てはまる項目だけをtrueで返す",
+      async ({ author, addressees, expected }) => {
+        // arrange
+        const [member, nonMember, followee, nonMemberFollowee] =
+          await accountFactory(ctx.db).createList(4);
+        const accounts = { member, nonMember, followee, nonMemberFollowee };
+        await registrationFactory(ctx.db)
+          .vars({ account: () => member })
+          .create();
+        for (const [follower, subject] of [
+          [member, followee],
+          [nonMember, followee],
+          [nonMember, nonMemberFollowee],
+        ] as const) {
+          const record = await recordFactory(ctx.db, "app.bsky.graph.follow")
+            .vars({ account: () => follower })
+            .create();
+          await followFactory(ctx.db)
+            .vars({ record: () => record, followee: () => subject })
+            .create();
+        }
 
-      await registrationFactory(ctx.db)
-        .vars({ account: () => serverMember })
-        .create();
+        // act
+        const result = await registrationQuery.findMemberRelation(ctx, {
+          accountDid: asDid(accounts[author].did),
+          addresseeDids: addressees.map((name) => asDid(accounts[name].did)),
+        });
 
-      const record = await recordFactory(ctx.db, "app.bsky.graph.follow")
-        .vars({ account: () => serverMember })
-        .create();
-      await followFactory(ctx.db)
-        .vars({
-          record: () => record,
-          followee: () => followee,
-        })
-        .create();
-
-      // act
-      const result = await registrationQuery.isFollowedByAnyServerMember(
-        ctx,
-        followee.did,
-      );
-
-      // assert
-      expect(result).toBe(true);
-    });
-
-    test("サブスクライバー以外からのみフォローされている場合、falseを返す", async () => {
-      // arrange
-      const nonServerMember = await accountFactory(ctx.db).create();
-      const followee = await accountFactory(ctx.db).create();
-
-      const record = await recordFactory(ctx.db, "app.bsky.graph.follow")
-        .vars({ account: () => nonServerMember })
-        .create();
-      await followFactory(ctx.db)
-        .vars({
-          record: () => record,
-          followee: () => followee,
-        })
-        .create();
-
-      // act
-      const result = await registrationQuery.isFollowedByAnyServerMember(
-        ctx,
-        followee.did,
-      );
-
-      // assert
-      expect(result).toBe(false);
-    });
-
-    test("誰からもフォローされていない場合、falseを返す", async () => {
-      // arrange
-      const followee = await accountFactory(ctx.db).create();
-
-      // act
-      const result = await registrationQuery.isFollowedByAnyServerMember(
-        ctx,
-        followee.did,
-      );
-
-      // assert
-      expect(result).toBe(false);
-    });
-
-    test("複数のフォロワーがいて、一人がサブスクライバーの場合、trueを返す", async () => {
-      // arrange
-      const serverMember = await accountFactory(ctx.db).create();
-      const nonServerMember = await accountFactory(ctx.db).create();
-      const followee = await accountFactory(ctx.db).create();
-
-      await registrationFactory(ctx.db)
-        .vars({ account: () => serverMember })
-        .create();
-
-      const record1 = await recordFactory(ctx.db, "app.bsky.graph.follow")
-        .vars({ account: () => serverMember })
-        .create();
-      await followFactory(ctx.db)
-        .vars({
-          record: () => record1,
-          followee: () => followee,
-        })
-        .create();
-
-      const record2 = await recordFactory(ctx.db, "app.bsky.graph.follow")
-        .vars({ account: () => nonServerMember })
-        .create();
-      await followFactory(ctx.db)
-        .vars({
-          record: () => record2,
-          followee: () => followee,
-        })
-        .create();
-
-      // act
-      const result = await registrationQuery.isFollowedByAnyServerMember(
-        ctx,
-        followee.did,
-      );
-
-      // assert
-      expect(result).toBe(true);
-    });
+        // assert
+        expect(result).toEqual({
+          isMember: false,
+          isFollowedByMember: false,
+          addressesMember: false,
+          ...expected,
+        });
+      },
+    );
   });
 
   describe("findMemberDids", () => {

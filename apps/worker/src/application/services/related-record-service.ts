@@ -3,8 +3,9 @@ import { AtUri } from "@atproto/syntax";
 import type { AfterCommitContext, IJobScheduler } from "@repo/common/interface";
 import { isSupportedCollection } from "@repo/common/utils";
 
+import type { MemberRelation } from "../../domain/member-relation.js";
 import type { Origin } from "../../domain/origin.js";
-import type { StoragePolicy } from "../../domain/services/storage-policy.js";
+import { storagePolicy } from "../../domain/services/storage-policy.js";
 import type { IProfileQuery } from "../interfaces/queries/profile-query.js";
 import type { IRecordQuery } from "../interfaces/queries/record-query.js";
 import type { IAccountRepository } from "../interfaces/repositories/account-repository.js";
@@ -16,7 +17,6 @@ export class RelatedRecordService {
       profileQuery: IProfileQuery;
       accountRepository: IAccountRepository;
       jobScheduler: IJobScheduler;
-      storagePolicy: StoragePolicy;
     },
   ) {}
 
@@ -24,19 +24,21 @@ export class RelatedRecordService {
     ctx,
     origin,
     record,
+    relation,
   }: {
     ctx: AfterCommitContext;
     origin: Origin;
-    record: Parameters<StoragePolicy["recordsToFetch"]>[0]["record"];
+    record: Parameters<typeof storagePolicy.recordsToFetch>[0]["record"];
+    relation: MemberRelation;
   }) {
-    const dids = await this.deps.storagePolicy.accountsToFetch({ ctx, record });
+    const dids = storagePolicy.accountsToFetch({ record, relation });
     for (const did of dids) {
       await this.requestAccount({ ctx, origin, did });
     }
-    const uris = await this.deps.storagePolicy.recordsToFetch({
-      ctx,
+    const uris = storagePolicy.recordsToFetch({
       origin,
       record,
+      relation,
     });
     for (const uri of uris) {
       await this.request({ ctx, origin, uri });

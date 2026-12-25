@@ -28,15 +28,15 @@ export class InMemoryRegistrationQuery implements IRegistrationQuery {
     return this.registrations.has(accountDid);
   }
 
-  async includesMember(_ctx: TransactionContext, dids: string[]) {
-    return dids.some((did) => this.registrations.has(did));
-  }
-
-  async isFollowedByAnyServerMember(
+  async findMemberRelation(
     _ctx: TransactionContext,
-    subjectDid: string,
-  ): Promise<boolean> {
-    return this.followed.has(subjectDid);
+    { accountDid, addresseeDids }: { accountDid: Did; addresseeDids: Did[] },
+  ) {
+    return {
+      isMember: this.registrations.has(accountDid),
+      isFollowedByMember: this.followed.has(accountDid),
+      addressesMember: addresseeDids.some((did) => this.registrations.has(did)),
+    };
   }
 
   async findMemberDids(_ctx: TransactionContext): Promise<Did[]> {
