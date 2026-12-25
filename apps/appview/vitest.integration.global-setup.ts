@@ -1,1 +1,1 @@
-export { setup, teardown } from "@repo/test-utils/global-setup";
+export { setup, teardown } from "@repo/common-dev/global-setup";

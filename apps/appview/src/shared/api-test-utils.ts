@@ -4,6 +4,7 @@ import type { AddressInfo } from "node:net";
 import { asDid } from "@atproto/did";
 import { Client } from "@atproto/lex";
 import { asClassArgs } from "@gyaku/di";
+import type { databaseFactory } from "@repo/common/infrastructure";
 import {
   InMemoryDidCache,
   InMemoryDidResolver,
@@ -32,7 +33,6 @@ const testEnv = {
 
 // prettier-ignore
 const apiTestRegistry = createAppRegistry(testEnv)
-  .replaceValue("db", testSetup.ctx.db)
   .replaceService("jobQueue", asClassArgs(InMemoryJobQueue))
   .replaceService("jobScheduler", asClassArgs(InMemoryJobScheduler))
   .replaceService("didCache", asClassArgs(InMemoryDidCache))
@@ -43,8 +43,10 @@ const apiTestRegistry = createAppRegistry(testEnv)
     return Promise.resolve(did ? { did: asDid(did) } : null);
   } });
 
-export const setupApiTest = async () => {
-  const services = await apiTestRegistry.resolve();
+export const setupApiTest = async (
+  db: ReturnType<typeof databaseFactory> = testSetup.ctx.db,
+) => {
+  const services = await apiTestRegistry.replaceValue("db", db).resolve();
   const server = express().use(services.lexRouter).listen(0);
   await once(server, "listening");
   onTestFinished(() => {
