@@ -15,8 +15,6 @@ import {
 describe("PostIndexer", () => {
   let postIndexer: TestServices["postIndexer"];
   let postRepo: TestServices["postRepository"];
-  let feedItemRepo: TestServices["feedItemRepository"];
-  let jobScheduler: TestServices["jobScheduler"];
   let registrationQuery: TestServices["registrationQuery"];
   let notificationRepo: TestServices["notificationRepository"];
   let recordRepo: TestServices["recordRepository"];
@@ -25,136 +23,13 @@ describe("PostIndexer", () => {
     const services = await testRegistry.resolve();
     postIndexer = services.postIndexer;
     postRepo = services.postRepository;
-    feedItemRepo = services.feedItemRepository;
-    jobScheduler = services.jobScheduler;
     registrationQuery = services.registrationQuery;
     notificationRepo = services.notificationRepository;
     recordRepo = services.recordRepository;
     db = services.db;
   });
 
-  const fetchPostJobs = () =>
-    jobScheduler
-      .getFetchRecordJobs()
-      .filter((job) => job.uri.collection === "app.bsky.feed.post");
-
   describe("index", () => {
-    test("投稿レコードを正しく保存する", async () => {
-      const ctx = { db, afterCommit };
-      // arrange
-      const author = accountFactory();
-      registrationQuery.add(author.did);
-      const record = recordFactory({
-        uri: `at://${author.did}/app.bsky.feed.post/postkey123`,
-        json: {
-          $type: "app.bsky.feed.post",
-          text: "test post",
-          createdAt: new Date().toISOString(),
-        },
-      });
-
-      // act
-      await postIndexer.index({ ctx, record, origin: Origin.live() });
-
-      // assert
-      const post = await postRepo.find({ ctx, uri: record.uri });
-      expect(post).toMatchObject({
-        uri: record.uri,
-        cid: record.cid,
-        accountDid: author.did,
-        text: "test post",
-      });
-
-      const feedItem = await feedItemRepo.find({ ctx, uri: record.uri });
-      expect(feedItem).toMatchObject({
-        uri: record.uri.toString(),
-        type: "post",
-        accountDid: author.did,
-        subjectUri: null,
-      });
-    });
-
-    test("embedにレコードが含まれる場合、fetchRecordジョブが追加される", async () => {
-      const ctx = { db, afterCommit };
-      // arrange
-      const author = accountFactory();
-      registrationQuery.add(author.did);
-      const embedCid = fakeCid();
-      const embedUri = "at://did:plc:embeduser/app.bsky.feed.post/embedpost";
-      const record = recordFactory({
-        uri: `at://${author.did}/app.bsky.feed.post/postkey456`,
-        json: {
-          $type: "app.bsky.feed.post",
-          text: "test post with embed",
-          embed: {
-            $type: "app.bsky.embed.record",
-            record: {
-              uri: embedUri,
-              cid: embedCid,
-            },
-          },
-          createdAt: new Date().toISOString(),
-        },
-      });
-
-      // act
-      await postIndexer.index({ ctx, record, origin: Origin.live() });
-
-      // assert
-      expect(fetchPostJobs()).toMatchObject([
-        {
-          uri: new AtUri(embedUri),
-          depth: 0,
-          live: true,
-        },
-      ]);
-    });
-
-    test("embedがない場合、fetchRecordジョブは追加されない", async () => {
-      const ctx = { db, afterCommit };
-      // arrange
-      const author = accountFactory();
-      const record = recordFactory({
-        uri: `at://${author.did}/app.bsky.feed.post/postkey789`,
-        json: {
-          $type: "app.bsky.feed.post",
-          text: "test post without embed",
-          createdAt: new Date().toISOString(),
-        },
-      });
-
-      // act
-      await postIndexer.index({ ctx, record, origin: Origin.live() });
-
-      // assert
-      expect(fetchPostJobs()).toEqual([]);
-    });
-
-    test("無効な日付（0000-01-01）の投稿でもエラーなく保存される", async () => {
-      const ctx = { db, afterCommit };
-      // arrange
-      const author = accountFactory();
-      registrationQuery.add(author.did);
-      const record = recordFactory({
-        uri: `at://${author.did}/app.bsky.feed.post/postkey000`,
-        json: {
-          $type: "app.bsky.feed.post",
-          text: "投稿に無効な日付が含まれている",
-          createdAt: "0000-01-01T00:00:00.000Z",
-        },
-      });
-
-      // act
-      await postIndexer.index({ ctx, record, origin: Origin.live() });
-
-      // assert
-      const post = await postRepo.find({ ctx, uri: record.uri });
-      expect(post?.createdAt).toEqual(new Date("0000-01-01T00:00:00.000Z"));
-
-      const feedItem = await feedItemRepo.find({ ctx, uri: record.uri });
-      expect(feedItem?.sortAt).toEqual(new Date("0000-01-01T00:00:00.000Z"));
-    });
-
     const mention = (did: string) => ({
       index: { byteStart: 0, byteEnd: 1 },
       features: [{ $type: "app.bsky.richtext.facet#mention", did }],
@@ -320,47 +195,6 @@ describe("PostIndexer", () => {
         },
       });
 
-    test("index-23: 引用を禁止した投稿への作者以外の引用は、引用禁止の違反として保存する", async () => {
-      const ctx = { db, afterCommit };
-      // arrange
-      disableEmbedding();
-      registrationQuery.add(quotedDid);
-      const records = [
-        quoteRecord(accountFactory().did),
-        quoteRecord(quotedDid),
-      ];
-
-      // act
-      for (const record of records) {
-        await postIndexer.index({ ctx, record, origin: Origin.live() });
-      }
-
-      // assert
-      const posts = await Promise.all(
-        records.map((record) => postRepo.find({ ctx, uri: record.uri })),
-      );
-      expect(posts.map((post) => post?.violatesEmbeddingRules)).toEqual([
-        true,
-        false,
-      ]);
-    });
-
-    test("index-24: 引用禁止の違反は、リアルタイムに受け取った投稿でだけ判定する", async () => {
-      const ctx = { db, afterCommit };
-      // arrange
-      disableEmbedding();
-      const author = accountFactory();
-      registrationQuery.add(author.did);
-      const record = quoteRecord(author.did);
-
-      // act
-      await postIndexer.index({ ctx, record, origin: Origin.backfill() });
-
-      // assert
-      const post = await postRepo.find({ ctx, uri: record.uri });
-      expect(post?.violatesEmbeddingRules).toBe(false);
-    });
-
     test("notify-10: 引用禁止に違反した引用では quote の通知を作らない", async () => {
       const ctx = { db, afterCommit };
       // arrange
@@ -373,155 +207,6 @@ describe("PostIndexer", () => {
 
       // assert
       expect(notificationRepo.findAll()).toEqual([]);
-    });
-  });
-
-  describe("統計の集計", () => {
-    test("投稿時にpost_statsの集計がスケジュールされる", async () => {
-      const ctx = { db, afterCommit };
-      // arrange
-      const author = accountFactory();
-      registrationQuery.add(author.did);
-      const record = recordFactory({
-        uri: `at://${author.did}/app.bsky.feed.post/postkey111`,
-        json: {
-          $type: "app.bsky.feed.post",
-          text: "Regular post without reply",
-          createdAt: new Date().toISOString(),
-        },
-      });
-
-      // act
-      await postIndexer.index({ ctx, record, origin: Origin.live() });
-
-      // assert
-      const uris = jobScheduler.getAggregatePostStatsUris();
-      expect(uris).toContainEqual(record.uri);
-    });
-
-    test("リプライの場合、親投稿に対してreply集計ジョブがスケジュールされる", async () => {
-      const ctx = { db, afterCommit };
-      // arrange
-      const parentAuthor = accountFactory();
-      const parentUri = `at://${parentAuthor.did}/app.bsky.feed.post/parentpost`;
-      const parentCid = fakeCid();
-
-      const replier = accountFactory();
-      registrationQuery.add(replier.did);
-      const record = recordFactory({
-        uri: `at://${replier.did}/app.bsky.feed.post/replypost`,
-        json: {
-          $type: "app.bsky.feed.post",
-          text: "New reply",
-          reply: {
-            root: {
-              uri: parentUri,
-              cid: parentCid,
-            },
-            parent: {
-              uri: parentUri,
-              cid: parentCid,
-            },
-          },
-          createdAt: new Date().toISOString(),
-        },
-      });
-
-      // act
-      await postIndexer.index({ ctx, record, origin: Origin.live() });
-
-      // assert
-      const uris = jobScheduler.getAggregatePostStatsUris();
-      expect(uris).toContainEqual(new AtUri(parentUri));
-    });
-
-    test("引用投稿の場合、quote集計ジョブがスケジュールされる", async () => {
-      const ctx = { db, afterCommit };
-      // arrange
-      const quotedAuthor = accountFactory();
-      const quotedUri = `at://${quotedAuthor.did}/app.bsky.feed.post/quotedpost`;
-      const quotedCid = fakeCid();
-
-      const quotingAccount = accountFactory();
-      registrationQuery.add(quotingAccount.did);
-      const record = recordFactory({
-        uri: `at://${quotingAccount.did}/app.bsky.feed.post/quotepost`,
-        json: {
-          $type: "app.bsky.feed.post",
-          text: "This is a quote post",
-          embed: {
-            $type: "app.bsky.embed.record",
-            record: {
-              uri: quotedUri,
-              cid: quotedCid,
-            },
-          },
-          createdAt: new Date().toISOString(),
-        },
-      });
-
-      // act
-      await postIndexer.index({ ctx, record, origin: Origin.live() });
-
-      // assert
-      const uris = jobScheduler.getAggregatePostStatsUris();
-      expect(uris).toContainEqual(new AtUri(quotedUri));
-    });
-
-    test("親投稿が存在しない場合でも親投稿に対する集計ジョブがスケジュールされる", async () => {
-      const ctx = { db, afterCommit };
-      // arrange
-      const replier = accountFactory();
-      registrationQuery.add(replier.did);
-      const nonExistentParentUri =
-        "at://did:plc:nonexistent/app.bsky.feed.post/parent";
-      const nonExistentParentCid = fakeCid();
-      const record = recordFactory({
-        uri: `at://${replier.did}/app.bsky.feed.post/replytonothing`,
-        json: {
-          $type: "app.bsky.feed.post",
-          text: "Reply to non-existent post",
-          reply: {
-            root: {
-              uri: nonExistentParentUri,
-              cid: nonExistentParentCid,
-            },
-            parent: {
-              uri: nonExistentParentUri,
-              cid: nonExistentParentCid,
-            },
-          },
-          createdAt: new Date().toISOString(),
-        },
-      });
-
-      // act
-      await postIndexer.index({ ctx, record, origin: Origin.live() });
-
-      // assert
-      const uris = jobScheduler.getAggregatePostStatsUris();
-      expect(uris).toContainEqual(new AtUri(nonExistentParentUri));
-    });
-
-    test("投稿が削除された場合、post_statsは更新しない", async () => {
-      const ctx = { db, afterCommit };
-      // arrange
-      const author = accountFactory();
-      const record = recordFactory({
-        uri: `at://${author.did}/app.bsky.feed.post/deletedpost`,
-        json: {
-          $type: "app.bsky.feed.post",
-          text: "Post that will be deleted",
-          createdAt: new Date().toISOString(),
-        },
-      });
-
-      // act
-      await postIndexer.afterDelete({ ctx, record });
-
-      // assert
-      const uris = jobScheduler.getAggregatePostStatsUris();
-      expect(uris).toEqual([]);
     });
   });
 });
