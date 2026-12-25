@@ -19,6 +19,8 @@
 | getServerMembers-1 | メンバーごとにプロフィールを返す                           |
 | getServerMembers-2 | メンバーごとに管理者かどうかを返す                         |
 | getServerMembers-3 | qを指定すると、表示名かハンドルにqを含むメンバーだけを返す |
+| getServerMembers-4 | 新しく登録した順に並べる                                   |
+| getServerMembers-5 | 1ページに収まらないメンバーは、次のページで返す            |
 
 qは大文字と小文字を区別しない。
 

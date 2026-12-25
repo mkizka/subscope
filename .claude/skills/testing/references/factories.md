@@ -18,6 +18,7 @@ test("(条件)場合、(期待値)", async ({ db, seed }) => {
   const post = await bob.post("本文");
   const reply = await alice.reply(post, "返信"); // 起点は親から決まる
   await alice.repost(post);
+  await seed.label(post, "porn"); // アカウントにも付けられる
 });
 ```
 

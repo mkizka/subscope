@@ -147,6 +147,8 @@ hashtagsなどの4つは、公式AppViewに内蔵の検索も無視している�
 | getPostThread-2 | 存在しない投稿には400とNotFoundを返す                                               |
 | getPostThread-3 | スレッド主がいいねした投稿は、そのいいねのURIをthreadContext.rootAuthorLikeに含める |
 | getPostThread-4 | ハンドルを解決できないURIは、存在しない投稿として扱う                               |
+| getPostThread-5 | リプライを古い順に並べる                                                            |
+| getPostThread-6 | 1つの投稿へのリプライは20件まで含める                                               |
 
 ## app.bsky.unspecced.getPostThreadV2
 
