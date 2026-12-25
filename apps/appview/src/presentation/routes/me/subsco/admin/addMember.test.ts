@@ -1,67 +1,73 @@
 import { asDid } from "@atproto/did";
 import addMember from "@repo/client/me/subsco/admin/addMember";
+import type { DatabaseClient } from "@repo/common/interface";
+import { test } from "@repo/common-dev/db";
 import { schema } from "@repo/db";
-import {
-  accountFactory,
-  registrationFactory,
-  testSetup,
-} from "@repo/test-utils";
 import { eq } from "drizzle-orm";
-import { describe, expect, test } from "vitest";
+import { describe, expect } from "vitest";
 
 import { setupApiTest } from "../../../../../shared/api-test-utils.js";
 
 describe("me.subsco.admin.addMember", () => {
-  const { ctx } = testSetup;
-
   const did = asDid("did:plc:addmembertarget");
 
-  const findRegistration = (accountDid: string) =>
-    ctx.db.query.registrations.findFirst({
+  const findRegistration = (db: DatabaseClient, accountDid: string) =>
+    db.query.registrations.findFirst({
       where: eq(schema.registrations.accountDid, accountDid),
     });
 
-  const setupAsAdmin = async () => {
-    const api = await setupApiTest();
-    const admin = await accountFactory(ctx.db)
-      .props({ isAdmin: () => true })
-      .create();
-    api.loginAs(admin.did);
-    api.didResolver.setResolveResult(did, {
-      signingKey: "key",
-      handle: "target.test",
-      pds: new URL("https://pds.test"),
-    });
-    return api;
+  const resolved = {
+    signingKey: "key",
+    handle: "target.test" as const,
+    pds: new URL("https://pds.test"),
   };
 
-  test("addMember-1: 指定したアカウントを招待コードなしでメンバーに登録し、Tapに追加する", async () => {
+  test("addMember-1: 指定したアカウントを招待コードなしでメンバーに登録し、Tapに追加する", async ({
+    db,
+    seed,
+  }) => {
     // arrange
-    const { client, jobScheduler } = await setupAsAdmin();
+    const { client, loginAs, didResolver, jobScheduler } =
+      await setupApiTest(db);
+    const admin = await seed.admin("admin");
+    loginAs(admin.did);
+    didResolver.setResolveResult(did, resolved);
 
     // act
     await client.call(addMember, { actor: did });
 
     // assert
-    expect(await findRegistration(did)).toMatchObject({ inviteCode: null });
+    expect(await findRegistration(db, did)).toMatchObject({ inviteCode: null });
     expect(jobScheduler.getSyncAccountKindJobs()).toEqual([{ did }]);
   });
 
-  test("addMember-2: ハンドルを指定すると、DIDに解決して登録する", async () => {
+  test("addMember-2: ハンドルを指定すると、DIDに解決して登録する", async ({
+    db,
+    seed,
+  }) => {
     // arrange
-    const { client, atprotoHandleResolver } = await setupAsAdmin();
+    const { client, loginAs, didResolver, atprotoHandleResolver } =
+      await setupApiTest(db);
+    const admin = await seed.admin("admin");
+    loginAs(admin.did);
+    didResolver.setResolveResult(did, resolved);
     atprotoHandleResolver.add("target.test", did);
 
     // act
     await client.call(addMember, { actor: "target.test" });
 
     // assert
-    expect(await findRegistration(did)).toBeDefined();
+    expect(await findRegistration(db, did)).toBeDefined();
   });
 
-  test("addMember-3: アカウントが見つからなければ400とAccountNotFoundを返す", async () => {
+  test("addMember-3: アカウントが見つからなければ400とAccountNotFoundを返す", async ({
+    db,
+    seed,
+  }) => {
     // arrange
-    const { client } = await setupAsAdmin();
+    const { client, loginAs } = await setupApiTest(db);
+    const admin = await seed.admin("admin");
+    loginAs(admin.did);
 
     // act
     const results = await Promise.allSettled([
@@ -76,18 +82,19 @@ describe("me.subsco.admin.addMember", () => {
     ]);
   });
 
-  test("addMember-4: 登録済みのアカウントは登録せず、400とAlreadyRegisteredを返す", async () => {
+  test("addMember-4: 登録済みのアカウントは登録せず、400とAlreadyRegisteredを返す", async ({
+    db,
+    seed,
+  }) => {
     // arrange
-    const { client } = await setupAsAdmin();
-    const account = await accountFactory(ctx.db)
-      .props({ did: () => did })
-      .create();
-    await registrationFactory(ctx.db)
-      .vars({ account: () => account })
-      .create();
+    const { client, loginAs, didResolver } = await setupApiTest(db);
+    const admin = await seed.admin("admin");
+    loginAs(admin.did);
+    const target = await seed.member("target");
+    didResolver.setResolveResult(target.did, resolved);
 
     // act
-    const promise = client.call(addMember, { actor: did });
+    const promise = client.call(addMember, { actor: target.did });
 
     // assert
     await expect(promise).rejects.toMatchObject({
@@ -96,10 +103,10 @@ describe("me.subsco.admin.addMember", () => {
     });
   });
 
-  test("addMember-6: 管理者でなければ403を返す", async () => {
+  test("addMember-6: 管理者でなければ403を返す", async ({ db, seed }) => {
     // arrange
-    const { client, loginAs } = await setupApiTest();
-    const viewer = await accountFactory(ctx.db).create();
+    const { client, loginAs } = await setupApiTest(db);
+    const viewer = await seed.account("viewer");
     loginAs(viewer.did);
 
     // act
@@ -107,6 +114,6 @@ describe("me.subsco.admin.addMember", () => {
 
     // assert
     await expect(promise).rejects.toMatchObject({ status: 403 });
-    expect(await findRegistration(did)).toBeUndefined();
+    expect(await findRegistration(db, did)).toBeUndefined();
   });
 });

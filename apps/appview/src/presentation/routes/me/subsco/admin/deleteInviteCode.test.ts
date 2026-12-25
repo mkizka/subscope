@@ -1,18 +1,17 @@
 import deleteInviteCode from "@repo/client/me/subsco/admin/deleteInviteCode";
-import { accountFactory, inviteCodeFactory, testSetup } from "@repo/test-utils";
-import { describe, expect, test } from "vitest";
+import { test } from "@repo/common-dev/db";
+import { describe, expect } from "vitest";
 
 import { setupApiTest } from "../../../../../shared/api-test-utils.js";
 
 describe("me.subsco.admin.deleteInviteCode", () => {
-  const { ctx } = testSetup;
-
-  test("deleteInviteCode-1: 存在しない招待コードなら400とInviteCodeNotFoundを返す", async () => {
+  test("deleteInviteCode-1: 存在しない招待コードなら400とInviteCodeNotFoundを返す", async ({
+    db,
+    seed,
+  }) => {
     // arrange
-    const { client, loginAs } = await setupApiTest();
-    const admin = await accountFactory(ctx.db)
-      .props({ isAdmin: () => true })
-      .create();
+    const { client, loginAs } = await setupApiTest(db);
+    const admin = await seed.admin("admin");
     loginAs(admin.did);
 
     // act
@@ -27,16 +26,17 @@ describe("me.subsco.admin.deleteInviteCode", () => {
     });
   });
 
-  test("deleteInviteCode-2: 使用済みの招待コードなら400とInviteCodeAlreadyUsedを返す", async () => {
+  test("deleteInviteCode-2: 使用済みの招待コードなら400とInviteCodeAlreadyUsedを返す", async ({
+    db,
+    seed,
+  }) => {
     // arrange
-    const { client, loginAs } = await setupApiTest();
-    const admin = await accountFactory(ctx.db)
-      .props({ isAdmin: () => true })
-      .create();
+    const { client, loginAs } = await setupApiTest(db);
+    const admin = await seed.admin("admin");
     loginAs(admin.did);
-    const inviteCode = await inviteCodeFactory(ctx.db)
-      .props({ usedAt: () => new Date() })
-      .create();
+    const inviteCode = await seed.inviteCode("used-code", {
+      usedAt: new Date(),
+    });
 
     // act
     const promise = client.call(deleteInviteCode, {

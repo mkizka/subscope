@@ -14,7 +14,8 @@ export function PushPrompt({ enabled, isPending, onEnable }: Props) {
     <div
       role="status"
       className="
-        flex items-center gap-3 border-b border-line bg-groove px-4 py-3
+        fill-header-gap flex items-center gap-3 border-b border-line bg-groove
+        px-4 py-3
         lg:px-6
       "
     >
