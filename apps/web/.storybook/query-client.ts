@@ -18,10 +18,10 @@ export const queryClient = new QueryClient({
 });
 
 export const infinite = <T extends (...args: never) => unknown>(
-  page: Data<T>,
+  ...pages: Data<T>[]
 ) => ({
-  pages: [page],
-  pageParams: [undefined],
+  pages,
+  pageParams: pages.map(() => undefined),
 });
 
 export const alice = {
