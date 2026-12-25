@@ -23,15 +23,12 @@ export const fakeCid = () => {
 export const fakeAtUri = ({
   did,
   collection,
+  rkey = faker.string.alphanumeric({ length: 13, casing: "lower" }),
 }: {
   did?: string;
   collection: string;
-}) =>
-  AtUri.make(
-    did ?? fakeDid(),
-    collection,
-    faker.string.alphanumeric({ length: 13, casing: "lower" }),
-  );
+  rkey?: string;
+}) => AtUri.make(did ?? fakeDid(), collection, rkey);
 
 export const fakeText = () => faker.lorem.sentence();
 

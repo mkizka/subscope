@@ -12,6 +12,7 @@ import { post, reply, type ReplyParent } from "./post.js";
 import { profile } from "./profile.js";
 import type { StrongRef } from "./record.js";
 import { repost } from "./repost.js";
+import { threadgate } from "./threadgate.js";
 
 export const createSeed = (db: DatabaseClient) => {
   const ctx = createSeedContext(db);
@@ -32,6 +33,8 @@ export const createSeed = (db: DatabaseClient) => {
       reply: (parent: ReplyParent, text: string) =>
         reply(actorCtx, { parent, text }),
       repost: (subject: StrongRef) => repost(actorCtx, subject),
+      threadgate: (post: StrongRef, options: { hiddenReplies: StrongRef[] }) =>
+        threadgate(actorCtx, { post, ...options }),
     };
   };
 

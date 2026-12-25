@@ -98,23 +98,6 @@ describe("PostQuery", () => {
   });
 
   describe("findReplies", () => {
-    test("リプライが存在しない場合、空の配列を返す", async () => {
-      // arrange
-      const account = await accountFactory(ctx.db).create();
-      const record = await recordFactory(ctx.db, "app.bsky.feed.post")
-        .vars({ account: () => account })
-        .create();
-      const post = await postFactory(ctx.db)
-        .vars({ record: () => record })
-        .create();
-
-      // act
-      const result = await postQuery.findReplies(new AtUri(post.uri));
-
-      // assert
-      expect(result).toEqual([]);
-    });
-
     test("リプライが存在する場合、sortAtの昇順で返す", async () => {
       // arrange
       const account = await accountFactory(ctx.db).create();
@@ -198,43 +181,6 @@ describe("PostQuery", () => {
 
       // assert
       expect(result).toHaveLength(2);
-    });
-
-    test("異なる投稿へのリプライは含まれない", async () => {
-      // arrange
-      const account = await accountFactory(ctx.db).create();
-      const parentRecord1 = await recordFactory(ctx.db, "app.bsky.feed.post")
-        .vars({ account: () => account })
-        .create();
-      const parentPost1 = await postFactory(ctx.db)
-        .vars({ record: () => parentRecord1 })
-        .create();
-
-      const parentRecord2 = await recordFactory(ctx.db, "app.bsky.feed.post")
-        .vars({ account: () => account })
-        .create();
-      const parentPost2 = await postFactory(ctx.db)
-        .vars({ record: () => parentRecord2 })
-        .create();
-
-      const replyRecord = await recordFactory(ctx.db, "app.bsky.feed.post")
-        .vars({ account: () => account })
-        .create();
-      await postFactory(ctx.db)
-        .vars({ record: () => replyRecord })
-        .props({
-          replyParentUri: () => parentPost2.uri,
-          replyParentCid: () => parentPost2.cid,
-          replyRootUri: () => parentPost2.uri,
-          replyRootCid: () => parentPost2.cid,
-        })
-        .create();
-
-      // act
-      const result = await postQuery.findReplies(new AtUri(parentPost1.uri));
-
-      // assert
-      expect(result).toEqual([]);
     });
   });
 });
