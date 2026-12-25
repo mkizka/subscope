@@ -74,7 +74,7 @@ type Props = {
   onTextChange?: (text: string) => void;
   onImageCountChange?: (count: number) => void;
   onRemoveLinkCard?: () => void;
-  onSubmit: (formData: FormData) => void;
+  onSubmit: (formData: FormData, images: File[]) => void;
 };
 
 export function PostForm({
@@ -111,15 +111,15 @@ export function PostForm({
   const [form] = useForm({
     onSubmit(e, { formData }) {
       e.preventDefault();
-      images.forEach(({ file, alt }) => {
-        formData.append("image", file);
-        formData.append("alt", alt);
-      });
+      images.forEach(({ alt }) => formData.append("alt", alt));
       if (canSetReplyRules && allow) {
         formData.set("threadgate", "on");
         allow.forEach((rule) => formData.append("allow", rule));
       }
-      onSubmit(formData);
+      onSubmit(
+        formData,
+        images.map(({ file }) => file),
+      );
     },
   });
 

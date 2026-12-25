@@ -1,5 +1,10 @@
 import { AtUri } from "@atproto/syntax";
-import { skipToken, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  skipToken,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 import { PenSquareIcon } from "lucide-react";
 import { type ReactNode, useEffect, useEffectEvent, useState } from "react";
 import {
@@ -19,6 +24,7 @@ import {
 import { PostsSkeleton } from "@/app/components/posts-skeleton";
 import { useMe } from "@/app/features/navigation/side-nav-container";
 import type { TimelinePost } from "@/app/features/timeline/timeline-feed";
+import { compressImage } from "@/app/lib/compress-image";
 import { fetchJson } from "@/app/lib/fetch-json";
 import type { loader as threadLoader } from "@/app/routes/api.thread";
 import type { action } from "@/app/routes/compose";
@@ -110,7 +116,25 @@ function PostFormContainer({
   const fetcher = useFetcher<typeof action>();
   const uri =
     fetcher.data && "uri" in fetcher.data ? fetcher.data.uri : undefined;
-  const isSubmitting = fetcher.state !== "idle";
+  const submitter = useMutation({
+    mutationFn: async ({
+      formData,
+      images,
+    }: {
+      formData: FormData;
+      images: File[];
+    }) => {
+      for (const image of images) {
+        formData.append("image", await compressImage(image));
+      }
+      await fetcher.submit(formData, {
+        method: "POST",
+        action: "/compose",
+        encType: "multipart/form-data",
+      });
+    },
+  });
+  const isSubmitting = submitter.isPending || fetcher.state !== "idle";
   const [imageCount, setImageCount] = useState(0);
   const [text, setText] = useState("");
   const [link, setLink] = useState<string>();
@@ -186,11 +210,13 @@ function PostFormContainer({
         onRemoveLinkCard={() => setRemovedLink(link)}
         isSubmitting={isSubmitting}
         error={
-          fetcher.data && "error" in fetcher.data
-            ? fetcher.data.error
-            : undefined
+          submitter.isError
+            ? "読み込めない画像があります"
+            : fetcher.data && "error" in fetcher.data
+              ? fetcher.data.error
+              : undefined
         }
-        onSubmit={(formData) => {
+        onSubmit={(formData, images) => {
           const url = findUrl(text);
           if (url && url !== removedLink) formData.set("linkCard", url);
           if (target) {
@@ -200,11 +226,7 @@ function PostFormContainer({
             formData.set("rootUri", target.post.replyRoot?.uri ?? "");
             formData.set("rootCid", target.post.replyRoot?.cid ?? "");
           }
-          return fetcher.submit(formData, {
-            method: "POST",
-            action: "/compose",
-            encType: "multipart/form-data",
-          });
+          submitter.mutate({ formData, images });
         }}
       />
       {blocker.state === "blocked" && (
