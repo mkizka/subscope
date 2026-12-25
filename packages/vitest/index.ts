@@ -10,7 +10,6 @@ export const unitConfig = defineProject({
 export const integrationConfig = defineProject({
   test: {
     globalSetup: "./vitest.integration.global-setup.ts",
-    setupFiles: "./vitest.integration.setup.ts",
     hookTimeout: 60000,
     clearMocks: true,
     // ファイル分離によってコネクションプールが作られ過ぎるのを防ぐため

@@ -187,7 +187,6 @@ overrides:
 
 patchedDependencies:
   '@atproto/oauth-scopes': d419e6d4d0d30d8cacac87515159f7105fd657513db7d30559f23f3b0045f360
-  '@factory-js/factory': 29084f476bd94e8cdbfc6bac28f952cd7eb61e8991bc9548961dde23b1ba8162
 
 importers:
 
@@ -284,9 +283,6 @@ importers:
       '@repo/eslint-config':
         specifier: workspace:*
         version: link:../../packages/eslint-config
-      '@repo/test-utils':
-        specifier: workspace:*
-        version: link:../../packages/test-utils
       '@repo/vitest':
         specifier: workspace:*
         version: link:../../packages/vitest
@@ -577,9 +573,6 @@ importers:
       '@repo/eslint-config':
         specifier: workspace:*
         version: link:../../packages/eslint-config
-      '@repo/test-utils':
-        specifier: workspace:*
-        version: link:../../packages/test-utils
       '@repo/vitest':
         specifier: workspace:*
         version: link:../../packages/vitest
@@ -824,52 +817,6 @@ importers:
       '@mkizka/eslint-config':
         specifier: 10.0.0
         version: 10.0.0(@typescript-eslint/eslint-plugin@8.72.1(@typescript-eslint/parser@8.72.1(eslint@10.17.0(jiti@2.7.0))(typescript@6.0.3))(eslint@10.17.0(jiti@2.7.0))(typescript@6.0.3))(eslint@10.17.0(jiti@2.7.0))(typescript@6.0.3)
-
-  packages/test-utils:
-    dependencies:
-      '@factory-js/factory':
-        specifier: 0.4.2
-        version: 0.4.2(patch_hash=29084f476bd94e8cdbfc6bac28f952cd7eb61e8991bc9548961dde23b1ba8162)
-      '@faker-js/faker':
-        specifier: 10.6.0
-        version: 10.6.0
-      '@gyaku/di':
-        specifier: 5.0.0
-        version: 5.0.0
-      '@repo/common':
-        specifier: workspace:*
-        version: link:../common
-      '@repo/common-dev':
-        specifier: workspace:*
-        version: link:../common-dev
-      '@repo/db':
-        specifier: workspace:*
-        version: link:../db
-      drizzle-seed:
-        specifier: 0.3.1
-        version: 0.3.1(drizzle-orm@0.45.4(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(better-sqlite3@12.11.1)(kysely@0.29.7)(pg@8.23.1))
-      vitest:
-        specifier: 5.1.2
-        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(@vitest/browser-playwright@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))
-    devDependencies:
-      '@repo/eslint-config':
-        specifier: workspace:*
-        version: link:../eslint-config
-      '@tsconfig/node-lts':
-        specifier: 26.0.1
-        version: 26.0.1
-      '@types/node':
-        specifier: 26.6.12
-        version: 26.6.12
-      drizzle-orm:
-        specifier: 0.45.4
-        version: 0.45.4(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(better-sqlite3@12.11.1)(kysely@0.29.7)(pg@8.23.1)
-      eslint:
-        specifier: 10.17.0
-        version: 10.17.0(jiti@2.7.0)
-      typescript:
-        specifier: 6.0.3
-        version: 6.0.3
 
   packages/vitest:
     dependencies:
@@ -2034,10 +1981,6 @@ packages:
   '@eslint/plugin-kit@0.7.3':
     resolution: {integrity: sha512-IkO+/KEUvwbVpiURZg+P7zF74z5Jxe0UgJxVni+RtoHQ6IZieXaO02kmadomap/q+l6bc/jdPGGqTjhuZnuz1Q==}
     engines: {node: ^20.19.0 || ^22.13.0 || >=24}
-
-  '@factory-js/factory@0.4.2':
-    resolution: {integrity: sha512-7eofix2S0gt1Ucuv9RmQ1u4m6r8hdCM1qd78qIDnJ/T7He5R4Jre9UmFfpr9BkpecHqm8m5fj7duRiv80A+6bQ==}
-    engines: {node: '>=18'}
 
   '@faker-js/faker@10.6.0':
     resolution: {integrity: sha512-3RQHgEtvL1Frl/d1cSreo7qhJ3Gk1OdNUai/CtZ8G+wYeRQnJih3s9xJ9/kgYekPQRdwgh0HXRPqMlzWGwivIQ==}
@@ -8171,8 +8114,6 @@ snapshots:
     dependencies:
       '@eslint/core': 1.2.1
       levn: 0.4.1
-
-  '@factory-js/factory@0.4.2(patch_hash=29084f476bd94e8cdbfc6bac28f952cd7eb61e8991bc9548961dde23b1ba8162)': {}
 
   '@faker-js/faker@10.6.0': {}
 

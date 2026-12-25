@@ -12,7 +12,6 @@ import {
   InMemoryJobQueue,
   InMemoryJobScheduler,
 } from "@repo/common-dev";
-import { testSetup } from "@repo/test-utils";
 import express from "express";
 import { onTestFinished } from "vitest";
 
@@ -43,9 +42,7 @@ const apiTestRegistry = createAppRegistry(testEnv)
     return Promise.resolve(did ? { did: asDid(did) } : null);
   } });
 
-export const setupApiTest = async (
-  db: ReturnType<typeof databaseFactory> = testSetup.ctx.db,
-) => {
+export const setupApiTest = async (db: ReturnType<typeof databaseFactory>) => {
   const services = await apiTestRegistry.replaceValue("db", db).resolve();
   const server = express().use(services.lexRouter).listen(0);
   await once(server, "listening");

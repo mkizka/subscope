@@ -33,7 +33,6 @@
   "devDependencies": {
     "@repo/common-dev": "workspace:*",
     "@repo/eslint-config": "workspace:*",
-    "@repo/test-utils": "workspace:*",
     "@repo/vitest": "workspace:*",
     "@tsconfig/node-lts": "26.0.1",
     "@types/express": "5.0.6",

@@ -42,7 +42,6 @@
   "devDependencies": {
     "@repo/common-dev": "workspace:*",
     "@repo/eslint-config": "workspace:*",
-    "@repo/test-utils": "workspace:*",
     "@repo/vitest": "workspace:*",
     "@repo/web-push-mock": "workspace:*",
     "@tsconfig/node-lts": "26.0.1",

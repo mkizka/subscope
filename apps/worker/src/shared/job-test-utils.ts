@@ -9,7 +9,6 @@ import {
   InMemoryJobQueue,
   InMemoryJobScheduler,
 } from "@repo/common-dev";
-import { testSetup } from "@repo/test-utils";
 
 import type { UpsertIdentityCommand } from "../application/use-cases/identity/upsert-identity-command.js";
 import type { LabelData } from "../domain/label.js";
@@ -37,9 +36,7 @@ const jobTestRegistry = createWorkerRegistry(testEnv)
   // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
   .replaceValue("syncWorker", {} as never);
 
-export const setupJobTest = async (
-  db: ReturnType<typeof databaseFactory> = testSetup.ctx.db,
-) => {
+export const setupJobTest = async (db: ReturnType<typeof databaseFactory>) => {
   const services = await jobTestRegistry.replaceValue("db", db).resolve();
   const indexCommit = async (event: RecordEvent) => {
     await services.indexCommitUseCase.execute(indexCommitCommandFactory(event));
