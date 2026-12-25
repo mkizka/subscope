@@ -5,13 +5,19 @@ import { createSeedContext } from "./context.js";
 import { follow } from "./follow.js";
 import { generator } from "./generator.js";
 import { type InviteCode, inviteCode } from "./invite-code.js";
-import { label } from "./label.js";
+import { label, type LabelSubject } from "./label.js";
 import { like } from "./like.js";
 import { link } from "./link.js";
 import { list, type ListPurpose } from "./list.js";
 import { listItem } from "./list-item.js";
 import { notification, type NotificationValues } from "./notification.js";
-import { post, quote, reply, type ReplyParent } from "./post.js";
+import {
+  post,
+  type PostOptions,
+  quote,
+  reply,
+  type ReplyParent,
+} from "./post.js";
 import { profile, type ProfileValues } from "./profile.js";
 import type { StrongRef } from "./record.js";
 import { repost } from "./repost.js";
@@ -26,13 +32,15 @@ export const createSeed = (db: DatabaseClient) => {
       ...actor,
       follow: (subject: Actor) => follow(actorCtx, subject),
       generator: (displayName: string) => generator(actorCtx, displayName),
+      label: (subject: LabelSubject, val: string) =>
+        label(ctx, { subject, val, src: actor.did }),
       list: (name: string, options?: { purpose?: ListPurpose }) =>
         list(actorCtx, { name, ...options }),
       listItem: (list: StrongRef, subject: Actor) =>
         listItem(actorCtx, { list, subject }),
       like: (subject: StrongRef) => like(actorCtx, subject),
       link: (url: string) => link(actorCtx, url),
-      post: (text: string, options?: { createdAt?: Date }) =>
+      post: (text: string, options?: PostOptions) =>
         post(actorCtx, { text, ...options }),
       quote: (subject: StrongRef, text: string) =>
         quote(actorCtx, { subject, text }),
@@ -51,9 +59,9 @@ export const createSeed = (db: DatabaseClient) => {
       withActions(await member(ctx, { name, ...options })),
     admin: async (name: string) =>
       withActions(await member(ctx, { name, isAdmin: true })),
-    inviteCode: (code: string, options?: { usedAt?: Date }) =>
+    inviteCode: (code: string, options?: { usedAt?: Date; expiresAt?: Date }) =>
       inviteCode(ctx, { code, ...options }),
-    label: (subject: Actor, val: string) => label(ctx, { subject, val }),
+    label: (subject: LabelSubject, val: string) => label(ctx, { subject, val }),
     notification: (recipient: Actor, values: NotificationValues) =>
       notification(ctx, { recipient, ...values }),
   };

@@ -23,6 +23,7 @@ test("(条件)場合、(期待値)", async ({ db, seed }) => {
     record: repost,
     subject: post,
   });
+  await seed.label(post, "porn"); // アカウントにも付けられる
 });
 ```
 
