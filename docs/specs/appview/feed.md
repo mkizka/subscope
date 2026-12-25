@@ -191,3 +191,4 @@ hashtagsなどの4つは、公式AppViewに内蔵の検索も無視している�
 | getAuthorFeed-6 | filterがposts_with_videoのとき、動画を添付したアカウント自身の投稿だけを返し、リポストは含めない               |
 | getAuthorFeed-7 | includePinsがtrueで1ページ目のとき、プロフィールのピン留め投稿を先頭にreasonPin付きで返し、元の位置からは除く  |
 | getAuthorFeed-8 | cursorがあるページと、アカウント以外の投稿がピン留めされている場合は、ピン留め投稿を先頭に入れない             |
+| getAuthorFeed-9 | filterがposts_and_replies_onlyのとき、投稿とすべてのリプライを返し、リポストは含めない                         |

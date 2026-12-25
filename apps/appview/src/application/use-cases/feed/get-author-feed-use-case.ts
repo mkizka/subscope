@@ -97,6 +97,8 @@ export class GetAuthorFeedUseCase {
     switch (filter) {
       case "posts_no_replies":
         return this.deps.authorFeedQuery.findFeedItemsWithoutReplies(params);
+      case "posts_and_replies_only":
+        return this.deps.authorFeedQuery.findFeedItemsWithoutReposts(params);
       case "posts_with_media":
         return this.deps.authorFeedQuery.findFeedItemsWithMedia(params);
       case "posts_with_video":
