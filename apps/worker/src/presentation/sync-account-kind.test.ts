@@ -1,10 +1,11 @@
-import { asDid } from "@atproto/did";
+import type { Did } from "@atproto/did";
 import type { RecordEvent } from "@atproto/tap";
+import type { DatabaseClient } from "@repo/common/interface";
 import { fakeCid } from "@repo/common-dev";
+import { test } from "@repo/common-dev/db";
 import { schema } from "@repo/db";
-import { accountFactory, testSetup } from "@repo/test-utils";
 import { eq } from "drizzle-orm";
-import { describe, expect, test } from "vitest";
+import { describe, expect } from "vitest";
 
 import { setupJobTest } from "../shared/job-test-utils.js";
 
@@ -13,11 +14,11 @@ const nextRev = () => String(++revCount).padStart(13, "0");
 
 const rkeyOf = (subjectDid: string) => subjectDid.replaceAll(":", "-");
 
-const followEvent = (accountDid: string, subjectDid: string): RecordEvent => ({
+const followEvent = (accountDid: Did, subjectDid: Did): RecordEvent => ({
   id: 1,
   type: "record",
   action: "create",
-  did: asDid(accountDid),
+  did: accountDid,
   rev: nextRev(),
   collection: "app.bsky.graph.follow",
   rkey: rkeyOf(subjectDid),
@@ -31,52 +32,50 @@ const followEvent = (accountDid: string, subjectDid: string): RecordEvent => ({
 });
 
 describe("Tapへの追加", () => {
-  const { ctx } = testSetup;
-
-  test("tap-11: 登録されたアカウントをTapに追加する", async () => {
+  test("tap-11: 登録されたアカウントをTapに追加する", async ({ db, seed }) => {
     // arrange
-    const { syncAccountKind, tapClient } = await setupJobTest();
-    const serverMember = await accountFactory(ctx.db)
-      .use((t) => t.serverMember())
-      .create();
+    const { syncAccountKind, tapClient } = await setupJobTest(db);
+    const member = await seed.member("member");
 
     // act
-    await syncAccountKind(asDid(serverMember.did));
+    await syncAccountKind(member.did);
 
     // assert
-    expect(tapClient.getAddedDids()).toEqual([serverMember.did]);
+    expect(tapClient.getAddedDids()).toEqual([member.did]);
   });
 
-  test("tap-12: メンバーがフォローしたアカウントはTapに追加しない", async () => {
+  test("tap-12: メンバーがフォローしたアカウントはTapに追加しない", async ({
+    db,
+    seed,
+  }) => {
     // arrange
     const { indexCommit, runSyncAccountKindJobs, tapClient } =
-      await setupJobTest();
-    const serverMember = await accountFactory(ctx.db)
-      .use((t) => t.serverMember())
-      .create();
-    const followee = await accountFactory(ctx.db).create();
+      await setupJobTest(db);
+    const member = await seed.member("member");
+    const followee = await seed.account("followee");
 
     // act
-    await indexCommit(followEvent(serverMember.did, followee.did));
+    await indexCommit(followEvent(member.did, followee.did));
     await runSyncAccountKindJobs();
 
     // assert
     expect(tapClient.getAddedDids()).not.toContain(followee.did);
   });
 
-  test("tap-13: 登録を解除されたアカウントをTapから外す", async () => {
+  test("tap-13: 登録を解除されたアカウントをTapから外す", async ({
+    db,
+    seed,
+  }) => {
     // arrange
-    const { syncAccountKind, tapClient } = await setupJobTest();
-    const serverMember = await accountFactory(ctx.db)
-      .use((t) => t.serverMember())
-      .create();
-    await syncAccountKind(asDid(serverMember.did));
-    await ctx.db
+    const { syncAccountKind, tapClient } = await setupJobTest(db);
+    const member = await seed.member("member");
+    await syncAccountKind(member.did);
+    await db
       .delete(schema.registrations)
-      .where(eq(schema.registrations.accountDid, serverMember.did));
+      .where(eq(schema.registrations.accountDid, member.did));
 
     // act
-    await syncAccountKind(asDid(serverMember.did));
+    await syncAccountKind(member.did);
 
     // assert
     expect(tapClient.getAddedDids()).toEqual([]);
@@ -84,34 +83,36 @@ describe("Tapへの追加", () => {
 });
 
 describe("バックフィルの状態の確認", () => {
-  const { ctx } = testSetup;
-
-  const findBackfillStatus = async (did: string) => {
-    const [account] = await ctx.db
+  const findBackfillStatus = async (db: DatabaseClient, did: Did) => {
+    const [account] = await db
       .select({ backfillStatus: schema.accounts.backfillStatus })
       .from(schema.accounts)
       .where(eq(schema.accounts.did, did));
     return account?.backfillStatus;
   };
 
-  test("backfill-1: Tapに追加したアカウントのバックフィルの状態を確認する", async () => {
+  test("backfill-1: Tapに追加したアカウントのバックフィルの状態を確認する", async ({
+    db,
+    seed,
+  }) => {
     // arrange
-    const { syncAccountKind, runCheckBackfillJobs } = await setupJobTest();
-    const serverMember = await accountFactory(ctx.db)
-      .use((t) => t.serverMember())
-      .create();
+    const { syncAccountKind, runCheckBackfillJobs } = await setupJobTest(db);
+    const member = await seed.member("member");
 
     // act
-    await syncAccountKind(asDid(serverMember.did));
+    await syncAccountKind(member.did);
     await runCheckBackfillJobs();
 
     // assert
-    expect(await findBackfillStatus(serverMember.did)).toBe("completed");
+    expect(await findBackfillStatus(db, member.did)).toBe("completed");
   });
 
-  test("backfill-2: Tapの状態を、エラー・同期中・完了のどれかに分けて保存する", async () => {
+  test("backfill-2: Tapの状態を、エラー・同期中・完了のどれかに分けて保存する", async ({
+    db,
+    seed,
+  }) => {
     // arrange
-    const { checkBackfill, tapClient } = await setupJobTest();
+    const { checkBackfill, tapClient } = await setupJobTest(db);
     const expected = {
       error: "error",
       pending: "inProgress",
@@ -126,25 +127,23 @@ describe("バックフィルの状態の確認", () => {
 
     // act
     for (const state of Object.keys(expected)) {
-      const serverMember = await accountFactory(ctx.db)
-        .use((t) => t.serverMember())
-        .create();
-      tapClient.setRepoState(asDid(serverMember.did), state);
-      await checkBackfill(asDid(serverMember.did));
-      actual[state] = await findBackfillStatus(serverMember.did);
+      const member = await seed.member(state);
+      tapClient.setRepoState(member.did, state);
+      await checkBackfill(member.did);
+      actual[state] = await findBackfillStatus(db, member.did);
     }
 
     // assert
     expect(actual).toEqual(expected);
   });
 
-  test("backfill-3: 完了でなければ、間隔を伸ばしながら確認を続ける", async () => {
+  test("backfill-3: 完了でなければ、間隔を伸ばしながら確認を続ける", async ({
+    db,
+    seed,
+  }) => {
     // arrange
-    const { checkBackfill, tapClient, jobScheduler } = await setupJobTest();
-    const serverMember = await accountFactory(ctx.db)
-      .use((t) => t.serverMember())
-      .create();
-    const did = asDid(serverMember.did);
+    const { checkBackfill, tapClient, jobScheduler } = await setupJobTest(db);
+    const { did } = await seed.member("member");
 
     // act
     tapClient.setRepoState(did, "pending");
@@ -159,27 +158,30 @@ describe("バックフィルの状態の確認", () => {
     expect(jobScheduler.getCheckBackfillJobs()).toEqual([]);
   });
 
-  test("backfill-4: メンバーでなくなったアカウントは確認しない", async () => {
+  test("backfill-4: メンバーでなくなったアカウントは確認しない", async ({
+    db,
+    seed,
+  }) => {
     // arrange
-    const { checkBackfill, jobScheduler } = await setupJobTest();
-    const account = await accountFactory(ctx.db).create();
+    const { checkBackfill, jobScheduler } = await setupJobTest(db);
+    const account = await seed.account("account");
 
     // act
-    await checkBackfill(asDid(account.did));
+    await checkBackfill(account.did);
 
     // assert
-    expect(await findBackfillStatus(account.did)).toBeNull();
+    expect(await findBackfillStatus(db, account.did)).toBeNull();
     expect(jobScheduler.getCheckBackfillJobs()).toEqual([]);
   });
 
-  test("backfill-6: リレーが削除済みと答えるエラーのアカウントは、Tapから外して完了とし、確認を止める", async () => {
+  test("backfill-6: リレーが削除済みと答えるエラーのアカウントは、Tapから外して完了とし、確認を止める", async ({
+    db,
+    seed,
+  }) => {
     // arrange
     const { checkBackfill, tapClient, repoStatusFetcher, jobScheduler } =
-      await setupJobTest();
-    const serverMember = await accountFactory(ctx.db)
-      .use((t) => t.serverMember())
-      .create();
-    const did = asDid(serverMember.did);
+      await setupJobTest(db);
+    const { did } = await seed.member("member");
     await tapClient.addRepo(did);
     tapClient.setRepoState(did, "error");
     repoStatusFetcher.setDeleted(did);
@@ -188,24 +190,26 @@ describe("バックフィルの状態の確認", () => {
     await checkBackfill(did, 1);
 
     // assert
-    expect(await findBackfillStatus(did)).toBe("completed");
+    expect(await findBackfillStatus(db, did)).toBe("completed");
     expect(tapClient.getAddedDids()).toEqual([]);
     expect(jobScheduler.getCheckBackfillJobs()).toEqual([]);
   });
 
-  test("backfill-5: 起動時に、状態をまだ確認していないメンバーを確認する", async () => {
+  test("backfill-5: 起動時に、状態をまだ確認していないメンバーを確認する", async ({
+    db,
+    seed,
+  }) => {
     // arrange
     const { indexCommit, scheduleBackfillChecks, jobScheduler } =
-      await setupJobTest();
-    const serverMember = await accountFactory(ctx.db)
-      .use((t) => t.serverMember())
-      .create();
-    const followee = await accountFactory(ctx.db).create();
-    await indexCommit(followEvent(serverMember.did, followee.did));
-    await accountFactory(ctx.db)
-      .use((t) => t.serverMember())
-      .props({ backfillStatus: () => "completed" })
-      .create();
+      await setupJobTest(db);
+    const member = await seed.member("member");
+    const followee = await seed.account("followee");
+    await indexCommit(followEvent(member.did, followee.did));
+    const completedMember = await seed.member("completed");
+    await db
+      .update(schema.accounts)
+      .set({ backfillStatus: "completed" })
+      .where(eq(schema.accounts.did, completedMember.did));
     jobScheduler.clear();
 
     // act
@@ -213,6 +217,6 @@ describe("バックフィルの状態の確認", () => {
 
     // assert
     const dids = jobScheduler.getCheckBackfillJobs().map((job) => job.did);
-    expect(dids).toEqual([serverMember.did]);
+    expect(dids).toEqual([member.did]);
   });
 });

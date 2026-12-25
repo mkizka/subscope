@@ -1,6 +1,7 @@
 import { asDid, type Did } from "@atproto/did";
 import type { RecordEvent } from "@atproto/tap";
 import { asClassArgs } from "@gyaku/di";
+import type { databaseFactory } from "@repo/common/infrastructure";
 import {
   InMemoryDidCache,
   InMemoryDidResolver,
@@ -21,7 +22,6 @@ import { testEnv } from "./test-utils.js";
 
 // prettier-ignore
 const jobTestRegistry = createWorkerRegistry(testEnv)
-  .replaceValue("db", testSetup.ctx.db)
   .replaceService("tapClient", asClassArgs(InMemoryTapClient))
   .replaceService("repoStatusFetcher", asClassArgs(InMemoryRepoStatusFetcher))
   .replaceService("jobQueue", asClassArgs(InMemoryJobQueue))
@@ -33,8 +33,10 @@ const jobTestRegistry = createWorkerRegistry(testEnv)
   // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
   .replaceValue("syncWorker", {} as never);
 
-export const setupJobTest = async () => {
-  const services = await jobTestRegistry.resolve();
+export const setupJobTest = async (
+  db: ReturnType<typeof databaseFactory> = testSetup.ctx.db,
+) => {
+  const services = await jobTestRegistry.replaceValue("db", db).resolve();
   const indexCommit = async (event: RecordEvent) => {
     await services.indexCommitUseCase.execute(indexCommitCommandFactory(event));
   };
