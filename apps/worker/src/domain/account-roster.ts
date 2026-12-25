@@ -80,7 +80,7 @@ export class AccountRoster {
     if (isTracked && FOLLOWER_COLLECTIONS.has(event.collection)) {
       return true;
     }
-    // レコードの文字列にメンバーのDIDが含まれるかだけを見る。宛先かどうかはStoragePolicyが判定する
+    // レコードの文字列にメンバーのDIDが含まれるかだけを見る。宛先かどうかはstoragePolicyが判定する
     return (
       ADDRESSABLE_COLLECTIONS.has(event.collection) &&
       event.containedDids.some((did) => this.members.has(did))
