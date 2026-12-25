@@ -42,6 +42,11 @@ export const setupJobTest = async (
   const indexCommit = async (event: RecordEvent) => {
     await services.indexCommitUseCase.execute(indexCommitCommandFactory(event));
   };
+  const fetchRecord = (job: { uri: string; depth: number; live: boolean }) =>
+    services.fetchRecordUseCase.execute({
+      ...job,
+      jobLogger: new InMemoryJobLogger(),
+    });
   const runSyncAccountKindJobs = async () => {
     const jobs = [...services.jobScheduler.getSyncAccountKindJobs()];
     services.jobScheduler.clear();
@@ -76,6 +81,7 @@ export const setupJobTest = async (
   };
   return {
     indexCommit,
+    fetchRecord,
     sendPushNotification,
     runSendPushNotificationJobs,
     webPushSender: services.webPushSender,
