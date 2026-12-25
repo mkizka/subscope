@@ -1,6 +1,12 @@
 import { AtUri } from "@atproto/syntax";
-import { expect, test } from "@playwright/test";
+import {
+  type APIRequestContext,
+  expect,
+  type Page,
+  test,
+} from "@playwright/test";
 
+import { noiseImage } from "../../helpers/images";
 import {
   createRecord,
   follow,
@@ -10,6 +16,40 @@ import {
   uploadBlob,
   uploadImage,
 } from "../../helpers/pds";
+
+const saveImages = async (page: Page, file: ReturnType<typeof noiseImage>) => {
+  await putRecord("alice.test", {
+    collection: "app.bsky.actor.profile",
+    rkey: "self",
+    record: { displayName: "Alice" },
+  });
+  await page.goto("/alice.test");
+  await page
+    .getByRole("main")
+    .getByRole("button", { name: "プロフィールを編集" })
+    .click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByLabel("アイコン").setInputFiles(file);
+  await dialog.getByLabel("バナー").setInputFiles(file);
+  await dialog.getByRole("button", { name: "保存する" }).click();
+  await expect(dialog).toBeHidden();
+};
+
+const getProfileImages = async (request: APIRequestContext) => {
+  const did = await resolveHandle("alice.test");
+  const res = await request.get(`${PDS_URL}/xrpc/com.atproto.repo.getRecord`, {
+    params: { repo: did, collection: "app.bsky.actor.profile", rkey: "self" },
+  });
+  const {
+    value: { avatar, banner },
+  }: {
+    value: Record<
+      "avatar" | "banner",
+      { size: number; ref: { $link: string } }
+    >;
+  } = await res.json();
+  return { did, images: [avatar, banner] };
+};
 
 test.describe("プロフィール", () => {
   test("profile-e1: 左カラムの「プロフィール」から、自分のプロフィール（バナー、アイコン、名前、ハンドル、自己紹介、フォロー数、フォロワー数、投稿一覧）を表示する", async ({
@@ -488,7 +528,7 @@ test.describe("プロフィール", () => {
       record: { displayName: "Alice" },
     });
   });
-  test("profile-e16: 自分のプロフィールの「プロフィールを編集」から、アイコンとバナーを1MBまでのPNGかJPEGに変更する", async ({
+  test("profile-e16: 自分のプロフィールの「プロフィールを編集」から、アイコンとバナーをPNGかJPEGの画像に変更する", async ({
     page,
   }) => {
     await putRecord("alice.test", {
@@ -531,5 +571,39 @@ test.describe("プロフィール", () => {
       rkey: "self",
       record: { displayName: "Alice" },
     });
+  });
+
+  test("profile-e18: 1MBを超える画像も、1MB以下に縮めてアイコン・バナーにする", async ({
+    page,
+    request,
+  }) => {
+    const file = noiseImage(1500, "");
+    expect(file.buffer.length).toBeGreaterThan(1_000_000);
+    await saveImages(page, file);
+
+    const { images } = await getProfileImages(request);
+    for (const image of images) {
+      expect(image.size).toBeLessThanOrEqual(1_000_000);
+    }
+  });
+
+  test("profile-e19: アイコン・バナーの画像に含まれる位置情報などのメタデータは保存しない", async ({
+    page,
+    request,
+  }) => {
+    const metadata = "35.6586N 139.7454E";
+    const file = noiseImage(10, metadata);
+    expect(file.buffer.includes(metadata)).toBe(true);
+    await saveImages(page, file);
+
+    const { did, images } = await getProfileImages(request);
+    for (const image of images) {
+      const blob = await request.get(
+        `${PDS_URL}/xrpc/com.atproto.sync.getBlob`,
+        { params: { did, cid: image.ref.$link } },
+      );
+      expect(blob.ok()).toBe(true);
+      expect((await blob.body()).includes(metadata)).toBe(false);
+    }
   });
 });

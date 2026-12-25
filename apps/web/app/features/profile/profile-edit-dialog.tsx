@@ -22,23 +22,27 @@ type Props = {
   displayName?: string;
   description?: string;
   loading?: boolean;
+  error?: string;
   onSubmit: (formData: FormData) => void;
+  onClose?: () => void;
 };
 
 export function ProfileEditDialog({
   displayName,
   description,
   loading,
+  error,
   onSubmit,
+  onClose,
 }: Props) {
   const ref = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState(false);
   const wasLoadingRef = useRef(false);
 
   useEffect(() => {
-    if (wasLoadingRef.current && !loading) ref.current?.close();
+    if (wasLoadingRef.current && !loading && !error) ref.current?.close();
     wasLoadingRef.current = !!loading;
-  }, [loading]);
+  }, [loading, error]);
 
   return (
     <>
@@ -55,7 +59,10 @@ export function ProfileEditDialog({
       <Dialog
         ref={ref}
         title="プロフィールを編集"
-        onClose={() => setOpen(false)}
+        onClose={() => {
+          setOpen(false);
+          onClose?.();
+        }}
         actions={
           <>
             <Button
@@ -84,23 +91,17 @@ export function ProfileEditDialog({
             {(["avatar", "banner"] as const).map((name) => (
               <label key={name} className="flex flex-col gap-1">
                 <span className="text-label">
-                  {name === "avatar" ? "アイコン" : "バナー"}（1MBまで）
+                  {name === "avatar" ? "アイコン" : "バナー"}
                 </span>
                 <input
                   type="file"
                   name={name}
                   accept="image/png,image/jpeg"
                   className="text-body"
-                  onChange={(e) =>
-                    e.currentTarget.setCustomValidity(
-                      (e.currentTarget.files?.[0]?.size ?? 0) > 1_000_000
-                        ? "1MBまでの画像を選んでください"
-                        : "",
-                    )
-                  }
                 />
               </label>
             ))}
+            {error && <p className="text-label text-danger">{error}</p>}
             <Input
               label="名前"
               name="displayName"

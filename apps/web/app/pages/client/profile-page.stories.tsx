@@ -656,3 +656,30 @@ export const AddToListLoading: Story = {
     ).toHaveAttribute("href", "/lists");
   },
 };
+
+export const EditWithBrokenImage: Story = {
+  name: "profile-s23: プロフィールの編集で読み込めない画像を選ぶと保存せず、エラーを表示する",
+  beforeEach: () => {
+    seed({ isSelf: true });
+  },
+  play: async ({ canvasElement }) => {
+    await userEvent.click(
+      main(canvasElement).getByRole("button", { name: "プロフィールを編集" }),
+    );
+    const dialog = within(
+      screen.getByRole("dialog", { name: "プロフィールを編集" }),
+    );
+    const { files, items } = new DataTransfer();
+    items.add(new File(["broken"], "broken.png", { type: "image/png" }));
+    dialog.getByLabelText<HTMLInputElement>("アイコン").files = files;
+
+    await userEvent.click(dialog.getByRole("button", { name: "保存する" }));
+
+    await expect(
+      await dialog.findByText("読み込めない画像があります"),
+    ).toBeVisible();
+    await expect(
+      dialog.getByRole("button", { name: "保存する" }),
+    ).toBeEnabled();
+  },
+};

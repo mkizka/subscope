@@ -1,5 +1,4 @@
 const MAX_DIMENSION = 4000;
-const MAX_BYTES = 2_000_000;
 const SHRINK_FACTOR = 0.8;
 
 const encode = (bitmap: ImageBitmap, scale: number) => {
@@ -16,14 +15,14 @@ const encode = (bitmap: ImageBitmap, scale: number) => {
   return canvas.convertToBlob({ type: "image/jpeg", quality: 0.9 });
 };
 
-export const compressImage = async (file: File) => {
+export const compressImage = async (file: File, maxBytes: number) => {
   const bitmap = await createImageBitmap(file);
   let scale = Math.min(
     1,
     MAX_DIMENSION / Math.max(bitmap.width, bitmap.height),
   );
   let blob = await encode(bitmap, scale);
-  while (blob.size > MAX_BYTES) {
+  while (blob.size > maxBytes) {
     scale *= SHRINK_FACTOR;
     blob = await encode(bitmap, scale);
   }
