@@ -63,9 +63,42 @@ export const architecture = [
               ],
               message: "domain層は他の層やDBスキーマをimportしないでください。",
             },
+            {
+              group: ["@repo/common/interface"],
+              importNames: ["TransactionContext"],
+              message:
+                "domain層でトランザクションを扱わないでください。必要な値はapplication層で先に読み、引数で渡してください。",
+            },
+          ],
+        },
+      ],
+      "architecture/no-db-interface": "error",
+    },
+  },
+  {
+    files: ["**/src/domain/**/*.test.ts"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              group: [
+                "**/infrastructure/**",
+                "@repo/common/infrastructure",
+                "@repo/common-dev/db",
+                "@repo/db",
+              ],
+              message:
+                "domain層のテストはDBやインフラを使わない単体テストにしてください。",
+            },
           ],
         },
       ],
     },
+  },
+  {
+    files: ["**/*-{repository,query}.in-memory.ts"],
+    rules: { "architecture/no-in-memory-db": "error" },
   },
 ];
