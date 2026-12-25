@@ -6,6 +6,7 @@ import { ConfirmDialog } from "@/app/components/confirm-dialog";
 import { PageHeader } from "@/app/components/page-header";
 import { Avatar } from "@/app/components/ui/avatar";
 import { Button } from "@/app/components/ui/button";
+import { DrawerContainer } from "@/app/features/navigation/drawer-container";
 
 type Props = {
   avatarUrl?: string;
@@ -33,6 +34,7 @@ export function Settings({
   return (
     <>
       <PageHeader>
+        <DrawerContainer />
         <h1 className="text-title">設定</h1>
       </PageHeader>
       <section

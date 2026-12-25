@@ -227,3 +227,19 @@ export const SuggestionsLoading: Story = {
     ).toBeVisible();
   },
 };
+
+export const DrawerOpen: Story = {
+  name: "layout-s24: モバイルでは、戻るボタンのない画面の左上にある自分のアイコンから、ドロワーを開ける",
+  globals: { viewport: { value: "mobile1" } },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await userEvent.click(
+      canvas.getByRole("button", { name: "メニューを開く" }),
+    );
+
+    await expect(
+      canvas.getByRole("dialog", { name: "メニュー" }),
+    ).toBeVisible();
+  },
+};
