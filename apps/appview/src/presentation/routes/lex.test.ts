@@ -1,49 +1,20 @@
-import assert from "node:assert";
-import { once } from "node:events";
+import { accountFactory, testSetup } from "@repo/test-utils";
+import { beforeEach, describe, expect, test } from "vitest";
 
-import { asDid } from "@atproto/did";
-import express from "express";
-import {
-  afterAll,
-  beforeAll,
-  beforeEach,
-  describe,
-  expect,
-  test,
-} from "vitest";
-
-import { accountFactory } from "../../domain/models/account.factory.js";
-import { testRegistry, type TestServices } from "../../shared/test-utils.js";
+import { setupApiTest } from "../../shared/api-test-utils.js";
 
 describe("lexRouter", () => {
-  let services: TestServices;
-  let server: ReturnType<express.Express["listen"]>;
+  const { ctx } = testSetup;
   let baseUrl: string;
 
-  beforeAll(async () => {
-    services = await testRegistry.resolve();
-    const app = express();
-    app.use(services.lexRouter);
-    server = app.listen(0);
-    await once(server, "listening");
-    const address = server.address();
-    assert(typeof address === "object" && address);
-    baseUrl = `http://localhost:${address.port}/xrpc`;
+  beforeEach(async () => {
+    const { url } = await setupApiTest();
+    baseUrl = `${url}/xrpc`;
   });
 
-  afterAll(() => {
-    server.close();
-  });
-
-  beforeEach(() => {
-    services.tokenVerifier.setVerifyResult({ did: asDid("did:plc:alice") });
-  });
-
-  const auth = { authorization: "Bearer token" };
+  const auth = { authorization: "Bearer did:plc:alice" };
 
   test("認証がない場合、401エラーを返す", async () => {
-    services.tokenVerifier.setVerifyResult(null);
-
     const res = await fetch(`${baseUrl}/me.subsco.sync.getRegistrationStatus`);
 
     expect(res.status).toBe(401);
@@ -121,7 +92,9 @@ describe("lexRouter", () => {
   });
 
   test("registerAdminのユースケースエラーはエラー名を持つ400エラーになる", async () => {
-    services.accountQuery.add(accountFactory({ isAdmin: true }));
+    await accountFactory(ctx.db)
+      .props({ isAdmin: () => true })
+      .create();
 
     const res = await fetch(`${baseUrl}/me.subsco.admin.registerAdmin`, {
       method: "POST",

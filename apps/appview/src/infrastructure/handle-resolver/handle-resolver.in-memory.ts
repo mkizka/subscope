@@ -13,10 +13,6 @@ export class InMemoryHandleResolver implements IHandleResolver {
     this.handleToDid.set(handle, did);
   }
 
-  clear(): void {
-    this.handleToDid.clear();
-  }
-
   resolve(handle: Handle): Promise<Did> {
     const did = this.handleToDid.get(handle);
     if (!did) {
