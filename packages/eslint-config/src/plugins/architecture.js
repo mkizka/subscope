@@ -20,6 +20,14 @@ const noUseCaseImport = {
 export default {
   rules: {
     "no-use-case-import": noUseCaseImport,
+    "no-db-interface": syntaxRule(
+      "TSInterfaceDeclaration[id.name=/^I\\w*(Query|Repository)$/]",
+      "domain層にリポジトリやクエリのinterfaceを定義しないでください。必要な値はapplication層で先に読み、引数で渡してください。",
+    ),
+    "no-in-memory-db": syntaxRule(
+      "Program",
+      "リポジトリとクエリのインメモリ実装は作らず、実DBを使う結合テストで確かめてください。",
+    ),
     "repository-methods": syntaxRule(
       "TSInterfaceDeclaration[id.name=/^I\\w*Repository$/] > TSInterfaceBody > [key.name!=/^(find|save|delete)$/]",
       "リポジトリのメソッドはfind・save・deleteのみにしてください。読み取りはクエリサービスに書いてください(docs/dev/repository-and-query.md)。",
