@@ -10,6 +10,7 @@ import { AccountsSkeleton } from "@/app/components/rows-skeleton";
 import { Avatar } from "@/app/components/ui/avatar";
 import { Badge } from "@/app/components/ui/badge";
 import { Menu, menuItemClass } from "@/app/components/ui/menu";
+import { DrawerContainer } from "@/app/features/navigation/drawer-container";
 import { formatDate } from "@/app/lib/format-date";
 
 type Account = {
@@ -90,6 +91,7 @@ export function ServerMemberList({
   return (
     <>
       <PageHeader>
+        <DrawerContainer />
         <h1 className="flex-1 text-title">アカウント管理</h1>
         {addMemberButton}
       </PageHeader>

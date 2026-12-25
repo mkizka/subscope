@@ -5,6 +5,7 @@ import { useSearchParams } from "react-router";
 import { AppLayout } from "@/app/components/app-layout";
 import { PageHeader } from "@/app/components/page-header";
 import { StickyTabs } from "@/app/components/ui/tabs";
+import { DrawerContainer } from "@/app/features/navigation/drawer-container";
 import {
   SearchFormContainer,
   searchSchema,
@@ -23,6 +24,7 @@ export function SearchPage({ defaultTab = "posts" }: Props) {
   return (
     <AppLayout>
       <PageHeader>
+        <DrawerContainer />
         <h1 className="text-title">検索</h1>
       </PageHeader>
       <SearchFormContainer key={q} q={q} />

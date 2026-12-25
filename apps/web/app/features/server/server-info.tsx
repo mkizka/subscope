@@ -6,6 +6,7 @@ import { PageHeader } from "@/app/components/page-header";
 import { Avatar } from "@/app/components/ui/avatar";
 import { Button } from "@/app/components/ui/button";
 import { Skeleton } from "@/app/components/ui/skeleton";
+import { DrawerContainer } from "@/app/features/navigation/drawer-container";
 
 import { AboutDialog } from "./about-dialog";
 
@@ -27,6 +28,7 @@ export function ServerInfo({ operator, serviceDid }: Props) {
   return (
     <>
       <PageHeader>
+        <DrawerContainer />
         <h1 className="flex-1 text-title">サーバー情報</h1>
         <AboutDialog>
           {(open) => (

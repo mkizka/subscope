@@ -77,7 +77,8 @@ export const Account: Story = {
     const main = within(await within(canvasElement).findByRole("main"));
     const account = within(
       // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-      main.getByText("Alice").parentElement!.parentElement!,
+      main.getByText("Alice", { ignore: "dialog *" }).parentElement!
+        .parentElement!,
     );
 
     await expect(account.getByText("Alice")).toBeVisible();

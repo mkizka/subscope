@@ -5,6 +5,7 @@ import { ConfirmDialog } from "@/app/components/confirm-dialog";
 import { PageHeader } from "@/app/components/page-header";
 import { Avatar } from "@/app/components/ui/avatar";
 import { Button } from "@/app/components/ui/button";
+import { DrawerContainer } from "@/app/features/navigation/drawer-container";
 import { formatDate } from "@/app/lib/format-date";
 
 import { StatusBadge } from "./status-badge";
@@ -142,6 +143,7 @@ export function InviteCodeList({
   return (
     <div>
       <PageHeader>
+        <DrawerContainer />
         <h1 className="flex-1 text-title">招待コード</h1>
         <Button type="button" onClick={onCreateCode} loading={isCreating}>
           新規作成

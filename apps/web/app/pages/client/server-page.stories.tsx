@@ -36,7 +36,9 @@ export const MemberDetails: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(within(canvasElement).getByRole("main"));
     await expect(canvas.getByText("Alice")).toBeVisible();
-    await expect(canvas.getByText("@alice.bsky.social")).toBeVisible();
+    await expect(
+      canvas.getByText("@alice.bsky.social", { ignore: "dialog *" }),
+    ).toBeVisible();
     await expect(canvas.getByText("Blueskyを使っています")).toBeVisible();
   },
 };

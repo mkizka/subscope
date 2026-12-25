@@ -3,6 +3,7 @@ import { useRef } from "react";
 import { PageHeader } from "@/app/components/page-header";
 import { ListsSkeleton } from "@/app/components/rows-skeleton";
 import { Button } from "@/app/components/ui/button";
+import { DrawerContainer } from "@/app/features/navigation/drawer-container";
 import { useMe } from "@/app/features/navigation/side-nav-container";
 
 import { ListForm } from "./list-form";
@@ -15,6 +16,7 @@ export function MyListsContainer() {
   return (
     <>
       <PageHeader>
+        <DrawerContainer />
         <h1 className="flex-1 text-title">リスト</h1>
         <Button size="sm" onClick={() => ref.current?.showModal()}>
           新しいリスト

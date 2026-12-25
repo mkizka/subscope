@@ -17,6 +17,7 @@ import { PageHeader } from "@/app/components/page-header";
 import { NotificationsSkeleton } from "@/app/components/rows-skeleton";
 import { Avatar } from "@/app/components/ui/avatar";
 import { buttonClass } from "@/app/components/ui/button";
+import { DrawerContainer } from "@/app/features/navigation/drawer-container";
 import { ProfileLink } from "@/app/features/post/profile-link";
 
 type Notification = {
@@ -85,6 +86,7 @@ export function NotificationPanel({
   return (
     <section aria-label="通知">
       <PageHeader>
+        <DrawerContainer />
         <h1 className="flex-1 text-title">通知</h1>
         <Link
           to="/settings"
