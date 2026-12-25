@@ -6,20 +6,18 @@ import { schema } from "@repo/db";
 import { eq, exists, inArray, isNull, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 
-import type { IRegistrationQuery } from "../../../domain/interfaces/registration-query.js";
+import type { IRegistrationQuery } from "../../../application/interfaces/queries/registration-query.js";
 
 export class RegistrationQuery implements IRegistrationQuery {
-  async isMember(
-    ctx: TransactionContext,
-    accountDid: string,
-  ): Promise<boolean> {
-    const result = await ctx.db
-      .select({ accountDid: schema.registrations.accountDid })
+  async filterMembers(ctx: TransactionContext, dids: string[]) {
+    if (dids.length === 0) {
+      return [];
+    }
+    const rows = await ctx.db
+      .select({ did: schema.registrations.accountDid })
       .from(schema.registrations)
-      .where(eq(schema.registrations.accountDid, accountDid))
-      .limit(1);
-
-    return result.length > 0;
+      .where(inArray(schema.registrations.accountDid, dids));
+    return rows.map((row) => asDid(row.did));
   }
 
   async findMemberRelation(

@@ -1,10 +1,10 @@
 import type { AfterCommitContext, IJobScheduler } from "@repo/common/interface";
 
 import { Follow } from "../../../domain/follow.js";
-import type { IRegistrationQuery } from "../../../domain/interfaces/registration-query.js";
 import type { Origin } from "../../../domain/origin.js";
 import type { Record } from "../../../domain/record.js";
 import { storagePolicy } from "../../../domain/services/storage-policy.js";
+import type { IRegistrationQuery } from "../../interfaces/queries/registration-query.js";
 import type {
   AccountStatsDelta,
   IAccountStatsRepository,

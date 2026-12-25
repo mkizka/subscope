@@ -3,18 +3,18 @@ import type { LexValue } from "@atproto/lex";
 import { AtUri } from "@atproto/syntax";
 import type { RecordEvent } from "@atproto/tap";
 import { asClassArgs } from "@gyaku/di";
-import { InMemoryJobScheduler } from "@repo/common/infrastructure";
 import {
+  fakeCid,
   InMemoryDidCache,
   InMemoryDidResolver,
   InMemoryJobQueue,
+  InMemoryJobScheduler,
 } from "@repo/common/test";
 import { schema } from "@repo/db";
 import {
   accountFactory,
   followFactory,
   listItemFactory,
-  randomCid,
   recordFactory,
   registrationFactory,
   testSetup,
@@ -238,7 +238,7 @@ describe("commit", () => {
     const account = await accountFactory(ctx.db)
       .use((t) => t.serverMember())
       .create();
-    const imageCid = await randomCid();
+    const imageCid = fakeCid();
     const galleryEmbed = {
       $type: "app.bsky.embed.gallery",
       items: [
@@ -312,7 +312,7 @@ describe("commit", () => {
     const account = await accountFactory(ctx.db)
       .use((t) => t.serverMember())
       .create();
-    const videoCid = await randomCid();
+    const videoCid = fakeCid();
     const videoEmbed = {
       $type: "app.bsky.embed.video",
       video: {

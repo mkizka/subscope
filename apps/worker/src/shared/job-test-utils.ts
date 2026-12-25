@@ -1,11 +1,11 @@
 import { asDid, type Did } from "@atproto/did";
 import type { RecordEvent } from "@atproto/tap";
 import { asClassArgs } from "@gyaku/di";
-import { InMemoryJobScheduler } from "@repo/common/infrastructure";
 import {
   InMemoryDidCache,
   InMemoryDidResolver,
   InMemoryJobQueue,
+  InMemoryJobScheduler,
 } from "@repo/common/test";
 import { testSetup } from "@repo/test-utils";
 

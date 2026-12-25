@@ -4,14 +4,15 @@ import type { AfterCommitContext, IJobScheduler } from "@repo/common/interface";
 
 import type { Notification } from "../../domain/notification.js";
 import type { Origin } from "../../domain/origin.js";
-import type { NotificationPolicy } from "../../domain/services/notification-policy.js";
+import { notificationPolicy } from "../../domain/services/notification-policy.js";
+import type { IRegistrationQuery } from "../interfaces/queries/registration-query.js";
 import type { INotificationRepository } from "../interfaces/repositories/notification-repository.js";
 
 export class NotificationService {
   constructor(
     private readonly deps: {
       notificationRepository: INotificationRepository;
-      notificationPolicy: NotificationPolicy;
+      registrationQuery: IRegistrationQuery;
       jobScheduler: IJobScheduler;
     },
   ) {}
@@ -25,10 +26,18 @@ export class NotificationService {
     origin: Origin;
     notifications: () => Notification[] | Promise<Notification[]>;
   }) {
-    const deliverable = await this.deps.notificationPolicy.selectDeliverable({
+    if (!origin.notifies) {
+      return;
+    }
+    const candidates = await notifications();
+    const memberDids = await this.deps.registrationQuery.filterMembers(
       ctx,
-      origin,
-      candidates: notifications,
+      candidates.map(({ recipientDid }) => recipientDid),
+    );
+    const deliverable = notificationPolicy.selectDeliverable({
+      receivedAt: origin.receivedAt,
+      candidates,
+      memberDids,
     });
     const created = await this.deps.notificationRepository.save({
       ctx,

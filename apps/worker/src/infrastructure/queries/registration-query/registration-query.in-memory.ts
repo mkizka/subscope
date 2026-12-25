@@ -2,7 +2,7 @@ import type { Did } from "@atproto/did";
 import { asDid } from "@atproto/did";
 import type { TransactionContext } from "@repo/common/interface";
 
-import type { IRegistrationQuery } from "../../../domain/interfaces/registration-query.js";
+import type { IRegistrationQuery } from "../../../application/interfaces/queries/registration-query.js";
 
 export class InMemoryRegistrationQuery implements IRegistrationQuery {
   private registrations: Set<string> = new Set();
@@ -21,11 +21,8 @@ export class InMemoryRegistrationQuery implements IRegistrationQuery {
     this.followed.clear();
   }
 
-  async isMember(
-    _ctx: TransactionContext,
-    accountDid: string,
-  ): Promise<boolean> {
-    return this.registrations.has(accountDid);
+  async filterMembers(_ctx: TransactionContext, dids: string[]) {
+    return dids.filter((did) => this.registrations.has(did)).map(asDid);
   }
 
   async findMemberRelation(

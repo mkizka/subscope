@@ -64,7 +64,7 @@ test("handleが解決できない場合、HandleResolutionErrorをスローす�
 ## 詳細なガイド
 
 - アサーション: [references/assertions.md](references/assertions.md)
-- Factoryの使い方: [references/factories.md](references/factories.md)
+- テストデータの作り方(`seed`): [references/factories.md](references/factories.md)
 
 ## コメントとコードスタイル
 
