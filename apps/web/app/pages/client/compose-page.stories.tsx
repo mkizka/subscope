@@ -286,3 +286,21 @@ export const PostFormTextHeight: Story = {
     await expect(textbox.scrollHeight).toBe(textbox.clientHeight);
   },
 };
+
+export const PostFormBrokenImage: Story = {
+  name: "postForm-s14: 読み込めない画像があると投稿せず、エラーを表示する",
+  play: async ({ canvasElement }) => {
+    const page = main(canvasElement);
+    await userEvent.upload(
+      page.getByLabelText("画像を追加"),
+      new File(["broken"], "broken.png", { type: "image/png" }),
+    );
+
+    await userEvent.click(page.getByRole("button", { name: /^投稿$/ }));
+
+    await expect(
+      await page.findByText("読み込めない画像があります"),
+    ).toBeVisible();
+    await expect(page.getByRole("button", { name: /^投稿$/ })).toBeEnabled();
+  },
+};

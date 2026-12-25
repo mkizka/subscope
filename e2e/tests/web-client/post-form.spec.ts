@@ -1,6 +1,13 @@
+import { randomBytes } from "node:crypto";
 import { createServer } from "node:http";
+import { crc32, deflateSync } from "node:zlib";
 
-import { expect, type Page, test } from "@playwright/test";
+import {
+  type APIRequestContext,
+  expect,
+  type Page,
+  test,
+} from "@playwright/test";
 
 import { PDS_URL, resolveHandle } from "../../helpers/pds";
 
@@ -22,6 +29,36 @@ const wideImage = {
   ),
 };
 
+const pngChunk = (type: string, data: Buffer) => {
+  const body = Buffer.concat([Buffer.from(type), data]);
+  const length = Buffer.alloc(4);
+  length.writeUInt32BE(data.length);
+  const crc = Buffer.alloc(4);
+  crc.writeUInt32BE(crc32(body));
+  return Buffer.concat([length, body, crc]);
+};
+
+const noiseImage = (size: number, metadata: string) => {
+  const header = Buffer.alloc(13);
+  header.writeUInt32BE(size, 0);
+  header.writeUInt32BE(size, 4);
+  header.set([8, 2], 8);
+  const rows = Array.from({ length: size }, () =>
+    Buffer.concat([Buffer.alloc(1), randomBytes(size * 3)]),
+  );
+  return {
+    name: "noise.png",
+    mimeType: "image/png",
+    buffer: Buffer.concat([
+      Buffer.from("89504e470d0a1a0a", "hex"),
+      pngChunk("IHDR", header),
+      pngChunk("tEXt", Buffer.from(`Comment\0${metadata}`)),
+      pngChunk("IDAT", deflateSync(Buffer.concat(rows))),
+      pngChunk("IEND", Buffer.alloc(0)),
+    ]),
+  };
+};
+
 const serveOgpPage = async () => {
   const server = createServer((req, res) => {
     if (req.url === "/thumb.png") {
@@ -38,6 +75,32 @@ const serveOgpPage = async () => {
   const address = server.address();
   if (typeof address !== "object" || !address) throw new Error("no port");
   return { server, url: `http://127.0.0.1:${address.port}/page` };
+};
+
+const getLatestPost = async (request: APIRequestContext) => {
+  const did = await resolveHandle("alice.test");
+  const res = await request.get(
+    `${PDS_URL}/xrpc/com.atproto.repo.listRecords`,
+    { params: { repo: did, collection: "app.bsky.feed.post", limit: 1 } },
+  );
+  const {
+    records: [{ value }],
+  }: {
+    records: [
+      {
+        value: {
+          text: string;
+          embed: {
+            images: {
+              aspectRatio: unknown;
+              image: { size: number; ref: { $link: string } };
+            }[];
+          };
+        };
+      },
+    ];
+  } = await res.json();
+  return { did, value };
 };
 
 const writeAlt = async (page: Page, { n, alt }: { n: number; alt: string }) => {
@@ -156,30 +219,55 @@ test.describe("投稿欄", () => {
       page.getByRole("textbox", { name: "投稿内容" }),
     ).not.toBeVisible();
 
-    const did = await resolveHandle("alice.test");
-    const res = await request.get(
-      `${PDS_URL}/xrpc/com.atproto.repo.listRecords`,
-      {
-        params: { repo: did, collection: "app.bsky.feed.post", limit: 1 },
-      },
-    );
-    const {
-      records: [record],
-    }: {
-      records: [
-        {
-          value: {
-            text: string;
-            embed: { images: { aspectRatio: unknown }[] };
-          };
-        },
-      ];
-    } = await res.json();
-    expect(record.value.text).toBe(text);
-    expect(record.value.embed.images[0]?.aspectRatio).toEqual({
+    const { value } = await getLatestPost(request);
+    expect(value.text).toBe(text);
+    expect(value.embed.images[0]?.aspectRatio).toEqual({
       width: 3,
       height: 2,
     });
+  });
+
+  test("postForm-e15: 2MBを超える画像も、2MB以下に縮めて添付する", async ({
+    page,
+    request,
+  }) => {
+    const text = `postForm-e15: ${Date.now()}`;
+    const file = noiseImage(2000, "");
+    expect(file.buffer.length).toBeGreaterThan(2_000_000);
+    await page.getByRole("textbox", { name: "投稿内容" }).fill(text);
+    await page.getByLabel("画像を追加").setInputFiles(file);
+    await page.getByRole("button", { name: "投稿", exact: true }).click();
+    await expect(
+      page.getByRole("textbox", { name: "投稿内容" }),
+    ).not.toBeVisible();
+
+    const { value } = await getLatestPost(request);
+    expect(value.text).toBe(text);
+    expect(value.embed.images[0]?.image.size).toBeLessThanOrEqual(2_000_000);
+  });
+
+  test("postForm-e16: 添付した画像に含まれる位置情報などのメタデータは保存しない", async ({
+    page,
+    request,
+  }) => {
+    const text = `postForm-e16: ${Date.now()}`;
+    const metadata = "35.6586N 139.7454E";
+    const file = noiseImage(10, metadata);
+    expect(file.buffer.includes(metadata)).toBe(true);
+    await page.getByRole("textbox", { name: "投稿内容" }).fill(text);
+    await page.getByLabel("画像を追加").setInputFiles(file);
+    await page.getByRole("button", { name: "投稿", exact: true }).click();
+    await expect(
+      page.getByRole("textbox", { name: "投稿内容" }),
+    ).not.toBeVisible();
+
+    const { did, value } = await getLatestPost(request);
+    expect(value.text).toBe(text);
+    const blob = await request.get(`${PDS_URL}/xrpc/com.atproto.sync.getBlob`, {
+      params: { did, cid: value.embed.images[0]?.image.ref.$link ?? "" },
+    });
+    expect(blob.ok()).toBe(true);
+    expect((await blob.body()).includes(metadata)).toBe(false);
   });
 
   test("postForm-e4: 本文のURLとハッシュタグにfacetsを付ける", async ({

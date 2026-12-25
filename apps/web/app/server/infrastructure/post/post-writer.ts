@@ -28,10 +28,8 @@ const toStrongRef = ({ uri, cid }: PostRef) => ({
 });
 
 const getAspectRatio = (bytes: Uint8Array) => {
-  const { width, height, orientation = 1 } = imageSize(bytes);
-  return orientation >= 5
-    ? { width: height, height: width }
-    : { width, height };
+  const { width, height } = imageSize(bytes);
+  return { width, height };
 };
 
 export const postWriterFactory = ({
