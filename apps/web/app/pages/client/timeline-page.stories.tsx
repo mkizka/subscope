@@ -1224,3 +1224,38 @@ export const OmittedPostsLink: Story = {
     );
   },
 };
+
+export const DuplicatedPosts: Story = {
+  name: "timeline-s17: 続きの投稿に表示済みの投稿が含まれていても、同じ投稿は1回だけ表示する",
+  beforeEach: () => {
+    const reasonRepost = {
+      byDisplayName: "Charlie",
+      byHandle: "charlie.bsky.social",
+    };
+    queryClient.setQueryData(
+      ["timeline"],
+      infinite<typeof timelineLoader>(
+        { posts: [post("新しい投稿"), post("次の投稿")], cursor: "next" },
+        {
+          posts: [
+            post("新しい投稿"),
+            post("続きの投稿"),
+            post("次の投稿", { reasonRepost }),
+          ],
+        },
+      ),
+    );
+  },
+  play: async ({ canvasElement }) => {
+    await expect(
+      within(canvasElement)
+        .getAllByRole("article")
+        .map((a) => a.textContent),
+    ).toEqual([
+      expect.stringContaining("新しい投稿"),
+      expect.stringContaining("次の投稿"),
+      expect.stringContaining("続きの投稿"),
+      expect.stringMatching(/Charlieがリポスト.*次の投稿/),
+    ]);
+  },
+};

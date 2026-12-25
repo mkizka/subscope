@@ -29,6 +29,16 @@ type Props = {
 const postKey = (post: TimelinePost) =>
   `${post.uri}-${post.reasonRepost?.byHandle ?? ""}`;
 
+function uniquePosts(posts: TimelinePost[]) {
+  const seen = new Set<string>();
+  return posts.filter((post) => {
+    const key = postKey(post);
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+}
+
 function groupThreads(posts: TimelinePost[]) {
   const byUri = new Map<string, number>();
   posts.forEach((post, i) => {
@@ -90,7 +100,9 @@ export function TimelineFeed({
   ),
 }: Props) {
   const deletedUris = useDeletedPostUris();
-  const visiblePosts = posts.filter((post) => !deletedUris.has(post.uri));
+  const visiblePosts = uniquePosts(posts).filter(
+    (post) => !deletedUris.has(post.uri),
+  );
   return (
     <section>
       {refreshing && (
