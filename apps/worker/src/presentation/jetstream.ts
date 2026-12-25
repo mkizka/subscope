@@ -50,7 +50,7 @@ const streamEventFactory = (event: JetstreamEvent): StreamEvent => {
   };
 };
 
-const indexCommitCommandFactory = (
+export const indexCommitCommandFactory = (
   event: Extract<JetstreamEvent, { kind: "commit" }>,
 ): IndexCommitCommand => {
   const { commit } = event;
