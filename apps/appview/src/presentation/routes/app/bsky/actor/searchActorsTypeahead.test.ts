@@ -1,54 +1,53 @@
 import searchActorsTypeahead from "@repo/client/app/bsky/actor/searchActorsTypeahead";
-import { accountFactory, testSetup } from "@repo/test-utils";
-import { describe, expect, test } from "vitest";
+import { test } from "@repo/common-dev/db";
+import { describe, expect } from "vitest";
 
 import { setupApiTest } from "../../../../../shared/api-test-utils.js";
 
 describe("app.bsky.actor.searchActorsTypeahead", () => {
-  const { ctx } = testSetup;
-
-  test("searchActorsTypeahead-1: 表示名が大文字・小文字を区別せず一致するアカウントをprofileViewBasicで返す", async () => {
+  test("searchActorsTypeahead-1: 表示名が大文字・小文字を区別せず一致するアカウントをprofileViewBasicで返す", async ({
+    db,
+    seed,
+  }) => {
     // arrange
-    const { client } = await setupApiTest();
-    const account = await accountFactory(ctx.db)
-      .use((t) => t.withProfile({ displayName: "Zqx Alice" }))
-      .create();
-    await accountFactory(ctx.db)
-      .props({ handle: () => "bob.test" })
-      .use((t) => t.withProfile({ displayName: "Bob" }))
-      .create();
-
-    // act
-    const res = await client.call(searchActorsTypeahead, {
-      q: "zqx",
-    });
-
-    // assert
-    expect(res.actors).toMatchObject([
-      { did: account.did, displayName: "Zqx Alice" },
-    ]);
-  });
-
-  test("searchActorsTypeahead-2: ハンドルが一致するアカウントは、プロフィールレコードがなくても返す", async () => {
-    // arrange
-    const { client } = await setupApiTest();
-    const account = await accountFactory(ctx.db)
-      .props({ handle: () => "zqx-carol.test" })
-      .create();
+    const { client } = await setupApiTest(db);
+    const alice = await seed.account("alice");
+    await alice.profile({ displayName: "Zqx Alice" });
+    const bob = await seed.account("bob");
+    await bob.profile({ displayName: "Bob" });
 
     // act
     const res = await client.call(searchActorsTypeahead, { q: "zqx" });
 
     // assert
-    expect(res.actors).toMatchObject([{ did: account.did }]);
+    expect(res.actors).toMatchObject([
+      { did: alice.did, displayName: "Zqx Alice" },
+    ]);
   });
 
-  test("searchActorsTypeahead-3: 空白だけの検索語には何も返さない", async () => {
+  test("searchActorsTypeahead-2: ハンドルが一致するアカウントは、プロフィールレコードがなくても返す", async ({
+    db,
+    seed,
+  }) => {
     // arrange
-    const { client } = await setupApiTest();
-    await accountFactory(ctx.db)
-      .use((t) => t.withProfile({ displayName: "Zqx Alice" }))
-      .create();
+    const { client } = await setupApiTest(db);
+    const carol = await seed.account("zqx-carol");
+
+    // act
+    const res = await client.call(searchActorsTypeahead, { q: "zqx" });
+
+    // assert
+    expect(res.actors).toMatchObject([{ did: carol.did }]);
+  });
+
+  test("searchActorsTypeahead-3: 空白だけの検索語には何も返さない", async ({
+    db,
+    seed,
+  }) => {
+    // arrange
+    const { client } = await setupApiTest(db);
+    const alice = await seed.account("alice");
+    await alice.profile({ displayName: "Zqx Alice" });
 
     // act
     const res = await client.call(searchActorsTypeahead, { q: " " });
@@ -57,21 +56,18 @@ describe("app.bsky.actor.searchActorsTypeahead", () => {
     expect(res.actors).toEqual([]);
   });
 
-  test("searchActorsTypeahead-4: 2文字以下の検索語は、表示名かハンドルの先頭が一致するアカウントだけを返す", async () => {
+  test("searchActorsTypeahead-4: 2文字以下の検索語は、表示名かハンドルの先頭が一致するアカウントだけを返す", async ({
+    db,
+    seed,
+  }) => {
     // arrange
-    const { client } = await setupApiTest();
-    const byDisplayName = await accountFactory(ctx.db)
-      .use((t) => t.withProfile({ displayName: "Zqy" }))
-      .create();
-    const byHandle = await accountFactory(ctx.db)
-      .props({ handle: () => "zqx-dave.test" })
-      .create();
-    await accountFactory(ctx.db)
-      .use((t) => t.withProfile({ displayName: "Azq" }))
-      .create();
-    await accountFactory(ctx.db)
-      .props({ handle: () => "a-zq.test" })
-      .create();
+    const { client } = await setupApiTest(db);
+    const byDisplayName = await seed.account("alice");
+    await byDisplayName.profile({ displayName: "Zqy" });
+    const byHandle = await seed.account("zqx-dave");
+    const bob = await seed.account("bob");
+    await bob.profile({ displayName: "Azq" });
+    await seed.account("a-zq");
 
     // act
     const res = await client.call(searchActorsTypeahead, { q: "zq" });
