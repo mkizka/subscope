@@ -339,6 +339,8 @@ describe("Jetstreamからのイベント受信", () => {
     const follow = await member.follow(tracked);
     const [socket] = await jetstream.connect();
     await db.delete(schema.follows).where(eq(schema.follows.uri, follow.uri));
+    const other = await seed.account("other");
+    await other.follow(tracked);
 
     // act
     await jetstream.syncAccountKindUseCase.execute({ did: tracked.did });
@@ -438,7 +440,8 @@ describe("Jetstreamからのイベント受信", () => {
     const member = await seed.member("member");
     const tracked = await seed.account("tracked");
     await member.follow(tracked);
-    await seed.member("other");
+    await member.follow(await seed.member("other"));
+    await tracked.follow(await seed.account("untracked"));
 
     // act
     await jetstream.connect();

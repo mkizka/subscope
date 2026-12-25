@@ -1,6 +1,7 @@
 import { asHandle } from "@repo/common/utils";
 import { test } from "@repo/common-dev/db";
 import { schema } from "@repo/db";
+import { eq } from "drizzle-orm";
 import { describe, expect } from "vitest";
 
 import { setupJobTest } from "../shared/job-test-utils.js";
@@ -99,6 +100,27 @@ describe("アカウントの更新の受信", () => {
     // assert
     expect(await db.select().from(schema.accounts)).toMatchObject([
       { did: alice.did, handle: "renamed.test" },
+    ]);
+  });
+
+  test("index-13: アカウントを保存するときは、管理者権限を書き換えない", async ({
+    db,
+    seed,
+  }) => {
+    // arrange
+    const { upsertIdentity } = await setupJobTest(db);
+    const alice = await seed.account("alice");
+    await db
+      .update(schema.accounts)
+      .set({ isAdmin: true })
+      .where(eq(schema.accounts.did, alice.did));
+
+    // act
+    await upsertIdentity({ did: alice.did, handle: asHandle("renamed.test") });
+
+    // assert
+    expect(await db.select().from(schema.accounts)).toMatchObject([
+      { did: alice.did, handle: "renamed.test", isAdmin: true },
     ]);
   });
 });

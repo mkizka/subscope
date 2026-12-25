@@ -9,14 +9,14 @@ type ThreadgateRule =
     }
   | { $type: "app.bsky.feed.threadgate#listRule"; list: string };
 
-export type ThreadgateOptions = {
+export type ThreadgateValues = {
   allow?: ThreadgateRule[];
   hiddenReplies?: StrongRef[];
 };
 
 export const threadgate = (
   ctx: ActorContext,
-  { post, allow, hiddenReplies }: ThreadgateOptions & { post: StrongRef },
+  { post, allow, hiddenReplies }: ThreadgateValues & { post: StrongRef },
 ) =>
   saveRecord(ctx, {
     $type: "app.bsky.feed.threadgate",

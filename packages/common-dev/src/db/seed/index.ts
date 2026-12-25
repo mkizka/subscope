@@ -3,12 +3,14 @@ import type { DatabaseClient } from "@repo/common/interface";
 import { account, type Actor, member } from "./account.js";
 import { createSeedContext } from "./context.js";
 import { follow } from "./follow.js";
+import { generator } from "./generator.js";
 import { type InviteCode, inviteCode } from "./invite-code.js";
 import { label, type LabelSubject } from "./label.js";
 import { like } from "./like.js";
 import { link } from "./link.js";
 import { list, type ListPurpose } from "./list.js";
 import { listItem } from "./list-item.js";
+import { notification, type NotificationValues } from "./notification.js";
 import {
   post,
   type PostOptions,
@@ -19,7 +21,7 @@ import {
 import { profile, type ProfileValues } from "./profile.js";
 import type { StrongRef } from "./record.js";
 import { repost } from "./repost.js";
-import { threadgate, type ThreadgateOptions } from "./threadgate.js";
+import { threadgate, type ThreadgateValues } from "./threadgate.js";
 
 export const createSeed = (db: DatabaseClient) => {
   const ctx = createSeedContext(db);
@@ -29,6 +31,7 @@ export const createSeed = (db: DatabaseClient) => {
     return {
       ...actor,
       follow: (subject: Actor) => follow(actorCtx, subject),
+      generator: (displayName: string) => generator(actorCtx, displayName),
       label: (subject: LabelSubject, val: string) =>
         label(ctx, { subject, val, src: actor.did }),
       list: (name: string, options?: { purpose?: ListPurpose }) =>
@@ -45,8 +48,8 @@ export const createSeed = (db: DatabaseClient) => {
       reply: (parent: ReplyParent, text: string) =>
         reply(actorCtx, { parent, text }),
       repost: (subject: StrongRef) => repost(actorCtx, subject),
-      threadgate: (post: StrongRef, options: ThreadgateOptions) =>
-        threadgate(actorCtx, { post, ...options }),
+      threadgate: (post: StrongRef, values: ThreadgateValues) =>
+        threadgate(actorCtx, { post, ...values }),
     };
   };
 
@@ -59,5 +62,7 @@ export const createSeed = (db: DatabaseClient) => {
     inviteCode: (code: string, options?: { usedAt?: Date; expiresAt?: Date }) =>
       inviteCode(ctx, { code, ...options }),
     label: (subject: LabelSubject, val: string) => label(ctx, { subject, val }),
+    notification: (recipient: Actor, values: NotificationValues) =>
+      notification(ctx, { recipient, ...values }),
   };
 };
