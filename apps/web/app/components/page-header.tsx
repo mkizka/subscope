@@ -66,11 +66,12 @@ export function PageHeader({ children, mobileOnly }: Props) {
       data-visible={scrollingUp}
       data-mobile-only={mobileOnly}
       className="
-        frame-corners sticky top-0 z-sticky flex h-16 items-center gap-2
+        frame-corners sticky top-0 z-sticky mb-2 flex h-16 items-center gap-2
         bg-frame px-4 text-on-frame transition-[top]
+        data-mobile-only:mb-0
         data-[visible=false]:-top-16
-        lg:top-6! lg:h-18 lg:border-b lg:border-line lg:bg-surface lg:px-6
-        lg:text-ink
+        lg:top-6! lg:mb-0 lg:h-18 lg:border-b lg:border-line lg:bg-surface
+        lg:px-6 lg:text-ink
         lg:after:hidden
         lg:data-mobile-only:hidden
       "
