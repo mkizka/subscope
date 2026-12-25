@@ -42,6 +42,7 @@ getFollowersとgetFollowsは、sort=topを指定しても新しい順で返す�
 | getList-1 | リストのlistViewと、追加されたアカウントのprofileViewをitemsで返す |
 | getList-2 | 保存されていないリストには400を返す                                |
 | getList-3 | ハンドルを解決できないURIは、保存されていないリストとして扱う      |
+| getList-4 | 新しい順に並べ、cursorより古いものを返す                           |
 
 ## app.bsky.graph.getLists
 
@@ -51,6 +52,7 @@ getFollowersとgetFollowsは、sort=topを指定しても新しい順で返す�
 | ---------- | -------------------------------------------------- |
 | getLists-1 | 指定したアカウントが作成したリストをlistViewで返す |
 | getLists-2 | purposesを指定すると、その用途のリストだけを返す   |
+| getLists-3 | 新しい順に並べ、cursorより古いものを返す           |
 
 ## app.bsky.graph.getListsWithMembership
 
@@ -62,3 +64,4 @@ getFollowersとgetFollowsは、sort=topを指定しても新しい順で返す�
 | getListsWithMembership-2 | 閲覧者が作成したリストだけをlistViewで返す                                               |
 | getListsWithMembership-3 | actorがリストに含まれていれば、listItemにそのリスト項目のuriとactorのprofileViewを入れる |
 | getListsWithMembership-4 | purposesを指定すると、その用途のリストだけを返す                                         |
+| getListsWithMembership-5 | 新しい順に並べ、cursorより古いものを返す                                                 |

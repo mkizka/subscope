@@ -4,6 +4,8 @@ import { account, type Actor, member } from "./account.js";
 import { createSeedContext } from "./context.js";
 import { follow } from "./follow.js";
 import { like } from "./like.js";
+import { list, type ListPurpose } from "./list.js";
+import { listItem } from "./list-item.js";
 import { post, reply, type ReplyParent } from "./post.js";
 import { profile } from "./profile.js";
 import type { StrongRef } from "./record.js";
@@ -17,6 +19,10 @@ export const createSeed = (db: DatabaseClient) => {
     return {
       ...actor,
       follow: (subject: Actor) => follow(actorCtx, subject),
+      list: (name: string, options?: { purpose?: ListPurpose }) =>
+        list(actorCtx, { name, ...options }),
+      listItem: (list: StrongRef, subject: Actor) =>
+        listItem(actorCtx, { list, subject }),
       like: (subject: StrongRef) => like(actorCtx, subject),
       post: (text: string, options?: { createdAt?: Date }) =>
         post(actorCtx, { text, ...options }),
