@@ -116,11 +116,11 @@ export function TimelineFeed({
               role="status"
               aria-label="タイムラインを更新中"
               className="
-                flex items-center gap-2 rounded-full border border-line
-                bg-surface py-1.5 pr-3.5 pl-2.5 text-caption shadow-lg
+                flex h-10 items-center gap-2 rounded-full border border-line
+                bg-surface px-4 text-label shadow-lg
               "
             >
-              <LoaderCircle className="size-4 animate-spin text-brand" />
+              <LoaderCircle className="size-4 animate-spin" />
               更新中
             </div>
           </div>
