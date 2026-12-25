@@ -101,4 +101,8 @@ export const architecture = [
     files: ["**/*-{repository,query}.in-memory.ts"],
     rules: { "architecture/no-in-memory-db": "error" },
   },
+  {
+    files: ["**/src/application/**/*.test.ts"],
+    rules: { "architecture/no-application-test": "error" },
+  },
 ];

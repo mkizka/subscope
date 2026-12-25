@@ -150,6 +150,7 @@ hashtagsなどの4つは、公式AppViewに内蔵の検索も無視している�
 | getPostThread-4 | ハンドルを解決できないURIは、存在しない投稿として扱う                               |
 | getPostThread-5 | リプライを古い順に並べる                                                            |
 | getPostThread-6 | 1つの投稿へのリプライは20件まで含める                                               |
+| getPostThread-7 | URIのDIDの代わりにハンドルでも投稿を指定できる                                      |
 
 ## app.bsky.unspecced.getPostThreadV2
 
