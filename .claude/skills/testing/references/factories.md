@@ -17,13 +17,18 @@ test("(条件)場合、(期待値)", async ({ db, seed }) => {
   await alice.follow(bob);
   const post = await bob.post("本文");
   const reply = await alice.reply(post, "返信"); // 起点は親から決まる
-  await alice.repost(post);
+  const repost = await alice.repost(post);
+  await seed.notification(bob, {
+    reason: "repost",
+    record: repost,
+    subject: post,
+  });
 });
 ```
 
 - `db` か `seed` を受け取ると、テストの前に全テーブルが空になる
 - 日時は「1日前」から始まり、レコードなどを作るたびに1秒進む。並び順は作った順で決まるので、特定の日時が要るときだけ `createdAt` を渡す
-- いいね数などの集計は作られない。必要ならテストの中でテーブルに書く
+- いいね数などの集計は作られず、通知も自動では作られない。通知は `seed.notification` で作り、集計は必要ならテストの中でテーブルに書く
 - 制限に違反した投稿や壊れたレコードなど、特殊な状態はテストの中でテーブルに直接書く
 
 足りないレコードは `packages/common-dev/src/db/seed/` に足す。

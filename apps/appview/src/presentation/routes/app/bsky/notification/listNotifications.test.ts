@@ -1,23 +1,17 @@
-import { AtUri } from "@atproto/syntax";
 import listNotifications from "@repo/client/app/bsky/notification/listNotifications";
+import { test } from "@repo/common-dev/db";
 import { schema } from "@repo/db";
-import {
-  accountFactory,
-  postFactory,
-  recordFactory,
-  testSetup,
-} from "@repo/test-utils";
 import { eq } from "drizzle-orm";
-import { describe, expect, test } from "vitest";
+import { describe, expect } from "vitest";
 
 import { setupApiTest } from "../../../../../shared/api-test-utils.js";
 
 describe("app.bsky.notification.listNotifications", () => {
-  const { ctx } = testSetup;
-
-  test("listNotifications-1: 認証がないリクエストには401を返す", async () => {
+  test("listNotifications-1: 認証がないリクエストには401を返す", async ({
+    db,
+  }) => {
     // arrange
-    const { client } = await setupApiTest();
+    const { client } = await setupApiTest(db);
 
     // act
     const promise = client.call(listNotifications);
@@ -26,75 +20,67 @@ describe("app.bsky.notification.listNotifications", () => {
     await expect(promise).rejects.toMatchObject({ status: 401 });
   });
 
-  test("listNotifications-2: 閲覧者宛ての通知を新しい順に返す", async () => {
+  test("listNotifications-2: 閲覧者宛ての通知を新しい順に並べ、cursorより古いものを返す", async ({
+    db,
+    seed,
+  }) => {
     // arrange
-    const { client, loginAs } = await setupApiTest();
-    const viewer = await accountFactory(ctx.db)
-      .use((t) => t.serverMember())
-      .create();
-    const author = await accountFactory(ctx.db)
-      .use((t) => t.withProfile({}))
-      .create();
-    const notify = async (sortAt: string) => {
-      const record = await recordFactory(ctx.db, "app.bsky.graph.follow")
-        .vars({ account: () => author })
-        .create();
-      await ctx.db.insert(schema.notifications).values({
-        recordUri: record.uri,
-        recipientDid: viewer.did,
-        authorDid: author.did,
-        reason: "follow",
-        sortAt: new Date(sortAt),
-      });
-      return record;
-    };
-    const read = await notify("2024-01-01T00:00:00.000Z");
-    const unread = await notify("2024-01-03T00:00:00.000Z");
-    await ctx.db
-      .update(schema.registrations)
-      .set({ seenAt: new Date("2024-01-02T00:00:00.000Z") })
-      .where(eq(schema.registrations.accountDid, viewer.did));
-    loginAs(viewer.did);
+    const { client, loginAs } = await setupApiTest(db);
+    const alice = await seed.member("alice");
+    const bob = await seed.member("bob");
+    const carol = await seed.account("carol");
+    const dave = await seed.account("dave");
+    const oldFollow = await bob.follow(alice);
+    const middleFollow = await carol.follow(alice);
+    const newFollow = await dave.follow(alice);
+    for (const record of [oldFollow, middleFollow, newFollow]) {
+      await seed.notification(alice, { reason: "follow", record });
+    }
+    await seed.notification(bob, {
+      reason: "follow",
+      record: await carol.follow(bob),
+    });
+    loginAs(alice.did);
 
     // act
-    const res = await client.call(listNotifications);
+    const page1 = await client.call(listNotifications, { limit: 2 });
+    const page2 = await client.call(listNotifications, {
+      limit: 2,
+      cursor: page1.cursor,
+    });
 
     // assert
-    expect(res.notifications).toMatchObject([
-      { uri: unread.uri, author: { did: author.did } },
-      { uri: read.uri, author: { did: author.did } },
+    expect(page1.notifications).toMatchObject([
+      { uri: newFollow.uri, cid: newFollow.cid, author: { did: dave.did } },
+      {
+        uri: middleFollow.uri,
+        cid: middleFollow.cid,
+        author: { did: carol.did },
+      },
+    ]);
+    expect(page2.notifications).toMatchObject([
+      { uri: oldFollow.uri, cid: oldFollow.cid, author: { did: bob.did } },
     ]);
   });
 
-  test("listNotifications-3: 既読時刻以前の通知を既読、それより後を未読にする", async () => {
+  test("listNotifications-3: 既読時刻以前の通知を既読、それより後を未読にする", async ({
+    db,
+    seed,
+  }) => {
     // arrange
-    const { client, loginAs } = await setupApiTest();
-    const viewer = await accountFactory(ctx.db)
-      .use((t) => t.serverMember())
-      .create();
-    const author = await accountFactory(ctx.db)
-      .use((t) => t.withProfile({}))
-      .create();
-    const notify = async (sortAt: string) => {
-      const record = await recordFactory(ctx.db, "app.bsky.graph.follow")
-        .vars({ account: () => author })
-        .create();
-      await ctx.db.insert(schema.notifications).values({
-        recordUri: record.uri,
-        recipientDid: viewer.did,
-        authorDid: author.did,
-        reason: "follow",
-        sortAt: new Date(sortAt),
-      });
-      return record;
-    };
-    const read = await notify("2024-01-01T00:00:00.000Z");
-    const unread = await notify("2024-01-03T00:00:00.000Z");
-    await ctx.db
+    const { client, loginAs } = await setupApiTest(db);
+    const alice = await seed.member("alice");
+    const bob = await seed.account("bob");
+    const carol = await seed.account("carol");
+    const read = await bob.follow(alice);
+    const unread = await carol.follow(alice);
+    await seed.notification(alice, { reason: "follow", record: read });
+    await seed.notification(alice, { reason: "follow", record: unread });
+    await db
       .update(schema.registrations)
-      .set({ seenAt: new Date("2024-01-02T00:00:00.000Z") })
-      .where(eq(schema.registrations.accountDid, viewer.did));
-    loginAs(viewer.did);
+      .set({ seenAt: read.createdAt })
+      .where(eq(schema.registrations.accountDid, alice.did));
+    loginAs(alice.did);
 
     // act
     const res = await client.call(listNotifications);
@@ -106,31 +92,24 @@ describe("app.bsky.notification.listNotifications", () => {
     ]);
   });
 
-  test("listNotifications-4: reasonsを指定すると、その種類の通知だけを返す", async () => {
+  test("listNotifications-4: reasonsを指定すると、その種類の通知だけを返す", async ({
+    db,
+    seed,
+  }) => {
     // arrange
-    const { client, loginAs } = await setupApiTest();
-    const viewer = await accountFactory(ctx.db)
-      .use((t) => t.serverMember())
-      .create();
-    const author = await accountFactory(ctx.db)
-      .use((t) => t.withProfile({}))
-      .create();
-    const notify = async (reason: "follow" | "like") => {
-      const record = await recordFactory(ctx.db, "app.bsky.graph.follow")
-        .vars({ account: () => author })
-        .create();
-      await ctx.db.insert(schema.notifications).values({
-        recordUri: record.uri,
-        recipientDid: viewer.did,
-        authorDid: author.did,
-        reason,
-        sortAt: new Date(),
-      });
-      return record;
-    };
-    const follow = await notify("follow");
-    await notify("like");
-    loginAs(viewer.did);
+    const { client, loginAs } = await setupApiTest(db);
+    const alice = await seed.member("alice");
+    const bob = await seed.account("bob");
+    const post = await alice.post("投稿");
+    const follow = await bob.follow(alice);
+    const like = await bob.like(post);
+    await seed.notification(alice, { reason: "follow", record: follow });
+    await seed.notification(alice, {
+      reason: "like",
+      record: like,
+      subject: post,
+    });
+    loginAs(alice.did);
 
     // act
     const res = await client.call(listNotifications, { reasons: ["follow"] });
@@ -141,17 +120,18 @@ describe("app.bsky.notification.listNotifications", () => {
     ]);
   });
 
-  test("listNotifications-5: seenAtに閲覧者の既読時刻を返す", async () => {
+  test("listNotifications-5: seenAtに閲覧者の既読時刻を返す", async ({
+    db,
+    seed,
+  }) => {
     // arrange
-    const { client, loginAs } = await setupApiTest();
-    const viewer = await accountFactory(ctx.db)
-      .use((t) => t.serverMember())
-      .create();
-    await ctx.db
+    const { client, loginAs } = await setupApiTest(db);
+    const alice = await seed.member("alice");
+    await db
       .update(schema.registrations)
       .set({ seenAt: new Date("2024-01-02T00:00:00.000Z") })
-      .where(eq(schema.registrations.accountDid, viewer.did));
-    loginAs(viewer.did);
+      .where(eq(schema.registrations.accountDid, alice.did));
+    loginAs(alice.did);
 
     // act
     const res = await client.call(listNotifications);
@@ -160,58 +140,26 @@ describe("app.bsky.notification.listNotifications", () => {
     expect(res.seenAt).toBe("2024-01-02T00:00:00.000Z");
   });
 
-  test("listNotifications-6: 閲覧者がスレッドで隠したリプライの通知は返さない", async () => {
+  test("listNotifications-6: 閲覧者がスレッドで隠したリプライの通知は返さない", async ({
+    db,
+    seed,
+  }) => {
     // arrange
-    const { client, loginAs } = await setupApiTest();
-    const viewer = await accountFactory(ctx.db)
-      .use((t) => t.serverMember())
-      .create();
-    const author = await accountFactory(ctx.db)
-      .use((t) => t.withProfile({}))
-      .create();
-    const createPost = (account: { did: string }) =>
-      postFactory(ctx.db).vars({
-        record: () =>
-          recordFactory(ctx.db, "app.bsky.feed.post")
-            .vars({ accountDid: () => account.did })
-            .create(),
-      });
-    const root = await createPost(viewer).create();
-    const notifyReply = async () => {
-      const reply = await createPost(author)
-        .use((t) => t.asReplyTo(root))
-        .create();
-      await ctx.db.insert(schema.notifications).values({
-        recordUri: reply.uri,
-        recipientDid: viewer.did,
-        authorDid: author.did,
+    const { client, loginAs } = await setupApiTest(db);
+    const alice = await seed.member("alice");
+    const bob = await seed.account("bob");
+    const post = await alice.post("投稿");
+    const visible = await bob.reply(post, "表示するリプライ");
+    const hidden = await bob.reply(post, "隠したリプライ");
+    for (const record of [visible, hidden]) {
+      await seed.notification(alice, {
         reason: "reply",
-        reasonSubject: root.uri,
-        sortAt: new Date(),
+        record,
+        subject: post,
       });
-      return reply;
-    };
-    const visible = await notifyReply();
-    const hidden = await notifyReply();
-    const rootUri = new AtUri(root.uri);
-    await recordFactory(ctx.db, "app.bsky.feed.threadgate")
-      .vars({ account: () => viewer })
-      .props({
-        uri: () =>
-          AtUri.make(
-            viewer.did,
-            "app.bsky.feed.threadgate",
-            rootUri.rkey,
-          ).toString(),
-        json: () => ({
-          $type: "app.bsky.feed.threadgate",
-          post: root.uri,
-          createdAt: new Date().toISOString(),
-          hiddenReplies: [hidden.uri],
-        }),
-      })
-      .create();
-    loginAs(viewer.did);
+    }
+    await alice.threadgate(post, { hiddenReplies: [hidden] });
+    loginAs(alice.did);
 
     // act
     const res = await client.call(listNotifications);
@@ -220,13 +168,14 @@ describe("app.bsky.notification.listNotifications", () => {
     expect(res.notifications.map(({ uri }) => uri)).toEqual([visible.uri]);
   });
 
-  test("listNotifications-7: seenAtを指定すると400を返す", async () => {
+  test("listNotifications-7: seenAtを指定すると400を返す", async ({
+    db,
+    seed,
+  }) => {
     // arrange
-    const { client, loginAs } = await setupApiTest();
-    const viewer = await accountFactory(ctx.db)
-      .use((t) => t.serverMember())
-      .create();
-    loginAs(viewer.did);
+    const { client, loginAs } = await setupApiTest(db);
+    const alice = await seed.member("alice");
+    loginAs(alice.did);
 
     // act
     const promise = client.call(listNotifications, {
