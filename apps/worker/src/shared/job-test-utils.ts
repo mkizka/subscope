@@ -1,9 +1,11 @@
 import { asDid, type Did } from "@atproto/did";
 import type { RecordEvent } from "@atproto/tap";
 import { asClassArgs } from "@gyaku/di";
+import type { databaseFactory } from "@repo/common/infrastructure";
 import {
   InMemoryDidCache,
   InMemoryDidResolver,
+  InMemoryHandleResolver,
   InMemoryJobQueue,
   InMemoryJobScheduler,
 } from "@repo/common-dev";
@@ -21,20 +23,22 @@ import { testEnv } from "./test-utils.js";
 
 // prettier-ignore
 const jobTestRegistry = createWorkerRegistry(testEnv)
-  .replaceValue("db", testSetup.ctx.db)
   .replaceService("tapClient", asClassArgs(InMemoryTapClient))
   .replaceService("repoStatusFetcher", asClassArgs(InMemoryRepoStatusFetcher))
   .replaceService("jobQueue", asClassArgs(InMemoryJobQueue))
   .replaceService("jobScheduler", asClassArgs(InMemoryJobScheduler))
   .replaceService("didCache", asClassArgs(InMemoryDidCache))
   .replaceService("didResolver", asClassArgs(InMemoryDidResolver))
+  .replaceService("handleResolver", asClassArgs(InMemoryHandleResolver))
   .replaceService("labelFetcher", asClassArgs(InMemoryLabelFetcher))
   .replaceService("webPushSender", asClassArgs(InMemoryWebPushSender))
   // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
   .replaceValue("syncWorker", {} as never);
 
-export const setupJobTest = async () => {
-  const services = await jobTestRegistry.resolve();
+export const setupJobTest = async (
+  db: ReturnType<typeof databaseFactory> = testSetup.ctx.db,
+) => {
+  const services = await jobTestRegistry.replaceValue("db", db).resolve();
   const indexCommit = async (event: RecordEvent) => {
     await services.indexCommitUseCase.execute(indexCommitCommandFactory(event));
   };
@@ -85,6 +89,9 @@ export const setupJobTest = async () => {
       services.syncAccountKindUseCase.execute({ did }),
     checkBackfill: (did: Did, attempt = 0) =>
       services.checkBackfillUseCase.execute({ did, attempt }),
+    resolveDid: (did: Did) => services.resolveDidUseCase.execute(did),
+    didResolver: services.didResolver,
+    handleResolver: services.handleResolver,
     indexLabel: (label: LabelData) => services.indexLabelUseCase.execute(label),
     tapClient: services.tapClient,
     repoStatusFetcher: services.repoStatusFetcher,
