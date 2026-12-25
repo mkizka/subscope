@@ -1,94 +1,54 @@
 import { asAtUriString } from "@atproto/syntax";
 import getPosts from "@repo/client/app/bsky/feed/getPosts";
-import {
-  accountFactory,
-  labelFactory,
-  postEmbedRecordFactory,
-  postFactory,
-  profileFactory,
-  recordFactory,
-  testSetup,
-} from "@repo/test-utils";
-import { describe, expect, test } from "vitest";
+import { test } from "@repo/common-dev/db";
+import { describe, expect } from "vitest";
 
 import { setupApiTest } from "../../shared/api-test-utils.js";
 
 describe("ラベル", () => {
-  const { ctx } = testSetup;
-
-  type Json = { $type: string; [key: string]: unknown };
-
-  const selfLabels = (val: string) => ({
-    $type: "com.atproto.label.defs#selfLabels",
-    values: [{ val }],
-  });
-
-  const createPost = async ({
-    profileJson = { $type: "app.bsky.actor.profile" },
-    postJson = { $type: "app.bsky.feed.post" },
-  }: { profileJson?: Json; postJson?: Json } = {}) => {
-    const account = await accountFactory(ctx.db).create();
-    const profileRecord = await recordFactory(ctx.db, "app.bsky.actor.profile")
-      .vars({ account: () => account })
-      .props({
-        uri: () => `at://${account.did}/app.bsky.actor.profile/self`,
-        json: () => profileJson,
-      })
-      .create();
-    await profileFactory(ctx.db)
-      .vars({ record: () => profileRecord })
-      .create();
-    const postRecord = await recordFactory(ctx.db, "app.bsky.feed.post")
-      .vars({ account: () => account })
-      .props({ json: () => postJson })
-      .create();
-    const post = await postFactory(ctx.db)
-      .vars({ record: () => postRecord })
-      .create();
-    return { account, profileRecord, post, postRecord };
-  };
-
-  const fetchPost = async (uri: string) => {
-    const { client } = await setupApiTest();
-    const res = await client.call(getPosts, { uris: [asAtUriString(uri)] });
-    return res.posts[0];
-  };
-
-  test("labels-1: プロフィールのlabelsに、アカウントのDIDに付いたラベルを含める", async () => {
+  test("labels-1: プロフィールのlabelsに、アカウントのDIDに付いたラベルを含める", async ({
+    db,
+    seed,
+  }) => {
     // arrange
-    const { account, post } = await createPost();
-    const label = await labelFactory(ctx.db)
-      .vars({ account: () => account })
-      .props({ val: () => "spam" })
-      .create();
+    const { client } = await setupApiTest(db);
+    const alice = await seed.account("alice");
+    const post = await alice.post("本文");
+    const label = await seed.label(alice, "spam");
 
     // act
-    const res = await fetchPost(post.uri);
+    const res = await client.call(getPosts, {
+      uris: [asAtUriString(post.uri)],
+    });
 
     // assert
-    expect(res?.author.labels).toEqual([
+    expect(res.posts[0]?.author.labels).toEqual([
       {
         src: label.src,
-        uri: account.did,
+        uri: alice.did,
         val: "spam",
         cts: label.cts.toISOString(),
       },
     ]);
   });
 
-  test("labels-2: 投稿のlabelsに、投稿に付いたラベルを含める", async () => {
+  test("labels-2: 投稿のlabelsに、投稿に付いたラベルを含める", async ({
+    db,
+    seed,
+  }) => {
     // arrange
-    const { account, post } = await createPost();
-    const label = await labelFactory(ctx.db)
-      .vars({ account: () => account })
-      .props({ uri: () => post.uri, val: () => "porn" })
-      .create();
+    const { client } = await setupApiTest(db);
+    const alice = await seed.account("alice");
+    const post = await alice.post("本文");
+    const label = await seed.label(post, "porn");
 
     // act
-    const res = await fetchPost(post.uri);
+    const res = await client.call(getPosts, {
+      uris: [asAtUriString(post.uri)],
+    });
 
     // assert
-    expect(res?.labels).toEqual([
+    expect(res.posts[0]?.labels).toEqual([
       {
         src: label.src,
         uri: post.uri,
@@ -98,96 +58,104 @@ describe("ラベル", () => {
     ]);
   });
 
-  test("labels-3: プロフィールのlabelsに、プロフィールレコードに付いたラベルを含める", async () => {
+  test("labels-3: プロフィールのlabelsに、プロフィールレコードに付いたラベルを含める", async ({
+    db,
+    seed,
+  }) => {
     // arrange
-    const { account, profileRecord, post } = await createPost();
-    const label = await labelFactory(ctx.db)
-      .vars({ account: () => account })
-      .props({ uri: () => profileRecord.uri, val: () => "porn" })
-      .create();
+    const { client } = await setupApiTest(db);
+    const alice = await seed.account("alice");
+    const profile = await alice.profile({ displayName: "Alice" });
+    const post = await alice.post("本文");
+    const label = await seed.label(profile, "porn");
 
     // act
-    const res = await fetchPost(post.uri);
+    const res = await client.call(getPosts, {
+      uris: [asAtUriString(post.uri)],
+    });
 
     // assert
-    expect(res?.author.labels).toEqual([
+    expect(res.posts[0]?.author.labels).toEqual([
       {
         src: label.src,
-        uri: profileRecord.uri,
+        uri: profile.uri,
         val: "porn",
         cts: label.cts.toISOString(),
       },
     ]);
   });
 
-  test("labels-4: プロフィールのlabelsに、プロフィールレコードのセルフラベルを含める", async () => {
+  test("labels-4: プロフィールのlabelsに、プロフィールレコードのセルフラベルを含める", async ({
+    db,
+    seed,
+  }) => {
     // arrange
-    const { account, profileRecord, post } = await createPost({
-      profileJson: {
-        $type: "app.bsky.actor.profile",
-        labels: selfLabels("bot"),
-        createdAt: "2026-01-01T00:00:00.000Z",
-      },
-    });
+    const { client } = await setupApiTest(db);
+    const alice = await seed.account("alice");
+    const profile = await alice.profile({ labels: ["bot"] });
+    const post = await alice.post("本文");
 
     // act
-    const res = await fetchPost(post.uri);
+    const res = await client.call(getPosts, {
+      uris: [asAtUriString(post.uri)],
+    });
 
     // assert
-    expect(res?.author.labels).toEqual([
+    expect(res.posts[0]?.author.labels).toEqual([
       {
-        src: account.did,
-        uri: profileRecord.uri,
-        cid: profileRecord.cid,
+        src: alice.did,
+        uri: profile.uri,
+        cid: profile.cid,
         val: "bot",
-        cts: "2026-01-01T00:00:00.000Z",
+        cts: profile.createdAt.toISOString(),
       },
     ]);
   });
 
-  test("labels-5: 投稿のlabelsに、投稿レコードのセルフラベルを含める", async () => {
+  test("labels-5: 投稿のlabelsに、投稿レコードのセルフラベルを含める", async ({
+    db,
+    seed,
+  }) => {
     // arrange
-    const { account, post, postRecord } = await createPost({
-      postJson: {
-        $type: "app.bsky.feed.post",
-        text: "",
-        labels: selfLabels("nudity"),
-        createdAt: "2026-01-01T00:00:00.000Z",
-      },
+    const { client } = await setupApiTest(db);
+    const alice = await seed.account("alice");
+    const post = await alice.post("本文", { labels: ["nudity"] });
+
+    // act
+    const res = await client.call(getPosts, {
+      uris: [asAtUriString(post.uri)],
     });
 
-    // act
-    const res = await fetchPost(post.uri);
-
     // assert
-    expect(res?.labels).toEqual([
+    expect(res.posts[0]?.labels).toEqual([
       {
-        src: account.did,
+        src: alice.did,
         uri: post.uri,
-        cid: postRecord.cid,
+        cid: post.cid,
         val: "nudity",
-        cts: "2026-01-01T00:00:00.000Z",
+        cts: post.createdAt.toISOString(),
       },
     ]);
   });
 
-  test("labels-6: 引用された投稿のlabelsにも、その投稿に付いたラベルを含める", async () => {
+  test("labels-6: 引用された投稿のlabelsにも、その投稿に付いたラベルを含める", async ({
+    db,
+    seed,
+  }) => {
     // arrange
-    const { account, post: quoted } = await createPost();
-    const { post } = await createPost();
-    await postEmbedRecordFactory(ctx.db)
-      .vars({ post: () => post, embeddedPost: () => quoted })
-      .create();
-    const label = await labelFactory(ctx.db)
-      .vars({ account: () => account })
-      .props({ uri: () => quoted.uri, val: () => "porn" })
-      .create();
+    const { client } = await setupApiTest(db);
+    const alice = await seed.account("alice");
+    const quoted = await alice.post("引用元");
+    const post = await alice.quote(quoted, "引用");
+    const label = await seed.label(quoted, "porn");
 
     // act
-    const res = await fetchPost(post.uri);
+    const res = await client.call(getPosts, {
+      uris: [asAtUriString(post.uri)],
+    });
 
     // assert
-    expect(res?.embed).toMatchObject({
+    expect(res.posts[0]?.embed).toMatchObject({
       record: {
         labels: [
           {

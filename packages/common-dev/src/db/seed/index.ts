@@ -4,12 +4,18 @@ import { account, type Actor, member } from "./account.js";
 import { createSeedContext } from "./context.js";
 import { follow } from "./follow.js";
 import { type InviteCode, inviteCode } from "./invite-code.js";
-import { label } from "./label.js";
+import { label, type LabelSubject } from "./label.js";
 import { like } from "./like.js";
 import { list, type ListPurpose } from "./list.js";
 import { listItem } from "./list-item.js";
-import { post, reply, type ReplyParent } from "./post.js";
-import { profile } from "./profile.js";
+import {
+  post,
+  type PostOptions,
+  quote,
+  reply,
+  type ReplyParent,
+} from "./post.js";
+import { profile, type ProfileValues } from "./profile.js";
 import type { StrongRef } from "./record.js";
 import { repost } from "./repost.js";
 
@@ -21,14 +27,18 @@ export const createSeed = (db: DatabaseClient) => {
     return {
       ...actor,
       follow: (subject: Actor) => follow(actorCtx, subject),
+      label: (subject: LabelSubject, val: string) =>
+        label(ctx, { subject, val, src: actor.did }),
       list: (name: string, options?: { purpose?: ListPurpose }) =>
         list(actorCtx, { name, ...options }),
       listItem: (list: StrongRef, subject: Actor) =>
         listItem(actorCtx, { list, subject }),
       like: (subject: StrongRef) => like(actorCtx, subject),
-      post: (text: string, options?: { createdAt?: Date }) =>
+      post: (text: string, options?: PostOptions) =>
         post(actorCtx, { text, ...options }),
-      profile: (values: { displayName: string }) => profile(actorCtx, values),
+      quote: (subject: StrongRef, text: string) =>
+        quote(actorCtx, { subject, text }),
+      profile: (values: ProfileValues) => profile(actorCtx, values),
       reply: (parent: ReplyParent, text: string) =>
         reply(actorCtx, { parent, text }),
       repost: (subject: StrongRef) => repost(actorCtx, subject),
@@ -43,6 +53,6 @@ export const createSeed = (db: DatabaseClient) => {
       withActions(await member(ctx, { name, isAdmin: true })),
     inviteCode: (code: string, options?: { usedAt?: Date }) =>
       inviteCode(ctx, { code, ...options }),
-    label: (subject: Actor, val: string) => label(ctx, { subject, val }),
+    label: (subject: LabelSubject, val: string) => label(ctx, { subject, val }),
   };
 };
