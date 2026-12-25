@@ -4,12 +4,12 @@ import type { AddressInfo } from "node:net";
 import { asDid } from "@atproto/did";
 import { Client } from "@atproto/lex";
 import { asClassArgs } from "@gyaku/di";
-import { InMemoryJobScheduler } from "@repo/common/infrastructure";
 import {
   InMemoryDidCache,
   InMemoryDidResolver,
   InMemoryHandleResolver,
   InMemoryJobQueue,
+  InMemoryJobScheduler,
 } from "@repo/common/test";
 import { testSetup } from "@repo/test-utils";
 import express from "express";

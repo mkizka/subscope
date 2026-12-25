@@ -1,13 +1,14 @@
 import { asDid } from "@atproto/did";
 import type { RecordEvent } from "@atproto/tap";
+import { fakeCid } from "@repo/common/test";
 import { schema } from "@repo/db";
-import { accountFactory, randomCid, testSetup } from "@repo/test-utils";
+import { accountFactory, testSetup } from "@repo/test-utils";
 import { eq } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
 
 import { setupJobTest } from "../shared/job-test-utils.js";
 
-const recordEvent = async ({
+const recordEvent = ({
   did,
   collection,
   rkey,
@@ -19,7 +20,7 @@ const recordEvent = async ({
   rkey: string;
   action?: "create" | "delete";
   record?: { [key: string]: unknown };
-}): Promise<RecordEvent> => ({
+}): RecordEvent => ({
   id: 1,
   type: "record",
   action,
@@ -29,7 +30,7 @@ const recordEvent = async ({
   rkey,
   ...(action === "delete"
     ? {}
-    : { cid: await randomCid(), record: { $type: collection, ...record } }),
+    : { cid: fakeCid(), record: { $type: collection, ...record } }),
   live: true,
 });
 
@@ -74,9 +75,9 @@ describe("アカウントの統計", () => {
     const { indexCommit, member, followee, follow } = await setup();
 
     // act
-    await indexCommit(await follow());
+    await indexCommit(follow());
     const afterSave = [await statsOf(member.did), await statsOf(followee.did)];
-    await indexCommit(await follow("delete"));
+    await indexCommit(follow("delete"));
 
     // assert
     expect(afterSave).toMatchObject([
@@ -92,9 +93,9 @@ describe("アカウントの統計", () => {
     const { indexCommit, member, post } = await setup();
 
     // act
-    await indexCommit(await post());
+    await indexCommit(post());
     const afterSave = await statsOf(member.did);
-    await indexCommit(await post("delete"));
+    await indexCommit(post("delete"));
 
     // assert
     expect(afterSave).toMatchObject({ postsCount: 1 });
@@ -106,10 +107,10 @@ describe("アカウントの統計", () => {
     const { indexCommit, member, followee, follow, post } = await setup();
 
     // act
-    await indexCommit(await follow());
-    await indexCommit(await follow());
-    await indexCommit(await post());
-    await indexCommit(await post());
+    await indexCommit(follow());
+    await indexCommit(follow());
+    await indexCommit(post());
+    await indexCommit(post());
 
     // assert
     expect(await statsOf(member.did)).toMatchObject({
@@ -122,14 +123,14 @@ describe("アカウントの統計", () => {
   test("accountStats-4: 保存していないレコードの削除が届いても、数を変えない", async () => {
     // arrange
     const { indexCommit, member, followee, follow, post } = await setup();
-    await indexCommit(await follow());
-    await indexCommit(await post());
+    await indexCommit(follow());
+    await indexCommit(post());
 
     // act
-    await indexCommit(await follow("delete"));
-    await indexCommit(await follow("delete"));
-    await indexCommit(await post("delete"));
-    await indexCommit(await post("delete"));
+    await indexCommit(follow("delete"));
+    await indexCommit(follow("delete"));
+    await indexCommit(post("delete"));
+    await indexCommit(post("delete"));
 
     // assert
     expect(await statsOf(member.did)).toMatchObject({

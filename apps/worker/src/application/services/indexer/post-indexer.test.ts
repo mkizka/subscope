@@ -1,5 +1,5 @@
 import { AtUri } from "@atproto/syntax";
-import { randomCid } from "@repo/test-utils";
+import { fakeCid } from "@repo/common/test";
 import { assert, beforeEach, describe, expect, test } from "vitest";
 
 import { accountFactory } from "../../../domain/account.factory.js";
@@ -79,7 +79,7 @@ describe("PostIndexer", () => {
       // arrange
       const author = accountFactory();
       registrationQuery.add(author.did);
-      const embedCid = await randomCid();
+      const embedCid = fakeCid();
       const embedUri = "at://did:plc:embeduser/app.bsky.feed.post/embedpost";
       const record = recordFactory({
         uri: `at://${author.did}/app.bsky.feed.post/postkey456`,
@@ -175,7 +175,7 @@ describe("PostIndexer", () => {
           text: "@",
           embed: {
             $type: "app.bsky.embed.record",
-            record: { uri: quotedUri, cid: await randomCid() },
+            record: { uri: quotedUri, cid: fakeCid() },
           },
           facets: [mention(mentioned.did)],
           createdAt: new Date().toISOString(),
@@ -200,7 +200,7 @@ describe("PostIndexer", () => {
       registrationQuery.add(mentioned.did);
       registrationQuery.add(quoted.did);
       const author = accountFactory();
-      const cid = await randomCid();
+      const cid = fakeCid();
       const postRecord = ({
         rkey,
         did,
@@ -306,7 +306,7 @@ describe("PostIndexer", () => {
         }),
       );
 
-    const quoteRecord = async (did: string) =>
+    const quoteRecord = (did: string) =>
       recordFactory({
         uri: `at://${did}/app.bsky.feed.post/quote`,
         json: {
@@ -314,7 +314,7 @@ describe("PostIndexer", () => {
           text: "quote",
           embed: {
             $type: "app.bsky.embed.record",
-            record: { uri: quotedUri, cid: await randomCid() },
+            record: { uri: quotedUri, cid: fakeCid() },
           },
           createdAt: new Date().toISOString(),
         },
@@ -326,8 +326,8 @@ describe("PostIndexer", () => {
       disableEmbedding();
       registrationQuery.add(quotedDid);
       const records = [
-        await quoteRecord(accountFactory().did),
-        await quoteRecord(quotedDid),
+        quoteRecord(accountFactory().did),
+        quoteRecord(quotedDid),
       ];
 
       // act
@@ -351,7 +351,7 @@ describe("PostIndexer", () => {
       disableEmbedding();
       const author = accountFactory();
       registrationQuery.add(author.did);
-      const record = await quoteRecord(author.did);
+      const record = quoteRecord(author.did);
 
       // act
       await postIndexer.index({ ctx, record, origin: Origin.backfill() });
@@ -366,7 +366,7 @@ describe("PostIndexer", () => {
       // arrange
       registrationQuery.add(quotedDid);
       disableEmbedding();
-      const record = await quoteRecord(accountFactory().did);
+      const record = quoteRecord(accountFactory().did);
 
       // act
       await postIndexer.index({ ctx, record, origin: Origin.live() });
@@ -404,7 +404,7 @@ describe("PostIndexer", () => {
       // arrange
       const parentAuthor = accountFactory();
       const parentUri = `at://${parentAuthor.did}/app.bsky.feed.post/parentpost`;
-      const parentCid = await randomCid();
+      const parentCid = fakeCid();
 
       const replier = accountFactory();
       registrationQuery.add(replier.did);
@@ -440,7 +440,7 @@ describe("PostIndexer", () => {
       // arrange
       const quotedAuthor = accountFactory();
       const quotedUri = `at://${quotedAuthor.did}/app.bsky.feed.post/quotedpost`;
-      const quotedCid = await randomCid();
+      const quotedCid = fakeCid();
 
       const quotingAccount = accountFactory();
       registrationQuery.add(quotingAccount.did);
@@ -475,7 +475,7 @@ describe("PostIndexer", () => {
       registrationQuery.add(replier.did);
       const nonExistentParentUri =
         "at://did:plc:nonexistent/app.bsky.feed.post/parent";
-      const nonExistentParentCid = await randomCid();
+      const nonExistentParentCid = fakeCid();
       const record = recordFactory({
         uri: `at://${replier.did}/app.bsky.feed.post/replytonothing`,
         json: {

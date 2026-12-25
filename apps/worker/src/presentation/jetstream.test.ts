@@ -3,12 +3,12 @@ import { once } from "node:events";
 
 import { asDid } from "@atproto/did";
 import { asClassArgs } from "@gyaku/di";
-import { InMemoryJobScheduler } from "@repo/common/infrastructure";
 import type { IMetricReporter } from "@repo/common/interface";
 import {
   InMemoryDidCache,
   InMemoryDidResolver,
   InMemoryJobQueue,
+  InMemoryJobScheduler,
 } from "@repo/common/test";
 import { schema } from "@repo/db";
 import {

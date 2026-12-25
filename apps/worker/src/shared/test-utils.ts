@@ -1,10 +1,10 @@
 import { asClassArgs } from "@gyaku/di";
-import { InMemoryJobScheduler } from "@repo/common/infrastructure";
 import {
   InMemoryDidCache,
   InMemoryDidResolver,
   InMemoryHandleResolver,
   InMemoryJobQueue,
+  InMemoryJobScheduler,
   InMemoryTransactionManager,
 } from "@repo/common/test";
 

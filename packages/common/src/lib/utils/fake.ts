@@ -3,7 +3,8 @@ import { AtUri } from "@atproto/syntax";
 import { faker } from "@faker-js/faker";
 import { CID } from "multiformats/cid";
 import * as raw from "multiformats/codecs/raw";
-import { identity } from "multiformats/hashes/identity";
+import { create } from "multiformats/hashes/digest";
+import { sha256 } from "multiformats/hashes/sha2";
 
 export const fakeDid = (): Did =>
   asDid(
@@ -16,8 +17,7 @@ export const fakeCid = () => {
   const randomData = new Uint8Array(32);
   crypto.getRandomValues(randomData);
 
-  const hash = identity.digest(randomData);
-  return CID.create(1, raw.code, hash).toString();
+  return CID.create(1, raw.code, create(sha256.code, randomData)).toString();
 };
 
 export const fakeAtUri = ({
