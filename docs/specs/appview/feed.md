@@ -181,14 +181,15 @@ hashtagsなどの4つは、公式AppViewに内蔵の検索も無視している�
 
 指定したアカウントの投稿とリポストを新しい順に返す。認証は任意。
 
-| ID              | 仕様                                                                                                           |
-| --------------- | -------------------------------------------------------------------------------------------------------------- |
-| getAuthorFeed-1 | 指定したアカウントの投稿をfeedViewPostで返す                                                                   |
-| getAuthorFeed-2 | 解決できないハンドルには400を返す                                                                              |
-| getAuthorFeed-3 | filterがposts_with_mediaのとき、画像を添付したアカウント自身の投稿だけを返し、リポストは含めない               |
-| getAuthorFeed-4 | filterがposts_no_repliesのとき、リプライを含めない                                                             |
-| getAuthorFeed-5 | filterがposts_and_author_threadsのとき、リプライは親とルートがともにアカウント自身の投稿であるものだけを含める |
-| getAuthorFeed-6 | filterがposts_with_videoのとき、動画を添付したアカウント自身の投稿だけを返し、リポストは含めない               |
-| getAuthorFeed-7 | includePinsがtrueで1ページ目のとき、プロフィールのピン留め投稿を先頭にreasonPin付きで返し、元の位置からは除く  |
-| getAuthorFeed-8 | cursorがあるページと、アカウント以外の投稿がピン留めされている場合は、ピン留め投稿を先頭に入れない             |
-| getAuthorFeed-9 | filterがposts_and_replies_onlyのとき、投稿とすべてのリプライを返し、リポストは含めない                         |
+| ID               | 仕様                                                                                                           |
+| ---------------- | -------------------------------------------------------------------------------------------------------------- |
+| getAuthorFeed-1  | 指定したアカウントの投稿をfeedViewPostで返す                                                                   |
+| getAuthorFeed-2  | 解決できないハンドルには400を返す                                                                              |
+| getAuthorFeed-3  | filterがposts_with_mediaのとき、画像を添付したアカウント自身の投稿だけを返し、リポストは含めない               |
+| getAuthorFeed-4  | filterがposts_no_repliesのとき、リプライを含めない                                                             |
+| getAuthorFeed-5  | filterがposts_and_author_threadsのとき、リプライは親とルートがともにアカウント自身の投稿であるものだけを含める |
+| getAuthorFeed-6  | filterがposts_with_videoのとき、動画を添付したアカウント自身の投稿だけを返し、リポストは含めない               |
+| getAuthorFeed-7  | includePinsがtrueで1ページ目のとき、プロフィールのピン留め投稿を先頭にreasonPin付きで返し、元の位置からは除く  |
+| getAuthorFeed-8  | cursorがあるページと、アカウント以外の投稿がピン留めされている場合は、ピン留め投稿を先頭に入れない             |
+| getAuthorFeed-9  | filterがposts_and_replies_onlyのとき、投稿とすべてのリプライを返し、リポストは含めない                         |
+| getAuthorFeed-10 | 投稿とリポストを新しい順に並べ、cursorを指定するとそれより古いものだけを返す                                   |
