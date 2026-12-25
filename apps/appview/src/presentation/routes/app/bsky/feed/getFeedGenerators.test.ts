@@ -1,32 +1,20 @@
 import { asAtUriString } from "@atproto/syntax";
 import getFeedGenerators from "@repo/client/app/bsky/feed/getFeedGenerators";
-import {
-  accountFactory,
-  generatorFactory,
-  recordFactory,
-  testSetup,
-} from "@repo/test-utils";
-import { describe, expect, test } from "vitest";
+import { test } from "@repo/common-dev/db";
+import { describe, expect } from "vitest";
 
 import { setupApiTest } from "../../../../../shared/api-test-utils.js";
 
 describe("app.bsky.feed.getFeedGenerators", () => {
-  const { ctx } = testSetup;
-
-  test("getFeedGenerators-1: 指定したフィードジェネレーターをgeneratorViewで返す", async () => {
+  test("getFeedGenerators-1: 指定したフィードジェネレーターをgeneratorViewで返す", async ({
+    db,
+    seed,
+  }) => {
     // arrange
-    const { client } = await setupApiTest();
-    const creator = await accountFactory(ctx.db)
-      .use((t) => t.withProfile({}))
-      .create();
-    const generator = await generatorFactory(ctx.db)
-      .vars({
-        record: () =>
-          recordFactory(ctx.db, "app.bsky.feed.generator")
-            .vars({ account: () => creator })
-            .create(),
-      })
-      .create();
+    const { client } = await setupApiTest(db);
+    const creator = await seed.account("creator");
+    const generator = await creator.generator("フィード");
+    await creator.generator("指定しないフィード");
 
     // act
     const res = await client.call(getFeedGenerators, {
@@ -35,7 +23,13 @@ describe("app.bsky.feed.getFeedGenerators", () => {
 
     // assert
     expect(res.feeds).toMatchObject([
-      { uri: generator.uri, creator: { did: creator.did } },
+      {
+        uri: generator.uri,
+        cid: generator.cid,
+        did: generator.did,
+        displayName: generator.displayName,
+        creator: { did: creator.did },
+      },
     ]);
   });
 });
