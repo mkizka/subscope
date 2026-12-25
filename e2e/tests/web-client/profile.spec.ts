@@ -7,6 +7,7 @@ import {
 } from "@playwright/test";
 
 import { noiseImage } from "../../helpers/images";
+import { menuItemClick } from "../../helpers/menu";
 import {
   createRecord,
   follow,
@@ -459,7 +460,7 @@ test.describe("プロフィール", () => {
       .click();
     await page
       .getByRole("button", { name: "リンクをコピー", exact: true })
-      .click();
+      .click(menuItemClick);
 
     expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
       `${new URL(page.url()).origin}/bob.test`,
@@ -476,7 +477,9 @@ test.describe("プロフィール", () => {
       .getByRole("main")
       .getByRole("button", { name: "その他" })
       .click();
-    await page.getByRole("button", { name: "Blueskyのリンクをコピー" }).click();
+    await page
+      .getByRole("button", { name: "Blueskyのリンクをコピー" })
+      .click(menuItemClick);
 
     expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
       "https://bsky.app/profile/bob.test",

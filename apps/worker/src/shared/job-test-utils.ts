@@ -17,6 +17,7 @@ import { InMemoryLabelFetcher } from "../infrastructure/fetchers/label-fetcher.i
 import { InMemoryRepoStatusFetcher } from "../infrastructure/repo-status-fetcher/repo-status-fetcher.in-memory.js";
 import { InMemoryTapClient } from "../infrastructure/tap-client/tap-client.in-memory.js";
 import { InMemoryWebPushSender } from "../infrastructure/web-push-sender/web-push-sender.in-memory.js";
+import { indexCommitCommandFactory as jetstreamCommitCommandFactory } from "../presentation/jetstream.js";
 import { indexCommitCommandFactory } from "../presentation/tap.js";
 import { InMemoryJobLogger } from "./job-logger.in-memory.js";
 import { createWorkerRegistry } from "./registry.js";
@@ -42,6 +43,13 @@ export const setupJobTest = async (
   const services = await jobTestRegistry.replaceValue("db", db).resolve();
   const indexCommit = async (event: RecordEvent) => {
     await services.indexCommitUseCase.execute(indexCommitCommandFactory(event));
+  };
+  const indexJetstreamCommit = async (
+    event: Parameters<typeof jetstreamCommitCommandFactory>[0],
+  ) => {
+    await services.indexCommitUseCase.execute(
+      jetstreamCommitCommandFactory(event),
+    );
   };
   const fetchRecord = (job: { uri: string; depth: number; live: boolean }) =>
     services.fetchRecordUseCase.execute({
@@ -82,6 +90,7 @@ export const setupJobTest = async (
   };
   return {
     indexCommit,
+    indexJetstreamCommit,
     fetchRecord,
     sendPushNotification,
     runSendPushNotificationJobs,

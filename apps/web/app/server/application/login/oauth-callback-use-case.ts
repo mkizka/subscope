@@ -14,10 +14,6 @@ type OAuthCallbackResult =
         | "registration_failed";
     };
 
-export interface IOAuthCallbackUseCase {
-  execute: (params: URLSearchParams) => Promise<OAuthCallbackResult>;
-}
-
 export const oauthCallbackUseCaseFactory = ({
   oauthClient,
   subscopeFetcher,
@@ -28,10 +24,10 @@ export const oauthCallbackUseCaseFactory = ({
   subscopeFetcher: ISubscopeFetcher;
   subscopeWriter: ISubscopeWriter;
   loggerManager: ILoggerManager;
-}): IOAuthCallbackUseCase => {
+}) => {
   const logger = loggerManager.createLogger("oauthCallbackUseCase");
   return {
-    async execute(params) {
+    async execute(params: URLSearchParams): Promise<OAuthCallbackResult> {
       let did;
       let inviteCode;
       try {

@@ -8,21 +8,17 @@ export type LinkCardDto = {
   thumb?: string;
 };
 
-export interface IGetLinkCardUseCase {
-  execute: (
-    did: string,
-    url: string,
-  ) => Promise<{ rateLimited: true } | { card?: LinkCardDto }>;
-}
-
 export const getLinkCardUseCaseFactory = ({
   linkCardFetcher,
   linkCardRateLimiter,
 }: {
   linkCardFetcher: ILinkCardFetcher;
   linkCardRateLimiter: ILinkCardRateLimiter;
-}): IGetLinkCardUseCase => ({
-  async execute(did, url) {
+}) => ({
+  async execute(
+    did: string,
+    url: string,
+  ): Promise<{ rateLimited: true } | { card?: LinkCardDto }> {
     const allowed = await linkCardRateLimiter.consume(did);
     if (!allowed) {
       return { rateLimited: true };
