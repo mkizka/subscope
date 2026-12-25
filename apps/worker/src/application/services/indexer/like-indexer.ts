@@ -3,7 +3,8 @@ import type { AfterCommitContext } from "@repo/common/interface";
 import { Like } from "../../../domain/like.js";
 import type { Origin } from "../../../domain/origin.js";
 import type { Record } from "../../../domain/record.js";
-import type { StoragePolicy } from "../../../domain/services/storage-policy.js";
+import { storagePolicy } from "../../../domain/services/storage-policy.js";
+import type { IRegistrationQuery } from "../../interfaces/queries/registration-query.js";
 import type { ILikeRepository } from "../../interfaces/repositories/like-repository.js";
 import type { IRecordIndexer } from "../../interfaces/services/record-indexer.js";
 import type { NotificationService } from "../notification-service.js";
@@ -15,7 +16,7 @@ export class LikeIndexer implements IRecordIndexer {
   constructor(
     private readonly deps: {
       likeRepository: ILikeRepository;
-      storagePolicy: StoragePolicy;
+      registrationQuery: IRegistrationQuery;
       recordSaveService: RecordSaveService;
       notificationService: NotificationService;
       relatedRecordService: RelatedRecordService;
@@ -33,11 +34,11 @@ export class LikeIndexer implements IRecordIndexer {
     origin: Origin;
   }) {
     const like = Like.fromRecord(record);
-    const saves = await this.deps.storagePolicy.saves({
-      ctx,
-      origin,
-      record: like,
+    const relation = await this.deps.registrationQuery.findMemberRelation(ctx, {
+      accountDid: record.uri.did,
+      addresseeDids: like.addresseeDids,
     });
+    const saves = storagePolicy.saves({ origin, record: like, relation });
     if (!saves) {
       return false;
     }
@@ -47,6 +48,7 @@ export class LikeIndexer implements IRecordIndexer {
       ctx,
       origin,
       record: like,
+      relation,
     });
     await this.deps.likeRepository.save({ ctx, like });
 

@@ -4,9 +4,10 @@ import type {
   JobData,
 } from "@repo/common/interface";
 
-import type { StoragePolicy } from "../../../domain/services/storage-policy.js";
+import { AccountKind } from "../../../domain/account-kind.js";
 import type { IRepoStatusFetcher } from "../../interfaces/external/repo-status-fetcher.js";
 import type { ITapClient } from "../../interfaces/external/tap-client.js";
+import type { IRegistrationQuery } from "../../interfaces/queries/registration-query.js";
 import type { IAccountRepository } from "../../interfaces/repositories/account-repository.js";
 import type { TapRepoService } from "../../services/tap-repo-service.js";
 
@@ -16,7 +17,7 @@ export class CheckBackfillUseCase {
       tapClient: ITapClient;
       repoStatusFetcher: IRepoStatusFetcher;
       tapRepoService: TapRepoService;
-      storagePolicy: StoragePolicy;
+      registrationQuery: IRegistrationQuery;
       accountRepository: IAccountRepository;
       jobScheduler: IJobScheduler;
       transactionManager: ITransactionManager;
@@ -26,8 +27,11 @@ export class CheckBackfillUseCase {
   async execute({ did, attempt }: JobData["checkBackfill"]) {
     const account = await this.deps.transactionManager.transaction(
       async (ctx) => {
-        const kind = await this.deps.storagePolicy.classify(ctx, did);
-        return kind.usesTap
+        const relation = await this.deps.registrationQuery.findMemberRelation(
+          ctx,
+          { accountDid: did, addresseeDids: [] },
+        );
+        return AccountKind.fromRelation(relation).usesTap
           ? this.deps.accountRepository.find({ ctx, did })
           : null;
       },

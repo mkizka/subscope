@@ -31,7 +31,7 @@ AT ProtocolのXRPCエンドポイントを`apps/appview`に追加するための
 | UseCase          | `apps/appview/src/application/use-cases/{category}/{endpoint-name}-use-case.ts`      |
 | ルートハンドラー | `apps/appview/src/presentation/routes/{namespace}/{category}/{endpointName}.ts`      |
 | APIテスト        | `apps/appview/src/presentation/routes/{namespace}/{category}/{endpointName}.test.ts` |
-| DIコンテナ       | `apps/appview/src/shared/registry.ts`, `apps/appview/src/shared/test-utils.ts`       |
+| DIコンテナ       | `apps/appview/src/shared/registry.ts`, `apps/appview/src/shared/api-test-utils.ts`   |
 | ルーター         | `apps/appview/src/presentation/routes/lex.ts`                                        |
 
 ## ルートハンドラー

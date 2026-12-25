@@ -1,100 +1,39 @@
-# Factoryの使い方
+# テストデータの作り方
 
-## @repo/test-utils のFactory（データベース使用）
+## @repo/test-utils のFactory(結合テスト)
 
-Repository層のテストで実DBを使用する場合に使用。
-
-### accountFactory
+実DBにデータを入れる。列の値は `props`、関連するデータは `vars` で指定する。
 
 ```typescript
-import { accountFactory } from "@repo/test-utils";
+import {
+  accountFactory,
+  postFactory,
+  recordFactory,
+  testSetup,
+} from "@repo/test-utils";
 
-// 基本的な使い方
-const account = await accountFactory(ctx.db).create();
+const { ctx } = testSetup;
 
-// カスタマイズ
 const account = await accountFactory(ctx.db)
-  .vars({ handle: () => "custom.bsky.social" })
+  .props({ handle: () => "alice.test" })
   .create();
-```
-
-### recordFactory
-
-```typescript
-import { recordFactory } from "@repo/test-utils";
-
-// 基本的な投稿
-const record = await recordFactory(ctx.db, "app.bsky.feed.post")
+const post = await postFactory(ctx.db)
   .vars({
-    account: () => account,
-    text: () => "custom text",
-  })
-  .create();
-
-// 複数レコードの作成
-const records = await recordFactory(ctx.db, "app.bsky.feed.post").createList(5);
-```
-
-### profileFactory
-
-```typescript
-import { profileFactory } from "@repo/test-utils";
-
-const profile = await profileFactory(ctx.db)
-  .vars({
-    account: () => account,
-    displayName: () => "Test User",
+    record: () =>
+      recordFactory(ctx.db, "app.bsky.feed.post")
+        .vars({ account: () => account })
+        .create(),
   })
   .create();
 ```
 
-## @repo/common/test のファクトリ関数（インメモリ）
+## @repo/common/test の値(単体・結合の両方)
 
-Application/Domain層のテストでインメモリリポジトリを使用する場合。
-
-### accountFactory（インメモリ版）
+DBを使わずに `fakeDid`・`fakeHandle`・`fakeCid`・`fakeAtUri` などの値を作る。具体的な値がテストに関係ないときに使う。
 
 ```typescript
-// apps/worker/src/domain/account.factory.ts, apps/appview/src/domain/models/account.factory.ts
-import { accountFactory } from "<各アプリのdomain>/account.factory.js";
+import { fakeAtUri, fakeCid } from "@repo/common/test";
 
-const account = accountFactory({
-  did: "did:plc:test123",
-  handle: "test.bsky.social",
-});
+const uri = fakeAtUri({ collection: "app.bsky.feed.post" });
+const cid = fakeCid();
 ```
-
-### recordFactory（インメモリ版）
-
-```typescript
-import { recordFactory } from "@repo/common/test";
-
-const record = recordFactory({
-  uri: `at://${account.did}/app.bsky.feed.post/postkey123`,
-  json: {
-    $type: "app.bsky.feed.post",
-    text: "test post",
-    createdAt: new Date().toISOString(),
-  },
-});
-```
-
-## fakeCid()
-
-CIDが必要だが実際の値は重要でない場合に使用:
-
-```typescript
-import { fakeCid } from "@repo/common/test";
-
-const record = recordFactory({
-  uri: "at://did:plc:test/app.bsky.feed.post/abc",
-  cid: fakeCid(),
-  json: {/* ... */},
-});
-```
-
-## 使い分けガイド
-
-- **Repository層**: `@repo/test-utils` のFactory（実DB）
-- **Application層**: `@repo/common/test` のファクトリ関数（インメモリ）
-- **Domain層**: `@repo/common/test` のファクトリ関数（インメモリ）

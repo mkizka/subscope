@@ -3,7 +3,8 @@ import type { AfterCommitContext } from "@repo/common/interface";
 import { ListItem } from "../../../domain/list-item.js";
 import type { Origin } from "../../../domain/origin.js";
 import type { Record } from "../../../domain/record.js";
-import type { StoragePolicy } from "../../../domain/services/storage-policy.js";
+import { storagePolicy } from "../../../domain/services/storage-policy.js";
+import type { IRegistrationQuery } from "../../interfaces/queries/registration-query.js";
 import type { IListItemRepository } from "../../interfaces/repositories/list-item-repository.js";
 import type { IRecordIndexer } from "../../interfaces/services/record-indexer.js";
 import type { IndexAccountService } from "../index-account-service.js";
@@ -14,7 +15,7 @@ export class ListItemIndexer implements IRecordIndexer {
   constructor(
     private readonly deps: {
       listItemRepository: IListItemRepository;
-      storagePolicy: StoragePolicy;
+      registrationQuery: IRegistrationQuery;
       indexAccountService: IndexAccountService;
       recordSaveService: RecordSaveService;
       relatedRecordService: RelatedRecordService;
@@ -31,14 +32,14 @@ export class ListItemIndexer implements IRecordIndexer {
     origin: Origin;
   }) {
     const listItem = ListItem.fromRecord(record);
-    const saves = await this.deps.storagePolicy.saves({
-      ctx,
+    const relation = await this.deps.registrationQuery.findMemberRelation(ctx, {
+      accountDid: record.uri.did,
+      addresseeDids: [],
+    });
+    const saves = storagePolicy.saves({
       origin,
-      record: {
-        accountDid: record.uri.did,
-        addresseeDids: [],
-        reachesFollowers: false,
-      },
+      record: { reachesFollowers: false },
+      relation,
     });
     if (!saves) {
       return false;
@@ -49,6 +50,7 @@ export class ListItemIndexer implements IRecordIndexer {
       ctx,
       origin,
       record: listItem,
+      relation,
     });
     await this.deps.indexAccountService.upsert({
       ctx,

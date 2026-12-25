@@ -2,10 +2,10 @@ import { asDid } from "@atproto/did";
 import { AtUri } from "@atproto/syntax";
 import type { AfterCommitContext, IJobScheduler } from "@repo/common/interface";
 
-import type { IRegistrationQuery } from "../../domain/interfaces/registration-query.js";
 import type { Notification } from "../../domain/notification.js";
 import type { Origin } from "../../domain/origin.js";
 import { notificationPolicy } from "../../domain/services/notification-policy.js";
+import type { IRegistrationQuery } from "../interfaces/queries/registration-query.js";
 import type { INotificationRepository } from "../interfaces/repositories/notification-repository.js";
 
 export class NotificationService {

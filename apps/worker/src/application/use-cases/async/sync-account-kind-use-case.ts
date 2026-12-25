@@ -1,9 +1,10 @@
 import type { Did } from "@atproto/did";
 import type { ITransactionManager } from "@repo/common/interface";
 
+import { AccountKind } from "../../../domain/account-kind.js";
 import type { AccountRoster } from "../../../domain/account-roster.js";
-import type { StoragePolicy } from "../../../domain/services/storage-policy.js";
 import type { ILabelFetcher } from "../../interfaces/external/label-fetcher.js";
+import type { IRegistrationQuery } from "../../interfaces/queries/registration-query.js";
 import type { IndexLabelService } from "../../services/index-label-service.js";
 import type { TapRepoService } from "../../services/tap-repo-service.js";
 
@@ -11,7 +12,7 @@ export class SyncAccountKindUseCase {
   constructor(
     private readonly deps: {
       tapRepoService: TapRepoService;
-      storagePolicy: StoragePolicy;
+      registrationQuery: IRegistrationQuery;
       accountRoster: AccountRoster;
       labelFetcher: ILabelFetcher;
       indexLabelService: IndexLabelService;
@@ -20,9 +21,13 @@ export class SyncAccountKindUseCase {
   ) {}
 
   async execute({ did }: { did: Did }) {
-    const kind = await this.deps.transactionManager.transaction((ctx) =>
-      this.deps.storagePolicy.classify(ctx, did),
+    const relation = await this.deps.transactionManager.transaction((ctx) =>
+      this.deps.registrationQuery.findMemberRelation(ctx, {
+        accountDid: did,
+        addresseeDids: [],
+      }),
     );
+    const kind = AccountKind.fromRelation(relation);
     if (kind.usesTap) {
       this.deps.accountRoster.set(did, kind);
       await this.deps.tapRepoService.add(did);

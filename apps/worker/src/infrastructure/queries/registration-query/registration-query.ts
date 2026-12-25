@@ -1,39 +1,14 @@
 import type { Did } from "@atproto/did";
 import { asDid } from "@atproto/did";
 import type { TransactionContext } from "@repo/common/interface";
+import { required } from "@repo/common/utils";
 import { schema } from "@repo/db";
-import { eq, inArray, isNull } from "drizzle-orm";
+import { eq, exists, inArray, isNull, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 
-import type { IRegistrationQuery } from "../../../domain/interfaces/registration-query.js";
+import type { IRegistrationQuery } from "../../../application/interfaces/queries/registration-query.js";
 
 export class RegistrationQuery implements IRegistrationQuery {
-  async isMember(
-    ctx: TransactionContext,
-    accountDid: string,
-  ): Promise<boolean> {
-    const result = await ctx.db
-      .select({ accountDid: schema.registrations.accountDid })
-      .from(schema.registrations)
-      .where(eq(schema.registrations.accountDid, accountDid))
-      .limit(1);
-
-    return result.length > 0;
-  }
-
-  async includesMember(ctx: TransactionContext, dids: string[]) {
-    if (dids.length === 0) {
-      return false;
-    }
-    const result = await ctx.db
-      .select({ accountDid: schema.registrations.accountDid })
-      .from(schema.registrations)
-      .where(inArray(schema.registrations.accountDid, dids))
-      .limit(1);
-
-    return result.length > 0;
-  }
-
   async filterMembers(ctx: TransactionContext, dids: string[]) {
     if (dids.length === 0) {
       return [];
@@ -45,21 +20,36 @@ export class RegistrationQuery implements IRegistrationQuery {
     return rows.map((row) => asDid(row.did));
   }
 
-  async isFollowedByAnyServerMember(
+  async findMemberRelation(
     ctx: TransactionContext,
-    subjectDid: string,
-  ): Promise<boolean> {
-    const result = await ctx.db
-      .select({ accountDid: schema.follows.accountDid })
-      .from(schema.follows)
+    { accountDid, addresseeDids }: { accountDid: Did; addresseeDids: Did[] },
+  ) {
+    const { registrations, follows } = schema;
+    const author = ctx.db
+      .select({ accountDid: registrations.accountDid })
+      .from(registrations)
+      .where(eq(registrations.accountDid, accountDid));
+    const memberFollow = ctx.db
+      .select({ accountDid: follows.accountDid })
+      .from(follows)
       .innerJoin(
-        schema.registrations,
-        eq(schema.follows.accountDid, schema.registrations.accountDid),
+        registrations,
+        eq(follows.accountDid, registrations.accountDid),
       )
-      .where(eq(schema.follows.subjectDid, subjectDid))
-      .limit(1);
+      .where(eq(follows.subjectDid, accountDid));
+    const addressee = ctx.db
+      .select({ accountDid: registrations.accountDid })
+      .from(registrations)
+      .where(inArray(registrations.accountDid, addresseeDids));
 
-    return result.length > 0;
+    const [relation] = await ctx.db
+      .select({
+        isMember: sql<boolean>`${exists(author)}`,
+        isFollowedByMember: sql<boolean>`${exists(memberFollow)}`,
+        addressesMember: sql<boolean>`${exists(addressee)}`,
+      })
+      .from(sql`(select 1) as single_row`);
+    return required(relation);
   }
 
   async findMemberDids(ctx: TransactionContext): Promise<Did[]> {

@@ -35,10 +35,10 @@ export class GateIndexer implements IRecordIndexer {
       return false;
     }
     await this.deps.recordSaveService.save({ ctx, record });
-    await this.deps.relatedRecordService.requestFor({
+    await this.deps.relatedRecordService.requestAccount({
       ctx,
       origin,
-      record: { accountDid: record.uri.did },
+      did: record.uri.did,
     });
     return true;
   }

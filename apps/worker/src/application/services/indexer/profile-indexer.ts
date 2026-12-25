@@ -3,8 +3,9 @@ import type { AfterCommitContext } from "@repo/common/interface";
 import type { Origin } from "../../../domain/origin.js";
 import { Profile } from "../../../domain/profile.js";
 import type { Record } from "../../../domain/record.js";
-import type { StoragePolicy } from "../../../domain/services/storage-policy.js";
+import { storagePolicy } from "../../../domain/services/storage-policy.js";
 import type { IRecordQuery } from "../../interfaces/queries/record-query.js";
+import type { IRegistrationQuery } from "../../interfaces/queries/registration-query.js";
 import type { IProfileRepository } from "../../interfaces/repositories/profile-repository.js";
 import type { IRecordIndexer } from "../../interfaces/services/record-indexer.js";
 import type { RecordSaveService } from "../record-save-service.js";
@@ -15,7 +16,7 @@ export class ProfileIndexer implements IRecordIndexer {
     private readonly deps: {
       profileRepository: IProfileRepository;
       recordQuery: IRecordQuery;
-      storagePolicy: StoragePolicy;
+      registrationQuery: IRegistrationQuery;
       recordSaveService: RecordSaveService;
       relatedRecordService: RelatedRecordService;
     },
@@ -31,17 +32,17 @@ export class ProfileIndexer implements IRecordIndexer {
     origin: Origin;
   }) {
     const profile = Profile.fromRecord(record);
+    const relation = await this.deps.registrationQuery.findMemberRelation(ctx, {
+      accountDid: record.uri.did,
+      addresseeDids: [],
+    });
     const saves =
       (await this.deps.recordQuery.exists(ctx, record.uri)) ||
-      (await this.deps.storagePolicy.saves({
-        ctx,
+      storagePolicy.saves({
         origin,
-        record: {
-          accountDid: record.uri.did,
-          addresseeDids: [],
-          reachesFollowers: true,
-        },
-      }));
+        record: { reachesFollowers: true },
+        relation,
+      });
     if (!saves) {
       return false;
     }
@@ -50,6 +51,7 @@ export class ProfileIndexer implements IRecordIndexer {
       ctx,
       origin,
       record: profile,
+      relation,
     });
     await this.deps.profileRepository.save({ ctx, profile });
     return true;
