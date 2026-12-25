@@ -199,4 +199,22 @@ describe("app.bsky.feed.getPostThread", () => {
       error: "NotFound",
     });
   });
+
+  test("getPostThread-7: URIのDIDの代わりにハンドルでも投稿を指定できる", async ({
+    db,
+    seed,
+  }) => {
+    // arrange
+    const { client } = await setupApiTest(db);
+    const alice = await seed.account("alice");
+    const post = await alice.post("本文");
+
+    // act
+    const res = await client.call(getPostThread, {
+      uri: asAtUriString(post.uri.replace(alice.did, alice.handle)),
+    });
+
+    // assert
+    expect(res.thread).toMatchObject({ post: { uri: post.uri } });
+  });
 });

@@ -28,6 +28,10 @@ export default {
       "Program",
       "リポジトリとクエリのインメモリ実装は作らず、実DBを使う結合テストで確かめてください。",
     ),
+    "no-application-test": syntaxRule(
+      "Program",
+      "application層のテストは単独で書かず、presentationの結合テストで確かめてください。",
+    ),
     "repository-methods": syntaxRule(
       "TSInterfaceDeclaration[id.name=/^I\\w*Repository$/] > TSInterfaceBody > [key.name!=/^(find|save|delete)$/]",
       "リポジトリのメソッドはfind・save・deleteのみにしてください。読み取りはクエリサービスに書いてください(docs/dev/repository-and-query.md)。",

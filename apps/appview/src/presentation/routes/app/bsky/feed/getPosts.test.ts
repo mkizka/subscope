@@ -4,7 +4,7 @@ import { fakeCid } from "@repo/common-dev";
 import { test } from "@repo/common-dev/db";
 import { schema } from "@repo/db";
 import { eq } from "drizzle-orm";
-import { describe, expect } from "vitest";
+import { describe, expect, onTestFinished, vi } from "vitest";
 
 import { setupApiTest } from "../../../../../shared/api-test-utils.js";
 
@@ -112,6 +112,32 @@ describe("app.bsky.feed.getPosts", () => {
       counts,
       { likeCount: 0, repostCount: 0, replyCount: 0, quoteCount: 0 },
     ]);
+  });
+
+  test("投稿の件数が増えても、DBへのクエリの数は増えない", async ({
+    pool,
+    db,
+    seed,
+  }) => {
+    // arrange
+    const { client } = await setupApiTest(db);
+    const posts = [];
+    for (const name of ["alice", "bob", "carol"]) {
+      const account = await seed.account(name);
+      posts.push(await account.post("投稿"));
+    }
+    const query = vi.spyOn(pool, "query");
+    onTestFinished(() => query.mockRestore());
+
+    // act
+    await client.call(getPosts, uris(...posts.slice(0, 1)));
+    const countForOne = query.mock.calls.length;
+    query.mockClear();
+    await client.call(getPosts, uris(...posts));
+
+    // assert
+    expect(countForOne).toBeGreaterThan(0);
+    expect(query).toHaveBeenCalledTimes(countForOne);
   });
 
   test("threadgate-1: 起点の投稿のビューにthreadgateを含める", async ({
