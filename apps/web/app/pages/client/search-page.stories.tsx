@@ -213,6 +213,16 @@ export const HistoryClosesOnSearch: Story = {
   },
 };
 
+export const FocusOnOpen: Story = {
+  name: "search-s12: 検索語なしで開くと、検索欄にフォーカスする",
+  parameters: { path: "/search" },
+  play: async ({ canvasElement }) => {
+    await expect(
+      within(canvasElement).getByRole("searchbox", { name: "検索語" }),
+    ).toHaveFocus();
+  },
+};
+
 export const SuggestionsLoading: Story = {
   name: "layout-s17: 検索画面の検索欄の候補を読み込む間は、候補の場所にスピナーを表示する",
   parameters: { path: "/search" },

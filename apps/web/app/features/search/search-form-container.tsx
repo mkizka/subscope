@@ -1,7 +1,7 @@
 import { getFormProps, getInputProps, useForm } from "@conform-to/react";
 import { getZodConstraint, parseWithZod } from "@conform-to/zod/v4";
 import { useIsFetching, useQuery } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { z } from "zodV4";
 
 import { fetchJson } from "@/app/lib/fetch-json";
@@ -22,8 +22,13 @@ type Props = {
 export const SearchFormContainer = ({ q }: Props) => {
   const { history, remove, clear } = useSearchHistory(q);
   const fetching = useIsFetching({ queryKey: ["search"] }) > 0;
+  const inputRef = useRef<HTMLInputElement>(null);
   const [typed, setTyped] = useState("");
   const [debounced, setDebounced] = useState("");
+
+  useEffect(() => {
+    if (!q) inputRef.current?.focus();
+  }, [q]);
 
   useEffect(() => {
     const timer = setTimeout(() => setDebounced(typed), 200);
@@ -53,6 +58,7 @@ export const SearchFormContainer = ({ q }: Props) => {
       formProps={getFormProps(form)}
       inputProps={{
         ...getInputProps(fields.q, { type: "search" }),
+        ref: inputRef,
         onChange: (e) => setTyped(e.target.value.trim()),
       }}
       loading={fetching}
