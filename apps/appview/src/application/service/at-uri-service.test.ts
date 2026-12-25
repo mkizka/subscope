@@ -1,15 +1,15 @@
 import { AtUri } from "@atproto/syntax";
 import { beforeEach, describe, expect, test } from "vitest";
 
-import { testRegistry, type TestServices } from "../../shared/test-utils.js";
+import { InMemoryHandleResolver } from "../../infrastructure/handle-resolver/handle-resolver.in-memory.js";
+import { AtUriService } from "./at-uri-service.js";
 
 describe("AtUriService", () => {
-  let atUriService: TestServices["atUriService"];
-  let handleResolver: TestServices["handleResolver"];
-  beforeEach(async () => {
-    const services = await testRegistry.resolve();
-    atUriService = services.atUriService;
-    handleResolver = services.handleResolver;
+  let atUriService: AtUriService;
+  let handleResolver: InMemoryHandleResolver;
+  beforeEach(() => {
+    handleResolver = new InMemoryHandleResolver();
+    atUriService = new AtUriService(handleResolver);
   });
 
   describe("resolveHostname", () => {

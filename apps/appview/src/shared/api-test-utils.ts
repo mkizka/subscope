@@ -15,8 +15,20 @@ import { testSetup } from "@repo/test-utils";
 import express from "express";
 import { onTestFinished } from "vitest";
 
+import type { Env } from "./env.js";
 import { createAppRegistry } from "./registry.js";
-import { testEnv } from "./test-utils.js";
+
+const testEnv = {
+  NODE_ENV: "test",
+  LOG_LEVEL: "error",
+  PORT: 3001,
+  PLC_URL: "https://plc.directory",
+  PUBLIC_URL: "https://example.com",
+  BLOB_PROXY_URL: "https://example.com",
+  SERVICE_DID: "did:web:example.com",
+  DATABASE_URL: "postgresql://postgres:password@localhost:5432/postgres",
+  REDIS_URL: "redis://localhost:6379",
+} satisfies Env;
 
 // prettier-ignore
 const apiTestRegistry = createAppRegistry(testEnv)
@@ -40,12 +52,14 @@ export const setupApiTest = async () => {
   });
   // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
   const { port } = server.address() as AddressInfo;
-  const createClient = () => new Client(`http://localhost:${port}`);
+  const url = `http://localhost:${port}`;
+  const createClient = () => new Client(url);
   const client = createClient();
   const loginAs = (did: string, target = client) => {
     target.headers.set("authorization", `Bearer ${did}`);
   };
   return {
+    url,
     client,
     createClient,
     loginAs,
