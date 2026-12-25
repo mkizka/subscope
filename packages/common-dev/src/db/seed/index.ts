@@ -8,6 +8,7 @@ import { like } from "./like.js";
 import { list } from "./list.js";
 import { listItem } from "./list-item.js";
 import { post, quote, reply, type ReplyParent } from "./post.js";
+import { profile } from "./profile.js";
 import type { StrongRef } from "./record.js";
 import { repost } from "./repost.js";
 
@@ -28,6 +29,7 @@ export const createSeed = (db: DatabaseClient) => {
         post(actorCtx, { text, ...options }),
       quote: (subject: StrongRef, text: string) =>
         quote(actorCtx, { subject, text }),
+      profile: (values: { displayName: string }) => profile(actorCtx, values),
       reply: (parent: ReplyParent, text: string) =>
         reply(actorCtx, { parent, text }),
       repost: (subject: StrongRef) => repost(actorCtx, subject),
