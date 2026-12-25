@@ -18,9 +18,10 @@ import { InMemoryTapClient } from "../infrastructure/tap-client/tap-client.in-me
 import { InMemoryWebPushSender } from "../infrastructure/web-push-sender/web-push-sender.in-memory.js";
 import { indexCommitCommandFactory as jetstreamCommitCommandFactory } from "../presentation/jetstream.js";
 import { indexCommitCommandFactory } from "../presentation/tap.js";
-import { InMemoryJobLogger } from "./job-logger.in-memory.js";
 import { createWorkerRegistry } from "./registry.js";
 import { testEnv } from "./test-utils.js";
+
+const jobLogger = { log: () => Promise.resolve(0) };
 
 // prettier-ignore
 const jobTestRegistry = createWorkerRegistry(testEnv)
@@ -51,7 +52,7 @@ export const setupJobTest = async (db: ReturnType<typeof databaseFactory>) => {
   const fetchRecord = (job: { uri: string; depth: number; live: boolean }) =>
     services.fetchRecordUseCase.execute({
       ...job,
-      jobLogger: new InMemoryJobLogger(),
+      jobLogger,
     });
   const runSyncAccountKindJobs = async () => {
     const jobs = [...services.jobScheduler.getSyncAccountKindJobs()];
@@ -72,7 +73,7 @@ export const setupJobTest = async (db: ReturnType<typeof databaseFactory>) => {
       recordUri,
       recipientDid: asDid(recipientDid),
       attempt: 0,
-      jobLogger: new InMemoryJobLogger(),
+      jobLogger,
     });
   const runSendPushNotificationJobs = async () => {
     const jobs = [...services.jobScheduler.getSendPushNotificationJobs()];
@@ -81,7 +82,7 @@ export const setupJobTest = async (db: ReturnType<typeof databaseFactory>) => {
       await services.sendPushNotificationUseCase.execute({
         ...job,
         recordUri: recordUri.toString(),
-        jobLogger: new InMemoryJobLogger(),
+        jobLogger,
       });
     }
   };

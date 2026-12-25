@@ -25,9 +25,4 @@ export class InMemoryTapClient implements ITapClient {
   getAddedDids(): Did[] {
     return Array.from(this.addedDids);
   }
-
-  clear(): void {
-    this.addedDids.clear();
-    this.repoStates.clear();
-  }
 }

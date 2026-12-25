@@ -38,12 +38,3 @@ export const isSupportedCollection = (
 ): collection is SupportedCollection => {
   return Object.hasOwn(SUPPORTED_COLLECTION_SCHEMAS, collection);
 };
-
-export const asSupportedCollection = (
-  collection: string,
-): SupportedCollection => {
-  if (isSupportedCollection(collection)) {
-    return collection;
-  }
-  throw new Error(`Unsupported collection: ${collection}`);
-};
