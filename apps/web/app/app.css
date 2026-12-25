@@ -122,6 +122,16 @@
   }
 }
 
+@utility fill-header-gap {
+  header + &,
+  header + ul > &:first-child {
+    @media (width < theme(--breakpoint-lg)) {
+      margin-top: -0.5rem;
+      border-top: 0.5rem solid transparent;
+    }
+  }
+}
+
 @utility pop-in {
   @media (prefers-reduced-motion: no-preference) {
     transition:
