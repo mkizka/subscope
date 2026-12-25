@@ -30,11 +30,11 @@ export const getFollowListUseCaseFactory = ({
     let list =
       kind === "followers" && filter === "known"
         ? await accountFetcher.findKnownFollowers(did, { account, cursor })
-        : await accountFetcher.findFollowList(did, { account, kind });
+        : await accountFetcher.findFollowList(did, { account, kind, cursor });
     if (kind === "followers" && filter === "member") {
       const dids = await followFetcher.findMemberFollowers(account);
       list = {
-        ...list,
+        subject: list.subject,
         accounts: await accountFetcher.findProfiles(did, dids),
       };
     }

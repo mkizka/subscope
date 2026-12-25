@@ -19,7 +19,11 @@ export interface IAccountFetcher {
   ) => Promise<{ posts: TimelinePostDto[]; cursor?: string }>;
   findFollowList: (
     did: string,
-    params: { account: AtIdentifierString; kind: "follows" | "followers" },
+    params: {
+      account: AtIdentifierString;
+      kind: "follows" | "followers";
+      cursor?: string;
+    },
   ) => Promise<FollowListDto>;
   findKnownFollowers: (
     did: string,

@@ -87,10 +87,9 @@ export const accountFetcherFactory = ({
         cursor: next,
       };
     },
-    async findFollowList(did, { account, kind }) {
+    async findFollowList(did, { account, kind, cursor }) {
       const agent = await restore(did);
-      // ponytail: 最初の100件のみ。続きの読み込みはcursorを使うAPIルートを足すとき
-      const params = { actor: account, limit: 100 };
+      const params = { actor: account, limit: 50, cursor };
       const res =
         kind === "follows"
           ? await agent.call(getFollows, params)
@@ -99,6 +98,7 @@ export const accountFetcherFactory = ({
       return {
         subject: toAccount(res.subject),
         accounts: accounts.map(toAccount),
+        cursor: res.cursor,
       };
     },
     async findKnownFollowers(did, { account, cursor }) {

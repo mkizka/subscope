@@ -1,6 +1,11 @@
 import { expect, test } from "@playwright/test";
 
-import { follow, putRecord } from "../../helpers/pds";
+import {
+  createRecords,
+  deleteRecords,
+  follow,
+  putRecord,
+} from "../../helpers/pds";
 
 test.describe("フォロー・フォロワー", () => {
   test.beforeEach(async ({ page }) => {
@@ -140,5 +145,37 @@ test.describe("フォロー・フォロワー", () => {
       await page.reload();
       await expect(accounts).toHaveText([/Bob/], { timeout: 1000 });
     }).toPass();
+  });
+
+  test("followList-e9: 一番下までスクロールすると、続きのアカウントを読み込む", async ({
+    page,
+  }) => {
+    const now = Date.now();
+    const dids = Array.from(
+      { length: 51 },
+      (_, i) =>
+        `did:plc:${"a".repeat(22)}${"abcdefg"[i % 7]}${"abcdefgh"[Math.floor(i / 7)]}`,
+    );
+    const uris = await createRecords(
+      "alice.test",
+      dids.map((subject, i) => ({
+        $type: "app.bsky.graph.follow",
+        subject,
+        createdAt: new Date(now - i).toISOString(),
+      })),
+    );
+    const accounts = page
+      .getByRole("main")
+      .getByRole("listitem")
+      .filter({ hasText: /^did:plc:a{22}/ });
+
+    await expect(async () => {
+      await page.goto("/alice.test/follows");
+      await expect(accounts).toHaveText(dids.slice(0, 50), { timeout: 1000 });
+      await accounts.last().scrollIntoViewIfNeeded();
+      await expect(accounts).toHaveText(dids, { timeout: 1000 });
+    }).toPass();
+
+    await deleteRecords("alice.test", uris);
   });
 });
