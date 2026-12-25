@@ -27,8 +27,8 @@ export function BackfillBanner({ status, onRefresh }: Props) {
       role="status"
       className={clsx(
         `
-          flex items-center gap-2 border-b border-line bg-surface-2 px-4 py-2
-          text-label
+          fill-header-gap flex items-center gap-2 border-b border-line
+          bg-surface-2 px-4 py-2 text-label
           lg:px-6
         `,
         status === "error" ? "text-danger" : "text-muted",
