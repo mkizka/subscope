@@ -1,84 +1,62 @@
-import { listRule } from "@repo/client/app/bsky/feed/threadgate";
-import type { TransactionContext } from "@repo/common/interface";
+import type { AtUri } from "@atproto/syntax";
 
-import type { IGateQuery } from "../interfaces/gate-query.js";
+import type { Gate } from "../gate.js";
 import type { Origin } from "../origin.js";
 import type { Post } from "../post.js";
 
 export class GatePolicy {
-  constructor(private readonly gateQuery: IGateQuery) {}
-
-  async violatesEmbeddingRules({
-    ctx,
-    origin,
-    post,
-  }: {
-    ctx: TransactionContext;
-    origin: Origin;
-    post: Post;
-  }) {
-    const quotedUri = post.quotedPostUri;
-    if (
-      !origin.judgesGateViolation ||
-      !quotedUri ||
-      quotedUri.hostname === post.accountDid
-    ) {
-      return false;
-    }
-    const postgate = await this.gateQuery.findPostgate(ctx, quotedUri);
-    return !!postgate?.disablesEmbedding;
+  postgateSubject({ origin, post }: { origin: Origin; post: Post }) {
+    return this.judgedUri({ origin, post, uri: post.quotedPostUri });
   }
 
-  async violatesThreadgate({
-    ctx,
-    origin,
-    post,
-  }: {
-    ctx: TransactionContext;
-    origin: Origin;
-    post: Post;
-  }) {
+  threadgateSubject({ origin, post }: { origin: Origin; post: Post }) {
     const rootUri = post.replyRoot?.uri;
-    if (
-      !origin.judgesGateViolation ||
-      !rootUri ||
-      rootUri.collection !== "app.bsky.feed.post" ||
-      rootUri.hostname === post.accountDid
-    ) {
-      return false;
-    }
-    const rules = (await this.gateQuery.findThreadgate(ctx, rootUri))
-      ?.replyRules;
+    return rootUri?.collection === "app.bsky.feed.post"
+      ? this.judgedUri({ origin, post, uri: rootUri })
+      : null;
+  }
+
+  violatesThreadgate({
+    reply,
+    threadgate,
+    rootPost,
+    ownerFollowsReplier,
+    replierFollowsOwner,
+    replierIsListed,
+  }: {
+    reply: Post;
+    threadgate: Gate;
+    rootPost: Post | null;
+    ownerFollowsReplier: boolean;
+    replierFollowsOwner: boolean;
+    replierIsListed: boolean;
+  }) {
+    const rules = threadgate.replyRules;
     if (!rules) {
       return false;
     }
-    const ownerDid = rootUri.hostname;
-    const replierDid = post.accountDid;
     const has = (type: string) =>
       rules.some((rule) => rule.$type === `app.bsky.feed.threadgate#${type}`);
-    const listUris = rules
-      .filter((rule) => listRule.isTypeOf(rule))
-      .map((rule) => rule.list);
     const allowed =
       (has("mentionRule") &&
-        !!(await this.gateQuery.findPost(ctx, rootUri))?.mentionDids.includes(
-          replierDid,
-        )) ||
-      (has("followingRule") &&
-        (await this.gateQuery.follows(ctx, {
-          accountDid: ownerDid,
-          subjectDid: replierDid,
-        }))) ||
-      (has("followerRule") &&
-        (await this.gateQuery.follows(ctx, {
-          accountDid: replierDid,
-          subjectDid: ownerDid,
-        }))) ||
-      (listUris.length > 0 &&
-        (await this.gateQuery.isListed(ctx, {
-          listUris,
-          subjectDid: replierDid,
-        })));
+        !!rootPost?.mentionDids.includes(reply.accountDid)) ||
+      (has("followingRule") && ownerFollowsReplier) ||
+      (has("followerRule") && replierFollowsOwner) ||
+      (has("listRule") && replierIsListed);
     return !allowed;
+  }
+
+  private judgedUri({
+    origin,
+    post,
+    uri,
+  }: {
+    origin: Origin;
+    post: Post;
+    uri: AtUri | null;
+  }) {
+    return origin.judgesGateViolation && uri?.hostname !== post.accountDid
+      ? uri
+      : null;
   }
 }

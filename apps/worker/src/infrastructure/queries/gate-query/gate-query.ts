@@ -3,9 +3,9 @@ import type { TransactionContext } from "@repo/common/interface";
 import { schema } from "@repo/db";
 import { and, eq, inArray } from "drizzle-orm";
 
+import type { IGateQuery } from "../../../application/interfaces/queries/gate-query.js";
 import type { IRecordRepository } from "../../../application/interfaces/repositories/record-repository.js";
 import { Gate } from "../../../domain/gate.js";
-import type { IGateQuery } from "../../../domain/interfaces/gate-query.js";
 import { Post } from "../../../domain/post.js";
 
 export class GateQuery implements IGateQuery {

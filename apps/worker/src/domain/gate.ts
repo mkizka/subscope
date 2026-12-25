@@ -1,4 +1,5 @@
 import { AtUri } from "@atproto/syntax";
+import { listRule } from "@repo/client/app/bsky/feed/threadgate";
 import { validateRecord } from "@repo/common/utils";
 
 import type { Record } from "./record.js";
@@ -35,6 +36,12 @@ export class Gate {
 
   get replyRules() {
     return "allow" in this.value ? this.value.allow : undefined;
+  }
+
+  get allowedListUris() {
+    return (this.replyRules ?? [])
+      .filter((rule) => listRule.isTypeOf(rule))
+      .map((rule) => rule.list);
   }
 
   get disablesEmbedding() {

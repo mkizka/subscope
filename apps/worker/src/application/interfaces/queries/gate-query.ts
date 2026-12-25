@@ -1,8 +1,8 @@
 import type { AtUri } from "@atproto/syntax";
 import type { TransactionContext } from "@repo/common/interface";
 
-import type { Gate } from "../gate.js";
-import type { Post } from "../post.js";
+import type { Gate } from "../../../domain/gate.js";
+import type { Post } from "../../../domain/post.js";
 
 export interface IGateQuery {
   findPostgate: (
