@@ -1,11 +1,9 @@
-import type { Queue } from "bullmq";
-
 import type {
   IJobQueue,
   JobData,
   JobOptions,
   QueueName,
-} from "../../interface/job-queue.js";
+} from "@repo/common/interface";
 
 interface AddedJob<T extends QueueName = QueueName> {
   queueName: T;
@@ -18,7 +16,7 @@ export class InMemoryJobQueue implements IJobQueue {
   private jobs: AddedJob[] = [];
   private batchItems = new Map<QueueName, Set<string>>();
 
-  getQueues(): Queue[] {
+  getQueues() {
     return [];
   }
 

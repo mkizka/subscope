@@ -6,8 +6,7 @@
   "exports": {
     "./utils": "./src/utils.js",
     "./interface": "./src/interface.js",
-    "./infrastructure": "./src/infrastructure.js",
-    "./test": "./src/test.js"
+    "./infrastructure": "./src/infrastructure.js"
   },
   "scripts": {
     "_eslint": "eslint --cache --cache-location ./node_modules/.cache/eslint",
@@ -29,13 +28,11 @@
     "drizzle-orm": "0.45.4",
     "ioredis": "6.2.0",
     "keyv": "6.2.0",
-    "multiformats": "14.0.8",
     "pg": "8.23.1",
     "pino": "10.4.0",
     "pino-http": "11.0.0"
   },
   "devDependencies": {
-    "@faker-js/faker": "10.6.0",
     "@repo/eslint-config": "workspace:*",
     "@repo/vitest": "workspace:*",
     "@tsconfig/node-lts": "26.0.1",

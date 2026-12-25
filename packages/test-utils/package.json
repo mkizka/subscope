@@ -19,6 +19,7 @@
     "@faker-js/faker": "10.6.0",
     "@gyaku/di": "5.0.0",
     "@repo/common": "workspace:*",
+    "@repo/common-dev": "workspace:*",
     "@repo/db": "workspace:*",
     "@testcontainers/postgresql": "12.2.3",
     "drizzle-seed": "0.3.1",

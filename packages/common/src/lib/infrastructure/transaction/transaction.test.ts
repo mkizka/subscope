@@ -1,7 +1,6 @@
 import { beforeEach, describe, expect, test } from "vitest";
 
 import type { DatabaseClient } from "../../interface/transaction.js";
-import { InMemoryTransactionManager } from "./transaction.in-memory.js";
 import { TransactionManager } from "./transaction.js";
 
 // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
@@ -9,10 +8,8 @@ const db = {
   transaction: (fn: (tx: unknown) => Promise<unknown>) => fn({}),
 } as unknown as DatabaseClient;
 
-describe.each([
-  ["TransactionManager", new TransactionManager(db)],
-  ["InMemoryTransactionManager", new InMemoryTransactionManager()],
-])("%s", (_, transactionManager) => {
+describe("TransactionManager", () => {
+  const transactionManager = new TransactionManager(db);
   const calls: string[] = [];
   const record = (name: string) => () => {
     calls.push(name);

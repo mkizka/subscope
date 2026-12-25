@@ -6,7 +6,7 @@ import {
   InMemoryJobQueue,
   InMemoryJobScheduler,
   InMemoryTransactionManager,
-} from "@repo/common/test";
+} from "@repo/common-dev";
 
 import { InMemoryPostQuery } from "../infrastructure/queries/post-query/post-query.in-memory.js";
 import { InMemoryProfileQuery } from "../infrastructure/queries/profile-query/profile-query.in-memory.js";

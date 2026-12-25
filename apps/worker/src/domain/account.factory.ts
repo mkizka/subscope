@@ -1,4 +1,4 @@
-import { fakeDate, fakeDid, fakeHandle } from "@repo/common/test";
+import { fakeDate, fakeDid, fakeHandle } from "@repo/common-dev";
 
 import { Account, type AccountParams } from "./account.js";
 

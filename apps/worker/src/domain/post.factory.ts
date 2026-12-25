@@ -1,5 +1,5 @@
 import type { AtUri } from "@atproto/syntax";
-import { fakeAtUri, fakeCid, fakeDate, fakeText } from "@repo/common/test";
+import { fakeAtUri, fakeCid, fakeDate, fakeText } from "@repo/common-dev";
 
 import { Post } from "./post.js";
 import { recordFactory } from "./record.factory.js";

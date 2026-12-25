@@ -1,17 +1,32 @@
 import { AtUri } from "@atproto/syntax";
 import { beforeEach, describe, expect, test } from "vitest";
 
-import { InMemoryJobQueue } from "../job-queue/job-queue.in-memory.js";
+import type { IJobQueue } from "../../interface/job-queue.js";
 import { JobScheduler } from "./job-scheduler.js";
 
 const AGGREGATE_STATS_DELAY_MS = 10 * 1000;
 
 describe("JobScheduler", () => {
-  const jobQueue = new InMemoryJobQueue();
+  const jobs: Parameters<IJobQueue["add"]>[0][] = [];
+  const batches: Parameters<IJobQueue["addBatchItems"]>[0][] = [];
+  const jobQueue: IJobQueue = {
+    getQueues: () => [],
+    add: (job) => {
+      jobs.push(job);
+      return Promise.resolve();
+    },
+    addBatchItems: (batch) => {
+      batches.push(batch);
+      return Promise.resolve();
+    },
+    popBatchItems: () => Promise.resolve([]),
+    upsertCronJob: () => Promise.resolve(),
+  };
   const jobScheduler = new JobScheduler(jobQueue);
 
   beforeEach(() => {
-    jobQueue.clear();
+    jobs.length = 0;
+    batches.length = 0;
   });
 
   test("index-12: バックフィルのレコードから積むジョブは、ライブのものより低い優先度で積む", async () => {
@@ -26,7 +41,7 @@ describe("JobScheduler", () => {
     }
 
     // assert
-    expect(jobQueue.getJobs().map((job) => job.options?.priority)).toEqual([
+    expect(jobs.map((job) => job.options?.priority)).toEqual([
       1,
       1,
       undefined,
@@ -46,10 +61,7 @@ describe("JobScheduler", () => {
     }
 
     // assert
-    expect(jobQueue.getJobs().map((job) => job.options?.priority)).toEqual([
-      1,
-      undefined,
-    ]);
+    expect(jobs.map((job) => job.options?.priority)).toEqual([1, undefined]);
   });
 
   describe("scheduleFetchRecord", () => {
@@ -61,7 +73,6 @@ describe("JobScheduler", () => {
       await jobScheduler.scheduleFetchRecord(uri, { live: false, depth: 0 });
 
       // assert
-      const jobs = jobQueue.getJobs();
       expect(jobs).toHaveLength(1);
       expect(jobs[0]).toMatchObject({
         queueName: "fetchRecord",
@@ -88,7 +99,6 @@ describe("JobScheduler", () => {
       await jobScheduler.scheduleResolveDid(did, { live: true });
 
       // assert
-      const jobs = jobQueue.getJobs();
       expect(jobs).toHaveLength(1);
       expect(jobs[0]).toMatchObject({
         queueName: "resolveDid",
@@ -112,7 +122,6 @@ describe("JobScheduler", () => {
       });
 
       // assert
-      const jobs = jobQueue.getJobs();
       expect(jobs).toHaveLength(1);
       expect(jobs[0]).toMatchObject({
         queueName: "syncAccountKind",
@@ -131,7 +140,7 @@ describe("JobScheduler", () => {
       }
 
       // assert
-      expect(jobQueue.getJobs().map((job) => job.options?.delay)).toEqual([
+      expect(jobs.map((job) => job.options?.delay)).toEqual([
         0,
         10 * 1000,
         60 * 1000,
@@ -151,12 +160,10 @@ describe("JobScheduler", () => {
       await jobScheduler.scheduleAggregatePostStats(uri);
 
       // assert
-      expect(jobQueue.getBatchItems("aggregatePostStats")).toEqual([
-        uri.toString(),
-      ]);
-      expect(jobQueue.getJobs()).toMatchObject([
+      expect(batches).toEqual([
         {
           queueName: "aggregatePostStats",
+          items: [uri.toString()],
           options: { delay: AGGREGATE_STATS_DELAY_MS },
         },
       ]);

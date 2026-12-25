@@ -10,7 +10,7 @@ import {
   InMemoryHandleResolver,
   InMemoryJobQueue,
   InMemoryJobScheduler,
-} from "@repo/common/test";
+} from "@repo/common-dev";
 import { testSetup } from "@repo/test-utils";
 import express from "express";
 import { onTestFinished } from "vitest";

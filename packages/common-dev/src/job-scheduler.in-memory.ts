@@ -1,7 +1,6 @@
 import type { Did } from "@atproto/did";
 import type { AtUri } from "@atproto/syntax";
-
-import type { IJobScheduler } from "../../interface/job-scheduler.js";
+import type { IJobScheduler } from "@repo/common/interface";
 
 interface ScheduledFetchRecord {
   uri: AtUri;
