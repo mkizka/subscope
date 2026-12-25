@@ -1,9 +1,14 @@
 import { AtUri } from "@atproto/syntax";
 import { JobQueue, JobScheduler } from "@repo/common/infrastructure";
+import { test } from "@repo/common-dev/db";
+import { schema } from "@repo/db";
 import { Queue, Worker } from "bullmq";
+import { eq } from "drizzle-orm";
 import type { StartedTestContainer } from "testcontainers";
 import { GenericContainer } from "testcontainers";
-import { afterAll, beforeAll, describe, expect, test, vi } from "vitest";
+import { afterAll, beforeAll, describe, expect, vi } from "vitest";
+
+import { setupJobTest } from "../shared/job-test-utils.js";
 
 describe("統計の集計", () => {
   let container: StartedTestContainer;
@@ -92,5 +97,31 @@ describe("統計の集計", () => {
       expect.arrayContaining([uriA.toString(), uriB.toString()]),
     );
     await queue.obliterate({ force: true });
+  });
+});
+
+describe("集計する返信", () => {
+  test("aggregate-5: 返信制限に違反した返信は、返信数に数えない", async ({
+    db,
+    seed,
+  }) => {
+    // arrange
+    const { aggregatePostStats } = await setupJobTest(db);
+    const alice = await seed.account("alice");
+    const post = await alice.post("投稿");
+    await alice.reply(post, "返信");
+    const violatingReply = await alice.reply(post, "制限に違反した返信");
+    await db
+      .update(schema.posts)
+      .set({ violatesThreadgate: true })
+      .where(eq(schema.posts.uri, violatingReply.uri));
+
+    // act
+    await aggregatePostStats([post.uri]);
+
+    // assert
+    expect(await db.select().from(schema.postStats)).toMatchObject([
+      { postUri: post.uri, replyCount: 1 },
+    ]);
   });
 });
