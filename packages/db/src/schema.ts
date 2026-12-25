@@ -383,23 +383,7 @@ export const postEmbedRecords = pgTable(
   (table) => [index("post_embed_records_uri_idx").on(table.uri)],
 );
 
-export const accountsRelations = relations(accounts, ({ one, many }) => ({
-  profile: one(profiles, {
-    fields: [accounts.did],
-    references: [profiles.accountDid],
-  }),
-  posts: many(posts),
-  stats: one(accountStats, {
-    fields: [accounts.did],
-    references: [accountStats.accountDid],
-  }),
-}));
-
 export const postsRelations = relations(posts, ({ one, many }) => ({
-  account: one(accounts, {
-    fields: [posts.accountDid],
-    references: [accounts.did],
-  }),
   embedImages: many(postEmbedImages),
   embedVideo: one(postEmbedVideos, {
     fields: [posts.uri],
@@ -413,17 +397,6 @@ export const postsRelations = relations(posts, ({ one, many }) => ({
     fields: [posts.uri],
     references: [postEmbedRecords.postUri],
   }),
-  stats: one(postStats, {
-    fields: [posts.uri],
-    references: [postStats.postUri],
-  }),
-}));
-
-export const profilesRelations = relations(profiles, ({ one }) => ({
-  user: one(accounts, {
-    fields: [profiles.accountDid],
-    references: [accounts.did],
-  }),
 }));
 
 export const postEmbedImagesRelations = relations(
@@ -431,36 +404,6 @@ export const postEmbedImagesRelations = relations(
   ({ one }) => ({
     post: one(posts, {
       fields: [postEmbedImages.postUri],
-      references: [posts.uri],
-    }),
-  }),
-);
-
-export const postEmbedVideosRelations = relations(
-  postEmbedVideos,
-  ({ one }) => ({
-    post: one(posts, {
-      fields: [postEmbedVideos.postUri],
-      references: [posts.uri],
-    }),
-  }),
-);
-
-export const postEmbedExternalsRelations = relations(
-  postEmbedExternals,
-  ({ one }) => ({
-    post: one(posts, {
-      fields: [postEmbedExternals.postUri],
-      references: [posts.uri],
-    }),
-  }),
-);
-
-export const postEmbedRecordsRelations = relations(
-  postEmbedRecords,
-  ({ one }) => ({
-    post: one(posts, {
-      fields: [postEmbedRecords.postUri],
       references: [posts.uri],
     }),
   }),
@@ -522,17 +465,3 @@ export const authSession = pgTable("auth_session", {
   key: varchar({ length: 256 }).primaryKey(),
   session: text().notNull(),
 });
-
-export const postStatsRelations = relations(postStats, ({ one }) => ({
-  post: one(posts, {
-    fields: [postStats.postUri],
-    references: [posts.uri],
-  }),
-}));
-
-export const accountStatsRelations = relations(accountStats, ({ one }) => ({
-  account: one(accounts, {
-    fields: [accountStats.accountDid],
-    references: [accounts.did],
-  }),
-}));
