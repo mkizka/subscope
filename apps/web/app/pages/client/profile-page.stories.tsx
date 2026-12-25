@@ -192,6 +192,54 @@ export const TabLoadingFromLists: Story = {
   },
 };
 
+const mobile = { viewport: { value: "mobile1" } };
+
+export const Mobile: Story = { globals: mobile };
+
+export const TabsOverflow: Story = {
+  name: "profile-s21: タブは「投稿」「メディア」「いいね」「リプライ」「動画」「リスト」の順に並べ、幅に収まらない分は「その他」のメニューに入れる",
+  globals: mobile,
+  beforeEach: () => {
+    seed({ posts: [] });
+  },
+  play: async ({ canvasElement }) => {
+    const page = main(canvasElement);
+    await waitFor(() =>
+      expect(page.getAllByRole("tab").map((tab) => tab.textContent)).toEqual([
+        "投稿",
+        "メディア",
+        "その他",
+      ]),
+    );
+
+    await userEvent.click(page.getByRole("tab", { name: "その他" }));
+
+    for (const name of ["いいね", "リプライ", "動画", "リスト"]) {
+      await expect(page.getByRole("button", { name })).toBeVisible();
+    }
+  },
+};
+
+export const TabsOverflowSelected: Story = {
+  name: "profile-s22: 「その他」のメニューから選んだタブは、「その他」の場所に名前を出す",
+  globals: mobile,
+  beforeEach: () => {
+    void pending(["profile", alice.handle, "video"]);
+  },
+  play: async ({ canvasElement }) => {
+    const page = main(canvasElement);
+
+    await userEvent.click(await page.findByRole("tab", { name: "その他" }));
+    await userEvent.click(page.getByRole("button", { name: "動画" }));
+
+    await expect(page.getByRole("tab", { name: "動画" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+    await expect(page.queryByRole("tab", { name: "その他" })).toBeNull();
+  },
+};
+
 export const Links: Story = {
   name: "profile-s7: 自己紹介の下にプロフィールのリンクを丸いボタンで並べ、選ぶと新しいタブで開く",
   beforeEach: () => {
@@ -520,7 +568,7 @@ export const TabSwitchShowsStart: Story = {
   name: "layout-s23: 画面の中のタブが上端に固定されているときに切り替えると、選んだタブの内容を先頭から表示する",
   globals: { viewport: { value: "mobile1" } },
   beforeEach: () => {
-    seed({}, "replies");
+    seed({}, "media");
   },
   play: async ({ canvasElement }) => {
     canvasElement
@@ -532,7 +580,7 @@ export const TabSwitchShowsStart: Story = {
     window.scrollTo(0, 1000);
     await waitFor(() => expect(header?.dataset.visible).toBe("false"));
 
-    await userEvent.click(page.getByRole("tab", { name: "リプライ" }));
+    await userEvent.click(page.getByRole("tab", { name: "メディア" }));
 
     await waitFor(async () => {
       await expect(header?.dataset.visible).toBe("true");

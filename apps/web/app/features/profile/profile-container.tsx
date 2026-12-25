@@ -22,10 +22,10 @@ type ProfileResponse = Awaited<ReturnType<typeof loader>>["data"];
 
 const tabs = [
   ["posts", "投稿"],
-  ["replies", "リプライ"],
   ["media", "メディア"],
-  ["video", "動画"],
   ["likes", "いいね"],
+  ["replies", "リプライ"],
+  ["video", "動画"],
   ["lists", "リスト"],
 ] as const;
 
@@ -101,6 +101,7 @@ export function ProfileContainer({ handle }: Props) {
       />
       {data && (
         <StickyTabs
+          collapsible
           tabs={tabs.map(([value, label]) => ({
             label,
             selected: tab === value,
