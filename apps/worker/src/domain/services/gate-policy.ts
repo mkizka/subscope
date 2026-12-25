@@ -4,17 +4,28 @@ import type { Gate } from "../gate.js";
 import type { Origin } from "../origin.js";
 import type { Post } from "../post.js";
 
-export class GatePolicy {
+const judgedUri = ({
+  origin,
+  post,
+  uri,
+}: {
+  origin: Origin;
+  post: Post;
+  uri: AtUri | null;
+}) =>
+  origin.judgesGateViolation && uri?.hostname !== post.accountDid ? uri : null;
+
+export const gatePolicy = {
   postgateSubject({ origin, post }: { origin: Origin; post: Post }) {
-    return this.judgedUri({ origin, post, uri: post.quotedPostUri });
-  }
+    return judgedUri({ origin, post, uri: post.quotedPostUri });
+  },
 
   threadgateSubject({ origin, post }: { origin: Origin; post: Post }) {
     const rootUri = post.replyRoot?.uri;
     return rootUri?.collection === "app.bsky.feed.post"
-      ? this.judgedUri({ origin, post, uri: rootUri })
+      ? judgedUri({ origin, post, uri: rootUri })
       : null;
-  }
+  },
 
   violatesThreadgate({
     reply,
@@ -44,19 +55,5 @@ export class GatePolicy {
       (has("followerRule") && replierFollowsOwner) ||
       (has("listRule") && replierIsListed);
     return !allowed;
-  }
-
-  private judgedUri({
-    origin,
-    post,
-    uri,
-  }: {
-    origin: Origin;
-    post: Post;
-    uri: AtUri | null;
-  }) {
-    return origin.judgesGateViolation && uri?.hostname !== post.accountDid
-      ? uri
-      : null;
-  }
-}
+  },
+};

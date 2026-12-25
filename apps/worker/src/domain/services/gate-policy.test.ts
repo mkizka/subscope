@@ -5,7 +5,7 @@ import { Gate } from "../gate.js";
 import { Origin } from "../origin.js";
 import { Post } from "../post.js";
 import { recordFactory } from "../record.factory.js";
-import { GatePolicy } from "./gate-policy.js";
+import { gatePolicy } from "./gate-policy.js";
 
 const owner = "did:plc:owner";
 const replier = "did:plc:replier";
@@ -36,9 +36,7 @@ const origins = {
   fetched: Origin.fromFetchJob({ live: true, depth: 0 }),
 };
 
-describe("GatePolicy", () => {
-  const gatePolicy = new GatePolicy();
-
+describe("gatePolicy", () => {
   describe("postgateSubject", () => {
     test.each([
       {

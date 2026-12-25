@@ -89,7 +89,6 @@ import { IndexLabelUseCase } from "../application/use-cases/label/index-label-us
 import { RefreshAccountRosterUseCase } from "../application/use-cases/roster/refresh-account-roster-use-case.js";
 import { AccountRoster } from "../domain/account-roster.js";
 import type { IRegistrationQuery } from "../domain/interfaces/registration-query.js";
-import { GatePolicy } from "../domain/services/gate-policy.js";
 import { NotificationPolicy } from "../domain/services/notification-policy.js";
 import { StoragePolicy } from "../domain/services/storage-policy.js";
 import { CursorStore } from "../infrastructure/cursor-store/cursor-store.js";
@@ -184,10 +183,9 @@ export const createWorkerRegistry = (env: Env) =>
     .service("accountRoster", asClassArgs(AccountRoster))
     .service("storagePolicy", ["registrationQuery"], asClassArgs(StoragePolicy))
     .service("notificationPolicy", ["registrationQuery"], asClassArgs(NotificationPolicy))
-    .service("gatePolicy", asClassArgs(GatePolicy))
     // application(service)
     .service("notificationService", ["notificationRepository", "notificationPolicy", "jobScheduler"], asClass(NotificationService))
-    .service("gateService", ["gateQuery", "gatePolicy"], asClass(GateService))
+    .service("gateService", ["gateQuery"], asClassArgs(GateService))
     .service("statsService", ["jobScheduler"], asClassArgs(StatsService))
     .service("relatedRecordService", ["recordQuery", "profileQuery", "accountRepository", "jobScheduler", "storagePolicy"], asClass(RelatedRecordService))
     .service("indexLabelService", ["labelRepository", "accountQuery"], asClassArgs(IndexLabelService))
