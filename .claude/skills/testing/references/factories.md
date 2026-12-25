@@ -2,7 +2,7 @@
 
 ## seed(実DBを使う結合テスト)
 
-新しく書く結合テストのデータは、`@repo/common-dev/db` の `test` から受け取る `seed` で作る。`xxxFactory` は `seed` に置き換えている途中なので、新しいテストでは使わない。
+結合テストのデータは、`@repo/common-dev/db` の `test` から受け取る `seed` で作る。
 
 ```typescript
 import { test } from "@repo/common-dev/db";
