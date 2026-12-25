@@ -1,6 +1,7 @@
 import { AtUri } from "@atproto/syntax";
 import { expect, type Page, test } from "@playwright/test";
 
+import { menuItemClick } from "../../helpers/menu";
 import { createRecord, putRecord } from "../../helpers/pds";
 
 const threadPath = (uri: string) => `/alice.test/post/${new AtUri(uri).rkey}`;
@@ -329,7 +330,7 @@ test.describe("スレッド", () => {
       .getByRole("region", { name: "スレッド" })
       .getByRole("button", { name: "投稿のメニュー" })
       .click();
-    await page.getByRole("button", { name: "削除" }).click();
+    await page.getByRole("button", { name: "削除" }).click(menuItemClick);
     await page
       .getByRole("dialog", { name: "投稿を削除" })
       .getByRole("button", { name: "削除" })

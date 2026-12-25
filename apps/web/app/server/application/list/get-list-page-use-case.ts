@@ -5,30 +5,30 @@ import type { TimelinePostDto } from "@/app/server/application/dto/timeline-post
 import type { IBackfillFetcher } from "@/app/server/application/interfaces/backfill-fetcher";
 import type { IListFetcher } from "@/app/server/application/interfaces/list-fetcher";
 
-export interface IGetListPageUseCase {
-  execute: (
-    did: string,
-    params: {
-      account: AtIdentifierString;
-      rkey: string;
-      tab: "posts" | "members";
-    },
-  ) => Promise<{
-    list: ListDto;
-    members: ListMemberDto[];
-    posts: TimelinePostDto[];
-    isSelf: boolean;
-  }>;
-}
-
 export const getListPageUseCaseFactory = ({
   listFetcher,
   backfillFetcher,
 }: {
   listFetcher: IListFetcher;
   backfillFetcher: IBackfillFetcher;
-}): IGetListPageUseCase => ({
-  async execute(did, { account, rkey, tab }) {
+}) => ({
+  async execute(
+    did: string,
+    {
+      account,
+      rkey,
+      tab,
+    }: {
+      account: AtIdentifierString;
+      rkey: string;
+      tab: "posts" | "members";
+    },
+  ): Promise<{
+    list: ListDto;
+    members: ListMemberDto[];
+    posts: TimelinePostDto[];
+    isSelf: boolean;
+  }> {
     const { list, members } = await listFetcher.findList(did, {
       account,
       rkey,

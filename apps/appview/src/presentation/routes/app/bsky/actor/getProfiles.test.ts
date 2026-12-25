@@ -1,106 +1,51 @@
-import { asAtIdentifierString } from "@atproto/syntax";
 import getProfiles from "@repo/client/app/bsky/actor/getProfiles";
-import {
-  accountFactory,
-  followFactory,
-  recordFactory,
-  testSetup,
-} from "@repo/test-utils";
-import { describe, expect, test } from "vitest";
+import { test } from "@repo/common-dev/db";
+import { describe, expect } from "vitest";
 
 import { setupApiTest } from "../../../../../shared/api-test-utils.js";
 
 describe("app.bsky.actor.getProfiles", () => {
-  const { ctx } = testSetup;
-
-  const createAccount = () =>
-    accountFactory(ctx.db)
-      .use((t) => t.withProfile({}))
-      .create();
-
-  type Account = Awaited<ReturnType<typeof createAccount>>;
-
-  const createFollow = ({
-    account,
-    followee,
-    date,
-  }: {
-    account: Account;
-    followee: Account;
-    date: Date;
-  }) =>
-    followFactory(ctx.db)
-      .vars({
-        record: () =>
-          recordFactory(ctx.db, "app.bsky.graph.follow")
-            .vars({ accountDid: () => account.did })
-            .create(),
-        followee: () => followee,
-      })
-      .props({ createdAt: () => date, indexedAt: () => date })
-      .create();
-
-  const setupKnownFollowers = async (count: number) => {
-    const viewer = await createAccount();
-    const subject = await createAccount();
-    const known: Account[] = [];
-    for (let i = 0; i < count; i++) {
-      const other = await createAccount();
-      await createFollow({
-        account: viewer,
-        followee: other,
-        date: new Date(2025, 0, i + 1),
-      });
-      await createFollow({
-        account: other,
-        followee: subject,
-        date: new Date(),
-      });
-      known.push(other);
-    }
-    return { viewer, subject, known };
-  };
-
-  test("getProfiles-1: DIDとハンドルのどちらでも指定でき、見つかったアカウントだけを指定した順に返す", async () => {
+  test("getProfiles-1: DIDとハンドルのどちらでも指定でき、見つかったアカウントだけを指定した順に返す", async ({
+    db,
+    seed,
+  }) => {
     // arrange
-    const { client } = await setupApiTest();
-    const alice = await accountFactory(ctx.db)
-      .use((t) => t.withProfile({}))
-      .create();
-    const bob = await accountFactory(ctx.db)
-      .props({ handle: () => "bob.test" })
-      .use((t) => t.withProfile({}))
-      .create();
+    const { client } = await setupApiTest(db);
+    const bob = await seed.account("bob");
+    const alice = await seed.account("alice");
 
     // act
     const res = await client.call(getProfiles, {
-      actors: [alice.did, "bob.test", "notfound.test"].map(
-        asAtIdentifierString,
-      ),
+      actors: [alice.did, bob.handle, "notfound.test"],
     });
 
     // assert
     expect(res.profiles).toMatchObject([
       { did: alice.did },
-      { did: bob.did, handle: "bob.test" },
+      { did: bob.did, handle: bob.handle },
     ]);
   });
 
-  test("getProfiles-2: getProfileと同じくviewer.knownFollowersを含める", async () => {
+  test("getProfiles-2: getProfileと同じくviewer.knownFollowersを含める", async ({
+    db,
+    seed,
+  }) => {
     // arrange
-    const { client, loginAs } = await setupApiTest();
-    const { viewer, subject, known } = await setupKnownFollowers(1);
+    const { client, loginAs } = await setupApiTest(db);
+    const viewer = await seed.member("viewer");
+    const subject = await seed.account("subject");
+    const known = await seed.account("known");
+    await viewer.follow(known);
+    await known.follow(subject);
     loginAs(viewer.did);
 
     // act
-    const res = await client.call(getProfiles, {
-      actors: [asAtIdentifierString(subject.did)],
-    });
+    const res = await client.call(getProfiles, { actors: [subject.did] });
 
     // assert
     expect(res.profiles[0]?.viewer?.knownFollowers).toMatchObject({
       count: 1,
-      followers: [{ did: known[0]?.did }],
+      followers: [{ did: known.did }],
     });
   });
 });

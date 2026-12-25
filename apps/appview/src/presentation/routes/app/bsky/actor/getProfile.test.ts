@@ -1,137 +1,99 @@
-import { asAtIdentifierString } from "@atproto/syntax";
 import getProfile from "@repo/client/app/bsky/actor/getProfile";
-import {
-  accountFactory,
-  followFactory,
-  labelFactory,
-  postFactory,
-  profileFactory,
-  recordFactory,
-  testSetup,
-} from "@repo/test-utils";
-import { describe, expect, test } from "vitest";
+import { fakeCid } from "@repo/common-dev";
+import { test } from "@repo/common-dev/db";
+import { schema } from "@repo/db";
+import { eq } from "drizzle-orm";
+import { describe, expect } from "vitest";
 
 import { setupApiTest } from "../../../../../shared/api-test-utils.js";
 
 describe("app.bsky.actor.getProfile", () => {
-  const { ctx } = testSetup;
-
-  const createAccount = () =>
-    accountFactory(ctx.db)
-      .use((t) => t.withProfile({}))
-      .create();
-
-  type Account = Awaited<ReturnType<typeof createAccount>>;
-
-  const createFollow = ({
-    account,
-    followee,
-    date,
-  }: {
-    account: Account;
-    followee: Account;
-    date: Date;
-  }) =>
-    followFactory(ctx.db)
-      .vars({
-        record: () =>
-          recordFactory(ctx.db, "app.bsky.graph.follow")
-            .vars({ accountDid: () => account.did })
-            .create(),
-        followee: () => followee,
-      })
-      .props({ createdAt: () => date, indexedAt: () => date })
-      .create();
-
-  const setupKnownFollowers = async (count: number) => {
-    const viewer = await createAccount();
-    const subject = await createAccount();
-    const known: Account[] = [];
-    for (let i = 0; i < count; i++) {
-      const other = await createAccount();
-      await createFollow({
-        account: viewer,
-        followee: other,
-        date: new Date(2025, 0, i + 1),
-      });
-      await createFollow({
-        account: other,
-        followee: subject,
-        date: new Date(),
-      });
-      known.push(other);
-    }
-    return { viewer, subject, known };
-  };
-
-  test("getProfile-1: 指定したアカウントのprofileViewDetailedを返す", async () => {
+  test("getProfile-1: 指定したアカウントのprofileViewDetailedを返す", async ({
+    db,
+    seed,
+  }) => {
     // arrange
-    const { client } = await setupApiTest();
-    const account = await accountFactory(ctx.db)
-      .use((t) => t.withProfile({ displayName: "Alice" }))
-      .create();
+    const { client } = await setupApiTest(db);
+    const alice = await seed.account("alice");
+    await alice.profile({ displayName: "Alice" });
+    await db.insert(schema.accountStats).values({
+      accountDid: alice.did,
+      followersCount: 1,
+      followsCount: 2,
+      postsCount: 3,
+    });
 
     // act
-    const res = await client.call(getProfile, {
-      actor: asAtIdentifierString(account.did),
-    });
+    const res = await client.call(getProfile, { actor: alice.did });
 
     // assert
     expect(res).toMatchObject({
-      did: account.did,
-      handle: account.handle,
+      did: alice.did,
+      handle: alice.handle,
       displayName: "Alice",
-      followersCount: 0,
-      followsCount: 0,
-      postsCount: 0,
+      followersCount: 1,
+      followsCount: 2,
+      postsCount: 3,
     });
   });
 
-  test("getProfile-2: 保存されていないアカウントには400を返す", async () => {
+  test("getProfile-2: 保存されていないアカウントには400を返す", async ({
+    db,
+  }) => {
     // arrange
-    const { client } = await setupApiTest();
+    const { client } = await setupApiTest(db);
 
     // act
-    const promise = client.call(getProfile, {
-      actor: "did:plc:notfound",
-    });
+    const promise = client.call(getProfile, { actor: "did:plc:notfound" });
 
     // assert
     await expect(promise).rejects.toMatchObject({ status: 400 });
   });
 
-  test("getProfile-3: プロフィールレコードがなければ、DIDとハンドルだけを返す", async () => {
+  test("getProfile-3: プロフィールレコードがなければ、DIDとハンドルだけを返す", async ({
+    db,
+    seed,
+  }) => {
     // arrange
-    const { client } = await setupApiTest();
-    const account = await accountFactory(ctx.db).create();
+    const { client } = await setupApiTest(db);
+    const alice = await seed.account("alice");
 
     // act
-    const res = await client.call(getProfile, {
-      actor: asAtIdentifierString(account.did),
-    });
+    const res = await client.call(getProfile, { actor: alice.did });
 
     // assert
     expect(res).toMatchObject({
-      did: account.did,
-      handle: account.handle,
+      did: alice.did,
+      handle: alice.handle,
+      followersCount: 0,
+      followsCount: 0,
+      postsCount: 0,
     });
     expect(res.displayName).toBeUndefined();
   });
 
-  test("getProfile-4: テイクダウンされたアカウントと、状態が takendown か suspended のアカウントには、400とAccountTakedownを返す", async () => {
+  test("getProfile-4: テイクダウンされたアカウントと、状態が takendown か suspended のアカウントには、400とAccountTakedownを返す", async ({
+    db,
+    seed,
+  }) => {
     // arrange
-    const { client } = await setupApiTest();
-    const label = await labelFactory(ctx.db).create();
-    const takendown = await accountFactory(ctx.db)
-      .props({ status: () => "takendown" })
-      .create();
-    const suspended = await accountFactory(ctx.db)
-      .props({ status: () => "suspended" })
-      .create();
+    const { client } = await setupApiTest(db);
+    const labeled = await seed.account("labeled");
+    await seed.label(labeled, "!takedown");
+    const takendown = await seed.account("takendown");
+    await db
+      .update(schema.accounts)
+      .set({ status: "takendown" })
+      .where(eq(schema.accounts.did, takendown.did));
+    const suspended = await seed.account("suspended");
+    await db
+      .update(schema.accounts)
+      .set({ status: "suspended" })
+      .where(eq(schema.accounts.did, suspended.did));
 
     // act
-    const promises = [label.accountDid, takendown.did, suspended.did].map(
-      (did) => client.call(getProfile, { actor: asAtIdentifierString(did) }),
+    const promises = [labeled, takendown, suspended].map(({ did }) =>
+      client.call(getProfile, { actor: did }),
     );
 
     // assert
@@ -145,17 +107,20 @@ describe("app.bsky.actor.getProfile", () => {
     );
   });
 
-  test("getProfile-5: 状態が deactivated のアカウントには、400とAccountDeactivatedを返す", async () => {
+  test("getProfile-5: 状態が deactivated のアカウントには、400とAccountDeactivatedを返す", async ({
+    db,
+    seed,
+  }) => {
     // arrange
-    const { client } = await setupApiTest();
-    const account = await accountFactory(ctx.db)
-      .props({ status: () => "deactivated" })
-      .create();
+    const { client } = await setupApiTest(db);
+    const alice = await seed.account("alice");
+    await db
+      .update(schema.accounts)
+      .set({ status: "deactivated" })
+      .where(eq(schema.accounts.did, alice.did));
 
     // act
-    const promise = client.call(getProfile, {
-      actor: asAtIdentifierString(account.did),
-    });
+    const promise = client.call(getProfile, { actor: alice.did });
 
     // assert
     await expect(promise).rejects.toMatchObject({
@@ -164,123 +129,104 @@ describe("app.bsky.actor.getProfile", () => {
     });
   });
 
-  const createLink = (
-    account: Awaited<ReturnType<ReturnType<typeof accountFactory>["create"]>>,
-    url: string,
-  ) =>
-    recordFactory(ctx.db, "app.bsky.actor.link")
-      .vars({ account: () => account })
-      .props({
-        json: () => ({
-          $type: "app.bsky.actor.link",
-          url,
-          createdAt: new Date().toISOString(),
-        }),
-      })
-      .create();
-
-  const createProfileWithLinks = async (
-    account: Awaited<ReturnType<ReturnType<typeof accountFactory>["create"]>>,
-    links: { uri: string; cid: string }[],
-  ) => {
-    const record = await recordFactory(ctx.db, "app.bsky.actor.profile")
-      .vars({ account: () => account })
-      .props({
-        uri: () => `at://${account.did}/app.bsky.actor.profile/self`,
-        json: () => ({ $type: "app.bsky.actor.profile", links }),
-      })
-      .create();
-    await profileFactory(ctx.db)
-      .vars({ record: () => record })
-      .create();
-  };
-
-  test("getProfile-6: プロフィールのlinksが指すリンクを、その順にlinksで返す", async () => {
+  test("getProfile-6: プロフィールのlinksが指すリンクを、その順にlinksで返す", async ({
+    db,
+    seed,
+  }) => {
     // arrange
-    const { client } = await setupApiTest();
-    const account = await accountFactory(ctx.db).create();
-    const first = await createLink(account, "https://example.com/first");
-    const second = await createLink(account, "https://example.com/second");
-    await createProfileWithLinks(account, [second, first]);
+    const { client } = await setupApiTest(db);
+    const alice = await seed.account("alice");
+    const first = await alice.link("https://example.com/first");
+    const second = await alice.link("https://example.com/second");
+    await alice.profile({ links: [second, first] });
 
     // act
-    const res = await client.call(getProfile, {
-      actor: asAtIdentifierString(account.did),
-    });
+    const res = await client.call(getProfile, { actor: alice.did });
 
     // assert
-    expect(res.links?.map((link) => link.url)).toEqual([
-      "https://example.com/second",
-      "https://example.com/first",
+    expect(res.links).toMatchObject([
+      { uri: second.uri, cid: second.cid, url: "https://example.com/second" },
+      { uri: first.uri, cid: first.cid, url: "https://example.com/first" },
     ]);
-    expect(res.links?.[0]).toMatchObject({ uri: second.uri, cid: second.cid });
   });
 
-  test("getProfile-7: 保存されていないリンクとテイクダウンされたリンクは、linksに含めない", async () => {
+  test("getProfile-7: 保存されていないリンクとテイクダウンされたリンクは、linksに含めない", async ({
+    db,
+    seed,
+  }) => {
     // arrange
-    const { client } = await setupApiTest();
-    const account = await accountFactory(ctx.db).create();
-    const visible = await createLink(account, "https://example.com/visible");
-    const takendown = await createLink(account, "https://example.com/hidden");
-    await labelFactory(ctx.db)
-      .props({ uri: () => takendown.uri, accountDid: () => account.did })
-      .create();
+    const { client } = await setupApiTest(db);
+    const alice = await seed.account("alice");
+    const visible = await alice.link("https://example.com/visible");
+    const takendown = await alice.link("https://example.com/hidden");
+    await db.insert(schema.labels).values({
+      src: "did:plc:ar7c4by46qjdydhdevvrndac",
+      uri: takendown.uri,
+      val: "!takedown",
+      accountDid: alice.did,
+      cts: new Date(),
+    });
     const missing = {
-      uri: `at://${account.did}/app.bsky.actor.link/missing`,
-      cid: visible.cid,
+      uri: `at://${alice.did}/app.bsky.actor.link/missing`,
+      cid: fakeCid(),
     };
-    await createProfileWithLinks(account, [missing, takendown, visible]);
+    await alice.profile({ links: [missing, takendown, visible] });
 
     // act
-    const res = await client.call(getProfile, {
-      actor: asAtIdentifierString(account.did),
-    });
+    const res = await client.call(getProfile, { actor: alice.did });
 
     // assert
-    expect(res.links?.map((link) => link.url)).toEqual([
-      "https://example.com/visible",
-    ]);
+    expect(res.links).toMatchObject([{ uri: visible.uri }]);
   });
 
-  test("getProfile-8: 閲覧者がフォローしているフォロワーを、閲覧者がフォローした新しい順に最大5件、総数とともにviewer.knownFollowersで返す", async () => {
+  test("getProfile-8: 閲覧者がフォローしているフォロワーを、閲覧者がフォローした新しい順に最大5件、総数とともにviewer.knownFollowersで返す", async ({
+    db,
+    seed,
+  }) => {
     // arrange
-    const { client, loginAs } = await setupApiTest();
-    const { viewer, subject, known } = await setupKnownFollowers(6);
+    const { client, loginAs } = await setupApiTest(db);
+    const viewer = await seed.member("viewer");
+    const subject = await seed.account("subject");
+    const known = [];
+    for (const name of ["a", "b", "c", "d", "e", "f"]) {
+      const follower = await seed.account(name);
+      await follower.follow(subject);
+      known.push(follower);
+    }
+    for (const follower of known.toReversed()) {
+      await viewer.follow(follower);
+    }
     loginAs(viewer.did);
 
     // act
-    const res = await client.call(getProfile, {
-      actor: asAtIdentifierString(subject.did),
-    });
+    const res = await client.call(getProfile, { actor: subject.did });
 
     // assert
     expect(res.viewer?.knownFollowers?.count).toBe(6);
     expect(res.viewer?.knownFollowers?.followers.map((a) => a.did)).toEqual(
-      known
-        .slice(1)
-        .reverse()
-        .map((a) => a.did),
+      known.slice(0, 5).map((a) => a.did),
     );
   });
 
-  test("getProfile-9: 該当するフォロワーがいない場合、未ログインの場合、閲覧者自身の場合は、viewer.knownFollowersを含めない", async () => {
+  test("getProfile-9: 該当するフォロワーがいない場合、未ログインの場合、閲覧者自身の場合は、viewer.knownFollowersを含めない", async ({
+    db,
+    seed,
+  }) => {
     // arrange
-    const { client, loginAs } = await setupApiTest();
-    const { viewer, subject } = await setupKnownFollowers(1);
-    const stranger = await createAccount();
+    const { client, loginAs } = await setupApiTest(db);
+    const viewer = await seed.member("viewer");
+    const subject = await seed.account("subject");
+    const known = await seed.account("known");
+    await viewer.follow(known);
+    await known.follow(subject);
+    const stranger = await seed.member("stranger");
 
     // act
-    const anonymous = await client.call(getProfile, {
-      actor: asAtIdentifierString(subject.did),
-    });
+    const anonymous = await client.call(getProfile, { actor: subject.did });
     loginAs(stranger.did);
-    const noKnown = await client.call(getProfile, {
-      actor: asAtIdentifierString(subject.did),
-    });
+    const noKnown = await client.call(getProfile, { actor: subject.did });
     loginAs(viewer.did);
-    const self = await client.call(getProfile, {
-      actor: asAtIdentifierString(viewer.did),
-    });
+    const self = await client.call(getProfile, { actor: viewer.did });
 
     // assert
     expect(anonymous.viewer?.knownFollowers).toBeUndefined();
@@ -288,52 +234,37 @@ describe("app.bsky.actor.getProfile", () => {
     expect(self.viewer?.knownFollowers).toBeUndefined();
   });
 
-  test("getProfile-10: プロフィールのpinnedPostを返す", async () => {
+  test("getProfile-10: プロフィールのpinnedPostを返す", async ({
+    db,
+    seed,
+  }) => {
     // arrange
-    const { client } = await setupApiTest();
-    const account = await accountFactory(ctx.db).create();
-    const post = await postFactory(ctx.db)
-      .vars({
-        record: () =>
-          recordFactory(ctx.db, "app.bsky.feed.post")
-            .vars({ account: () => account })
-            .create(),
-      })
-      .create();
-    const record = await recordFactory(ctx.db, "app.bsky.actor.profile")
-      .vars({ account: () => account })
-      .props({
-        uri: () => `at://${account.did}/app.bsky.actor.profile/self`,
-        json: () => ({
-          $type: "app.bsky.actor.profile",
-          pinnedPost: { uri: post.uri, cid: post.cid },
-        }),
-      })
-      .create();
-    await profileFactory(ctx.db)
-      .vars({ record: () => record })
-      .create();
+    const { client } = await setupApiTest(db);
+    const alice = await seed.account("alice");
+    const post = await alice.post("固定する投稿");
+    await alice.profile({ pinnedPost: post });
 
     // act
-    const res = await client.call(getProfile, {
-      actor: asAtIdentifierString(account.did),
-    });
+    const res = await client.call(getProfile, { actor: alice.did });
 
     // assert
     expect(res.pinnedPost).toEqual({ uri: post.uri, cid: post.cid });
   });
 
-  test("image-1: アカウントのアイコンは、公式AppViewと同じ大きさの画像で返す", async () => {
+  test("image-1: アカウントのアイコンは、公式AppViewと同じ大きさの画像で返す", async ({
+    db,
+    seed,
+  }) => {
     // arrange
-    const { client } = await setupApiTest();
-    const account = await createAccount();
+    const { client } = await setupApiTest(db);
+    const alice = await seed.account("alice");
+    const avatarCid = fakeCid();
+    await alice.profile({ avatarCid });
 
     // act
-    const res = await client.call(getProfile, {
-      actor: asAtIdentifierString(account.did),
-    });
+    const res = await client.call(getProfile, { actor: alice.did });
 
     // assert
-    expect(res.avatar).toContain(`/img/avatar/plain/${account.did}/`);
+    expect(res.avatar).toContain(`/img/avatar/plain/${alice.did}/${avatarCid}`);
   });
 });
