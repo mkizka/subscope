@@ -13,7 +13,7 @@ describe("統計の集計", () => {
   let queue: Queue;
 
   beforeAll(async () => {
-    container = await new GenericContainer("redis:7-alpine")
+    container = await new GenericContainer("redis:8-alpine")
       .withExposedPorts(6379)
       .start();
     redisUrl = `redis://${container.getHost()}:${container.getMappedPort(6379)}`;
