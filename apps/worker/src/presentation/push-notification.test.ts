@@ -1,117 +1,71 @@
+import type { Did } from "@atproto/did";
+import { test as base } from "@repo/common-dev/db";
 import { schema } from "@repo/db";
-import {
-  accountFactory,
-  postFactory,
-  recordFactory,
-  testSetup,
-} from "@repo/test-utils";
 import { eq } from "drizzle-orm";
-import { describe, expect, test } from "vitest";
+import { describe, expect } from "vitest";
 
-import { setupJobTest as setupBase } from "../shared/job-test-utils.js";
+import { setupJobTest } from "../shared/job-test-utils.js";
 
 type Reason = (typeof schema.notifications.$inferInsert)["reason"];
 
-const COLLECTIONS: Record<Reason, string> = {
-  like: "app.bsky.feed.like",
-  repost: "app.bsky.feed.repost",
-  follow: "app.bsky.graph.follow",
-  reply: "app.bsky.feed.post",
-  quote: "app.bsky.feed.post",
-  mention: "app.bsky.feed.post",
-};
-
-const setupJobTest = async () => {
-  const jobTest = await setupBase();
-  jobTest.webPushSender.clear();
-  return jobTest;
-};
-
-let count = 0;
-
 describe("プッシュ通知の送信", () => {
-  const { ctx } = testSetup;
+  const test = base.extend("setup", async ({ db, seed }) => {
+    const jobTest = await setupJobTest(db);
+    const member = await seed.member("member");
+    const author = await seed.account("author");
+    const post = await member.post("メンバーの投稿");
+    const subscribe = async (endpoint: string) => {
+      await db.insert(schema.pushSubscriptions).values({
+        endpoint,
+        accountDid: member.did,
+        p256dh: "p256dh",
+        auth: "auth",
+      });
+    };
+    await subscribe("https://push.test/1");
+    const notify = async (
+      reason: Reason,
+      {
+        record,
+        subject,
+      }: {
+        record: { uri: string; accountDid: string; createdAt: Date };
+        subject?: { uri: string };
+      },
+    ) => {
+      await db.insert(schema.notifications).values({
+        recordUri: record.uri,
+        recipientDid: member.did,
+        authorDid: record.accountDid,
+        reason,
+        reasonSubject: subject?.uri,
+        sortAt: record.createdAt,
+      });
+    };
+    const setHandle = async (did: Did, handle: string | null) => {
+      await db
+        .update(schema.accounts)
+        .set({ handle })
+        .where(eq(schema.accounts.did, did));
+    };
+    return { ...jobTest, member, author, post, subscribe, notify, setHandle };
+  });
 
-  const subscribe = async (accountDid: string) => {
-    const endpoint = `https://push.example.com/${++count}`;
-    await ctx.db
-      .insert(schema.pushSubscriptions)
-      .values({ endpoint, accountDid, p256dh: "p256dh", auth: "auth" });
-    return endpoint;
-  };
-
-  const createMemberPost = async (member: { did: string }) =>
-    await postFactory(ctx.db)
-      .vars({
-        record: () =>
-          recordFactory(ctx.db, "app.bsky.feed.post")
-            .vars({ accountDid: () => member.did })
-            .create(),
-      })
-      .props({ text: () => "メンバーの投稿" })
-      .create();
-
-  const createNotification = async ({
-    reason,
-    author,
-    recipient,
-    subject,
-  }: {
-    reason: Reason;
-    author: { did: string };
-    recipient: { did: string };
-    subject?: { uri: string };
-  }) => {
-    const record = await recordFactory(ctx.db, COLLECTIONS[reason])
-      .vars({ accountDid: () => author.did })
-      .create();
-    if (COLLECTIONS[reason] === "app.bsky.feed.post") {
-      await postFactory(ctx.db)
-        .vars({ record: () => record })
-        .props({ text: () => `${reason}です` })
-        .create();
-    }
-    await ctx.db.insert(schema.notifications).values({
-      recordUri: record.uri,
-      recipientDid: recipient.did,
-      authorDid: author.did,
-      reason,
-      reasonSubject: subject?.uri ?? null,
-      sortAt: new Date(),
-    });
-    return record.uri;
-  };
-
-  const createMember = async () =>
-    await accountFactory(ctx.db)
-      .use((t) => t.serverMember())
-      .create();
-
-  test("push-1: 送る前に取り消された通知は送らない", async () => {
+  test("push-1: 送る前に取り消された通知は送らない", async ({ db, setup }) => {
     // arrange
-    const { sendPushNotification, webPushSender } = await setupJobTest();
-    const member = await createMember();
-    const author = await accountFactory(ctx.db).create();
-    const post = await createMemberPost(member);
-    await subscribe(member.did);
-    const uri = await createNotification({
-      reason: "like",
-      author,
-      recipient: member,
-      subject: post,
-    });
-    await ctx.db
-      .delete(schema.notifications)
-      .where(eq(schema.notifications.recordUri, uri));
+    const { sendPushNotification, webPushSender, member, author, post } = setup;
+    const like = await author.like(post);
+    await setup.notify("like", { record: like, subject: post });
+    await db.delete(schema.notifications);
 
     // act
-    await sendPushNotification(uri, member.did);
+    await sendPushNotification(like.uri, member.did);
 
     // assert
     expect(webPushSender.getSent()).toEqual([]);
   });
 
-  const reasons = [
+  test.for([
     { reason: "like", title: "さんがいいねしました", body: "メンバーの投稿" },
     {
       reason: "repost",
@@ -119,35 +73,36 @@ describe("プッシュ通知の送信", () => {
       body: "メンバーの投稿",
     },
     { reason: "follow", title: "さんにフォローされました", body: "" },
-    { reason: "reply", title: "さんが返信しました", body: "replyです" },
-    { reason: "quote", title: "さんが引用しました", body: "quoteです" },
+    { reason: "reply", title: "さんが返信しました", body: "返信です" },
+    { reason: "quote", title: "さんが引用しました", body: "引用です" },
     {
       reason: "mention",
       title: "さんがメンションしました",
-      body: "mentionです",
+      body: "メンションです",
     },
-  ] as const;
-
-  test.each(reasons)(
+  ] as const)(
     "push-2: タイトルと本文を、通知の種類に合わせて設計書の表のとおりにする ($reason)",
-    async ({ reason, title, body }) => {
+    async ({ reason, title, body }, { setup }) => {
       // arrange
-      const { sendPushNotification, webPushSender } = await setupJobTest();
-      const member = await createMember();
-      const author = await accountFactory(ctx.db)
-        .use((t) => t.withProfile({ displayName: "テスト太郎" }))
-        .create();
-      const post = await createMemberPost(member);
-      await subscribe(member.did);
-      const uri = await createNotification({
-        reason,
-        author,
-        recipient: member,
+      const { sendPushNotification, webPushSender, member, author, post } =
+        setup;
+      await author.profile({ displayName: "テスト太郎" });
+      const createRecord = {
+        like: () => author.like(post),
+        repost: () => author.repost(post),
+        follow: () => author.follow(member),
+        reply: () => author.reply(post, "返信です"),
+        quote: () => author.post("引用です"),
+        mention: () => author.post("メンションです"),
+      };
+      const record = await createRecord[reason]();
+      await setup.notify(reason, {
+        record,
         subject: reason === "follow" ? undefined : post,
       });
 
       // act
-      await sendPushNotification(uri, member.did);
+      await sendPushNotification(record.uri, member.did);
 
       // assert
       expect(webPushSender.getSent()).toMatchObject([
@@ -156,84 +111,74 @@ describe("プッシュ通知の送信", () => {
     },
   );
 
-  test("push-3: いいねとリポストは、同じ投稿への同じ種類の通知が端末上で1件にまとまるようにする", async () => {
+  test("push-3: いいねとリポストは、同じ投稿への同じ種類の通知が端末上で1件にまとまるようにする", async ({
+    seed,
+    setup,
+  }) => {
     // arrange
-    const { sendPushNotification, webPushSender } = await setupJobTest();
-    const member = await createMember();
-    const post = await createMemberPost(member);
-    const otherPost = await createMemberPost(member);
-    await subscribe(member.did);
-    const send = async (subject: { uri: string }) => {
-      const author = await accountFactory(ctx.db).create();
-      const uri = await createNotification({
-        reason: "like",
-        author,
-        recipient: member,
-        subject,
-      });
-      await sendPushNotification(uri, member.did);
-    };
+    const { sendPushNotification, webPushSender, member, author, post } = setup;
+    const otherAuthor = await seed.account("other-author");
+    const otherPost = await member.post("メンバーの別の投稿");
+    const like = await author.like(post);
+    const sameSubjectLike = await otherAuthor.like(post);
+    const otherSubjectLike = await author.like(otherPost);
+    await setup.notify("like", { record: like, subject: post });
+    await setup.notify("like", { record: sameSubjectLike, subject: post });
+    await setup.notify("like", {
+      record: otherSubjectLike,
+      subject: otherPost,
+    });
 
     // act
-    await send(post);
-    await send(post);
-    await send(otherPost);
+    await sendPushNotification(like.uri, member.did);
+    await sendPushNotification(sameSubjectLike.uri, member.did);
+    await sendPushNotification(otherSubjectLike.uri, member.did);
 
     // assert
     const tags = webPushSender.getSent().map((s) => s.payload.tag);
+    expect(tags).toHaveLength(3);
     expect(tags[0]).toBe(tags[1]);
     expect(tags[2]).not.toBe(tags[0]);
   });
 
-  test("push-4: プッシュサーバーが404か410を返した端末の登録を削除する", async () => {
+  test("push-4: プッシュサーバーが404か410を返した端末の登録を削除する", async ({
+    db,
+    setup,
+  }) => {
     // arrange
-    const { sendPushNotification, webPushSender } = await setupJobTest();
-    const member = await createMember();
-    const author = await accountFactory(ctx.db).create();
-    const post = await createMemberPost(member);
-    const goneEndpoint = await subscribe(member.did);
-    const aliveEndpoint = await subscribe(member.did);
-    webPushSender.markGone(goneEndpoint);
-    const uri = await createNotification({
-      reason: "like",
-      author,
-      recipient: member,
-      subject: post,
-    });
+    const { sendPushNotification, webPushSender, member, author, post } = setup;
+    await setup.subscribe("https://push.test/gone");
+    webPushSender.markGone("https://push.test/gone");
+    const like = await author.like(post);
+    await setup.notify("like", { record: like, subject: post });
 
     // act
-    await sendPushNotification(uri, member.did);
+    await sendPushNotification(like.uri, member.did);
 
     // assert
-    const rows = await ctx.db.select().from(schema.pushSubscriptions);
-    expect(rows.map((r) => r.endpoint)).toEqual([aliveEndpoint]);
+    const rows = await db.select().from(schema.pushSubscriptions);
+    expect(rows.map((r) => r.endpoint)).toEqual(["https://push.test/1"]);
   });
 
-  const createAuthorWithoutHandle = async () =>
-    await accountFactory(ctx.db)
-      .props({ handle: () => null })
-      .create();
-
-  test("push-7: 送った人のハンドルが分からないうちは、分かるまで待ってから送る", async () => {
+  test("push-7: 送った人のハンドルが分からないうちは、分かるまで待ってから送る", async ({
+    setup,
+  }) => {
     // arrange
-    const { sendPushNotification, runSendPushNotificationJobs, webPushSender } =
-      await setupJobTest();
-    const member = await createMember();
-    const author = await createAuthorWithoutHandle();
-    await subscribe(member.did);
-    const uri = await createNotification({
-      reason: "follow",
+    const {
+      sendPushNotification,
+      runSendPushNotificationJobs,
+      webPushSender,
+      member,
       author,
-      recipient: member,
-    });
+    } = setup;
+    await setup.setHandle(author.did, null);
+    const follow = await author.follow(member);
+    await setup.notify("follow", { record: follow });
 
     // act
-    await sendPushNotification(uri, member.did);
+    await sendPushNotification(follow.uri, member.did);
     const sentBeforeResolved = [...webPushSender.getSent()];
-    await ctx.db
-      .update(schema.accounts)
-      .set({ handle: "resolved.test" })
-      .where(eq(schema.accounts.did, author.did));
+    await setup.setHandle(author.did, "resolved.test");
     await runSendPushNotificationJobs();
 
     // assert
@@ -243,25 +188,24 @@ describe("プッシュ通知の送信", () => {
     ]);
   });
 
-  test("push-8: しばらく待ってもハンドルが分からなければ、名前をDIDにして送る", async () => {
+  test("push-8: しばらく待ってもハンドルが分からなければ、名前をDIDにして送る", async ({
+    setup,
+  }) => {
     // arrange
     const {
       sendPushNotification,
       runSendPushNotificationJobs,
       jobScheduler,
       webPushSender,
-    } = await setupJobTest();
-    const member = await createMember();
-    const author = await createAuthorWithoutHandle();
-    await subscribe(member.did);
-    const uri = await createNotification({
-      reason: "follow",
+      member,
       author,
-      recipient: member,
-    });
+    } = setup;
+    await setup.setHandle(author.did, null);
+    const follow = await author.follow(member);
+    await setup.notify("follow", { record: follow });
 
     // act
-    await sendPushNotification(uri, member.did);
+    await sendPushNotification(follow.uri, member.did);
     while (jobScheduler.getSendPushNotificationJobs().length > 0) {
       await runSendPushNotificationJobs();
     }

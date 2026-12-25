@@ -121,7 +121,7 @@ export function ProfileHeader({
             aria-label="アイコンを拡大"
             disabled={!avatarUrl}
             className="
-              -mt-12 cursor-zoom-in rounded-avatar border-4 border-surface
+              -mt-12 cursor-zoom-in rounded-avatar bg-surface p-1
               disabled:cursor-default
             "
             onClick={() => setViewing(avatarUrl)}

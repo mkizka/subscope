@@ -1,19 +1,18 @@
 import updateRegistrationPolicy from "@repo/client/me/subsco/admin/updateRegistrationPolicy";
+import { test } from "@repo/common-dev/db";
 import { schema } from "@repo/db";
-import { accountFactory, testSetup } from "@repo/test-utils";
-import { describe, expect, test } from "vitest";
+import { describe, expect } from "vitest";
 
 import { setupApiTest } from "../../../../../shared/api-test-utils.js";
 
 describe("me.subsco.admin.updateRegistrationPolicy", () => {
-  const { ctx } = testSetup;
-
-  test("updateRegistrationPolicy-1: 指定した方式に変える", async () => {
+  test("updateRegistrationPolicy-1: 指定した方式に変える", async ({
+    db,
+    seed,
+  }) => {
     // arrange
-    const { client, loginAs } = await setupApiTest();
-    const admin = await accountFactory(ctx.db)
-      .props({ isAdmin: () => true })
-      .create();
+    const { client, loginAs } = await setupApiTest(db);
+    const admin = await seed.admin("admin");
     loginAs(admin.did);
 
     // act
@@ -23,16 +22,17 @@ describe("me.subsco.admin.updateRegistrationPolicy", () => {
     });
 
     // assert
-    const rows = await ctx.db.select().from(schema.registrationPolicy);
+    const rows = await db.select().from(schema.registrationPolicy);
     expect(rows).toMatchObject([{ mode: "memberLimit", maxMembers: 10 }]);
   });
 
-  test("updateRegistrationPolicy-2: 最大人数制で最大人数がなければ、400とMaxMembersRequiredを返す", async () => {
+  test("updateRegistrationPolicy-2: 最大人数制で最大人数がなければ、400とMaxMembersRequiredを返す", async ({
+    db,
+    seed,
+  }) => {
     // arrange
-    const { client, loginAs } = await setupApiTest();
-    const admin = await accountFactory(ctx.db)
-      .props({ isAdmin: () => true })
-      .create();
+    const { client, loginAs } = await setupApiTest(db);
+    const admin = await seed.admin("admin");
     loginAs(admin.did);
 
     // act
@@ -47,10 +47,13 @@ describe("me.subsco.admin.updateRegistrationPolicy", () => {
     });
   });
 
-  test("updateRegistrationPolicy-3: 管理者でなければ403を返す", async () => {
+  test("updateRegistrationPolicy-3: 管理者でなければ403を返す", async ({
+    db,
+    seed,
+  }) => {
     // arrange
-    const { client, loginAs } = await setupApiTest();
-    const account = await accountFactory(ctx.db).create();
+    const { client, loginAs } = await setupApiTest(db);
+    const account = await seed.account("account");
     loginAs(account.did);
 
     // act

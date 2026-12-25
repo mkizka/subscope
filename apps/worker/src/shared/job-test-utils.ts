@@ -11,6 +11,7 @@ import {
 } from "@repo/common-dev";
 import { testSetup } from "@repo/test-utils";
 
+import type { UpsertIdentityCommand } from "../application/use-cases/identity/upsert-identity-command.js";
 import type { LabelData } from "../domain/label.js";
 import { InMemoryLabelFetcher } from "../infrastructure/fetchers/label-fetcher.in-memory.js";
 import { InMemoryRepoStatusFetcher } from "../infrastructure/repo-status-fetcher/repo-status-fetcher.in-memory.js";
@@ -42,6 +43,11 @@ export const setupJobTest = async (
   const indexCommit = async (event: RecordEvent) => {
     await services.indexCommitUseCase.execute(indexCommitCommandFactory(event));
   };
+  const fetchRecord = (job: { uri: string; depth: number; live: boolean }) =>
+    services.fetchRecordUseCase.execute({
+      ...job,
+      jobLogger: new InMemoryJobLogger(),
+    });
   const runSyncAccountKindJobs = async () => {
     const jobs = [...services.jobScheduler.getSyncAccountKindJobs()];
     services.jobScheduler.clear();
@@ -76,6 +82,7 @@ export const setupJobTest = async (
   };
   return {
     indexCommit,
+    fetchRecord,
     sendPushNotification,
     runSendPushNotificationJobs,
     webPushSender: services.webPushSender,
@@ -90,6 +97,8 @@ export const setupJobTest = async (
     checkBackfill: (did: Did, attempt = 0) =>
       services.checkBackfillUseCase.execute({ did, attempt }),
     resolveDid: (did: Did) => services.resolveDidUseCase.execute(did),
+    upsertIdentity: (command: UpsertIdentityCommand) =>
+      services.upsertIdentityUseCase.execute(command),
     didResolver: services.didResolver,
     handleResolver: services.handleResolver,
     indexLabel: (label: LabelData) => services.indexLabelUseCase.execute(label),
