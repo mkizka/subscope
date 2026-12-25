@@ -1,5 +1,5 @@
 import getTimeline from "@repo/client/app/bsky/feed/getTimeline";
-import { fakeCid } from "@repo/common/test";
+import { fakeCid } from "@repo/common-dev";
 import { schema } from "@repo/db";
 import { seed, testSetup } from "@repo/test-utils";
 import { eq } from "drizzle-orm";

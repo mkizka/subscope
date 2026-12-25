@@ -6,7 +6,7 @@ import {
   InMemoryDidResolver,
   InMemoryJobQueue,
   InMemoryJobScheduler,
-} from "@repo/common/test";
+} from "@repo/common-dev";
 import { testSetup } from "@repo/test-utils";
 
 import type { LabelData } from "../domain/label.js";

@@ -2,7 +2,7 @@ import type {
   AfterCommitContext,
   ITransactionManager,
   TransactionContext,
-} from "../../interface/transaction.js";
+} from "@repo/common/interface";
 
 export class InMemoryTransactionManager implements ITransactionManager {
   async transaction<T>(

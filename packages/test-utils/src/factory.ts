@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/consistent-type-assertions */
 import { factory, later } from "@factory-js/factory";
 import { faker } from "@faker-js/faker";
-import { fakeAtUri, fakeCid, fakeDid, fakeHandle } from "@repo/common/test";
+import { fakeAtUri, fakeCid, fakeDid, fakeHandle } from "@repo/common-dev";
 import type { AccountStatus } from "@repo/db";
 import { schema } from "@repo/db";
 import type { NodePgDatabase } from "drizzle-orm/node-postgres";

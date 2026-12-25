@@ -1,5 +1,5 @@
 import { AtUri } from "@atproto/syntax";
-import { fakeAtUri, fakeCid } from "@repo/common/test";
+import { fakeAtUri, fakeCid } from "@repo/common-dev";
 
 import type { Record } from "./record.js";
 

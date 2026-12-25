@@ -1,4 +1,4 @@
-import { fakeCid } from "@repo/common/test";
+import { fakeCid } from "@repo/common-dev";
 import { beforeEach, describe, expect, test } from "vitest";
 
 import { accountFactory } from "../../../domain/account.factory.js";

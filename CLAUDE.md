@@ -31,6 +31,7 @@ packagesディレクトリ(共通パッケージ)
 - `@repo/common/infrastructure` - インフラストラクチャ
 - `@repo/common/utils` - 共有ユーティリティ関数
 - `@repo/client` - `@atproto/lex`で生成したlexiconスキーマ
+- `@repo/common-dev` - `devDependencies` で使う共通パッケージ。テスト用の値と、外部サービス・ジョブキューのインメモリの偽物
 - `@repo/test-utils` - テスト用データ生成ファクトリを含むユーティリティ
 - `@repo/web-push-mock` - E2Eでブラウザのプッシュ購読をすり替え、送信内容を受信・復号するモック
 - `@repo/eslint-config` - 全パッケージ共通のESLint設定

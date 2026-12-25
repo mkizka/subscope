@@ -1,5 +1,5 @@
-import { fakeAtUri, fakeCid } from "@repo/common/test";
 import { type SupportedCollection, validateRecord } from "@repo/common/utils";
+import { fakeAtUri, fakeCid } from "@repo/common-dev";
 import { schema } from "@repo/db";
 
 import { testSetup } from "../setup.js";

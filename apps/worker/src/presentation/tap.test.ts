@@ -7,7 +7,7 @@ import {
   InMemoryDidResolver,
   InMemoryJobQueue,
   InMemoryJobScheduler,
-} from "@repo/common/test";
+} from "@repo/common-dev";
 import { schema } from "@repo/db";
 import { accountFactory, testSetup } from "@repo/test-utils";
 import { eq } from "drizzle-orm";

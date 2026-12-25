@@ -1,10 +1,9 @@
-import type { CacheResult } from "@atproto/identity";
 import type { IDidCache } from "@repo/common/interface";
 
 export class InMemoryDidCache implements IDidCache {
   async cacheDid(): Promise<void> {}
 
-  async checkCache(): Promise<CacheResult | null> {
+  async checkCache(): Promise<null> {
     return null;
   }
 

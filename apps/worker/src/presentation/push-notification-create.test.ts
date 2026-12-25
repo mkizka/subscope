@@ -1,6 +1,6 @@
 import { asDid } from "@atproto/did";
 import type { RecordEvent } from "@atproto/tap";
-import { fakeCid } from "@repo/common/test";
+import { fakeCid } from "@repo/common-dev";
 import { schema } from "@repo/db";
 import {
   accountFactory,

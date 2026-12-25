@@ -40,6 +40,7 @@
     "zod-validation-error": "5.0.1"
   },
   "devDependencies": {
+    "@repo/common-dev": "workspace:*",
     "@repo/eslint-config": "workspace:*",
     "@repo/test-utils": "workspace:*",
     "@repo/vitest": "workspace:*",

@@ -1,10 +1,6 @@
 import type { Did } from "@atproto/did";
-
-import {
-  DidNotFoundError,
-  type IDidResolver,
-} from "../../interface/did-resolver.js";
-import type { Handle } from "../../utils/handle.js";
+import { DidNotFoundError, type IDidResolver } from "@repo/common/interface";
+import type { Handle } from "@repo/common/utils";
 
 type ResolveResult = {
   signingKey: string;

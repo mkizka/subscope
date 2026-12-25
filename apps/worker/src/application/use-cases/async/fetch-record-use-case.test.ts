@@ -1,7 +1,7 @@
 import { createServer, type Server } from "node:http";
 
-import { fakeCid, fakeDid } from "@repo/common/test";
 import { asHandle } from "@repo/common/utils";
+import { fakeCid, fakeDid } from "@repo/common-dev";
 import {
   afterAll,
   beforeAll,
