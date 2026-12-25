@@ -3,7 +3,7 @@ import { fakeAtUri, fakeCid } from "@repo/common-dev";
 
 import type { Record } from "./record.js";
 
-export type RecordFactoryParams = {
+type RecordFactoryParams = {
   uri: string;
   cid: string;
   json: unknown;

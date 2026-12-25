@@ -3,10 +3,6 @@ import type { ICursorStore } from "../../application/interfaces/external/cursor-
 export class InMemoryCursorStore implements ICursorStore {
   private readonly cursors = new Map<string, number>();
 
-  clear() {
-    this.cursors.clear();
-  }
-
   async getCursor(url: string) {
     return this.cursors.get(url);
   }

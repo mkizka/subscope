@@ -1,47 +1,24 @@
-import type {
-  IJobQueue,
-  JobData,
-  JobOptions,
-  QueueName,
-} from "@repo/common/interface";
-
-interface AddedJob<T extends QueueName = QueueName> {
-  queueName: T;
-  jobName: string;
-  data: JobData[T];
-  options?: JobOptions;
-}
+import type { IJobQueue, QueueName } from "@repo/common/interface";
 
 export class InMemoryJobQueue implements IJobQueue {
-  private jobs: AddedJob[] = [];
-  private batchItems = new Map<QueueName, Set<string>>();
+  private readonly batchItems = new Map<QueueName, Set<string>>();
 
   getQueues() {
     return [];
   }
 
-  async add<T extends QueueName>(params: {
-    queueName: T;
-    jobName: string;
-    data: AddedJob<T>["data"];
-    options?: JobOptions;
-  }): Promise<void> {
-    this.jobs.push(params);
-  }
+  async add(): Promise<void> {}
 
   async addBatchItems({
     queueName,
     items,
-    options,
   }: {
     queueName: QueueName;
     items: string[];
-    options?: JobOptions;
   }): Promise<void> {
     const batch = this.batchItems.get(queueName) ?? new Set();
     items.forEach((item) => batch.add(item));
     this.batchItems.set(queueName, batch);
-    this.jobs.push({ queueName, jobName: queueName, data: null, options });
   }
 
   async popBatchItems(queueName: QueueName, count: number): Promise<string[]> {
@@ -52,23 +29,4 @@ export class InMemoryJobQueue implements IJobQueue {
   }
 
   async upsertCronJob(): Promise<void> {}
-
-  getBatchItems(queueName: QueueName): readonly string[] {
-    return [...(this.batchItems.get(queueName) ?? [])];
-  }
-
-  clear(): void {
-    this.jobs = [];
-    this.batchItems.clear();
-  }
-
-  findByQueueName<T extends QueueName>(queueName: T): readonly AddedJob<T>[] {
-    return this.jobs.filter(
-      (job): job is AddedJob<T> => job.queueName === queueName,
-    );
-  }
-
-  getJobs(): readonly AddedJob[] {
-    return this.jobs;
-  }
 }
