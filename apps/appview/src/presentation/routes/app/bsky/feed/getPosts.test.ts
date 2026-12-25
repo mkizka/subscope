@@ -1,210 +1,66 @@
-import { asAtUriString, AtUri } from "@atproto/syntax";
+import { asAtUriString } from "@atproto/syntax";
 import getPosts from "@repo/client/app/bsky/feed/getPosts";
-import {
-  accountFactory,
-  followFactory,
-  likeFactory,
-  listFactory,
-  listItemFactory,
-  postEmbedImageFactory,
-  postEmbedRecordFactory,
-  postEmbedVideoFactory,
-  postFactory,
-  profileFactory,
-  recordFactory,
-  repostFactory,
-  testSetup,
-} from "@repo/test-utils";
-import { describe, expect, test } from "vitest";
+import { fakeCid } from "@repo/common-dev";
+import { test } from "@repo/common-dev/db";
+import { schema } from "@repo/db";
+import { eq } from "drizzle-orm";
+import { describe, expect } from "vitest";
 
 import { setupApiTest } from "../../../../../shared/api-test-utils.js";
 
-const pinPost = async (
-  db: Parameters<typeof recordFactory>[0],
-  {
-    account,
-    post,
-  }: { account: { did: string }; post: { uri: string; cid: string } },
-) => {
-  const record = await recordFactory(db, "app.bsky.actor.profile")
-    .vars({ accountDid: () => account.did })
-    .props({
-      uri: () => `at://${account.did}/app.bsky.actor.profile/self`,
-      json: () => ({
-        $type: "app.bsky.actor.profile",
-        pinnedPost: { uri: post.uri, cid: post.cid },
-      }),
-    })
-    .create();
-  await profileFactory(db)
-    .vars({ record: () => record })
-    .create();
-};
+const uris = (...posts: { uri: string }[]) => ({
+  uris: posts.map((post) => asAtUriString(post.uri)),
+});
 
 describe("app.bsky.feed.getPosts", () => {
-  const { ctx } = testSetup;
-
-  const createPost = (facets?: unknown[]) =>
-    postFactory(ctx.db)
-      .vars({
-        record: () =>
-          recordFactory(ctx.db, "app.bsky.feed.post")
-            .vars({
-              account: () =>
-                accountFactory(ctx.db)
-                  .use((t) => t.withProfile({}))
-                  .create(),
-            })
-            .props({
-              json: () => ({
-                $type: "app.bsky.feed.post",
-                text: "post",
-                createdAt: new Date().toISOString(),
-                facets,
-              }),
-            })
-            .create(),
-      })
-      .create();
-
-  const createGate = (
-    post: { uri: string; accountDid: string },
-    allow?: unknown[],
-  ) =>
-    recordFactory(ctx.db, "app.bsky.feed.threadgate")
-      .vars({ accountDid: () => post.accountDid })
-      .props({
-        uri: () =>
-          AtUri.make(
-            post.accountDid,
-            "app.bsky.feed.threadgate",
-            new AtUri(post.uri).rkey,
-          ).toString(),
-        json: () => ({
-          $type: "app.bsky.feed.threadgate",
-          post: post.uri,
-          createdAt: new Date().toISOString(),
-          allow,
-        }),
-      })
-      .create();
-
-  const createPostgate = (
-    post: { uri: string; accountDid: string },
-    json: object,
-  ) =>
-    recordFactory(ctx.db, "app.bsky.feed.postgate")
-      .vars({ accountDid: () => post.accountDid })
-      .props({
-        uri: () =>
-          AtUri.make(
-            post.accountDid,
-            "app.bsky.feed.postgate",
-            new AtUri(post.uri).rkey,
-          ).toString(),
-        json: () => ({
-          $type: "app.bsky.feed.postgate",
-          post: post.uri,
-          createdAt: new Date().toISOString(),
-          ...json,
-        }),
-      })
-      .create();
-
-  const createReply = (root: { uri: string; cid: string }) =>
-    postFactory(ctx.db)
-      .vars({
-        record: () =>
-          recordFactory(ctx.db, "app.bsky.feed.post")
-            .vars({
-              account: () =>
-                accountFactory(ctx.db)
-                  .use((t) => t.withProfile({}))
-                  .create(),
-            })
-            .create(),
-      })
-      .use((t) => t.asReplyTo(root))
-      .create();
-
-  const follow = (account: { did: string }, followee: { did: string }) =>
-    followFactory(ctx.db)
-      .vars({
-        record: () =>
-          recordFactory(ctx.db, "app.bsky.graph.follow")
-            .vars({ accountDid: () => account.did })
-            .create(),
-      })
-      .props({ subjectDid: () => followee.did })
-      .create();
-
-  test("getPosts-1: 指定したURIの順に投稿を並べる", async () => {
+  test("getPosts-1: 指定したURIの順に投稿を並べる", async ({ db, seed }) => {
     // arrange
-    const { client } = await setupApiTest();
-    const first = await createPost();
-    const second = await createPost();
+    const { client } = await setupApiTest(db);
+    const alice = await seed.account("alice");
+    const first = await alice.post("1件目");
+    const second = await alice.post("2件目");
 
     // act
-    const res = await client.call(getPosts, {
-      uris: [asAtUriString(second.uri), asAtUriString(first.uri)],
-    });
+    const res = await client.call(getPosts, uris(second, first));
 
     // assert
     expect(res.posts.map((post) => post.uri)).toEqual([second.uri, first.uri]);
   });
 
-  test("getPosts-2: 存在しない投稿は含めない", async () => {
+  test("getPosts-2: 存在しない投稿は含めない", async ({ db, seed }) => {
     // arrange
-    const { client } = await setupApiTest();
-    const post = await createPost();
+    const { client } = await setupApiTest(db);
+    const alice = await seed.account("alice");
+    const post = await alice.post("投稿");
 
     // act
-    const res = await client.call(getPosts, {
-      uris: [
-        "at://did:plc:notfound/app.bsky.feed.post/notfound",
-        asAtUriString(post.uri),
-      ],
-    });
+    const res = await client.call(
+      getPosts,
+      uris({ uri: "at://did:plc:notfound/app.bsky.feed.post/notfound" }, post),
+    );
 
     // assert
     expect(res.posts.map((post) => post.uri)).toEqual([post.uri]);
   });
 
-  test("getPosts-3: 閲覧者がいいね・リポストした投稿は、そのURIをviewer.likeとviewer.repostに含める", async () => {
+  test("getPosts-3: 閲覧者がいいね・リポストした投稿は、そのURIをviewer.likeとviewer.repostに含める", async ({
+    db,
+    seed,
+  }) => {
     // arrange
-    const { client, loginAs } = await setupApiTest();
-    const viewer = await accountFactory(ctx.db).create();
-    const post = await createPost();
-    const like = await likeFactory(ctx.db)
-      .vars({
-        record: () =>
-          recordFactory(ctx.db, "app.bsky.feed.like")
-            .vars({ account: () => viewer })
-            .create(),
-        subject: () => post,
-      })
-      .create();
-    const repost = await repostFactory(ctx.db)
-      .vars({
-        record: () =>
-          recordFactory(ctx.db, "app.bsky.feed.repost")
-            .vars({ account: () => viewer })
-            .create(),
-        subject: () => post,
-      })
-      .create();
-    await likeFactory(ctx.db)
-      .vars({ subject: () => post })
-      .create();
-    await repostFactory(ctx.db)
-      .vars({ subject: () => post })
-      .create();
+    const { client, loginAs } = await setupApiTest(db);
+    const alice = await seed.account("alice");
+    const bob = await seed.account("bob");
+    const viewer = await seed.account("viewer");
+    const post = await alice.post("投稿");
+    const like = await viewer.like(post);
+    const repost = await viewer.repost(post);
+    await bob.like(post);
+    await bob.repost(post);
     loginAs(viewer.did);
 
     // act
-    const res = await client.call(getPosts, {
-      uris: [asAtUriString(post.uri)],
-    });
+    const res = await client.call(getPosts, uris(post));
 
     // assert
     expect(res.posts).toMatchObject([
@@ -212,65 +68,104 @@ describe("app.bsky.feed.getPosts", () => {
     ]);
   });
 
-  test("getPosts-4: 閲覧者のプロフィールにピン留めされた投稿は、viewer.pinnedをtrueにする", async () => {
+  test("getPosts-4: 閲覧者のプロフィールにピン留めされた投稿は、viewer.pinnedをtrueにする", async ({
+    db,
+    seed,
+  }) => {
     // arrange
-    const { client, loginAs } = await setupApiTest();
-    const viewer = await accountFactory(ctx.db).create();
-    const pinned = await createPost();
-    const other = await createPost();
-    await pinPost(ctx.db, { account: viewer, post: pinned });
-    loginAs(viewer.did);
+    const { client, loginAs } = await setupApiTest(db);
+    const alice = await seed.account("alice");
+    const pinned = await alice.post("ピン留めした投稿");
+    const other = await alice.post("ほかの投稿");
+    await alice.profile({ pinnedPost: pinned });
+    loginAs(alice.did);
 
     // act
-    const res = await client.call(getPosts, {
-      uris: [asAtUriString(pinned.uri), asAtUriString(other.uri)],
-    });
+    const res = await client.call(getPosts, uris(pinned, other));
 
     // assert
     expect(res.posts.map((post) => post.viewer?.pinned)).toEqual([true, false]);
   });
 
-  test("threadgate-1: 起点の投稿のビューにthreadgateを含める", async () => {
+  test("getPosts-5: 投稿のいいね・リポスト・リプライ・引用の数を含める", async ({
+    db,
+    seed,
+  }) => {
     // arrange
-    const { client } = await setupApiTest();
-    const root = await createPost();
-    const reply = await createReply(root);
-    const gate = await createGate(root, []);
+    const { client } = await setupApiTest(db);
+    const alice = await seed.account("alice");
+    const post = await alice.post("集計のある投稿");
+    const other = await alice.post("集計のない投稿");
+    const counts = {
+      likeCount: 1,
+      repostCount: 2,
+      replyCount: 3,
+      quoteCount: 4,
+    };
+    await db.insert(schema.postStats).values({ postUri: post.uri, ...counts });
 
     // act
-    const res = await client.call(getPosts, {
-      uris: [asAtUriString(root.uri), asAtUriString(reply.uri)],
-    });
+    const res = await client.call(getPosts, uris(post, other));
+
+    // assert
+    expect(res.posts).toMatchObject([
+      counts,
+      { likeCount: 0, repostCount: 0, replyCount: 0, quoteCount: 0 },
+    ]);
+  });
+
+  test("threadgate-1: 起点の投稿のビューにthreadgateを含める", async ({
+    db,
+    seed,
+  }) => {
+    // arrange
+    const { client } = await setupApiTest(db);
+    const alice = await seed.account("alice");
+    const root = await alice.post("ルート");
+    const reply = await alice.reply(root, "リプライ");
+    const gate = await alice.threadgate(root, { allow: [] });
+
+    // act
+    const res = await client.call(getPosts, uris(root, reply));
 
     // assert
     expect(res.posts[0]?.threadgate).toEqual({
       uri: gate.uri,
       cid: gate.cid,
-      record: gate.json,
+      record: {
+        $type: "app.bsky.feed.threadgate",
+        post: root.uri,
+        allow: [],
+        createdAt: gate.createdAt.toISOString(),
+      },
       lists: [],
     });
     expect(res.posts[1]?.threadgate).toBeUndefined();
   });
 
-  test("threadgate-2: 返信を許されていない閲覧者には、replyDisabledをtrueにする", async () => {
+  test("threadgate-2: 返信を許されていない閲覧者には、replyDisabledをtrueにする", async ({
+    db,
+    seed,
+  }) => {
     // arrange
-    const { client, loginAs } = await setupApiTest();
-    const viewer = await accountFactory(ctx.db).create();
-    const root = await createPost();
-    const reply = await createReply(root);
-    const list = await listFactory(ctx.db).create();
-    await createGate(root, [
-      { $type: "app.bsky.feed.threadgate#mentionRule" },
-      { $type: "app.bsky.feed.threadgate#followingRule" },
-      { $type: "app.bsky.feed.threadgate#followerRule" },
-      { $type: "app.bsky.feed.threadgate#listRule", list: list.uri },
-    ]);
-    loginAs(viewer.did);
+    const { client, loginAs } = await setupApiTest(db);
+    const alice = await seed.account("alice");
+    const bob = await seed.account("bob");
+    const root = await alice.post("ルート");
+    const reply = await alice.reply(root, "リプライ");
+    const list = await alice.list("リスト");
+    await alice.threadgate(root, {
+      allow: [
+        { $type: "app.bsky.feed.threadgate#mentionRule" },
+        { $type: "app.bsky.feed.threadgate#followingRule" },
+        { $type: "app.bsky.feed.threadgate#followerRule" },
+        { $type: "app.bsky.feed.threadgate#listRule", list: list.uri },
+      ],
+    });
+    loginAs(bob.did);
 
     // act
-    const res = await client.call(getPosts, {
-      uris: [asAtUriString(root.uri), asAtUriString(reply.uri)],
-    });
+    const res = await client.call(getPosts, uris(root, reply));
 
     // assert
     expect(res.posts.map((post) => post.viewer?.replyDisabled)).toEqual([
@@ -279,36 +174,41 @@ describe("app.bsky.feed.getPosts", () => {
     ]);
   });
 
-  test("threadgate-3: 起点の投稿者と、メンション・フォロー・フォロワーの規則に合う閲覧者には、replyDisabledをfalseにする", async () => {
+  test("threadgate-3: 起点の投稿者と、メンション・フォロー・フォロワーの規則に合う閲覧者には、replyDisabledをfalseにする", async ({
+    db,
+    seed,
+  }) => {
     // arrange
-    const { client, loginAs } = await setupApiTest();
-    const mentioned = await accountFactory(ctx.db).create();
-    const followed = await accountFactory(ctx.db).create();
-    const follower = await accountFactory(ctx.db).create();
-    const root = await createPost([
-      {
-        index: { byteStart: 0, byteEnd: 4 },
-        features: [
-          { $type: "app.bsky.richtext.facet#mention", did: mentioned.did },
-        ],
-      },
-    ]);
-    const author = { did: root.accountDid };
-    await follow(author, followed);
-    await follow(follower, author);
-    await createGate(root, [
-      { $type: "app.bsky.feed.threadgate#mentionRule" },
-      { $type: "app.bsky.feed.threadgate#followingRule" },
-      { $type: "app.bsky.feed.threadgate#followerRule" },
-    ]);
+    const { client, loginAs } = await setupApiTest(db);
+    const alice = await seed.account("alice");
+    const mentioned = await seed.account("mentioned");
+    const followed = await seed.account("followed");
+    const follower = await seed.account("follower");
+    const root = await alice.post("ルート", {
+      facets: [
+        {
+          index: { byteStart: 0, byteEnd: 4 },
+          features: [
+            { $type: "app.bsky.richtext.facet#mention", did: mentioned.did },
+          ],
+        },
+      ],
+    });
+    await alice.follow(followed);
+    await follower.follow(alice);
+    await alice.threadgate(root, {
+      allow: [
+        { $type: "app.bsky.feed.threadgate#mentionRule" },
+        { $type: "app.bsky.feed.threadgate#followingRule" },
+        { $type: "app.bsky.feed.threadgate#followerRule" },
+      ],
+    });
 
     // act
     const results = [];
-    for (const viewer of [author, mentioned, followed, follower]) {
+    for (const viewer of [alice, mentioned, followed, follower]) {
       loginAs(viewer.did);
-      const res = await client.call(getPosts, {
-        uris: [asAtUriString(root.uri)],
-      });
+      const res = await client.call(getPosts, uris(root));
       results.push(res.posts[0]?.viewer?.replyDisabled);
     }
 
@@ -316,67 +216,73 @@ describe("app.bsky.feed.getPosts", () => {
     expect(results).toEqual([false, false, false, false]);
   });
 
-  test("threadgate-4: 規則が無いthreadgateでは、replyDisabledをfalseにする", async () => {
+  test("threadgate-4: 規則が無いthreadgateでは、replyDisabledをfalseにする", async ({
+    db,
+    seed,
+  }) => {
     // arrange
-    const { client, loginAs } = await setupApiTest();
-    const viewer = await accountFactory(ctx.db).create();
-    const root = await createPost();
-    await createGate(root);
-    loginAs(viewer.did);
+    const { client, loginAs } = await setupApiTest(db);
+    const alice = await seed.account("alice");
+    const bob = await seed.account("bob");
+    const root = await alice.post("ルート");
+    await alice.threadgate(root, {});
+    loginAs(bob.did);
 
     // act
-    const res = await client.call(getPosts, {
-      uris: [asAtUriString(root.uri)],
-    });
+    const res = await client.call(getPosts, uris(root));
 
     // assert
     expect(res.posts[0]?.viewer?.replyDisabled).toBe(false);
   });
 
-  test("threadgate-5: リストの規則のリストに入っている閲覧者には、replyDisabledをfalseにする", async () => {
+  test("threadgate-5: リストの規則のリストに入っている閲覧者には、replyDisabledをfalseにする", async ({
+    db,
+    seed,
+  }) => {
     // arrange
-    const { client, loginAs } = await setupApiTest();
-    const viewer = await accountFactory(ctx.db).create();
-    const root = await createPost();
-    const [other, list] = await Promise.all([
-      listFactory(ctx.db).create(),
-      listFactory(ctx.db).create(),
-    ]);
-    await listItemFactory(ctx.db)
-      .vars({ list: () => list, subject: () => viewer })
-      .create();
-    await createGate(root, [
-      { $type: "app.bsky.feed.threadgate#listRule", list: other.uri },
-      { $type: "app.bsky.feed.threadgate#listRule", list: list.uri },
-    ]);
-    loginAs(viewer.did);
+    const { client, loginAs } = await setupApiTest(db);
+    const alice = await seed.account("alice");
+    const bob = await seed.account("bob");
+    const root = await alice.post("ルート");
+    const other = await alice.list("入っていないリスト");
+    const list = await alice.list("入っているリスト");
+    await alice.listItem(list, bob);
+    await alice.threadgate(root, {
+      allow: [
+        { $type: "app.bsky.feed.threadgate#listRule", list: other.uri },
+        { $type: "app.bsky.feed.threadgate#listRule", list: list.uri },
+      ],
+    });
+    loginAs(bob.did);
 
     // act
-    const res = await client.call(getPosts, {
-      uris: [asAtUriString(root.uri)],
-    });
+    const res = await client.call(getPosts, uris(root));
 
     // assert
     expect(res.posts[0]?.viewer?.replyDisabled).toBe(false);
   });
 
-  test("threadgate-6: リストの規則のリストのうちインデックスしたものを、threadgateのlistsに含める", async () => {
+  test("threadgate-6: リストの規則のリストのうちインデックスしたものを、threadgateのlistsに含める", async ({
+    db,
+    seed,
+  }) => {
     // arrange
-    const { client } = await setupApiTest();
-    const root = await createPost();
-    const list = await listFactory(ctx.db).create();
-    await createGate(root, [
-      { $type: "app.bsky.feed.threadgate#listRule", list: list.uri },
-      {
-        $type: "app.bsky.feed.threadgate#listRule",
-        list: "at://did:plc:unknown/app.bsky.graph.list/unknown",
-      },
-    ]);
+    const { client } = await setupApiTest(db);
+    const alice = await seed.account("alice");
+    const root = await alice.post("ルート");
+    const list = await alice.list("リスト");
+    await alice.threadgate(root, {
+      allow: [
+        { $type: "app.bsky.feed.threadgate#listRule", list: list.uri },
+        {
+          $type: "app.bsky.feed.threadgate#listRule",
+          list: "at://did:plc:unknown/app.bsky.graph.list/unknown",
+        },
+      ],
+    });
 
     // act
-    const res = await client.call(getPosts, {
-      uris: [asAtUriString(root.uri)],
-    });
+    const res = await client.call(getPosts, uris(root));
 
     // assert
     expect(res.posts[0]?.threadgate?.lists).toEqual([
@@ -385,46 +291,51 @@ describe("app.bsky.feed.getPosts", () => {
         uri: list.uri,
         cid: list.cid,
         name: list.name,
-        purpose: list.purpose,
+        purpose: "app.bsky.graph.defs#curatelist",
         indexedAt: list.indexedAt.toISOString(),
       },
     ]);
   });
 
-  test("threadgate-7: 返信制限に違反した返信は、すべての閲覧者のreplyDisabledをtrueにする", async () => {
+  test("threadgate-7: 返信制限に違反した返信は、すべての閲覧者のreplyDisabledをtrueにする", async ({
+    db,
+    seed,
+  }) => {
     // arrange
-    const { client } = await setupApiTest();
-    const root = await createPost();
-    const reply = await postFactory(ctx.db)
-      .use((t) => t.asReplyTo(root))
-      .props({ violatesThreadgate: () => true })
-      .create();
+    const { client } = await setupApiTest(db);
+    const alice = await seed.account("alice");
+    const root = await alice.post("ルート");
+    const reply = await alice.reply(root, "違反したリプライ");
+    await db
+      .update(schema.posts)
+      .set({ violatesThreadgate: true })
+      .where(eq(schema.posts.uri, reply.uri));
 
     // act
-    const res = await client.call(getPosts, {
-      uris: [asAtUriString(reply.uri)],
-    });
+    const res = await client.call(getPosts, uris(reply));
 
     // assert
     expect(res.posts[0]?.viewer?.replyDisabled).toBe(true);
   });
 
-  test("postgate-1: 引用を禁止した投稿は、投稿者以外の閲覧者のembeddingDisabledをtrueにする", async () => {
+  test("postgate-1: 引用を禁止した投稿は、投稿者以外の閲覧者のembeddingDisabledをtrueにする", async ({
+    db,
+    seed,
+  }) => {
     // arrange
-    const { client, loginAs } = await setupApiTest();
-    const viewer = await accountFactory(ctx.db).create();
-    const post = await createPost();
-    await createPostgate(post, {
+    const { client, loginAs } = await setupApiTest(db);
+    const alice = await seed.account("alice");
+    const bob = await seed.account("bob");
+    const post = await alice.post("投稿");
+    await alice.postgate(post, {
       embeddingRules: [{ $type: "app.bsky.feed.postgate#disableRule" }],
     });
 
     // act
     const results = [];
-    for (const did of [viewer.did, post.accountDid]) {
-      loginAs(did);
-      const res = await client.call(getPosts, {
-        uris: [asAtUriString(post.uri)],
-      });
+    for (const viewer of [bob, alice]) {
+      loginAs(viewer.did);
+      const res = await client.call(getPosts, uris(post));
       results.push(res.posts[0]?.viewer?.embeddingDisabled);
     }
 
@@ -432,25 +343,21 @@ describe("app.bsky.feed.getPosts", () => {
     expect(results).toEqual([true, false]);
   });
 
-  test("postgate-2: 引用された側が切り離した引用は、viewDetachedにする", async () => {
+  test("postgate-2: 引用された側が切り離した引用は、viewDetachedにする", async ({
+    db,
+    seed,
+  }) => {
     // arrange
-    const { client } = await setupApiTest();
-    const quoted = await createPost();
-    const [detached, attached] = await Promise.all([
-      createPost(),
-      createPost(),
-    ]);
-    for (const post of [detached, attached]) {
-      await postEmbedRecordFactory(ctx.db)
-        .vars({ post: () => post, embeddedPost: () => quoted })
-        .create();
-    }
-    await createPostgate(quoted, { detachedEmbeddingUris: [detached.uri] });
+    const { client } = await setupApiTest(db);
+    const alice = await seed.account("alice");
+    const bob = await seed.account("bob");
+    const quoted = await alice.post("引用される投稿");
+    const detached = await bob.quote(quoted, "切り離された引用");
+    const attached = await bob.quote(quoted, "切り離されていない引用");
+    await alice.postgate(quoted, { detachedEmbeddings: [detached] });
 
     // act
-    const res = await client.call(getPosts, {
-      uris: [asAtUriString(detached.uri), asAtUriString(attached.uri)],
-    });
+    const res = await client.call(getPosts, uris(detached, attached));
 
     // assert
     expect(res.posts.map((post) => post.embed)).toMatchObject([
@@ -468,21 +375,24 @@ describe("app.bsky.feed.getPosts", () => {
       },
     ]);
   });
-  test("postgate-3: 引用禁止に違反した引用は、viewDetachedにする", async () => {
+
+  test("postgate-3: 引用禁止に違反した引用は、viewDetachedにする", async ({
+    db,
+    seed,
+  }) => {
     // arrange
-    const { client } = await setupApiTest();
-    const quoted = await createPost();
-    const quote = await postFactory(ctx.db)
-      .props({ violatesEmbeddingRules: () => true })
-      .create();
-    await postEmbedRecordFactory(ctx.db)
-      .vars({ post: () => quote, embeddedPost: () => quoted })
-      .create();
+    const { client } = await setupApiTest(db);
+    const alice = await seed.account("alice");
+    const bob = await seed.account("bob");
+    const quoted = await alice.post("引用される投稿");
+    const quote = await bob.quote(quoted, "違反した引用");
+    await db
+      .update(schema.posts)
+      .set({ violatesEmbeddingRules: true })
+      .where(eq(schema.posts.uri, quote.uri));
 
     // act
-    const res = await client.call(getPosts, {
-      uris: [asAtUriString(quote.uri)],
-    });
+    const res = await client.call(getPosts, uris(quote));
 
     // assert
     expect(res.posts[0]?.embed).toMatchObject({
@@ -494,25 +404,29 @@ describe("app.bsky.feed.getPosts", () => {
       },
     });
   });
-  test("embed-1: 画像のギャラリーは、引用に添えたものも含めてgalleryのビューで返す", async () => {
+
+  test("embed-1: 画像のギャラリーは、引用に添えたものも含めてgalleryのビューで返す", async ({
+    db,
+    seed,
+  }) => {
     // arrange
-    const { client } = await setupApiTest();
-    const quoted = await createPost();
-    const [gallery, quote] = await Promise.all([createPost(), createPost()]);
-    await postEmbedRecordFactory(ctx.db)
-      .vars({ post: () => quote, embeddedPost: () => quoted })
-      .create();
-    for (const post of [gallery, quote]) {
-      await postEmbedImageFactory(ctx.db)
-        .vars({ post: () => post })
-        .props({ position: () => 0, embedType: () => "gallery" as const })
-        .create();
-    }
+    const { client } = await setupApiTest(db);
+    const alice = await seed.account("alice");
+    const quoted = await alice.post("引用される投稿");
+    const gallery = await alice.post("ギャラリー");
+    const quote = await alice.quote(quoted, "ギャラリーを添えた引用");
+    await db.insert(schema.postEmbedImages).values(
+      [gallery, quote].map((post) => ({
+        postUri: post.uri,
+        cid: fakeCid(),
+        position: 0,
+        embedType: "gallery" as const,
+        alt: "",
+      })),
+    );
 
     // act
-    const res = await client.call(getPosts, {
-      uris: [asAtUriString(gallery.uri), asAtUriString(quote.uri)],
-    });
+    const res = await client.call(getPosts, uris(gallery, quote));
 
     // assert
     const galleryView = {
@@ -528,35 +442,98 @@ describe("app.bsky.feed.getPosts", () => {
     ]);
   });
 
-  test("embed-2: 動画は、再生用のプレイリストとサムネイルをvideo.bsky.appのURLにして返す", async () => {
+  test("embed-2: 動画は、再生用のプレイリストとサムネイルをvideo.bsky.appのURLにして返す", async ({
+    db,
+    seed,
+  }) => {
     // arrange
-    const { client } = await setupApiTest();
-    const post = await createPost();
-    const video = await postEmbedVideoFactory(ctx.db)
-      .vars({ post: () => post })
-      .props({
-        alt: () => "alt text",
-        aspectRatioWidth: () => 1920,
-        aspectRatioHeight: () => 1080,
-        presentation: () => "gif",
-      })
-      .create();
-
-    // act
-    const res = await client.call(getPosts, {
-      uris: [asAtUriString(post.uri)],
+    const { client } = await setupApiTest(db);
+    const alice = await seed.account("alice");
+    const post = await alice.post("動画");
+    const cid = fakeCid();
+    await db.insert(schema.postEmbedVideos).values({
+      postUri: post.uri,
+      cid,
+      alt: "alt text",
+      aspectRatioWidth: 1920,
+      aspectRatioHeight: 1080,
+      presentation: "gif",
     });
 
+    // act
+    const res = await client.call(getPosts, uris(post));
+
     // assert
-    const base = `https://video.bsky.app/watch/${post.accountDid}/${video.cid}`;
+    const base = `https://video.bsky.app/watch/${alice.did}/${cid}`;
     expect(res.posts[0]?.embed).toEqual({
       $type: "app.bsky.embed.video#view",
-      cid: video.cid,
+      cid,
       playlist: `${base}/playlist.m3u8`,
       thumbnail: `${base}/thumbnail.jpg`,
       alt: "alt text",
       aspectRatio: { width: 1920, height: 1080 },
       presentation: "gif",
+    });
+  });
+
+  test("embed-3: 画像は、投稿者が並べた順に返す", async ({ db, seed }) => {
+    // arrange
+    const { client } = await setupApiTest(db);
+    const alice = await seed.account("alice");
+    const post = await alice.post("画像");
+    await db.insert(schema.postEmbedImages).values([
+      { postUri: post.uri, cid: fakeCid(), position: 1, alt: "2枚目" },
+      {
+        postUri: post.uri,
+        cid: fakeCid(),
+        position: 0,
+        alt: "1枚目",
+        aspectRatioWidth: 1920,
+        aspectRatioHeight: 1080,
+      },
+    ]);
+
+    // act
+    const res = await client.call(getPosts, uris(post));
+
+    // assert
+    expect(res.posts[0]?.embed).toMatchObject({
+      $type: "app.bsky.embed.images#view",
+      images: [
+        { alt: "1枚目", aspectRatio: { width: 1920, height: 1080 } },
+        { alt: "2枚目" },
+      ],
+    });
+  });
+
+  test("embed-4: リンクカードは、URL・タイトル・説明・サムネイルを返す", async ({
+    db,
+    seed,
+  }) => {
+    // arrange
+    const { client } = await setupApiTest(db);
+    const alice = await seed.account("alice");
+    const post = await alice.post("リンクカード");
+    const thumbCid = fakeCid();
+    const card = {
+      uri: "https://example.com/article",
+      title: "タイトル",
+      description: "説明",
+    };
+    await db
+      .insert(schema.postEmbedExternals)
+      .values({ postUri: post.uri, ...card, thumbCid });
+
+    // act
+    const res = await client.call(getPosts, uris(post));
+
+    // assert
+    expect(res.posts[0]?.embed).toEqual({
+      $type: "app.bsky.embed.external#view",
+      external: {
+        ...card,
+        thumb: `https://example.com/img/feed_thumbnail/plain/${alice.did}/${thumbCid}`,
+      },
     });
   });
 });
