@@ -125,7 +125,7 @@ function PostFormContainer({
       images: File[];
     }) => {
       for (const image of images) {
-        formData.append("image", await compressImage(image));
+        formData.append("image", await compressImage(image, 2_000_000));
       }
       await fetcher.submit(formData, {
         method: "POST",

@@ -31,4 +31,8 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
 
+export const BrokenImage: Story = {
+  args: { error: "読み込めない画像があります" },
+};
+
 export const Saving: Story = { args: { loading: true } };
