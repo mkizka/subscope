@@ -47,36 +47,24 @@ test("handleが解決できない場合、HandleResolutionErrorをスローす�
 });
 ```
 
+## 層ごとのテスト(appview・worker)
+
+| 層                                 | テスト                                                                                            | DB       | 外部サービス・ジョブキュー |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------- | -------- | -------------------------- |
+| domain                             | 単体テスト。判定と計算の条件の組み合わせを網羅する                                                | 使わない | 使わない                   |
+| application                        | 単独では書かない。presentationの結合テストで確かめる                                              | -        | -                          |
+| infrastructure(リポジトリ・クエリ) | 原則書かない。結合テストからは作りにくい条件があるSQLだけ書く                                     | 実DB     | 使わない                   |
+| infrastructure(外部との通信)       | 送る内容、応答の読み取り、失敗したときの動きを確かめる                                            | 使わない | 手元に立てた偽のサーバー   |
+| presentation                       | 結合テスト。appviewはXRPC、workerはレコードの受信とジョブの入口から呼び、応答と保存結果を確かめる | 実DB     | インメモリの偽物           |
+
+- リポジトリとクエリのインメモリ実装は作らない
+- domainの判定は、applicationが読んだ値を受け取って行う。domainからDBを読まない
+- 結合テストは代表的な流れと主な失敗に絞り、条件の組み合わせはdomainの単体テストに書く
+
 ## 詳細なガイド
 
-**テストパターンと実装例**: [references/patterns.md](references/patterns.md)を参照
-
-- データベース使用パターン（Repository層）
-- インメモリ実装パターン（Application/Domain層）
-- recordFactoryの使用例
-- インメモリリポジトリのセットアップ
-- ctxオブジェクトの使用
-- テストすべきケース
-- レイヤー別の使い分け
-
-**アサーション**: [references/assertions.md](references/assertions.md)を参照
-
-- toMatchObjectで部分一致
-- 配列の部分一致
-- エラーの検証
-
-**Factoryの使い方**: [references/factories.md](references/factories.md)を参照
-
-- @repo/test-utils のFactory（データベース使用）
-- @repo/common/test のファクトリ関数（インメモリ）
-- 使い分けガイド
-
-## インメモリリポジトリの重要な注意
-
-Application/Domain層のテストでインメモリリポジトリを使用する場合、テスト間のデータ分離が自動的に行われる:
-
-- `vitest.unit.setup.ts`で`setupFiles()`が呼ばれ、`beforeEach`で全てのインメモリリポジトリが`.clear()`される
-- 新しいアプリを作成する場合は`vitest.unit.setup.ts`に`setupFiles()`の呼び出しを記述する必要がある
+- アサーション: [references/assertions.md](references/assertions.md)
+- テストデータの作り方(`seed`): [references/factories.md](references/factories.md)
 
 ## コメントとコードスタイル
 
