@@ -1,31 +1,23 @@
-import { asDid } from "@atproto/did";
 import removeMember from "@repo/client/me/subsco/admin/removeMember";
+import { test } from "@repo/common-dev/db";
 import { schema } from "@repo/db";
-import {
-  accountFactory,
-  followFactory,
-  recordFactory,
-  testSetup,
-} from "@repo/test-utils";
 import { eq } from "drizzle-orm";
-import { describe, expect, test } from "vitest";
+import { describe, expect } from "vitest";
 
 import { setupApiTest } from "../../../../../shared/api-test-utils.js";
 
 describe("me.subsco.admin.removeMember", () => {
-  const { ctx } = testSetup;
-
-  test("removeMember-1: 管理者は登録を消さず、400とCannotRemoveAdminを返す", async () => {
+  test("removeMember-1: 管理者は登録を消さず、400とCannotRemoveAdminを返す", async ({
+    db,
+    seed,
+  }) => {
     // arrange
-    const { client, loginAs } = await setupApiTest();
-    const admin = await accountFactory(ctx.db)
-      .props({ isAdmin: () => true })
-      .use((t) => t.serverMember())
-      .create();
+    const { client, loginAs } = await setupApiTest(db);
+    const admin = await seed.admin("admin");
     loginAs(admin.did);
 
     // act
-    const promise = client.call(removeMember, { did: asDid(admin.did) });
+    const promise = client.call(removeMember, { did: admin.did });
 
     // assert
     await expect(promise).rejects.toMatchObject({
@@ -34,53 +26,40 @@ describe("me.subsco.admin.removeMember", () => {
     });
   });
 
-  test("removeMember-2: 本人とそのフォロー先について、Tapに追加するか外すかを決めるジョブを積む", async () => {
+  test("removeMember-2: 本人とそのフォロー先について、Tapに追加するか外すかを決めるジョブを積む", async ({
+    db,
+    seed,
+  }) => {
     // arrange
-    const { client, loginAs, jobScheduler } = await setupApiTest();
-    const admin = await accountFactory(ctx.db)
-      .props({ isAdmin: () => true })
-      .create();
-    const serverMember = await accountFactory(ctx.db)
-      .use((t) => t.serverMember())
-      .create();
-    const followee = await accountFactory(ctx.db).create();
-    await followFactory(ctx.db)
-      .vars({
-        record: () =>
-          recordFactory(ctx.db, "app.bsky.graph.follow")
-            .vars({ account: () => serverMember })
-            .create(),
-        followee: () => followee,
-      })
-      .create();
+    const { client, loginAs, jobScheduler } = await setupApiTest(db);
+    const admin = await seed.admin("admin");
+    const serverMember = await seed.member("serverMember");
+    const followee = await seed.account("followee");
+    await serverMember.follow(followee);
     loginAs(admin.did);
 
     // act
-    await client.call(removeMember, { did: asDid(serverMember.did) });
+    await client.call(removeMember, { did: serverMember.did });
 
     // assert
     expect(jobScheduler.getSyncAccountKindJobs()).toEqual([
-      { did: asDid(serverMember.did) },
+      { did: serverMember.did },
       { did: followee.did },
     ]);
   });
 
-  test("removeMember-3: 登録を消す", async () => {
+  test("removeMember-3: 登録を消す", async ({ db, seed }) => {
     // arrange
-    const { client, loginAs } = await setupApiTest();
-    const admin = await accountFactory(ctx.db)
-      .props({ isAdmin: () => true })
-      .create();
-    const serverMember = await accountFactory(ctx.db)
-      .use((t) => t.serverMember())
-      .create();
+    const { client, loginAs } = await setupApiTest(db);
+    const admin = await seed.admin("admin");
+    const serverMember = await seed.member("serverMember");
     loginAs(admin.did);
 
     // act
-    await client.call(removeMember, { did: asDid(serverMember.did) });
+    await client.call(removeMember, { did: serverMember.did });
 
     // assert
-    const registrations = await ctx.db
+    const registrations = await db
       .select()
       .from(schema.registrations)
       .where(eq(schema.registrations.accountDid, serverMember.did));

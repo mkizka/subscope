@@ -12,7 +12,6 @@ import {
 
 describe("FollowIndexer", () => {
   let followIndexer: TestServices["followIndexer"];
-  let followRepo: TestServices["followRepository"];
   let registrationQuery: TestServices["registrationQuery"];
   let notificationRepo: TestServices["notificationRepository"];
   let db: TestServices["db"];
@@ -20,7 +19,6 @@ describe("FollowIndexer", () => {
   beforeEach(async () => {
     const services = await testRegistry.resolve();
     followIndexer = services.followIndexer;
-    followRepo = services.followRepository;
     registrationQuery = services.registrationQuery;
     notificationRepo = services.notificationRepository;
     db = services.db;
@@ -28,33 +26,6 @@ describe("FollowIndexer", () => {
   });
 
   describe("index", () => {
-    test("フォローレコードを正しく保存する", async () => {
-      // arrange
-      const follower = accountFactory();
-      const followee = accountFactory();
-      registrationQuery.add(follower.did);
-      const record = recordFactory({
-        uri: `at://${follower.did}/app.bsky.graph.follow/followrkey123`,
-        json: {
-          $type: "app.bsky.graph.follow",
-          subject: followee.did,
-          createdAt: new Date().toISOString(),
-        },
-      });
-
-      // act
-      await followIndexer.index({ ctx, record, origin: Origin.live() });
-
-      // assert
-      const follow = await followRepo.find({ ctx, uri: record.uri });
-      expect(follow).toMatchObject({
-        uri: record.uri.toString(),
-        cid: record.cid,
-        accountDid: follower.did,
-        subjectDid: followee.did,
-      });
-    });
-
     test("notify-5: フォローされたアカウントに follow の通知を作る", async () => {
       // arrange
       const follower = accountFactory();

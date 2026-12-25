@@ -1,40 +1,26 @@
-import { asDid } from "@atproto/did";
+import type { Did } from "@atproto/did";
 import type { RecordEvent } from "@atproto/tap";
 import { fakeCid } from "@repo/common-dev";
+import { test as base } from "@repo/common-dev/db";
 import { schema } from "@repo/db";
-import {
-  accountFactory,
-  postFactory,
-  recordFactory,
-  testSetup,
-} from "@repo/test-utils";
-import { describe, expect, test } from "vitest";
+import { describe, expect } from "vitest";
 
-import { setupJobTest as setupBase } from "../shared/job-test-utils.js";
-
-const setupJobTest = async () => {
-  const jobTest = await setupBase();
-  jobTest.webPushSender.clear();
-  jobTest.jobScheduler.clear();
-  return jobTest;
-};
-
-let count = 0;
+import { setupJobTest } from "../shared/job-test-utils.js";
 
 const likeEvent = ({
   did,
   post,
   action = "create",
 }: {
-  did: string;
+  did: Did;
   post: { uri: string; cid: string };
   action?: "create" | "update";
 }): RecordEvent => ({
   id: 1,
   type: "record",
   action,
-  did: asDid(did),
-  rev: String(++count).padStart(13, "0"),
+  did,
+  rev: "3aaaaaaaaaaaa",
   collection: "app.bsky.feed.like",
   rkey: "like",
   cid: fakeCid(),
@@ -47,57 +33,50 @@ const likeEvent = ({
 });
 
 describe("プッシュ通知の送信(通知作成時)", () => {
-  const { ctx } = testSetup;
+  const test = base.extend("setup", async ({ db, seed }) => {
+    const jobTest = await setupJobTest(db);
+    const member = await seed.member("member");
+    const liker = await seed.account("liker");
+    const post = await member.post("メンバーの投稿");
+    return { ...jobTest, member, liker, post };
+  });
 
-  const subscribe = async (accountDid: string) => {
-    const endpoint = `https://push.example.com/${++count}`;
-    await ctx.db
-      .insert(schema.pushSubscriptions)
-      .values({ endpoint, accountDid, p256dh: "p256dh", auth: "auth" });
-    return endpoint;
-  };
-
-  const createMember = async () => {
-    const member = await accountFactory(ctx.db)
-      .use((t) => t.serverMember())
-      .create();
-    const post = await postFactory(ctx.db)
-      .vars({
-        record: () =>
-          recordFactory(ctx.db, "app.bsky.feed.post")
-            .vars({ accountDid: () => member.did })
-            .create(),
-      })
-      .props({ text: () => "メンバーの投稿" })
-      .create();
-    return { member, post };
-  };
-
-  test("push-5: 通知を新しく作ると、受け取るメンバーが登録したすべての端末に送る", async () => {
+  test("push-5: 通知を新しく作ると、受け取るメンバーが登録したすべての端末に送る", async ({
+    db,
+    setup,
+  }) => {
     // arrange
-    const { indexCommit, runSendPushNotificationJobs, webPushSender } =
-      await setupJobTest();
-    const { member, post } = await createMember();
-    const liker = await accountFactory(ctx.db).create();
-    const endpoints = [
-      await subscribe(member.did),
-      await subscribe(member.did),
-    ];
-    await subscribe(liker.did);
+    const {
+      indexCommit,
+      runSendPushNotificationJobs,
+      webPushSender,
+      member,
+      liker,
+      post,
+    } = setup;
+    const keys = { p256dh: "p256dh", auth: "auth" };
+    await db.insert(schema.pushSubscriptions).values([
+      { endpoint: "https://push.test/1", accountDid: member.did, ...keys },
+      { endpoint: "https://push.test/2", accountDid: member.did, ...keys },
+      { endpoint: "https://push.test/3", accountDid: liker.did, ...keys },
+    ]);
 
     // act
     await indexCommit(likeEvent({ did: liker.did, post }));
     await runSendPushNotificationJobs();
 
     // assert
-    expect(webPushSender.getSent().map((s) => s.endpoint)).toEqual(endpoints);
+    expect(webPushSender.getSent().map((s) => s.endpoint)).toEqual([
+      "https://push.test/1",
+      "https://push.test/2",
+    ]);
   });
 
-  test("push-6: すでに保存していた通知は、レコードの更新や再受信で作り直しても送らない", async () => {
+  test("push-6: すでに保存していた通知は、レコードの更新や再受信で作り直しても送らない", async ({
+    setup,
+  }) => {
     // arrange
-    const { indexCommit, jobScheduler } = await setupJobTest();
-    const { member, post } = await createMember();
-    const liker = await accountFactory(ctx.db).create();
+    const { indexCommit, jobScheduler, member, liker, post } = setup;
 
     // act
     await indexCommit(likeEvent({ did: liker.did, post }));

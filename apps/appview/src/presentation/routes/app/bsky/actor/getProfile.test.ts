@@ -7,12 +7,6 @@ import { describe, expect } from "vitest";
 
 import { setupApiTest } from "../../../../../shared/api-test-utils.js";
 
-const takedownLabel = {
-  src: "did:plc:ar7c4by46qjdydhdevvrndac",
-  val: "!takedown",
-  cts: new Date(),
-};
-
 describe("app.bsky.actor.getProfile", () => {
   test("getProfile-1: 指定したアカウントのprofileViewDetailedを返す", async ({
     db,
@@ -85,11 +79,7 @@ describe("app.bsky.actor.getProfile", () => {
     // arrange
     const { client } = await setupApiTest(db);
     const labeled = await seed.account("labeled");
-    await db.insert(schema.labels).values({
-      ...takedownLabel,
-      uri: labeled.did,
-      accountDid: labeled.did,
-    });
+    await seed.label(labeled, "!takedown");
     const takendown = await seed.account("takendown");
     await db
       .update(schema.accounts)
@@ -170,9 +160,11 @@ describe("app.bsky.actor.getProfile", () => {
     const visible = await alice.link("https://example.com/visible");
     const takendown = await alice.link("https://example.com/hidden");
     await db.insert(schema.labels).values({
-      ...takedownLabel,
+      src: "did:plc:ar7c4by46qjdydhdevvrndac",
       uri: takendown.uri,
+      val: "!takedown",
       accountDid: alice.did,
+      cts: new Date(),
     });
     const missing = {
       uri: `at://${alice.did}/app.bsky.actor.link/missing`,
