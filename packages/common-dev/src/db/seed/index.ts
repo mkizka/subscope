@@ -41,7 +41,7 @@ export const createSeed = (db: DatabaseClient) => {
       withActions(await member(ctx, { name, ...options })),
     admin: async (name: string) =>
       withActions(await member(ctx, { name, isAdmin: true })),
-    inviteCode: (code: string, options?: { usedAt?: Date }) =>
+    inviteCode: (code: string, options?: { usedAt?: Date; expiresAt?: Date }) =>
       inviteCode(ctx, { code, ...options }),
     label: (subject: Actor, val: string) => label(ctx, { subject, val }),
   };

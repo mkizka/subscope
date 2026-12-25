@@ -1,38 +1,25 @@
 import getOperator from "@repo/client/me/subsco/server/getOperator";
-import {
-  accountFactory,
-  registrationFactory,
-  testSetup,
-} from "@repo/test-utils";
-import { describe, expect, test } from "vitest";
+import { test } from "@repo/common-dev/db";
+import { schema } from "@repo/db";
+import { eq } from "drizzle-orm";
+import { describe, expect } from "vitest";
 
 import { setupApiTest } from "../../../../../shared/api-test-utils.js";
 
 describe("me.subsco.server.getOperator", () => {
-  const { ctx } = testSetup;
-
-  test("getOperator-1: 管理者のうち最初に登録したメンバー1人を返す", async () => {
+  test("getOperator-1: 管理者のうち最初に登録したメンバー1人を返す", async ({
+    db,
+    seed,
+  }) => {
     // arrange
-    const { client } = await setupApiTest();
-    const first = await accountFactory(ctx.db)
-      .props({ isAdmin: () => true })
-      .create();
-    const second = await accountFactory(ctx.db)
-      .props({ isAdmin: () => true })
-      .create();
-    const member = await accountFactory(ctx.db).create();
-    await registrationFactory(ctx.db)
-      .vars({ account: () => member })
-      .props({ createdAt: () => new Date("2024-01-01") })
-      .create();
-    await registrationFactory(ctx.db)
-      .vars({ account: () => second })
-      .props({ createdAt: () => new Date("2024-01-03") })
-      .create();
-    await registrationFactory(ctx.db)
-      .vars({ account: () => first })
-      .props({ createdAt: () => new Date("2024-01-02") })
-      .create();
+    const { client } = await setupApiTest(db);
+    await seed.member("member");
+    const second = await seed.admin("second");
+    const first = await seed.admin("first");
+    await db
+      .update(schema.registrations)
+      .set({ createdAt: new Date() })
+      .where(eq(schema.registrations.accountDid, second.did));
 
     // act
     const res = await client.call(getOperator);
@@ -41,12 +28,13 @@ describe("me.subsco.server.getOperator", () => {
     expect(res.operator).toMatchObject({ did: first.did });
   });
 
-  test("getOperator-2: 管理者がいなければoperatorを含めない", async () => {
+  test("getOperator-2: 管理者がいなければoperatorを含めない", async ({
+    db,
+    seed,
+  }) => {
     // arrange
-    const { client } = await setupApiTest();
-    await accountFactory(ctx.db)
-      .use((t) => t.serverMember())
-      .create();
+    const { client } = await setupApiTest(db);
+    await seed.member("member");
 
     // act
     const res = await client.call(getOperator);
