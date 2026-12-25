@@ -1,35 +1,28 @@
 import registerAccount from "@repo/client/me/subsco/sync/registerAccount";
+import type { DatabaseClient } from "@repo/common/interface";
+import { test } from "@repo/common-dev/db";
 import { schema } from "@repo/db";
-import {
-  accountFactory,
-  followFactory,
-  inviteCodeFactory,
-  recordFactory,
-  testSetup,
-} from "@repo/test-utils";
 import { eq } from "drizzle-orm";
-import { describe, expect, test } from "vitest";
+import { describe, expect } from "vitest";
 
 import { setupApiTest } from "../../../../../shared/api-test-utils.js";
 
+const findRegistration = (db: DatabaseClient, did: string) =>
+  db.query.registrations.findFirst({
+    where: eq(schema.registrations.accountDid, did),
+  });
+
 describe("me.subsco.sync.registerAccount", () => {
-  const { ctx } = testSetup;
-
-  const setPolicy = (values: typeof schema.registrationPolicy.$inferInsert) =>
-    ctx.db.insert(schema.registrationPolicy).values(values);
-
-  const findRegistration = (did: string) =>
-    ctx.db.query.registrations.findFirst({
-      where: eq(schema.registrations.accountDid, did),
-    });
-
-  test("registerAccount-1: 1つの招待コードは同時に使われても1人しか登録せず、他のリクエストには400を返す", async () => {
+  test("registerAccount-1: 1つの招待コードは同時に使われても1人しか登録せず、他のリクエストには400を返す", async ({
+    db,
+    seed,
+  }) => {
     // arrange
-    const { createClient, loginAs } = await setupApiTest();
-    const inviteCode = await inviteCodeFactory(ctx.db).create();
+    const { createClient, loginAs } = await setupApiTest(db);
+    const inviteCode = await seed.inviteCode("invite-code");
     const clients = await Promise.all(
-      [0, 1, 2].map(async () => {
-        const account = await accountFactory(ctx.db).create();
+      ["alice", "bob", "carol"].map(async (name) => {
+        const account = await seed.account(name);
         const client = createClient();
         loginAs(account.did, client);
         return client;
@@ -51,34 +44,21 @@ describe("me.subsco.sync.registerAccount", () => {
     ]);
   });
 
-  test.each([
-    { name: "指定なし", code: () => Promise.resolve(undefined) },
-    { name: "存在しない", code: () => Promise.resolve("not-found") },
-    {
-      name: "期限切れ",
-      code: async () =>
-        (
-          await inviteCodeFactory(ctx.db)
-            .props({ expiresAt: () => new Date(Date.now() - 1000) })
-            .create()
-        ).code,
-    },
-    {
-      name: "使用済み",
-      code: async () =>
-        (
-          await inviteCodeFactory(ctx.db)
-            .props({ usedAt: () => new Date() })
-            .create()
-        ).code,
-    },
+  test.for([
+    { name: "指定なし", inviteCode: undefined },
+    { name: "存在しない", inviteCode: "not-found" },
+    { name: "期限切れ", inviteCode: "expired" },
+    { name: "使用済み", inviteCode: "used" },
   ])(
     "registerAccount-3: 招待コード制では、管理者以外は有効な招待コードがなければ登録せず、400とInvalidInviteCodeを返す($name)",
-    async ({ code }) => {
+    async ({ inviteCode }, { db, seed }) => {
       // arrange
-      const { client, loginAs } = await setupApiTest();
-      const account = await accountFactory(ctx.db).create();
-      const inviteCode = await code();
+      const { client, loginAs } = await setupApiTest(db);
+      const account = await seed.account("account");
+      await seed.inviteCode("expired", {
+        expiresAt: new Date(Date.now() - 1000),
+      });
+      await seed.inviteCode("used", { usedAt: new Date() });
       loginAs(account.did);
 
       // act
@@ -89,17 +69,18 @@ describe("me.subsco.sync.registerAccount", () => {
         status: 400,
         error: "InvalidInviteCode",
       });
-      expect(await findRegistration(account.did)).toBeUndefined();
+      expect(await findRegistration(db, account.did)).toBeUndefined();
     },
   );
 
-  test("registerAccount-4: 登録済みのアカウントは登録せず、400とAlreadyRegisteredを返す", async () => {
+  test("registerAccount-4: 登録済みのアカウントは登録せず、400とAlreadyRegisteredを返す", async ({
+    db,
+    seed,
+  }) => {
     // arrange
-    const { client, loginAs } = await setupApiTest();
-    const account = await accountFactory(ctx.db)
-      .use((t) => t.serverMember())
-      .create();
-    const inviteCode = await inviteCodeFactory(ctx.db).create();
+    const { client, loginAs } = await setupApiTest(db);
+    const account = await seed.member("account");
+    const inviteCode = await seed.inviteCode("invite-code");
     loginAs(account.did);
 
     // act
@@ -114,49 +95,60 @@ describe("me.subsco.sync.registerAccount", () => {
     });
   });
 
-  test("registerAccount-5: 管理者は方式に関係なく、招待コードなしで登録する", async () => {
+  test("registerAccount-5: 管理者は方式に関係なく、招待コードなしで登録する", async ({
+    db,
+    seed,
+  }) => {
     // arrange
-    const { client, loginAs } = await setupApiTest();
-    await setPolicy({ mode: "memberLimit", maxMembers: 1 });
-    await accountFactory(ctx.db)
-      .use((t) => t.serverMember())
-      .create();
-    const admin = await accountFactory(ctx.db)
-      .props({ isAdmin: () => true })
-      .create();
+    const { client, loginAs } = await setupApiTest(db);
+    await db
+      .insert(schema.registrationPolicy)
+      .values({ mode: "memberLimit", maxMembers: 1 });
+    await seed.member("member");
+    const admin = await seed.account("admin");
+    await db
+      .update(schema.accounts)
+      .set({ isAdmin: true })
+      .where(eq(schema.accounts.did, admin.did));
     loginAs(admin.did);
 
     // act
     await client.call(registerAccount, {});
 
     // assert
-    expect(await findRegistration(admin.did)).toMatchObject({
+    expect(await findRegistration(db, admin.did)).toMatchObject({
       inviteCode: null,
     });
   });
 
-  test("registerAccount-6: 登録に使った招待コードを使用済みにする", async () => {
+  test("registerAccount-6: 登録に使った招待コードを使用済みにする", async ({
+    db,
+    seed,
+  }) => {
     // arrange
-    const { client, loginAs } = await setupApiTest();
-    const account = await accountFactory(ctx.db).create();
-    const inviteCode = await inviteCodeFactory(ctx.db).create();
+    const { client, loginAs } = await setupApiTest(db);
+    const account = await seed.account("account");
+    const inviteCode = await seed.inviteCode("invite-code");
     loginAs(account.did);
 
     // act
     await client.call(registerAccount, { inviteCode: inviteCode.code });
 
     // assert
-    const updated = await ctx.db.query.inviteCodes.findFirst({
+    const updated = await db.query.inviteCodes.findFirst({
       where: eq(schema.inviteCodes.code, inviteCode.code),
     });
     expect(updated?.usedAt).toBeInstanceOf(Date);
   });
 
-  test("registerAccount-7: 登録したアカウントをTapに追加する", async () => {
+  test("registerAccount-7: 登録したアカウントをTapに追加する", async ({
+    db,
+    seed,
+  }) => {
     // arrange
-    const { client, loginAs, jobScheduler } = await setupApiTest();
-    const account = await accountFactory(ctx.db).create();
-    const inviteCode = await inviteCodeFactory(ctx.db).create();
+    const { client, loginAs, jobScheduler } = await setupApiTest(db);
+    const account = await seed.account("account");
+    const inviteCode = await seed.inviteCode("invite-code");
     loginAs(account.did);
 
     // act
@@ -168,37 +160,35 @@ describe("me.subsco.sync.registerAccount", () => {
     ]);
   });
 
-  test("registerAccount-8: まだ保存していないアカウントも登録する", async () => {
+  test("registerAccount-8: まだ保存していないアカウントも登録する", async ({
+    db,
+    seed,
+  }) => {
     // arrange
-    const { client, loginAs } = await setupApiTest();
+    const { client, loginAs } = await setupApiTest(db);
     const did = "did:plc:notindexedyet";
-    const inviteCode = await inviteCodeFactory(ctx.db).create();
+    const inviteCode = await seed.inviteCode("invite-code");
     loginAs(did);
 
     // act
     await client.call(registerAccount, { inviteCode: inviteCode.code });
 
     // assert
-    expect(await findRegistration(did)).toMatchObject({
+    expect(await findRegistration(db, did)).toMatchObject({
       inviteCode: inviteCode.code,
     });
   });
 
-  test("registerAccount-9: 登録したアカウントの保存済みのフォロー先を、追跡アカウントにする", async () => {
+  test("registerAccount-9: 登録したアカウントの保存済みのフォロー先を、追跡アカウントにする", async ({
+    db,
+    seed,
+  }) => {
     // arrange
-    const { client, loginAs, jobScheduler } = await setupApiTest();
-    const account = await accountFactory(ctx.db).create();
-    const followee = await accountFactory(ctx.db).create();
-    await followFactory(ctx.db)
-      .vars({
-        record: () =>
-          recordFactory(ctx.db, "app.bsky.graph.follow")
-            .vars({ account: () => account })
-            .create(),
-        followee: () => followee,
-      })
-      .create();
-    const inviteCode = await inviteCodeFactory(ctx.db).create();
+    const { client, loginAs, jobScheduler } = await setupApiTest(db);
+    const account = await seed.account("account");
+    const followee = await seed.account("followee");
+    await account.follow(followee);
+    const inviteCode = await seed.inviteCode("invite-code");
     loginAs(account.did);
 
     // act
@@ -211,14 +201,17 @@ describe("me.subsco.sync.registerAccount", () => {
     ]);
   });
 
-  test("registerAccount-10: 最大人数制では、メンバーが最大人数に達していれば登録せず、400とMemberLimitReachedを返す", async () => {
+  test("registerAccount-10: 最大人数制では、メンバーが最大人数に達していれば登録せず、400とMemberLimitReachedを返す", async ({
+    db,
+    seed,
+  }) => {
     // arrange
-    const { client, loginAs } = await setupApiTest();
-    await setPolicy({ mode: "memberLimit", maxMembers: 1 });
-    await accountFactory(ctx.db)
-      .use((t) => t.serverMember())
-      .create();
-    const account = await accountFactory(ctx.db).create();
+    const { client, loginAs } = await setupApiTest(db);
+    await db
+      .insert(schema.registrationPolicy)
+      .values({ mode: "memberLimit", maxMembers: 1 });
+    await seed.member("member");
+    const account = await seed.account("account");
     loginAs(account.did);
 
     // act
@@ -231,13 +224,18 @@ describe("me.subsco.sync.registerAccount", () => {
     });
   });
 
-  test("registerAccount-11: 最大人数制では、同時に登録されても最大人数を超えて登録しない", async () => {
+  test("registerAccount-11: 最大人数制では、同時に登録されても最大人数を超えて登録しない", async ({
+    db,
+    seed,
+  }) => {
     // arrange
-    const { createClient, loginAs } = await setupApiTest();
-    await setPolicy({ mode: "memberLimit", maxMembers: 1 });
+    const { createClient, loginAs } = await setupApiTest(db);
+    await db
+      .insert(schema.registrationPolicy)
+      .values({ mode: "memberLimit", maxMembers: 1 });
     const clients = await Promise.all(
-      [0, 1, 2].map(async () => {
-        const account = await accountFactory(ctx.db).create();
+      ["alice", "bob", "carol"].map(async (name) => {
+        const account = await seed.account(name);
         const client = createClient();
         loginAs(account.did, client);
         return client;
@@ -257,35 +255,41 @@ describe("me.subsco.sync.registerAccount", () => {
     ]);
   });
 
-  test("registerAccount-12: 招待コード制でなければ、招待コードなしで登録する", async () => {
+  test("registerAccount-12: 招待コード制でなければ、招待コードなしで登録する", async ({
+    db,
+    seed,
+  }) => {
     // arrange
-    const { client, loginAs } = await setupApiTest();
-    await setPolicy({ mode: "open" });
-    const account = await accountFactory(ctx.db).create();
+    const { client, loginAs } = await setupApiTest(db);
+    await db.insert(schema.registrationPolicy).values({ mode: "open" });
+    const account = await seed.account("account");
     loginAs(account.did);
 
     // act
     await client.call(registerAccount, {});
 
     // assert
-    expect(await findRegistration(account.did)).toMatchObject({
+    expect(await findRegistration(db, account.did)).toMatchObject({
       inviteCode: null,
     });
   });
 
-  test("registerAccount-13: 招待コード制でなければ、招待コードを指定しても使用済みにしない", async () => {
+  test("registerAccount-13: 招待コード制でなければ、招待コードを指定しても使用済みにしない", async ({
+    db,
+    seed,
+  }) => {
     // arrange
-    const { client, loginAs } = await setupApiTest();
-    await setPolicy({ mode: "open" });
-    const account = await accountFactory(ctx.db).create();
-    const inviteCode = await inviteCodeFactory(ctx.db).create();
+    const { client, loginAs } = await setupApiTest(db);
+    await db.insert(schema.registrationPolicy).values({ mode: "open" });
+    const account = await seed.account("account");
+    const inviteCode = await seed.inviteCode("invite-code");
     loginAs(account.did);
 
     // act
     await client.call(registerAccount, { inviteCode: inviteCode.code });
 
     // assert
-    const updated = await ctx.db.query.inviteCodes.findFirst({
+    const updated = await db.query.inviteCodes.findFirst({
       where: eq(schema.inviteCodes.code, inviteCode.code),
     });
     expect(updated?.usedAt).toBeNull();

@@ -1,37 +1,21 @@
 import unregisterAccount from "@repo/client/me/subsco/sync/unregisterAccount";
+import { test } from "@repo/common-dev/db";
 import { schema } from "@repo/db";
-import {
-  accountFactory,
-  followFactory,
-  inviteCodeFactory,
-  recordFactory,
-  registrationFactory,
-  testSetup,
-} from "@repo/test-utils";
 import { eq } from "drizzle-orm";
-import { describe, expect, test } from "vitest";
+import { describe, expect } from "vitest";
 
 import { setupApiTest } from "../../../../../shared/api-test-utils.js";
 
 describe("me.subsco.sync.unregisterAccount", () => {
-  const { ctx } = testSetup;
-
-  test("unregisterAccount-1: 本人をTapから外し、本人とそのフォロー先が追跡アカウントかを見直す", async () => {
+  test("unregisterAccount-1: 本人をTapから外し、本人とそのフォロー先が追跡アカウントかを見直す", async ({
+    db,
+    seed,
+  }) => {
     // arrange
-    const { client, loginAs, jobScheduler } = await setupApiTest();
-    const serverMember = await accountFactory(ctx.db)
-      .use((t) => t.serverMember())
-      .create();
-    const followee = await accountFactory(ctx.db).create();
-    await followFactory(ctx.db)
-      .vars({
-        record: () =>
-          recordFactory(ctx.db, "app.bsky.graph.follow")
-            .vars({ account: () => serverMember })
-            .create(),
-        followee: () => followee,
-      })
-      .create();
+    const { client, loginAs, jobScheduler } = await setupApiTest(db);
+    const serverMember = await seed.member("serverMember");
+    const followee = await seed.account("followee");
+    await serverMember.follow(followee);
     loginAs(serverMember.did);
 
     // act
@@ -44,38 +28,40 @@ describe("me.subsco.sync.unregisterAccount", () => {
     ]);
   });
 
-  test("unregisterAccount-2: 登録を消し、使った招待コードは使用済みのまま残す", async () => {
+  test("unregisterAccount-2: 登録を消し、使った招待コードは使用済みのまま残す", async ({
+    db,
+    seed,
+  }) => {
     // arrange
-    const { client, loginAs } = await setupApiTest();
+    const { client, loginAs } = await setupApiTest(db);
     const usedAt = new Date("2025-01-01T00:00:00.000Z");
-    const inviteCode = await inviteCodeFactory(ctx.db)
-      .props({ usedAt: () => usedAt })
-      .create();
-    const registration = await registrationFactory(ctx.db)
-      .vars({ inviteCode: () => inviteCode })
-      .create();
-    loginAs(registration.accountDid);
+    const inviteCode = await seed.inviteCode("invite-code", { usedAt });
+    const serverMember = await seed.member("serverMember", { inviteCode });
+    loginAs(serverMember.did);
 
     // act
     await client.call(unregisterAccount);
 
     // assert
-    const registrations = await ctx.db
+    const registrations = await db
       .select()
       .from(schema.registrations)
-      .where(eq(schema.registrations.accountDid, registration.accountDid));
+      .where(eq(schema.registrations.accountDid, serverMember.did));
     expect(registrations).toEqual([]);
-    const [savedInviteCode] = await ctx.db
+    const [savedInviteCode] = await db
       .select()
       .from(schema.inviteCodes)
       .where(eq(schema.inviteCodes.code, inviteCode.code));
     expect(savedInviteCode?.usedAt).toEqual(usedAt);
   });
 
-  test("unregisterAccount-3: メンバーでなければ400とNotMemberを返す", async () => {
+  test("unregisterAccount-3: メンバーでなければ400とNotMemberを返す", async ({
+    db,
+    seed,
+  }) => {
     // arrange
-    const { client, loginAs } = await setupApiTest();
-    const account = await accountFactory(ctx.db).create();
+    const { client, loginAs } = await setupApiTest(db);
+    const account = await seed.account("account");
     loginAs(account.did);
 
     // act

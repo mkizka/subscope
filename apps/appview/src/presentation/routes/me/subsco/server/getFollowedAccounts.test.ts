@@ -1,52 +1,24 @@
 import getFollowedAccounts from "@repo/client/me/subsco/server/getFollowedAccounts";
-import {
-  accountFactory,
-  followFactory,
-  recordFactory,
-  testSetup,
-} from "@repo/test-utils";
-import { describe, expect, test } from "vitest";
+import { test } from "@repo/common-dev/db";
+import { describe, expect } from "vitest";
 
 import { setupApiTest } from "../../../../../shared/api-test-utils.js";
 
 describe("me.subsco.server.getFollowedAccounts", () => {
-  const { ctx } = testSetup;
-
-  const createAccount = () =>
-    accountFactory(ctx.db)
-      .use((t) => t.withProfile({}))
-      .create();
-
-  const createServerMember = () =>
-    accountFactory(ctx.db)
-      .use((t) => t.withProfile({}))
-      .use((t) => t.serverMember())
-      .create();
-
-  type Account = Awaited<ReturnType<typeof createAccount>>;
-
-  const follow = (follower: Account, followee: Account) =>
-    followFactory(ctx.db)
-      .vars({
-        record: () =>
-          recordFactory(ctx.db, "app.bsky.graph.follow")
-            .vars({ account: () => follower })
-            .create(),
-        followee: () => followee,
-      })
-      .create();
-
-  test("getFollowedAccounts-1: メンバーの1人以上にフォローされているアカウントだけを返す", async () => {
+  test("getFollowedAccounts-1: メンバーの1人以上にフォローされているアカウントだけを返す", async ({
+    db,
+    seed,
+  }) => {
     // arrange
-    const { client, loginAs } = await setupApiTest();
-    const member = await createServerMember();
-    const followedMember = await createServerMember();
-    const followee = await createAccount();
-    const other = await createAccount();
-    const otherFollowee = await createAccount();
-    await follow(member, followee);
-    await follow(member, followedMember);
-    await follow(other, otherFollowee);
+    const { client, loginAs } = await setupApiTest(db);
+    const member = await seed.member("member");
+    const followedMember = await seed.member("followedMember");
+    const followee = await seed.account("followee");
+    const other = await seed.account("other");
+    const otherFollowee = await seed.account("otherFollowee");
+    await member.follow(followee);
+    await member.follow(followedMember);
+    await other.follow(otherFollowee);
     loginAs(member.did);
 
     // act
@@ -58,16 +30,19 @@ describe("me.subsco.server.getFollowedAccounts", () => {
     );
   });
 
-  test("getFollowedAccounts-2: フォローしているメンバーが多い順に並べる", async () => {
+  test("getFollowedAccounts-2: フォローしているメンバーが多い順に並べる", async ({
+    db,
+    seed,
+  }) => {
     // arrange
-    const { client, loginAs } = await setupApiTest();
-    const serverMember1 = await createServerMember();
-    const serverMember2 = await createServerMember();
-    const followedByOne = await createAccount();
-    const followedByTwo = await createAccount();
-    await follow(serverMember1, followedByOne);
-    await follow(serverMember1, followedByTwo);
-    await follow(serverMember2, followedByTwo);
+    const { client, loginAs } = await setupApiTest(db);
+    const serverMember1 = await seed.member("serverMember1");
+    const serverMember2 = await seed.member("serverMember2");
+    const followedByOne = await seed.account("followedByOne");
+    const followedByTwo = await seed.account("followedByTwo");
+    await serverMember1.follow(followedByOne);
+    await serverMember1.follow(followedByTwo);
+    await serverMember2.follow(followedByTwo);
     loginAs(serverMember1.did);
 
     // act
@@ -87,12 +62,15 @@ describe("me.subsco.server.getFollowedAccounts", () => {
     ]);
   });
 
-  test("getFollowedAccounts-3: totalにはページに関係なくフォローされているアカウントの総数を入れる", async () => {
+  test("getFollowedAccounts-3: totalにはページに関係なくフォローされているアカウントの総数を入れる", async ({
+    db,
+    seed,
+  }) => {
     // arrange
-    const { client, loginAs } = await setupApiTest();
-    const serverMember = await createServerMember();
-    await follow(serverMember, await createAccount());
-    await follow(serverMember, await createAccount());
+    const { client, loginAs } = await setupApiTest(db);
+    const serverMember = await seed.member("serverMember");
+    await serverMember.follow(await seed.account("followee1"));
+    await serverMember.follow(await seed.account("followee2"));
     loginAs(serverMember.did);
 
     // act
@@ -103,15 +81,17 @@ describe("me.subsco.server.getFollowedAccounts", () => {
     expect(res.total).toBe(2);
   });
 
-  test("getFollowedAccounts-4: qを指定すると、表示名かハンドルにqを含むアカウントだけを返す。totalはqに関係なく総数のままにする", async () => {
+  test("getFollowedAccounts-4: qを指定すると、表示名かハンドルにqを含むアカウントだけを返す。totalはqに関係なく総数のままにする", async ({
+    db,
+    seed,
+  }) => {
     // arrange
-    const { client, loginAs } = await setupApiTest();
-    const serverMember = await createServerMember();
-    const match = await accountFactory(ctx.db)
-      .use((t) => t.withProfile({ displayName: "Needle Name" }))
-      .create();
-    await follow(serverMember, match);
-    await follow(serverMember, await createAccount());
+    const { client, loginAs } = await setupApiTest(db);
+    const serverMember = await seed.member("serverMember");
+    const match = await seed.account("match");
+    await match.profile({ displayName: "Needle Name" });
+    await serverMember.follow(match);
+    await serverMember.follow(await seed.account("other"));
     loginAs(serverMember.did);
 
     // act

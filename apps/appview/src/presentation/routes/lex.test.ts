@@ -1,14 +1,13 @@
-import { accountFactory, testSetup } from "@repo/test-utils";
-import { beforeEach, describe, expect, test } from "vitest";
+import { test } from "@repo/common-dev/db";
+import { describe, expect } from "vitest";
 
 import { setupApiTest } from "../../shared/api-test-utils.js";
 
 describe("lexRouter", () => {
-  const { ctx } = testSetup;
   let baseUrl: string;
 
-  beforeEach(async () => {
-    const { url } = await setupApiTest();
+  test.beforeEach(async ({ db }) => {
+    const { url } = await setupApiTest(db);
     baseUrl = `${url}/xrpc`;
   });
 
@@ -91,10 +90,10 @@ describe("lexRouter", () => {
     });
   });
 
-  test("registerAdminのユースケースエラーはエラー名を持つ400エラーになる", async () => {
-    await accountFactory(ctx.db)
-      .props({ isAdmin: () => true })
-      .create();
+  test("registerAdminのユースケースエラーはエラー名を持つ400エラーになる", async ({
+    seed,
+  }) => {
+    await seed.admin("admin");
 
     const res = await fetch(`${baseUrl}/me.subsco.admin.registerAdmin`, {
       method: "POST",

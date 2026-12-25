@@ -1,11 +1,9 @@
 import { AtUri } from "@atproto/syntax";
 import {
-  accountFactory,
   postEmbedExternalFactory,
   postEmbedImageFactory,
   postEmbedRecordFactory,
   postFactory,
-  recordFactory,
   testSetup,
 } from "@repo/test-utils";
 import { describe, expect, test } from "vitest";
@@ -94,93 +92,6 @@ describe("PostQuery", () => {
         },
         embedRecordUri: record.uri,
       });
-    });
-  });
-
-  describe("findReplies", () => {
-    test("リプライが存在する場合、sortAtの昇順で返す", async () => {
-      // arrange
-      const account = await accountFactory(ctx.db).create();
-      const parentRecord = await recordFactory(ctx.db, "app.bsky.feed.post")
-        .vars({ account: () => account })
-        .create();
-      const parentPost = await postFactory(ctx.db)
-        .vars({ record: () => parentRecord })
-        .create();
-
-      const replyRecord1 = await recordFactory(ctx.db, "app.bsky.feed.post")
-        .vars({ account: () => account })
-        .create();
-      const reply1 = await postFactory(ctx.db)
-        .vars({ record: () => replyRecord1 })
-        .props({
-          replyParentUri: () => parentPost.uri,
-          replyParentCid: () => parentPost.cid,
-          replyRootUri: () => parentPost.uri,
-          replyRootCid: () => parentPost.cid,
-          createdAt: () => new Date("2024-01-01T02:00:00.000Z"),
-        })
-        .create();
-
-      const replyRecord2 = await recordFactory(ctx.db, "app.bsky.feed.post")
-        .vars({ account: () => account })
-        .create();
-      const reply2 = await postFactory(ctx.db)
-        .vars({ record: () => replyRecord2 })
-        .props({
-          replyParentUri: () => parentPost.uri,
-          replyParentCid: () => parentPost.cid,
-          replyRootUri: () => parentPost.uri,
-          replyRootCid: () => parentPost.cid,
-          createdAt: () => new Date("2024-01-01T01:00:00.000Z"),
-        })
-        .create();
-
-      // act
-      const result = await postQuery.findReplies(new AtUri(parentPost.uri));
-
-      // assert
-      expect(result).toHaveLength(2);
-      expect(result[0]?.uri).toBe(reply2.uri);
-      expect(result[1]?.uri).toBe(reply1.uri);
-    });
-
-    test("limitパラメータが指定された場合、その件数だけ返す", async () => {
-      // arrange
-      const account = await accountFactory(ctx.db).create();
-      const parentRecord = await recordFactory(ctx.db, "app.bsky.feed.post")
-        .vars({ account: () => account })
-        .create();
-      const parentPost = await postFactory(ctx.db)
-        .vars({ record: () => parentRecord })
-        .create();
-
-      const replyRecords = await Promise.all(
-        Array.from({ length: 3 }, () =>
-          recordFactory(ctx.db, "app.bsky.feed.post")
-            .vars({ account: () => account })
-            .create(),
-        ),
-      );
-      await Promise.all(
-        replyRecords.map((replyRecord) =>
-          postFactory(ctx.db)
-            .vars({ record: () => replyRecord })
-            .props({
-              replyParentUri: () => parentPost.uri,
-              replyParentCid: () => parentPost.cid,
-              replyRootUri: () => parentPost.uri,
-              replyRootCid: () => parentPost.cid,
-            })
-            .create(),
-        ),
-      );
-
-      // act
-      const result = await postQuery.findReplies(new AtUri(parentPost.uri), 2);
-
-      // assert
-      expect(result).toHaveLength(2);
     });
   });
 });
