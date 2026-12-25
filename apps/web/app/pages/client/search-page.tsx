@@ -40,13 +40,7 @@ export function SearchPage({ defaultTab = "posts" }: Props) {
           onClick: () => setTab(value),
         }))}
       />
-      {q ? (
-        <SearchResultsContainer q={q} tab={tab} />
-      ) : (
-        <p className="p-6 text-center text-label text-muted">
-          名前・ハンドル・投稿の本文から、このサーバーに保存されているアカウントと投稿を検索できます
-        </p>
-      )}
+      {q && <SearchResultsContainer q={q} tab={tab} />}
     </AppLayout>
   );
 }
