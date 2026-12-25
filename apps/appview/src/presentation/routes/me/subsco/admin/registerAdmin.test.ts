@@ -1,49 +1,46 @@
 import { asDid } from "@atproto/did";
 import { AtUri } from "@atproto/syntax";
 import registerAdmin from "@repo/client/me/subsco/admin/registerAdmin";
+import { test } from "@repo/common-dev/db";
 import { schema } from "@repo/db";
-import {
-  accountFactory,
-  followFactory,
-  recordFactory,
-  testSetup,
-} from "@repo/test-utils";
 import { eq } from "drizzle-orm";
-import { describe, expect, test } from "vitest";
+import { describe, expect } from "vitest";
 
 import { setupApiTest } from "../../../../../shared/api-test-utils.js";
 
 describe("me.subsco.admin.registerAdmin", () => {
-  const { ctx } = testSetup;
   const requesterDid = asDid("did:plc:requester");
 
-  test("registerAdmin-1: 閲覧者を管理者にし、メンバーにする", async () => {
+  test("registerAdmin-1: 閲覧者を管理者にし、メンバーにする", async ({
+    db,
+  }) => {
     // arrange
-    const { client, loginAs } = await setupApiTest();
+    const { client, loginAs } = await setupApiTest(db);
     loginAs(requesterDid);
 
     // act
     await client.call(registerAdmin);
 
     // assert
-    const [account] = await ctx.db
+    const [account] = await db
       .select()
       .from(schema.accounts)
       .where(eq(schema.accounts.did, requesterDid));
     expect(account?.isAdmin).toBe(true);
-    const registrations = await ctx.db
+    const registrations = await db
       .select()
       .from(schema.registrations)
       .where(eq(schema.registrations.accountDid, requesterDid));
     expect(registrations).toHaveLength(1);
   });
 
-  test("registerAdmin-2: 既に管理者がいれば、400とAdminAlreadyExistsを返す", async () => {
+  test("registerAdmin-2: 既に管理者がいれば、400とAdminAlreadyExistsを返す", async ({
+    db,
+    seed,
+  }) => {
     // arrange
-    const { client, loginAs } = await setupApiTest();
-    await accountFactory(ctx.db)
-      .props({ isAdmin: () => true })
-      .create();
+    const { client, loginAs } = await setupApiTest(db);
+    await seed.admin("admin");
     loginAs(requesterDid);
 
     // act
@@ -56,20 +53,15 @@ describe("me.subsco.admin.registerAdmin", () => {
     });
   });
 
-  test("registerAdmin-3: 閲覧者とその保存済みのフォロー先をTapに追加するジョブを積む", async () => {
+  test("registerAdmin-3: 閲覧者とその保存済みのフォロー先をTapに追加するジョブを積む", async ({
+    db,
+    seed,
+  }) => {
     // arrange
-    const { client, loginAs, jobScheduler } = await setupApiTest();
-    const account = await accountFactory(ctx.db).create();
-    const followee = await accountFactory(ctx.db).create();
-    await followFactory(ctx.db)
-      .vars({
-        record: () =>
-          recordFactory(ctx.db, "app.bsky.graph.follow")
-            .vars({ account: () => account })
-            .create(),
-        followee: () => followee,
-      })
-      .create();
+    const { client, loginAs, jobScheduler } = await setupApiTest(db);
+    const account = await seed.account("account");
+    const followee = await seed.account("followee");
+    await account.follow(followee);
     loginAs(account.did);
 
     // act
@@ -82,9 +74,11 @@ describe("me.subsco.admin.registerAdmin", () => {
     ]);
   });
 
-  test("registerAdmin-4: 閲覧者のプロフィールを取得するジョブを積む", async () => {
+  test("registerAdmin-4: 閲覧者のプロフィールを取得するジョブを積む", async ({
+    db,
+  }) => {
     // arrange
-    const { client, loginAs, jobScheduler } = await setupApiTest();
+    const { client, loginAs, jobScheduler } = await setupApiTest(db);
     loginAs(requesterDid);
 
     // act
@@ -100,9 +94,11 @@ describe("me.subsco.admin.registerAdmin", () => {
     ]);
   });
 
-  test("registerAdmin-5: 閲覧者のハンドルが未取得なら、ハンドルを解決するジョブを積む", async () => {
+  test("registerAdmin-5: 閲覧者のハンドルが未取得なら、ハンドルを解決するジョブを積む", async ({
+    db,
+  }) => {
     // arrange
-    const { client, loginAs, jobScheduler } = await setupApiTest();
+    const { client, loginAs, jobScheduler } = await setupApiTest(db);
     loginAs(requesterDid);
 
     // act

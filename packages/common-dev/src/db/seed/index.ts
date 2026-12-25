@@ -3,6 +3,8 @@ import type { DatabaseClient } from "@repo/common/interface";
 import { account, type Actor, member } from "./account.js";
 import { createSeedContext } from "./context.js";
 import { follow } from "./follow.js";
+import { type InviteCode, inviteCode } from "./invite-code.js";
+import { label } from "./label.js";
 import { like } from "./like.js";
 import { list, type ListPurpose } from "./list.js";
 import { listItem } from "./list-item.js";
@@ -34,7 +36,13 @@ export const createSeed = (db: DatabaseClient) => {
   };
 
   return {
-    account: async (name: string) => withActions(await account(ctx, name)),
-    member: async (name: string) => withActions(await member(ctx, name)),
+    account: async (name: string) => withActions(await account(ctx, { name })),
+    member: async (name: string, options?: { inviteCode?: InviteCode }) =>
+      withActions(await member(ctx, { name, ...options })),
+    admin: async (name: string) =>
+      withActions(await member(ctx, { name, isAdmin: true })),
+    inviteCode: (code: string, options?: { usedAt?: Date }) =>
+      inviteCode(ctx, { code, ...options }),
+    label: (subject: Actor, val: string) => label(ctx, { subject, val }),
   };
 };

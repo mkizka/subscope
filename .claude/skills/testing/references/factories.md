@@ -11,6 +11,7 @@ test("(条件)場合、(期待値)", async ({ db, seed }) => {
   const { client } = await setupApiTest(db);
   const alice = await seed.member("alice"); // メンバー。did:plc:alice、alice.test
   const bob = await seed.account("bob"); // メンバーではないアカウント
+  const carol = await seed.admin("carol"); // 管理者。メンバーでもある
 
   await bob.profile({ displayName: "Bob" });
   await alice.follow(bob);
