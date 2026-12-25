@@ -1,6 +1,7 @@
 import { AtUri } from "@atproto/syntax";
 import { expect, test } from "@playwright/test";
 
+import { menuItemClick } from "../../helpers/menu";
 import {
   createRecord,
   follow,
@@ -157,7 +158,7 @@ test.describe("リスト", () => {
     }).toPass();
 
     await main.getByRole("button", { name: "操作" }).click();
-    await page.getByRole("button", { name: "編集する" }).click();
+    await page.getByRole("button", { name: "編集する" }).click(menuItemClick);
     const dialog = page.getByRole("dialog");
     await dialog.getByLabel("名前").fill(name);
     await dialog.getByLabel("説明").fill(`${name}の説明`);
@@ -194,7 +195,7 @@ test.describe("リスト", () => {
     }).toPass();
 
     await main.getByRole("button", { name: "操作" }).click();
-    await page.getByRole("button", { name: "削除する" }).click();
+    await page.getByRole("button", { name: "削除する" }).click(menuItemClick);
     await page
       .getByRole("dialog")
       .getByRole("button", { name: "削除する" })
@@ -397,7 +398,9 @@ test.describe("リスト", () => {
       await expect(async () => {
         await page.reload();
         await main.getByRole("button", { name: "その他" }).click();
-        await page.getByRole("button", { name: "リストに追加" }).click();
+        await page
+          .getByRole("button", { name: "リストに追加" })
+          .click(menuItemClick);
         await expect(row.getByRole("button", { name: button })).toBeVisible({
           timeout: 1000,
         });
