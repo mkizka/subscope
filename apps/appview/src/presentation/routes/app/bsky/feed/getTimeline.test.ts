@@ -1,82 +1,14 @@
 import getTimeline from "@repo/client/app/bsky/feed/getTimeline";
-import {
-  accountFactory,
-  followFactory,
-  postFactory,
-  postFeedItemFactory,
-  recordFactory,
-  repostFactory,
-  repostFeedItemFactory,
-  testSetup,
-} from "@repo/test-utils";
+import { fakeCid } from "@repo/common/test";
+import { schema } from "@repo/db";
+import { seed, testSetup } from "@repo/test-utils";
+import { eq } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
 
 import { setupApiTest } from "../../../../../shared/api-test-utils.js";
 
 describe("app.bsky.feed.getTimeline", () => {
   const { ctx } = testSetup;
-
-  type Account = Awaited<
-    ReturnType<ReturnType<typeof accountFactory>["create"]>
-  >;
-
-  const createAccount = () =>
-    accountFactory(ctx.db)
-      .use((t) => t.withProfile({}))
-      .create();
-
-  const follow = (account: Account, followee: Account) =>
-    followFactory(ctx.db)
-      .vars({
-        record: () =>
-          recordFactory(ctx.db, "app.bsky.graph.follow")
-            .vars({ account: () => account })
-            .create(),
-        followee: () => followee,
-      })
-      .create();
-
-  type ReplyTo = { uri: string; cid: string };
-
-  const createPost = async (
-    account: Account,
-    {
-      createdAt = new Date(),
-      replyTo,
-    }: { createdAt?: Date; replyTo?: [parent: ReplyTo, root?: ReplyTo] } = {},
-  ) => {
-    const post = await postFactory(ctx.db)
-      .use((t) => (replyTo ? t.asReplyTo(...replyTo) : {}))
-      .vars({
-        record: () =>
-          recordFactory(ctx.db, "app.bsky.feed.post")
-            .vars({ account: () => account })
-            .create(),
-      })
-      .props({ createdAt: () => createdAt })
-      .create();
-    await postFeedItemFactory(ctx.db)
-      .vars({ post: () => post })
-      .create();
-    return post;
-  };
-
-  const createRepost = async (account: Account) => {
-    const subject = await createPost(await createAccount());
-    const repost = await repostFactory(ctx.db)
-      .vars({
-        record: () =>
-          recordFactory(ctx.db, "app.bsky.feed.repost")
-            .vars({ account: () => account })
-            .create(),
-        subject: () => subject,
-      })
-      .create();
-    await repostFeedItemFactory(ctx.db)
-      .vars({ repost: () => repost })
-      .create();
-    return repost;
-  };
 
   test("getTimeline-1: 認証がないリクエストには401を返す", async () => {
     // arrange
@@ -92,12 +24,14 @@ describe("app.bsky.feed.getTimeline", () => {
   test("getTimeline-2: 閲覧者本人とフォロー先の投稿・リポストを含める", async () => {
     // arrange
     const { client, loginAs } = await setupApiTest();
-    const viewer = await createAccount();
-    const followee = await createAccount();
-    await follow(viewer, followee);
-    const ownPost = await createPost(viewer);
-    const followeePost = await createPost(followee);
-    const followeeRepost = await createRepost(followee);
+    const viewer = await seed.member("viewer");
+    const followee = await seed.account("followee");
+    const stranger = await seed.account("stranger");
+    await viewer.follow(followee);
+    const ownPost = await viewer.post("自分の投稿");
+    const followeePost = await followee.post("フォロー先の投稿");
+    const strangerPost = await stranger.post("フォロー先以外の投稿");
+    await followee.repost(strangerPost);
     loginAs(viewer.did);
 
     // act
@@ -114,7 +48,7 @@ describe("app.bsky.feed.getTimeline", () => {
           post: expect.objectContaining({ uri: followeePost.uri }),
         }),
         expect.objectContaining({
-          post: expect.objectContaining({ uri: followeeRepost.subjectUri }),
+          post: expect.objectContaining({ uri: strangerPost.uri }),
           reason: expect.objectContaining({
             by: expect.objectContaining({ did: followee.did }),
           }),
@@ -126,10 +60,10 @@ describe("app.bsky.feed.getTimeline", () => {
   test("getTimeline-3: フォロー先以外の投稿・リポストは含めない", async () => {
     // arrange
     const { client, loginAs } = await setupApiTest();
-    const viewer = await createAccount();
-    const stranger = await createAccount();
-    await createPost(stranger);
-    await createRepost(stranger);
+    const viewer = await seed.member("viewer");
+    const stranger = await seed.account("stranger");
+    const post = await stranger.post("フォロー先以外の投稿");
+    await stranger.repost(post);
     loginAs(viewer.did);
 
     // act
@@ -142,16 +76,10 @@ describe("app.bsky.feed.getTimeline", () => {
   test("getTimeline-4: 新しい順に並べ、cursorを指定するとそれより古いものだけを返す", async () => {
     // arrange
     const { client, loginAs } = await setupApiTest();
-    const viewer = await createAccount();
-    const oldPost = await createPost(viewer, {
-      createdAt: new Date("2024-01-01"),
-    });
-    const middlePost = await createPost(viewer, {
-      createdAt: new Date("2024-01-02"),
-    });
-    const newPost = await createPost(viewer, {
-      createdAt: new Date("2024-01-03"),
-    });
+    const viewer = await seed.member("viewer");
+    const oldPost = await viewer.post("古い投稿");
+    const middlePost = await viewer.post("間の投稿");
+    const newPost = await viewer.post("新しい投稿");
     loginAs(viewer.did);
 
     // act
@@ -172,10 +100,10 @@ describe("app.bsky.feed.getTimeline", () => {
   test("getTimeline-5: 投稿者にプロフィールレコードがなくても投稿を含め、authorはDIDとハンドルだけにする", async () => {
     // arrange
     const { client, loginAs } = await setupApiTest();
-    const viewer = await createAccount();
-    const followee = await accountFactory(ctx.db).create();
-    await follow(viewer, followee);
-    const post = await createPost(followee);
+    const viewer = await seed.member("viewer");
+    const followee = await seed.account("followee");
+    await viewer.follow(followee);
+    const post = await followee.post("本文");
     loginAs(viewer.did);
 
     // act
@@ -195,14 +123,14 @@ describe("app.bsky.feed.getTimeline", () => {
   test("getTimeline-6: 同じ投稿・リポストは1回だけ含める", async () => {
     // arrange
     const { client, loginAs } = await setupApiTest();
-    const viewer = await createAccount();
-    const followee = await createAccount();
-    await follow(viewer, followee);
-    await follow(viewer, followee);
+    const viewer = await seed.member("viewer");
+    const followee = await seed.account("followee");
+    await viewer.follow(followee);
+    await viewer.follow(followee);
     const createdAt = new Date("2026-01-01T00:00:00.000Z");
     const posts = [
-      await createPost(followee, { createdAt }),
-      await createPost(followee, { createdAt }),
+      await followee.post("1つ目", { createdAt }),
+      await followee.post("2つ目", { createdAt }),
     ];
     loginAs(viewer.did);
 
@@ -218,18 +146,10 @@ describe("app.bsky.feed.getTimeline", () => {
   test("feedViewPost-1: リプライには、スレッドの起点と親の投稿をreplyに含める", async () => {
     // arrange
     const { client, loginAs } = await setupApiTest();
-    const viewer = await createAccount();
-    const root = await createPost(viewer, {
-      createdAt: new Date("2024-01-01"),
-    });
-    const parent = await createPost(viewer, {
-      createdAt: new Date("2024-01-02"),
-      replyTo: [root],
-    });
-    await createPost(viewer, {
-      createdAt: new Date("2024-01-03"),
-      replyTo: [parent, root],
-    });
+    const viewer = await seed.member("viewer");
+    const root = await viewer.post("起点");
+    const parent = await viewer.reply(root, "親");
+    await viewer.reply(parent, "リプライ");
     loginAs(viewer.did);
 
     // act
@@ -249,23 +169,13 @@ describe("app.bsky.feed.getTimeline", () => {
   test("threadgate-10: 返信制限に違反した返信のfeedViewPostには、replyを含めない", async () => {
     // arrange
     const { client, loginAs } = await setupApiTest();
-    const viewer = await createAccount();
-    const root = await createPost(viewer, {
-      createdAt: new Date("2024-01-01"),
-    });
-    const reply = await postFactory(ctx.db)
-      .use((t) => t.asReplyTo(root))
-      .vars({
-        record: () =>
-          recordFactory(ctx.db, "app.bsky.feed.post")
-            .vars({ account: () => viewer })
-            .create(),
-      })
-      .props({ violatesThreadgate: () => true })
-      .create();
-    await postFeedItemFactory(ctx.db)
-      .vars({ post: () => reply })
-      .create();
+    const viewer = await seed.member("viewer");
+    const root = await viewer.post("起点");
+    const reply = await viewer.reply(root, "違反した返信");
+    await ctx.db
+      .update(schema.posts)
+      .set({ violatesThreadgate: true })
+      .where(eq(schema.posts.uri, reply.uri));
     loginAs(viewer.did);
 
     // act
@@ -279,12 +189,12 @@ describe("app.bsky.feed.getTimeline", () => {
   test("feedViewPost-2: 起点や親が見つからないときは、その投稿をnotFoundPostにする", async () => {
     // arrange
     const { client, loginAs } = await setupApiTest();
-    const viewer = await createAccount();
+    const viewer = await seed.member("viewer");
     const missing = {
       uri: `at://${viewer.did}/app.bsky.feed.post/missing`,
-      cid: "bafyreimissing",
+      cid: fakeCid(),
     };
-    await createPost(viewer, { replyTo: [missing] });
+    await viewer.reply(missing, "リプライ");
     loginAs(viewer.did);
 
     // act
@@ -304,8 +214,10 @@ describe("app.bsky.feed.getTimeline", () => {
   test("feedViewPost-3: リポストには、リポストしたアカウントと日時をreasonに含める", async () => {
     // arrange
     const { client, loginAs } = await setupApiTest();
-    const viewer = await createAccount();
-    const repost = await createRepost(viewer);
+    const viewer = await seed.member("viewer");
+    const author = await seed.account("author");
+    const post = await author.post("本文");
+    const repost = await viewer.repost(post);
     loginAs(viewer.did);
 
     // act
@@ -314,7 +226,7 @@ describe("app.bsky.feed.getTimeline", () => {
     // assert
     expect(res.feed).toMatchObject([
       {
-        post: { uri: repost.subjectUri },
+        post: { uri: post.uri },
         reason: {
           $type: "app.bsky.feed.defs#reasonRepost",
           by: { did: viewer.did },
