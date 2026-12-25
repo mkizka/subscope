@@ -22,7 +22,7 @@
     "@atproto/repo": "0.12.2",
     "@atproto/syntax": "0.8.0",
     "@atproto/tap": "0.4.28",
-    "@bsky/jetstream": "1.0.0",
+    "@bsky/jetstream": "2.0.0",
     "@gyaku/di": "5.0.0",
     "@prometheus-io/client": "0.16.1",
     "@repo/client": "workspace:*",
