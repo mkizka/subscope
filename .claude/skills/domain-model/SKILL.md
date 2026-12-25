@@ -46,7 +46,7 @@ const saves = storagePolicy.saves({ origin, record: post, relation });
 
 アプリケーション層は、値を読んで渡し、結果で分岐するだけにする。メンバーかどうかなどの条件を自分で組み立てない。
 
-例: `apps/worker/src/domain/services/storage-policy.ts` の `storagePolicy`(何を保存し、何を取りに行くか)、`notification-policy.ts` の `NotificationPolicy`(誰に通知するか)
+例: `apps/worker/src/domain/services/storage-policy.ts` の `storagePolicy`(何を保存し、何を取りに行くか)、`notification-policy.ts` の `notificationPolicy`(誰に通知するか)
 
 ## 基準に合っていない既存の型
 

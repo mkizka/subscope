@@ -1,10 +1,10 @@
 import type { AfterCommitContext } from "@repo/common/interface";
 
-import type { IRegistrationQuery } from "../../../domain/interfaces/registration-query.js";
 import { Like } from "../../../domain/like.js";
 import type { Origin } from "../../../domain/origin.js";
 import type { Record } from "../../../domain/record.js";
 import { storagePolicy } from "../../../domain/services/storage-policy.js";
+import type { IRegistrationQuery } from "../../interfaces/queries/registration-query.js";
 import type { ILikeRepository } from "../../interfaces/repositories/like-repository.js";
 import type { IRecordIndexer } from "../../interfaces/services/record-indexer.js";
 import type { NotificationService } from "../notification-service.js";

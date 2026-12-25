@@ -1,7 +1,7 @@
 import type { ITransactionManager } from "@repo/common/interface";
 
 import type { AccountRoster } from "../../../domain/account-roster.js";
-import type { IRegistrationQuery } from "../../../domain/interfaces/registration-query.js";
+import type { IRegistrationQuery } from "../../interfaces/queries/registration-query.js";
 
 export class RefreshAccountRosterUseCase {
   constructor(

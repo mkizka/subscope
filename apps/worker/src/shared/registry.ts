@@ -37,6 +37,7 @@ import type { IPostStatsQuery } from "../application/interfaces/queries/post-sta
 import type { IProfileQuery } from "../application/interfaces/queries/profile-query.js";
 import type { IPushNotificationQuery } from "../application/interfaces/queries/push-notification-query.js";
 import type { IRecordQuery } from "../application/interfaces/queries/record-query.js";
+import type { IRegistrationQuery } from "../application/interfaces/queries/registration-query.js";
 import type { IAccountRepository } from "../application/interfaces/repositories/account-repository.js";
 import type { IAccountStatsRepository } from "../application/interfaces/repositories/account-stats-repository.js";
 import type { IFeedItemRepository } from "../application/interfaces/repositories/feed-item-repository.js";
@@ -87,9 +88,7 @@ import { IndexLabelUseCase } from "../application/use-cases/label/index-label-us
 import { RefreshAccountRosterUseCase } from "../application/use-cases/roster/refresh-account-roster-use-case.js";
 import { AccountRoster } from "../domain/account-roster.js";
 import type { IGateQuery } from "../domain/interfaces/gate-query.js";
-import type { IRegistrationQuery } from "../domain/interfaces/registration-query.js";
 import { GatePolicy } from "../domain/services/gate-policy.js";
-import { NotificationPolicy } from "../domain/services/notification-policy.js";
 import { CursorStore } from "../infrastructure/cursor-store/cursor-store.js";
 import { LabelFetcher } from "../infrastructure/fetchers/label-fetcher.js";
 import { RecordFetcher } from "../infrastructure/fetchers/record-fetcher.js";
@@ -180,10 +179,9 @@ export const createWorkerRegistry = (env: Env) =>
     .service("jobScheduler", ["jobQueue"], asClassArgs<IJobScheduler>()(JobScheduler))
     // domain(service)
     .service("accountRoster", asClassArgs(AccountRoster))
-    .service("notificationPolicy", ["registrationQuery"], asClassArgs(NotificationPolicy))
     .service("gatePolicy", ["gateQuery"], asClassArgs(GatePolicy))
     // application(service)
-    .service("notificationService", ["notificationRepository", "notificationPolicy", "jobScheduler"], asClass(NotificationService))
+    .service("notificationService", ["notificationRepository", "registrationQuery", "jobScheduler"], asClass(NotificationService))
     .service("statsService", ["jobScheduler"], asClassArgs(StatsService))
     .service("relatedRecordService", ["recordQuery", "profileQuery", "accountRepository", "jobScheduler"], asClass(RelatedRecordService))
     .service("indexLabelService", ["labelRepository", "accountQuery"], asClassArgs(IndexLabelService))
