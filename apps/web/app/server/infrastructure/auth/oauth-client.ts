@@ -41,7 +41,7 @@ export const oauthClientFactory = async ({
   >;
 }): Promise<IOAuthClient> => {
   const appviewAud = encodeURIComponent(`${env.APPVIEW_DID}#bsky_appview`);
-  const scope = [
+  const scopes = [
     "atproto",
     "repo?collection=app.bsky.feed.post&collection=app.bsky.feed.threadgate&collection=app.bsky.feed.like&collection=app.bsky.feed.repost&collection=app.bsky.graph.follow&collection=app.bsky.graph.listitem&action=create&action=delete",
     "repo:app.bsky.graph.list",
@@ -49,7 +49,11 @@ export const oauthClientFactory = async ({
     "blob:image/*",
     `include:me.subsco.authFull?aud=${appviewAud}`,
     `include:app.bsky.authViewAll?aud=${appviewAud}`,
-  ].join(" ");
+  ];
+  const scope = scopes.join(" ");
+  const readonlyScope = scopes
+    .filter((value) => !/^(repo|blob)/.test(value))
+    .join(" ");
   const redirectUri = `${env.PUBLIC_URL}/oauth/callback`;
 
   const clientMetadata = env.isProduction
@@ -103,8 +107,9 @@ export const oauthClientFactory = async ({
     new Client(session, { service: `${env.APPVIEW_DID}#bsky_appview` });
 
   return {
-    async authorize(identifier, state = {}) {
+    async authorize(identifier, { readonly = false, ...state } = {}) {
       const url = await client.authorize(identifier, {
+        scope: readonly ? readonlyScope : scope,
         state: JSON.stringify(state),
       });
       return url.toString();

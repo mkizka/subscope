@@ -1,8 +1,11 @@
 import { isValidHandle } from "@atproto/syntax";
 import { getFormProps, getInputProps, useForm } from "@conform-to/react";
 import { getZodConstraint, parseWithZod } from "@conform-to/zod/v4";
+import { useState } from "react";
 import { useNavigation } from "react-router";
 import { z } from "zodV4";
+
+import { useHydrated } from "@/app/lib/use-hydrated";
 
 import { LoginForm } from "./login-form";
 
@@ -17,6 +20,7 @@ const identifierSchema = z
 export const loginSchema = z.object({
   identifier: identifierSchema,
   inviteCode: z.string().optional(),
+  readonly: z.boolean().optional(),
 });
 
 const registerSchema = z.object({
@@ -33,6 +37,8 @@ export const LoginFormContainer = ({
 }) => {
   const schema = withInviteCode ? registerSchema : loginSchema;
   const navigation = useNavigation();
+  const hydrated = useHydrated();
+  const [readonly, setReadonly] = useState(false);
   const [form, fields] = useForm({
     id: "login-form",
     constraint: getZodConstraint(schema),
@@ -52,6 +58,15 @@ export const LoginFormContainer = ({
           : undefined
       }
       inviteCodeError={fields.inviteCode.errors?.[0]}
+      readonlyInputProps={{
+        name: "readonly",
+        checked: readonly,
+        disabled: !hydrated,
+        onChange: (e) => setReadonly(e.target.checked),
+      }}
+      atPassportHref={
+        readonly ? "/login/atpassport?readonly=on" : "/login/atpassport"
+      }
       error={fields.identifier.errors?.[0]}
       loading={navigation.formAction === "/oauth/login"}
     />

@@ -2,7 +2,7 @@ import { createHmac } from "node:crypto";
 
 import { expect, test } from "@playwright/test";
 
-import { login, register } from "../../helpers/login";
+import { authorize, login, register } from "../../helpers/login";
 import { setRegistrationPolicy } from "../../helpers/registration-policy";
 
 test.describe("ログイン", () => {
@@ -178,6 +178,79 @@ test.describe("ログイン", () => {
     );
 
     await expect(page).toHaveURL("/login");
+  });
+
+  test("login-e16: 「閲覧のみでログイン」を選ぶと、書き込みの権限を要求せずにログインする", async ({
+    page,
+  }) => {
+    await login(page, { handle: "carol.test", readonly: true });
+
+    const response = await page.request.post("/compose.data", {
+      form: { text: "閲覧のみの投稿" },
+    });
+
+    expect(response.status()).toBe(500);
+    expect(await response.text()).toContain("投稿に失敗しました");
+  });
+
+  test("login-e17: 「閲覧のみでログイン」を選んで@passportでログインしても、書き込みの権限を要求しない", async ({
+    page,
+  }) => {
+    await page.goto("/login");
+    await page.getByLabel("閲覧のみでログイン").check();
+    const href = await page
+      .getByRole("link", { name: "@passportでログイン" })
+      .getAttribute("href");
+    const start = await page.request.get(href ?? "", { maxRedirects: 0 });
+    const atpstate = new URL(
+      start.headers()["location"] ?? "",
+    ).searchParams.get("atpstate");
+
+    await page.goto(
+      `/login/atpassport/callback?username=carol.test&atpstate=${atpstate}`,
+    );
+    await authorize(page);
+    await page.waitForURL("/");
+
+    await page.goto("/settings");
+    await expect(page.getByRole("button", { name: "許可する" })).toBeVisible();
+  });
+});
+
+test.describe("書き込みの許可", () => {
+  test("writePermission-e2: 認可画面でキャンセルすると、閲覧のみのままログインが続く", async ({
+    page,
+  }) => {
+    await login(page, { handle: "carol.test", readonly: true });
+    await page.getByRole("link", { name: "新規投稿" }).click();
+    await page.getByRole("button", { name: "許可する" }).click();
+    await page.getByRole("textbox", { name: "Password" }).fill("password");
+    await page.getByRole("button", { name: "Sign in" }).click();
+
+    await page.getByRole("button", { name: "Deny access" }).click();
+
+    await page.waitForURL((url) => url.pathname === "/");
+    await page.getByRole("link", { name: "新規投稿" }).click();
+    await expect(
+      page.getByRole("dialog", { name: "書き込みの許可が必要です" }),
+    ).toBeVisible();
+  });
+
+  test("writePermission-e1: ダイアログで「許可する」を押して認可すると、元の画面に戻って書き込めるようになる", async ({
+    page,
+  }) => {
+    await login(page, { handle: "carol.test", readonly: true });
+    await page.goto("/notifications");
+    await page.getByRole("link", { name: "新規投稿" }).click();
+
+    await page.getByRole("button", { name: "許可する" }).click();
+    await authorize(page);
+
+    await page.waitForURL("/notifications");
+    const response = await page.request.post("/compose.data", {
+      form: { text: "許可したあとの投稿" },
+    });
+    expect(response.status()).toBe(200);
   });
 });
 

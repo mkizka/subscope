@@ -11,6 +11,8 @@ const meta = {
       name: "identifier",
     },
     loading: false,
+    readonlyInputProps: {},
+    atPassportHref: "/login/atpassport",
   },
 } satisfies Meta<typeof LoginForm>;
 
