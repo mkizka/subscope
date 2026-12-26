@@ -7,10 +7,10 @@ export const toggleFollowUseCaseFactory = ({
 }) => ({
   async execute(
     did: string,
-    params: { did: `did:${string}:${string}`; followUri?: string },
+    params: { did: `did:${string}:${string}`; recordUri?: string },
   ): Promise<{ uri: string | null }> {
-    if (params.followUri) {
-      await followWriter.delete(did, params.followUri);
+    if (params.recordUri) {
+      await followWriter.delete(did, params.recordUri);
       return { uri: null };
     }
     return { uri: await followWriter.create(did, params.did) };

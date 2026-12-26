@@ -69,6 +69,7 @@
 | postToolbar-e11 | 削除に失敗すると、消した投稿をタイムラインに戻す                                       |
 | postToolbar-s3  | 「Blueskyで見る」で、公式のBlueskyのWebで投稿を新しいタブで開く                        |
 | postToolbar-e12 | 「Blueskyのリンクをコピー」で、bsky.appの投稿のURLをコピーする                         |
+| postToolbar-e13 | いいね・リポスト・ピン留めに失敗すると、押す前の表示に戻す                             |
 
 ピン留めは、プロフィールの他の項目を保ったままピン留めの投稿だけを書き換える。
 

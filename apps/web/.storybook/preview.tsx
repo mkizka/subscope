@@ -64,7 +64,7 @@ const preview: Preview = {
           path: "*",
           ...parameters.route,
           Component: Story,
-          action: () => (parameters.pending ? new Promise(() => {}) : null),
+          action: () => null,
         },
       ]);
       /* eslint-enable @typescript-eslint/no-unsafe-argument */

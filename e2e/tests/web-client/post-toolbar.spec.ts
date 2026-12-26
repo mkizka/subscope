@@ -327,6 +327,43 @@ test("postToolbar-e11: 削除に失敗すると、消した投稿をタイムラ
   await expect(post).toBeVisible();
 });
 
+test("postToolbar-e13: いいね・リポスト・ピン留めに失敗すると、押す前の表示に戻す", async ({
+  page,
+}) => {
+  const { post } = await openOwnPost(page, "postToolbar-e13: 投稿");
+  await page.route(/\/api\/(reactions|pinned-post)/, (route) =>
+    route.fulfill({ status: 500 }),
+  );
+
+  for (const { name, react } of [
+    {
+      name: "いいね",
+      react: () => reactionButton(post, "いいね").click(),
+    },
+    {
+      name: "リポスト",
+      react: () => chooseFromRepostMenu(post, "リポスト"),
+    },
+  ]) {
+    const failed = page.waitForResponse(/\/api\/reactions/);
+    await react();
+    await failed;
+    await expect(reactionButton(post, name)).toHaveAttribute(
+      "aria-pressed",
+      "false",
+    );
+  }
+
+  const menu = post.getByRole("button", { name: "投稿のメニュー" });
+  const pin = post.getByRole("button", { name: "プロフィールにピン留め" });
+  const failed = page.waitForResponse(/\/api\/pinned-post/);
+  await menu.click();
+  await pin.click(menuItemClick);
+  await failed;
+  await menu.click();
+  await expect(pin).toBeVisible();
+});
+
 test("postToolbar-e7: 返信すると、再読み込みなしで返信先の返信の件数を増やす", async ({
   page,
 }) => {
