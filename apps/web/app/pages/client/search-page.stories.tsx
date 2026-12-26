@@ -1,7 +1,12 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
 
-import { alice, type Data, queryClient } from "@/.storybook/query-client";
+import {
+  alice,
+  type Data,
+  infinite,
+  queryClient,
+} from "@/.storybook/query-client";
 import TimelineFeedStories from "@/app/features/timeline/timeline-feed.stories";
 import type { loader as searchLoader } from "@/app/routes/api.search";
 
@@ -16,11 +21,10 @@ const search = ({
   q: string;
   result?: Partial<Data<typeof searchLoader>>;
 }) =>
-  queryClient.setQueryData<Data<typeof searchLoader>>(["search", tab, q], {
-    accounts: [],
-    posts: [],
-    ...result,
-  });
+  queryClient.setQueryData(
+    ["search", tab, q],
+    infinite<typeof searchLoader>({ accounts: [], posts: [], ...result }),
+  );
 
 const pendingSearch = (tab: "accounts" | "posts", q: string) => {
   queryClient.removeQueries({ queryKey: ["search", tab, q] });

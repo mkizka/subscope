@@ -1,5 +1,6 @@
-import { useQuery } from "@tanstack/react-query";
+import { useInfiniteQuery } from "@tanstack/react-query";
 
+import { LoadMore } from "@/app/components/load-more";
 import { PostsSkeleton } from "@/app/components/posts-skeleton";
 import { AccountsSkeleton } from "@/app/components/rows-skeleton";
 import { fetchJson } from "@/app/lib/fetch-json";
@@ -15,19 +16,30 @@ type Props = {
 };
 
 export function SearchResultsContainer({ q, tab }: Props) {
-  const { data } = useQuery({
+  const query = useInfiniteQuery({
     queryKey: ["search", tab, q],
-    queryFn: () =>
+    queryFn: ({ pageParam }) =>
       fetchJson<SearchResponse>(
-        `/api/search?${new URLSearchParams({ q, ...(tab === "accounts" && { tab }) })}`,
+        `/api/search?${new URLSearchParams({ q, ...(tab === "accounts" && { tab }), ...(pageParam && { cursor: pageParam }) })}`,
       ),
+    // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
+    initialPageParam: undefined as string | undefined,
+    getNextPageParam: (lastPage) => lastPage.cursor,
     throwOnError: true,
   });
+  const { data } = query;
 
   if (!data) {
     return tab === "posts" ? <PostsSkeleton /> : <AccountsSkeleton />;
   }
   return (
-    <SearchResults tab={tab} accounts={data.accounts} posts={data.posts} />
+    <>
+      <SearchResults
+        tab={tab}
+        accounts={data.pages.flatMap((page) => page.accounts)}
+        posts={data.pages.flatMap((page) => page.posts)}
+      />
+      <LoadMore query={query} />
+    </>
   );
 }

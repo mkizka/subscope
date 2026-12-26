@@ -15,12 +15,26 @@ export const searchUseCaseFactory = ({
 }) => ({
   async execute(
     did: string,
-    { q, tab }: { q: string; tab: "accounts" | "posts" },
-  ): Promise<{ accounts: AccountDto[]; posts: TimelinePostDto[] }> {
+    {
+      q,
+      tab,
+      cursor,
+    }: { q: string; tab: "accounts" | "posts"; cursor?: string },
+  ): Promise<{
+    accounts: AccountDto[];
+    posts: TimelinePostDto[];
+    cursor?: string;
+  }> {
     if (tab === "posts") {
-      return { accounts: [], posts: await timelineFetcher.searchPosts(did, q) };
+      return {
+        accounts: [],
+        ...(await timelineFetcher.searchPosts(did, { q, cursor })),
+      };
     }
-    const accounts = await accountFetcher.searchActors(did, q);
+    const { accounts, cursor: next } = await accountFetcher.searchActors(did, {
+      q,
+      cursor,
+    });
     const statuses = await backfillFetcher.findMemberStatuses(
       accounts.map((account) => account.did),
     );
@@ -30,6 +44,7 @@ export const searchUseCaseFactory = ({
         backfillStatus: statuses[account.did],
       })),
       posts: [],
+      cursor: next,
     };
   },
 });

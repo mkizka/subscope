@@ -9,5 +9,8 @@ export interface ITimelineFetcher {
     did: string | null,
     cursor?: string,
   ) => Promise<{ posts: TimelinePostDto[]; cursor?: string }>;
-  searchPosts: (did: string, q: string) => Promise<TimelinePostDto[]>;
+  searchPosts: (
+    did: string,
+    params: { q: string; cursor?: string },
+  ) => Promise<{ posts: TimelinePostDto[]; cursor?: string }>;
 }
