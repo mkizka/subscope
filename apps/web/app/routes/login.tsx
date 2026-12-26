@@ -30,16 +30,21 @@ export const loader = async ({ request }: Route.LoaderArgs) => {
     return data({
       step: "full",
       policy: undefined,
+      loginError: undefined,
       inviteCodeError: undefined,
     } as const);
   }
-  const url = new URL(request.url);
+  const error = new URL(request.url).searchParams.get("error");
   return data({
     step,
     policy:
       step === "login" ? await di.getRegistrationPolicyUseCase() : undefined,
+    loginError:
+      error === "auth_failed"
+        ? "ログインできませんでした。ハンドルを確認して、もう一度お試しください"
+        : undefined,
     inviteCodeError:
-      url.searchParams.get("error") === "invalid_invite_code"
+      error === "invalid_invite_code"
         ? "招待コードが無効または期限切れです"
         : undefined,
   } as const);
@@ -90,6 +95,7 @@ export default function Login({ loaderData }: Route.ComponentProps) {
         // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
         location.state?.tab === "register" ? "register" : undefined
       }
+      loginError={loaderData.loginError}
       inviteCodeError={loaderData.inviteCodeError}
       policy={loaderData.policy}
     />

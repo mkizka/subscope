@@ -13,6 +13,7 @@ import { AboutDialog } from "@/app/features/server/about-dialog";
 type Props = {
   step: "setup" | "login" | "inviteCode" | "full";
   defaultTab?: "login" | "register";
+  loginError?: string;
   inviteCodeError?: string;
   policy?: RegistrationPolicy;
 };
@@ -31,6 +32,7 @@ const registrationNotice = (policy: RegistrationPolicy) => {
 export function LoginPage({
   step,
   defaultTab = "login",
+  loginError,
   inviteCodeError,
   policy = { mode: "inviteCode" },
 }: Props) {
@@ -170,6 +172,7 @@ export function LoginPage({
           {(step === "setup" || step === "login") &&
             !(isRegisterTab && isFull) && (
               <LoginFormContainer
+                error={loginError}
                 withInviteCode={isRegisterTab && policy.mode === "inviteCode"}
               />
             )}

@@ -4,15 +4,11 @@ import type { IOAuthClient } from "@/app/server/application/interfaces/oauth-cli
 import type { ISubscopeFetcher } from "@/app/server/application/interfaces/subscope-fetcher";
 import type { ISubscopeWriter } from "@/app/server/application/interfaces/subscope-writer";
 
-type OAuthCallbackResult =
-  | { did: string; invalidInviteCode: boolean; returnTo?: string }
-  | {
-      error:
-        | "oauth_callback_failed"
-        | "setup_status_check_failed"
-        | "admin_registration_failed"
-        | "registration_failed";
-    };
+type OAuthCallbackResult = {
+  did: string;
+  invalidInviteCode: boolean;
+  returnTo?: string;
+} | null;
 
 export const oauthCallbackUseCaseFactory = ({
   oauthClient,
@@ -37,7 +33,7 @@ export const oauthCallbackUseCaseFactory = ({
         ({ inviteCode, returnTo } = state);
       } catch (e) {
         logger.error(e, "OAuth callback failed");
-        return { error: "oauth_callback_failed" };
+        return null;
       }
 
       let initialized;
@@ -45,7 +41,7 @@ export const oauthCallbackUseCaseFactory = ({
         initialized = await subscopeFetcher.isInitialized();
       } catch (e) {
         logger.error(e, "Failed to check server setup status");
-        return { error: "setup_status_check_failed" };
+        return null;
       }
 
       try {
@@ -54,13 +50,13 @@ export const oauthCallbackUseCaseFactory = ({
         }
       } catch (e) {
         logger.error(e, "Admin registration failed");
-        return { error: "admin_registration_failed" };
+        return null;
       }
 
       if (initialized && inviteCode) {
         const result = await subscopeWriter.subscribe(did, inviteCode);
         if (result === "failed") {
-          return { error: "registration_failed" };
+          return null;
         }
         return { did, invalidInviteCode: result === "invalidInviteCode" };
       }
