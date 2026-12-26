@@ -21,6 +21,7 @@ const preview: Preview = {
       avatarUrl: undefined,
       handle: alice.handle,
       isAdmin: true,
+      canWrite: true,
     });
     queryClient.setQueryData<Data<typeof unreadCountLoader>>(
       ["notifications", "unread-count"],
