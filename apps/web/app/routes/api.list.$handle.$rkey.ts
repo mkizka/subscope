@@ -20,15 +20,15 @@ export const loader = async ({
   if (!isAtIdentifierString(params.handle)) {
     throw data("リストが見つかりません", { status: 404 });
   }
+  const { searchParams } = new URL(request.url);
   const tab: "posts" | "members" =
-    new URL(request.url).searchParams.get("tab") === "members"
-      ? "members"
-      : "posts";
+    searchParams.get("tab") === "members" ? "members" : "posts";
   const page = await di.getListPageUseCase
     .execute(context.get(didContext), {
       account: params.handle,
       rkey: params.rkey,
       tab,
+      cursor: searchParams.get("cursor") ?? undefined,
     })
     .catch(rethrowAsNotFound);
   return data(page);

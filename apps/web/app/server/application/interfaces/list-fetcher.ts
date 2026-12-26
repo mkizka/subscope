@@ -7,14 +7,14 @@ export interface IListFetcher {
   findLists: (did: string, account: AtIdentifierString) => Promise<ListDto[]>;
   findList: (
     did: string,
-    params: { account: AtIdentifierString; rkey: string },
-  ) => Promise<{ list: ListDto; members: ListMemberDto[] }>;
+    params: { account: AtIdentifierString; rkey: string; cursor?: string },
+  ) => Promise<{ list: ListDto; members: ListMemberDto[]; cursor?: string }>;
   findListsWithMembership: (
     did: string,
     subjectDid: DidString,
   ) => Promise<{ list: ListDto; listItemUri?: string }[]>;
   findPosts: (
     did: string,
-    listUri: ListDto["uri"],
-  ) => Promise<TimelinePostDto[]>;
+    params: { listUri: ListDto["uri"]; cursor?: string },
+  ) => Promise<{ posts: TimelinePostDto[]; cursor?: string }>;
 }

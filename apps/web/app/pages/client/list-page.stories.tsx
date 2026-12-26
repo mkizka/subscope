@@ -1,7 +1,7 @@
 import { asAtUriString } from "@atproto/syntax";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
-import { alice, type Data, queryClient } from "@/.storybook/query-client";
+import { alice, infinite, queryClient } from "@/.storybook/query-client";
 import ListDetailStories from "@/app/features/list/list-detail.stories";
 import type { loader as listLoader } from "@/app/routes/api.list.$handle.$rkey";
 
@@ -10,9 +10,9 @@ import { ListPage } from "./list-page";
 const meta = {
   beforeEach: () => {
     for (const tab of ["posts", "members"]) {
-      queryClient.setQueryData<Data<typeof listLoader>>(
+      queryClient.setQueryData(
         ["list", alice.handle, "1", tab],
-        {
+        infinite<typeof listLoader>({
           list: {
             uri: asAtUriString(ListDetailStories.args.uri),
             rkey: "1",
@@ -23,7 +23,7 @@ const meta = {
           posts: ListDetailStories.args.posts,
           members: ListDetailStories.args.members,
           isSelf: true,
-        },
+        }),
       );
     }
   },

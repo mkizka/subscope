@@ -41,10 +41,15 @@ export const listFetcherFactory = ({
       });
       return lists.map(toList);
     },
-    async findList(did, { account, rkey }) {
+    async findList(did, { account, rkey, cursor }) {
       const agent = await restore(did);
-      const { list, items } = await agent.call(getList, {
+      const {
+        list,
+        items,
+        cursor: next,
+      } = await agent.call(getList, {
         list: AtUri.make(account, "app.bsky.graph.list", rkey).toString(),
+        cursor,
       });
       return {
         list: toList(list),
@@ -57,6 +62,7 @@ export const listFetcherFactory = ({
           labels: subject.labels?.map(({ val }) => val),
           description: subject.description,
         })),
+        cursor: next,
       };
     },
     async findListsWithMembership(did, subjectDid) {
@@ -70,10 +76,16 @@ export const listFetcherFactory = ({
         listItemUri: listItem?.uri,
       }));
     },
-    async findPosts(did, listUri) {
+    async findPosts(did, { listUri, cursor }) {
       const agent = await restore(did);
-      const { feed } = await agent.call(getListFeed, { list: listUri });
-      return feed.filter(isShownInFeed).map(toTimelinePost);
+      const { feed, cursor: next } = await agent.call(getListFeed, {
+        list: listUri,
+        cursor,
+      });
+      return {
+        posts: feed.filter(isShownInFeed).map(toTimelinePost),
+        cursor: next,
+      };
     },
   };
 };
