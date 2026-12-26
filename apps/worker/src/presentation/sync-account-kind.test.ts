@@ -1,8 +1,8 @@
 import type { Did } from "@atproto/did";
 import type { RecordEvent } from "@atproto/tap";
 import type { DatabaseClient } from "@repo/common/interface";
-import { fakeCid } from "@repo/common-dev";
 import { test } from "@repo/common-dev/db";
+import { fakeCid } from "@repo/common-dev/fake";
 import { schema } from "@repo/db";
 import { eq } from "drizzle-orm";
 import { describe, expect } from "vitest";

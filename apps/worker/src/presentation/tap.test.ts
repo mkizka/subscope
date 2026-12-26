@@ -2,13 +2,13 @@ import assert from "node:assert";
 import { once } from "node:events";
 
 import { asClassArgs } from "@gyaku/di";
+import { test as base } from "@repo/common-dev/db";
 import {
   InMemoryDidCache,
   InMemoryDidResolver,
   InMemoryJobQueue,
   InMemoryJobScheduler,
-} from "@repo/common-dev";
-import { test as base } from "@repo/common-dev/db";
+} from "@repo/common-dev/in-memory";
 import { schema } from "@repo/db";
 import { eq } from "drizzle-orm";
 import { describe, expect, vi } from "vitest";

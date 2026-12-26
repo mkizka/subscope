@@ -1,7 +1,7 @@
 import { asAtIdentifierString } from "@atproto/syntax";
 import getActorLikes from "@repo/client/app/bsky/feed/getActorLikes";
-import { fakeCid } from "@repo/common-dev";
 import { test } from "@repo/common-dev/db";
+import { fakeCid } from "@repo/common-dev/fake";
 import { describe, expect } from "vitest";
 
 import { setupApiTest } from "../../../../../shared/api-test-utils.js";

@@ -8,7 +8,7 @@ import {
   InMemoryHandleResolver,
   InMemoryJobQueue,
   InMemoryJobScheduler,
-} from "@repo/common-dev";
+} from "@repo/common-dev/in-memory";
 
 import type { UpsertIdentityCommand } from "../application/use-cases/identity/upsert-identity-command.js";
 import type { LabelData } from "../domain/label.js";

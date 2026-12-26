@@ -1,7 +1,7 @@
 import { type SupportedCollection, validateRecord } from "@repo/common/utils";
 import { schema } from "@repo/db";
 
-import { fakeAtUri, fakeCid } from "../../fake.js";
+import { fakeAtUri, fakeCid } from "../../fake/index.js";
 import type { ActorContext } from "./context.js";
 
 export type StrongRef = { uri: string; cid: string };

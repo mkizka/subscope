@@ -20,7 +20,7 @@ const startPostgres = async (project: TestProject) => {
   const databaseUrl = postgresContainer.getConnectionUri();
 
   await execa({
-    cwd: path.resolve(import.meta.dirname, "../../../"),
+    cwd: path.resolve(import.meta.dirname, "../../../../"),
     env: {
       DATABASE_URL: databaseUrl,
     },

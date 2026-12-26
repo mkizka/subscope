@@ -1,6 +1,6 @@
 import { schema } from "@repo/db";
 
-import { fakeDid } from "../../fake.js";
+import { fakeDid } from "../../fake/index.js";
 import type { ActorContext } from "./context.js";
 import { saveRecord } from "./record.js";
 

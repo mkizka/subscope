@@ -1,5 +1,5 @@
 import { AtUri } from "@atproto/syntax";
-import { fakeCid } from "@repo/common-dev";
+import { fakeCid } from "@repo/common-dev/fake";
 import { describe, expect, test } from "vitest";
 
 import { Follow } from "../follow.js";

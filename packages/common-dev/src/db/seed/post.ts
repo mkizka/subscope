@@ -1,6 +1,6 @@
 import { schema } from "@repo/db";
 
-import { fakeCid } from "../../fake.js";
+import { fakeCid } from "../../fake/index.js";
 import type { ActorContext } from "./context.js";
 import { selfLabels } from "./label.js";
 import { saveRecord, type StrongRef } from "./record.js";

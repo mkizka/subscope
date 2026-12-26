@@ -1,6 +1,6 @@
 import getProfile from "@repo/client/app/bsky/actor/getProfile";
-import { fakeCid } from "@repo/common-dev";
 import { test } from "@repo/common-dev/db";
+import { fakeCid } from "@repo/common-dev/fake";
 import { schema } from "@repo/db";
 import { eq } from "drizzle-orm";
 import { describe, expect } from "vitest";
