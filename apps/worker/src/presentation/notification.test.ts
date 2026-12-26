@@ -2,8 +2,8 @@ import type { Did } from "@atproto/did";
 import type { JsonValue } from "@atproto/lex";
 import { AtUri, toDatetimeString } from "@atproto/syntax";
 import type { SupportedCollection } from "@repo/common/utils";
-import { fakeCid } from "@repo/common-dev";
 import { test as base } from "@repo/common-dev/db";
+import { fakeCid } from "@repo/common-dev/fake";
 import { schema } from "@repo/db";
 import { describe, expect } from "vitest";
 

@@ -1,4 +1,4 @@
-import { fakeCid } from "@repo/common-dev";
+import { fakeCid } from "@repo/common-dev/fake";
 import { describe, expect, test } from "vitest";
 
 import { Post } from "./post.js";

@@ -39,12 +39,12 @@ test("(条件)場合、(期待値)", async ({ db, seed }) => {
 - 引数は使うテストが出てきたものだけ足す
 - `index.ts` の `withActions` に足し、`alice.like(post)` の形で呼べるようにする
 
-## @repo/common-dev の値(単体・結合の両方)
+## @repo/common-dev/fake の値(単体・結合の両方)
 
 DBを使わずに `fakeDid`・`fakeHandle`・`fakeCid`・`fakeAtUri` などの値を作る。具体的な値がテストに関係ないときに使う。
 
 ```typescript
-import { fakeAtUri, fakeCid } from "@repo/common-dev";
+import { fakeAtUri, fakeCid } from "@repo/common-dev/fake";
 
 const uri = fakeAtUri({ collection: "app.bsky.feed.post" });
 const cid = fakeCid();

@@ -4,9 +4,10 @@
   "type": "module",
   "private": true,
   "exports": {
-    ".": "./src/index.ts",
+    "./fake": "./src/fake/index.ts",
+    "./in-memory": "./src/in-memory/index.ts",
     "./db": "./src/db/index.ts",
-    "./global-setup": "./src/db/global-setup.ts"
+    "./global-setup": "./src/global-setup/index.ts"
   },
   "scripts": {
     "_eslint": "eslint --cache --cache-location ./node_modules/.cache/eslint",

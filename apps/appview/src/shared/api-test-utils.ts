@@ -11,7 +11,7 @@ import {
   InMemoryHandleResolver,
   InMemoryJobQueue,
   InMemoryJobScheduler,
-} from "@repo/common-dev";
+} from "@repo/common-dev/in-memory";
 import express from "express";
 import { onTestFinished } from "vitest";
 

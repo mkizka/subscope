@@ -1,7 +1,7 @@
 import { asAtUriString } from "@atproto/syntax";
 import getPosts from "@repo/client/app/bsky/feed/getPosts";
-import { fakeCid } from "@repo/common-dev";
 import { test } from "@repo/common-dev/db";
+import { fakeCid } from "@repo/common-dev/fake";
 import { schema } from "@repo/db";
 import { eq } from "drizzle-orm";
 import { describe, expect, onTestFinished, vi } from "vitest";
