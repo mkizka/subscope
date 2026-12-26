@@ -39,6 +39,7 @@ export function PopoverMenu({
           positionAnchor: anchor,
           positionArea: `${placement} span-${align === "right" ? "left" : "right"}`,
           positionTryFallbacks: "flip-inline",
+          transformOrigin: `${placement === "top" ? "bottom" : "top"} ${align}`,
         }}
         onClick={(e) => e.currentTarget.hidePopover()}
       >

@@ -50,6 +50,7 @@ function BlockedNote({ state }: { state: keyof typeof blocked }) {
           positionAnchor: anchor,
           positionArea: "bottom span-left",
           positionTryFallbacks: "flip-inline",
+          transformOrigin: "top right",
         }}
       >
         {blocked[state].help}
