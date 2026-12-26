@@ -5,15 +5,19 @@ import { di } from "@/app/server/di";
 import type { Route } from "./+types/login.atpassport.callback";
 
 export const loader = async ({ request }: Route.LoaderArgs) => {
-  const handle = await di.atPassport.finish(
+  const result = await di.atPassport.finish(
     request.url,
     request.headers.get("Cookie"),
   );
-  if (!handle) {
+  if (!result) {
     return redirect("/login");
   }
   try {
-    return redirect(await di.oauthClient.authorize(handle));
+    return redirect(
+      await di.oauthClient.authorize(result.handle, {
+        readonly: result.readonly,
+      }),
+    );
   } catch {
     return redirect("/login?error=auth_failed");
   }

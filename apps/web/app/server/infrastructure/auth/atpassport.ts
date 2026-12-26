@@ -1,8 +1,11 @@
 import { AtPassport } from "@atpassport/client";
 import { createCookie } from "react-router";
+import { z } from "zodV4";
 
 import type { IAtPassport } from "@/app/server/application/interfaces/atpassport";
 import type { Env } from "@/app/server/env";
+
+const cookieSchema = z.object({ atpstate: z.string(), readonly: z.boolean() });
 
 export const atPassportFactory = ({
   env,
@@ -21,15 +24,17 @@ export const atPassportFactory = ({
     sameSite: "lax",
   });
   return {
-    async start() {
+    async start({ readonly }) {
       const { url, atpstate } = client.generateAuthUrl();
-      return { url, setCookie: await cookie.serialize(atpstate) };
+      return { url, setCookie: await cookie.serialize({ atpstate, readonly }) };
     },
     async finish(url, cookieHeader) {
-      const expected: unknown = await cookie.parse(cookieHeader);
-      if (typeof expected !== "string" || !expected) return null;
+      const parsed = cookieSchema.safeParse(await cookie.parse(cookieHeader));
+      if (!parsed.success) return null;
+      const { atpstate, readonly } = parsed.data;
       try {
-        return client.parseCallback(url, expected).handle;
+        const { handle } = client.parseCallback(url, atpstate);
+        return handle ? { handle, readonly } : null;
       } catch {
         return null;
       }

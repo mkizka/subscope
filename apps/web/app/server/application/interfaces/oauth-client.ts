@@ -4,7 +4,10 @@ import type { NodeOAuthClient } from "@atproto/oauth-client-node";
 export type OAuthState = { inviteCode?: string; returnTo?: string };
 
 export interface IOAuthClient {
-  authorize: (identifier: string, state?: OAuthState) => Promise<string>;
+  authorize: (
+    identifier: string,
+    options?: OAuthState & { readonly?: boolean },
+  ) => Promise<string>;
   callback: (
     params: URLSearchParams,
   ) => Promise<{ client: Client; state: OAuthState }>;

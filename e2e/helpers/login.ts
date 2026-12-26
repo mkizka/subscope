@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test";
 
-const authorize = async (page: Page) => {
+export const authorize = async (page: Page) => {
   await page.getByRole("textbox", { name: "Password" }).fill("password");
   await page.getByRole("button", { name: "Sign in" }).click();
   await page.getByRole("button", { name: "Authorize" }).click();
@@ -8,11 +8,16 @@ const authorize = async (page: Page) => {
 
 export const login = async (
   page: Page,
-  { handle = "alice.test", url = "/" }: { handle?: string; url?: string } = {},
+  {
+    handle = "alice.test",
+    url = "/",
+    readonly = false,
+  }: { handle?: string; url?: string; readonly?: boolean } = {},
 ) => {
   await page.goto("/login");
   if (new URL(page.url()).pathname !== "/login") return;
   await page.getByLabel("ハンドル").fill(handle);
+  if (readonly) await page.getByLabel("閲覧のみでログイン").check();
   await page.getByRole("button", { name: "ログイン" }).click();
   await authorize(page);
   await page.waitForURL(url);

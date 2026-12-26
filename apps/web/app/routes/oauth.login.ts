@@ -22,6 +22,7 @@ export const action = async ({ request }: Route.ActionArgs) => {
     return redirect(
       await di.oauthClient.authorize(submission.value.identifier, {
         inviteCode: submission.value.inviteCode,
+        readonly: submission.value.readonly,
       }),
     );
   } catch {

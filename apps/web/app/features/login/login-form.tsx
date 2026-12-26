@@ -10,6 +10,8 @@ type Props = {
   inputProps: ComponentProps<"input">;
   inviteCodeInputProps?: ComponentProps<"input">;
   inviteCodeError?: string;
+  readonlyInputProps: ComponentProps<"input">;
+  atPassportHref: string;
   error?: string;
   loading: boolean;
 };
@@ -19,6 +21,8 @@ export function LoginForm({
   inputProps,
   inviteCodeInputProps,
   inviteCodeError,
+  readonlyInputProps,
+  atPassportHref,
   error,
   loading,
 }: Props) {
@@ -44,12 +48,25 @@ export function LoginForm({
           {...inviteCodeInputProps}
         />
       )}
+      <label className="flex items-start gap-3 text-body">
+        <input
+          type="checkbox"
+          className="mt-1 size-5 shrink-0 accent-brand"
+          {...readonlyInputProps}
+        />
+        <span>
+          閲覧のみでログイン
+          <span className="block text-label text-muted">
+            投稿やいいねはできません。あとから許可できます
+          </span>
+        </span>
+      </label>
       <Button type="submit" loading={loading}>
         {inviteCodeInputProps ? "新規登録" : "ログイン"}
       </Button>
       {!inviteCodeInputProps && (
         <a
-          href="/login/atpassport"
+          href={atPassportHref}
           className={buttonClass({ variant: "secondary" })}
         >
           <AtPassportIcon size={20} />
