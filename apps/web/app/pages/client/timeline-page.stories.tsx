@@ -447,6 +447,69 @@ export const DeleteOnlyOwnPost: Story = {
   },
 };
 
+const openMobileMenu = async (canvasElement: HTMLElement) => {
+  const others = article(canvasElement, "他人の投稿");
+  await userEvent.click(others.getByRole("button", { name: "投稿のメニュー" }));
+  const popover = others
+    .getByRole("link", { name: "Blueskyで見る" })
+    .closest<HTMLElement>("[popover]");
+  const sheet = popover?.firstElementChild;
+  if (!popover || !sheet) throw new Error("menu not found");
+  await waitFor(() =>
+    expect(sheet.getBoundingClientRect().bottom).toBe(window.innerHeight),
+  );
+  return { popover, sheet };
+};
+
+export const MobileMenu: Story = {
+  name: "menu-s1: モバイルでは、メニューを画面の下端に横幅いっぱいで出す",
+  globals: { viewport: { value: "mobile1" } },
+  beforeEach: withToolbarPosts,
+  play: async ({ canvasElement }) => {
+    const { sheet } = await openMobileMenu(canvasElement);
+
+    await expect(sheet.getBoundingClientRect().width).toBe(
+      document.body.getBoundingClientRect().width,
+    );
+  },
+};
+
+export const MobileMenuSwipe: Story = {
+  name: "menu-s2: モバイルでは、メニューを下にスワイプすると閉じる",
+  globals: { viewport: { value: "mobile1" } },
+  beforeEach: withToolbarPosts,
+  play: async ({ canvasElement }) => {
+    const { popover, sheet } = await openMobileMenu(canvasElement);
+    const swipe = async (distance: number) => {
+      const at = (clientY: number) => [
+        new Touch({ identifier: 0, target: sheet, clientY }),
+      ];
+      await fireEvent.touchStart(sheet, { touches: at(0) });
+      await fireEvent.touchMove(sheet, { changedTouches: at(distance) });
+      await fireEvent.touchEnd(sheet, { changedTouches: at(distance) });
+    };
+
+    await swipe(20);
+    await expect(popover.matches(":popover-open")).toBe(true);
+
+    await swipe(120);
+    await expect(popover.matches(":popover-open")).toBe(false);
+  },
+};
+
+export const MobileMenuOutside: Story = {
+  name: "menu-s3: モバイルでは、メニューの外側を押すと閉じる",
+  globals: { viewport: { value: "mobile1" } },
+  beforeEach: withToolbarPosts,
+  play: async ({ canvasElement }) => {
+    const { popover } = await openMobileMenu(canvasElement);
+
+    await userEvent.click(popover);
+
+    await expect(popover.matches(":popover-open")).toBe(false);
+  },
+};
+
 export const ViewOnBluesky: Story = {
   name: "postToolbar-s3: 「Blueskyで見る」で、公式のBlueskyのWebで投稿を新しいタブで開く",
   beforeEach: withToolbarPosts,

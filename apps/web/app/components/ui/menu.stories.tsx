@@ -30,3 +30,10 @@ export const Bottom: Story = {};
 export const Top: Story = {
   args: { placement: "top" },
 };
+
+export const Mobile: Story = {
+  globals: { viewport: { value: "mobile1" } },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "メニュー" }));
+  },
+};
