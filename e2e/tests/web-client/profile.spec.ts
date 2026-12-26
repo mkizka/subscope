@@ -129,6 +129,24 @@ test.describe("プロフィール", () => {
     await expect.poll(isFollowing).toBe(true);
   });
 
+  test("profile-e20: フォローに失敗すると、押す前の表示に戻す", async ({
+    page,
+  }) => {
+    await page.goto("/carol.test");
+    await page.route(/\/api\/follows/, (route) =>
+      route.fulfill({ status: 500 }),
+    );
+    const failed = page.waitForResponse(/\/api\/follows/);
+    const button = page
+      .getByRole("main")
+      .getByRole("button", { name: "フォロー", exact: true });
+
+    await button.click();
+    await failed;
+
+    await expect(button).toBeVisible();
+  });
+
   test("profile-e3: 「投稿」タブは他人へのリプライを除いた投稿を、「リプライ」タブはリプライを含めた投稿を表示する", async ({
     page,
   }) => {

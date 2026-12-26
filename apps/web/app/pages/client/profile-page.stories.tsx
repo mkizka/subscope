@@ -1,6 +1,13 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useEffect } from "react";
-import { expect, screen, userEvent, waitFor, within } from "storybook/test";
+import {
+  expect,
+  screen,
+  spyOn,
+  userEvent,
+  waitFor,
+  within,
+} from "storybook/test";
 
 import {
   alice,
@@ -113,7 +120,6 @@ export const Self: Story = {
 
 export const FollowSubmitting: Story = {
   name: "profile-s2: フォローボタンは、押した結果が画面に反映されるまで押せない",
-  parameters: { pending: true },
   beforeEach: () => {
     seed({
       profile: {
@@ -123,6 +129,8 @@ export const FollowSubmitting: Story = {
         viewer: { following: "at://did:plc:alice/app.bsky.graph.follow/1" },
       },
     });
+    const spy = spyOn(window, "fetch").mockReturnValue(new Promise(() => {}));
+    return () => spy.mockRestore();
   },
   play: async ({ canvasElement }) => {
     const button = main(canvasElement).getByRole("button", {

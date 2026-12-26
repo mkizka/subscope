@@ -4,14 +4,13 @@ import {
   useMutationState,
   useQueryClient,
 } from "@tanstack/react-query";
-import { useFetcher, useNavigate } from "react-router";
+import { useNavigate } from "react-router";
 import { z } from "zodV4";
 
 import { useMe } from "@/app/features/navigation/side-nav-container";
 import type { TimelinePost } from "@/app/features/timeline/timeline-feed";
 import { fetchJson } from "@/app/lib/fetch-json";
-import type { action as pinPostAction } from "@/app/routes/api.pinned-post";
-import type { action } from "@/app/routes/api.reactions";
+import { useRecordToggle } from "@/app/lib/use-record-toggle";
 
 import { useCompose, useMinReplyCount } from "./post-form-container";
 import { PostToolbar } from "./post-toolbar";
@@ -57,19 +56,10 @@ function useReaction(
     count = 0,
   }: { post: Props; viewerUri?: string; count?: number },
 ) {
-  const fetcher = useFetcher<typeof action>();
-  const recordUri = fetcher.data ? fetcher.data.uri : viewerUri;
-  const active = fetcher.formData
-    ? !fetcher.formData.get("recordUri")
-    : !!recordUri;
-  const busy = fetcher.state !== "idle";
-  const toggle = () => {
-    if (busy) return;
-    void fetcher.submit(
-      { type, uri: post.uri, cid: post.cid, recordUri: recordUri ?? "" },
-      { method: "post", action: "/api/reactions" },
-    );
-  };
+  const { active, busy, toggle } = useRecordToggle("/api/reactions", {
+    params: { type, uri: post.uri, cid: post.cid },
+    viewerUri,
+  });
   return {
     active,
     busy,
@@ -102,9 +92,20 @@ export function PostToolbarContainer(props: Props) {
       }),
     onSuccess: () => queryClient.invalidateQueries(),
   });
-  const pinner = useFetcher<typeof pinPostAction>();
-  const pinned = pinner.formData
-    ? pinner.formData.get("pinned") === "true"
+  const pinner = useMutation({
+    mutationFn: (pinned: boolean) =>
+      fetchJson<{ pinned: boolean }>("/api/pinned-post", {
+        method: "POST",
+        body: new URLSearchParams({
+          uri: props.uri,
+          cid: props.cid,
+          pinned: String(pinned),
+        }),
+      }).catch(() => ({ pinned: !pinned })),
+    onSuccess: () => void queryClient.invalidateQueries(),
+  });
+  const pinned = pinner.isPending
+    ? pinner.variables
     : (pinner.data?.pinned ?? !!props.viewerPinned);
   const replyCount = Math.max(
     props.replyCount ?? 0,
@@ -135,14 +136,10 @@ export function PostToolbarContainer(props: Props) {
           : undefined
       }
       pinned={pinned}
-      pinBusy={pinner.state !== "idle"}
+      pinBusy={pinner.isPending}
       onPin={
         me && new AtUri(props.uri).host === me.did
-          ? () =>
-              void pinner.submit(
-                { uri: props.uri, cid: props.cid, pinned: String(!pinned) },
-                { method: "post", action: "/api/pinned-post" },
-              )
+          ? () => pinner.mutate(!pinned)
           : undefined
       }
       onCopyLink={() =>
