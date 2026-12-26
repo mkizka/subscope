@@ -31,8 +31,10 @@ const registerSchema = z.object({
 });
 
 export const LoginFormContainer = ({
+  error,
   withInviteCode = false,
 }: {
+  error?: string;
   withInviteCode?: boolean;
 }) => {
   const schema = withInviteCode ? registerSchema : loginSchema;
@@ -67,7 +69,7 @@ export const LoginFormContainer = ({
       atPassportHref={
         readonly ? "/login/atpassport?readonly=on" : "/login/atpassport"
       }
-      error={fields.identifier.errors?.[0]}
+      error={fields.identifier.errors?.[0] ?? error}
       loading={navigation.formAction === "/oauth/login"}
     />
   );

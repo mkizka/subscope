@@ -25,6 +25,13 @@ export const Setup: Story = {
   },
 };
 
+export const LoginFailed: Story = {
+  args: {
+    loginError:
+      "ログインできませんでした。ハンドルを確認して、もう一度お試しください",
+  },
+};
+
 export const InviteCode: Story = {
   args: {
     step: "inviteCode",

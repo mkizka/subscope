@@ -215,6 +215,35 @@ test.describe("ログイン", () => {
     await page.goto("/settings");
     await expect(page.getByRole("button", { name: "許可する" })).toBeVisible();
   });
+
+  test("login-e18: 存在しないハンドルでログインすると、ログイン画面で失敗を伝える", async ({
+    page,
+  }) => {
+    await page.goto("/login");
+    await page.getByLabel("ハンドル").fill("nobody.test");
+
+    await page.getByRole("button", { name: "ログイン" }).click();
+
+    await expect(page.getByRole("alert")).toHaveText(
+      "ログインできませんでした。ハンドルを確認して、もう一度お試しください",
+    );
+  });
+
+  test("login-e19: 認可画面でキャンセルすると、ログイン画面で失敗を伝える", async ({
+    page,
+  }) => {
+    await page.goto("/login");
+    await page.getByLabel("ハンドル").fill("carol.test");
+    await page.getByRole("button", { name: "ログイン" }).click();
+    await page.getByRole("textbox", { name: "Password" }).fill("password");
+    await page.getByRole("button", { name: "Sign in" }).click();
+
+    await page.getByRole("button", { name: "Deny access" }).click();
+
+    await expect(page.getByRole("alert")).toHaveText(
+      "ログインできませんでした。ハンドルを確認して、もう一度お試しください",
+    );
+  });
 });
 
 test.describe("書き込みの許可", () => {

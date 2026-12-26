@@ -8,8 +8,8 @@ export const loader = async ({ request }: Route.LoaderArgs) => {
   const result = await di.oauthCallbackUseCase.execute(
     new URL(request.url).searchParams,
   );
-  if ("error" in result) {
-    return redirect(`/?error=${result.error}`);
+  if (!result) {
+    return redirect("/login?error=auth_failed");
   }
   return redirect(
     result.invalidInviteCode
