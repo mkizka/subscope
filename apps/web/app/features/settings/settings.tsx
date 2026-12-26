@@ -15,6 +15,7 @@ type Props = {
   accountUrl: string | null;
   serverHost?: string;
   isAdmin: boolean;
+  writePermission: ReactNode;
   pushSetting: ReactNode;
   onLogout: () => void;
   onLeave: () => void;
@@ -27,6 +28,7 @@ export function Settings({
   accountUrl,
   serverHost,
   isAdmin,
+  writePermission,
   pushSetting,
   onLogout,
   onLeave,
@@ -81,6 +83,7 @@ export function Settings({
             />
           </a>
         )}
+        {writePermission}
       </section>
       {pushSetting}
       <section

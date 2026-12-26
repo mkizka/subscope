@@ -14,6 +14,13 @@ import type { Env } from "@/app/server/env";
 
 const issuerSchema = z.object({ issuer: z.string() });
 
+const tokenInfoSchema = z.object({ scope: z.string() });
+
+const stateSchema = z.object({
+  inviteCode: z.string().optional(),
+  returnTo: z.string().optional(),
+});
+
 export const oauthClientFactory = async ({
   oauthStateStore,
   oauthSessionStore,
@@ -96,13 +103,18 @@ export const oauthClientFactory = async ({
     new Client(session, { service: `${env.APPVIEW_DID}#bsky_appview` });
 
   return {
-    async authorize(identifier, state) {
-      const url = await client.authorize(identifier, { state });
+    async authorize(identifier, state = {}) {
+      const url = await client.authorize(identifier, {
+        state: JSON.stringify(state),
+      });
       return url.toString();
     },
     async callback(params) {
       const { session, state } = await client.callback(params);
-      return { client: createAgent(session), state };
+      return {
+        client: createAgent(session),
+        state: stateSchema.parse(JSON.parse(state ?? "{}")),
+      };
     },
     async restore(did) {
       try {
@@ -111,6 +123,11 @@ export const oauthClientFactory = async ({
         logger.warn(e, "Failed to restore OAuth session");
         return null;
       }
+    },
+    async canWrite(did) {
+      const session = await client.restore(did);
+      const { scope } = tokenInfoSchema.parse(await session.getTokenInfo());
+      return scope.split(" ").some((value) => value.startsWith("repo"));
     },
     async getAccountUrl(did) {
       try {

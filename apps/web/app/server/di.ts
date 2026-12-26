@@ -259,7 +259,11 @@ export const di = await createRegistry()
   )
   .service("accountFetcher", ["oauthClient"], accountFetcherFactory)
   .service("followFetcher", ["env"], followFetcherFactory)
-  .service("getMeUseCase", ["accountFetcher"], getMeUseCaseFactory)
+  .service(
+    "getMeUseCase",
+    ["accountFetcher", "oauthClient"],
+    getMeUseCaseFactory,
+  )
   .service("getProfileUseCase", ["accountFetcher"], getProfileUseCaseFactory)
   .service(
     "getFollowListUseCase",

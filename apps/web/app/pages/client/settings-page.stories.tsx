@@ -71,6 +71,7 @@ export const Account: Story = {
       displayName: alice.displayName,
       handle: alice.handle,
       isAdmin: true,
+      canWrite: true,
     });
   },
   play: async ({ canvasElement }) => {
@@ -111,26 +112,29 @@ export const LogoutDialog: Story = {
   },
 };
 
-const asMember = () => {
-  queryClient.setQueryData<NonNullable<Data<typeof meLoader>>>(["me"], {
-    did: alice.did,
-    avatarUrl: undefined,
-    displayName: alice.displayName,
-    handle: alice.handle,
-    isAdmin: false,
-  });
-};
+const asMember =
+  ({ canWrite = true }: { canWrite?: boolean } = {}) =>
+  () => {
+    queryClient.setQueryData<NonNullable<Data<typeof meLoader>>>(["me"], {
+      did: alice.did,
+      avatarUrl: undefined,
+      displayName: alice.displayName,
+      handle: alice.handle,
+      isAdmin: false,
+      canWrite,
+    });
+  };
 
 export const Member: Story = {
   beforeEach: () => {
     pushSetting("off")();
-    asMember();
+    asMember()();
   },
 };
 
 export const LeaveDialog: Story = {
   name: "settings-s4: 「登録を解除」を押すと、解除してよいかを確認するダイアログを開く",
-  beforeEach: asMember,
+  beforeEach: asMember(),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
@@ -158,6 +162,38 @@ export const LeaveDisabledForAdmin: Story = {
   },
 };
 
+export const Readonly: Story = {
+  beforeEach: () => {
+    pushSetting("off")();
+    asMember({ canWrite: false })();
+  },
+};
+
+export const WritePermissionReadonly: Story = {
+  name: "settings-s7: 閲覧のみのときは、「書き込み権限」に「許可する」を出す",
+  beforeEach: asMember({ canWrite: false }),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await expect(await canvas.findByText("書き込み権限")).toBeVisible();
+    await expect(
+      canvas.getByRole("button", { name: "許可する" }),
+    ).toBeEnabled();
+  },
+};
+
+export const WritePermissionGranted: Story = {
+  name: "settings-s8: 書き込みを許可済みのときは、「許可済み」を押せない状態で出す",
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await expect(await canvas.findByText("書き込み権限")).toBeVisible();
+    await expect(
+      canvas.getByRole("button", { name: "許可済み" }),
+    ).toBeDisabled();
+  },
+};
+
 export const ServerHost: Story = {
   name: "settings-s6: 「サーバー」の欄に「{このサーバーのホスト名} に登録中」と表示する",
   play: async ({ canvasElement }) => {
@@ -176,7 +212,7 @@ export const PushSettingOff: Story = {
   play: async ({ canvasElement }) => {
     await expect(await pushSwitch(canvasElement)).not.toBeChecked();
     await expect(
-      within(canvasElement).queryByText(/届けます|許可|使えます/),
+      within(canvasElement).queryByText(/届けます|通知を許可|使えます/),
     ).toBeNull();
   },
 };
@@ -187,7 +223,7 @@ export const PushSettingOn: Story = {
   play: async ({ canvasElement }) => {
     await expect(await pushSwitch(canvasElement)).toBeChecked();
     await expect(
-      within(canvasElement).queryByText(/届けます|許可|使えます/),
+      within(canvasElement).queryByText(/届けます|通知を許可|使えます/),
     ).toBeNull();
   },
 };

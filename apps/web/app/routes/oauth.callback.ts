@@ -12,7 +12,9 @@ export const loader = async ({ request }: Route.LoaderArgs) => {
     return redirect(`/?error=${result.error}`);
   }
   return redirect(
-    result.invalidInviteCode ? "/login?error=invalid_invite_code" : "/login",
+    result.invalidInviteCode
+      ? "/login?error=invalid_invite_code"
+      : (result.returnTo ?? "/login"),
     {
       headers: {
         "Set-Cookie": await di.cookieSessionStorage.commit(

@@ -128,6 +128,7 @@ export const DrawerAccount: Story = {
       displayName: alice.displayName,
       handle: alice.handle,
       isAdmin: false,
+      canWrite: true,
     });
   },
   play: async ({ canvasElement }) => {

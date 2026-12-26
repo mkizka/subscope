@@ -6,6 +6,7 @@ import { useServerHost } from "@/app/lib/use-server-host";
 
 import { PushSettingContainer } from "./push-setting-container";
 import { Settings } from "./settings";
+import { WritePermissionContainer } from "./write-permission-container";
 
 export function SettingsContainer({
   accountUrl,
@@ -35,6 +36,7 @@ export function SettingsContainer({
       accountUrl={accountUrl}
       serverHost={serverHost}
       isAdmin={me?.isAdmin !== false}
+      writePermission={<WritePermissionContainer />}
       pushSetting={<PushSettingContainer />}
       onLogout={() => void logout()}
       onLeave={() => void leave()}

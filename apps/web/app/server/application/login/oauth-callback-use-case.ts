@@ -5,7 +5,7 @@ import type { ISubscopeFetcher } from "@/app/server/application/interfaces/subsc
 import type { ISubscopeWriter } from "@/app/server/application/interfaces/subscope-writer";
 
 type OAuthCallbackResult =
-  | { did: string; invalidInviteCode: boolean }
+  | { did: string; invalidInviteCode: boolean; returnTo?: string }
   | {
       error:
         | "oauth_callback_failed"
@@ -30,10 +30,11 @@ export const oauthCallbackUseCaseFactory = ({
     async execute(params: URLSearchParams): Promise<OAuthCallbackResult> {
       let did;
       let inviteCode;
+      let returnTo;
       try {
         const { client, state } = await oauthClient.callback(params);
         did = client.assertDid;
-        inviteCode = state;
+        ({ inviteCode, returnTo } = state);
       } catch (e) {
         logger.error(e, "OAuth callback failed");
         return { error: "oauth_callback_failed" };
@@ -64,7 +65,7 @@ export const oauthCallbackUseCaseFactory = ({
         return { did, invalidInviteCode: result === "invalidInviteCode" };
       }
 
-      return { did, invalidInviteCode: false };
+      return { did, invalidInviteCode: false, returnTo };
     },
   };
 };
