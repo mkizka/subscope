@@ -33,13 +33,14 @@ export const listFetcherFactory = ({
     return agent;
   };
   return {
-    async findLists(did, account) {
+    async findLists(did, { account, cursor }) {
       const agent = await restore(did);
-      const { lists } = await agent.call(getLists, {
+      const { lists, cursor: next } = await agent.call(getLists, {
         actor: account,
         purposes: ["curatelist"],
+        cursor,
       });
-      return lists.map(toList);
+      return { lists: lists.map(toList), cursor: next };
     },
     async findList(did, { account, rkey, cursor }) {
       const agent = await restore(did);

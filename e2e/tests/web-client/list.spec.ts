@@ -481,6 +481,33 @@ test.describe("リスト", () => {
     await deleteRecords("bob.test", postUris);
   });
 
+  test("list-e15: リストの一覧は、一番下までスクロールすると続きを読み込む", async ({
+    page,
+  }) => {
+    const prefix = `list-e15のリスト ${Date.now()}`;
+    const uris = await createRecords(
+      "alice.test",
+      Array.from({ length: 51 }, (_, i) => ({
+        $type: "app.bsky.graph.list",
+        purpose: "app.bsky.graph.defs#curatelist",
+        name: `${prefix} ${i + 1}件目`,
+        createdAt: new Date(Date.UTC(2020, 0, 1) - i).toISOString(),
+      })),
+    );
+    const lists = page.getByRole("main").getByText(prefix);
+    const oldest = lists.filter({ hasText: " 51件目" });
+
+    await expect(async () => {
+      await page.goto("/lists");
+      await expect(lists.first()).toBeVisible({ timeout: 1000 });
+      await expect(oldest).toBeHidden({ timeout: 1000 });
+      await lists.last().scrollIntoViewIfNeeded();
+      await expect(oldest).toBeVisible({ timeout: 1000 });
+    }).toPass();
+
+    await deleteRecords("alice.test", uris);
+  });
+
   test("list-e13: 自分のプロフィールにも「…」メニューを出す", async ({
     page,
   }) => {
