@@ -18,33 +18,46 @@ export const getListPageUseCaseFactory = ({
       account,
       rkey,
       tab,
+      cursor,
     }: {
       account: AtIdentifierString;
       rkey: string;
       tab: "posts" | "members";
+      cursor?: string;
     },
   ): Promise<{
     list: ListDto;
     members: ListMemberDto[];
     posts: TimelinePostDto[];
     isSelf: boolean;
+    cursor?: string;
   }> {
-    const { list, members } = await listFetcher.findList(did, {
-      account,
-      rkey,
-    });
-    const [posts, statuses] = await Promise.all([
-      tab === "posts" ? listFetcher.findPosts(did, list.uri) : [],
-      backfillFetcher.findMemberStatuses(members.map((member) => member.did)),
-    ]);
+    if (tab === "posts") {
+      const { list } = await listFetcher.findList(did, { account, rkey });
+      return {
+        list,
+        members: [],
+        isSelf: list.creatorDid === did,
+        ...(await listFetcher.findPosts(did, { listUri: list.uri, cursor })),
+      };
+    }
+    const {
+      list,
+      members,
+      cursor: next,
+    } = await listFetcher.findList(did, { account, rkey, cursor });
+    const statuses = await backfillFetcher.findMemberStatuses(
+      members.map((member) => member.did),
+    );
     return {
       list,
       members: members.map((member) => ({
         ...member,
         backfillStatus: statuses[member.did],
       })),
-      posts,
+      posts: [],
       isSelf: list.creatorDid === did,
+      cursor: next,
     };
   },
 });

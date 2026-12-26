@@ -4,6 +4,8 @@ import { expect, test } from "@playwright/test";
 import { menuItemClick } from "../../helpers/menu";
 import {
   createRecord,
+  createRecords,
+  deleteRecords,
   follow,
   PDS_URL,
   resolveHandle,
@@ -419,6 +421,64 @@ test.describe("リスト", () => {
     await reopen("削除");
     await click("削除");
     await reopen("追加");
+  });
+
+  test("list-e14: 詳細の「投稿」「メンバー」タブは、一番下までスクロールすると続きを読み込む", async ({
+    page,
+  }) => {
+    const now = Date.now();
+    const list = await createEmptyList(`list-e14のリスト ${now}`);
+    const dids = Array.from(
+      { length: 50 },
+      (_, i) =>
+        `did:plc:${"b".repeat(22)}${"abcdefg"[i % 7]}${"abcdefgh"[Math.floor(i / 7)]}`,
+    );
+    const bob = await resolveHandle("bob.test");
+    const itemUris = await createRecords(
+      "alice.test",
+      [...dids, bob].map((subject, i) => ({
+        $type: "app.bsky.graph.listitem",
+        subject,
+        list: list.uri,
+        createdAt: new Date(now - i).toISOString(),
+      })),
+    );
+    const texts = Array.from(
+      { length: 51 },
+      (_, i) => `list-e14-${now} ${i + 1}件目`,
+    );
+    const postUris = await createRecords(
+      "bob.test",
+      texts.map((text, i) => ({
+        $type: "app.bsky.feed.post",
+        text,
+        createdAt: new Date(now - i).toISOString(),
+      })),
+    );
+    const main = page.getByRole("main");
+    const posts = main.getByText(`list-e14-${now} `);
+    const members = main
+      .getByRole("listitem")
+      .filter({ hasText: /did:plc:b{22}|bob\.test/ });
+
+    await expect(async () => {
+      await page.goto(`/alice.test/lists/${new AtUri(list.uri).rkey}`);
+      await expect(posts).toHaveText(texts.slice(0, 50), { timeout: 1000 });
+      await posts.last().scrollIntoViewIfNeeded();
+      await expect(posts).toHaveText(texts, { timeout: 1000 });
+    }).toPass();
+
+    await expect(async () => {
+      await page.reload();
+      await main.getByRole("tab", { name: "メンバー" }).click();
+      await expect(members).toHaveCount(50, { timeout: 1000 });
+      await members.last().scrollIntoViewIfNeeded();
+      await expect(members).toHaveCount(51, { timeout: 1000 });
+      await expect(members.last()).toContainText("bob.test");
+    }).toPass();
+
+    await deleteRecords("alice.test", itemUris);
+    await deleteRecords("bob.test", postUris);
   });
 
   test("list-e13: 自分のプロフィールにも「…」メニューを出す", async ({
