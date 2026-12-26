@@ -66,16 +66,19 @@ export const listFetcherFactory = ({
         cursor: next,
       };
     },
-    async findListsWithMembership(did, subjectDid) {
+    async findListsWithMembership(did, { subjectDid, cursor }) {
       const agent = await restore(did);
-      const { listsWithMembership } = await agent.call(getListsWithMembership, {
-        actor: subjectDid,
-        purposes: ["curatelist"],
-      });
-      return listsWithMembership.map(({ list, listItem }) => ({
-        list: toList(list),
-        listItemUri: listItem?.uri,
-      }));
+      const { listsWithMembership, cursor: next } = await agent.call(
+        getListsWithMembership,
+        { actor: subjectDid, purposes: ["curatelist"], cursor },
+      );
+      return {
+        lists: listsWithMembership.map(({ list, listItem }) => ({
+          ...toList(list),
+          listItemUri: listItem?.uri,
+        })),
+        cursor: next,
+      };
     },
     async findPosts(did, { listUri, cursor }) {
       const agent = await restore(did);

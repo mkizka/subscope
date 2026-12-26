@@ -508,6 +508,43 @@ test.describe("リスト", () => {
     await deleteRecords("alice.test", uris);
   });
 
+  test("list-e16: 「リストに追加」ダイアログは、一番下までスクロールすると続きを読み込む", async ({
+    page,
+  }) => {
+    const prefix = `list-e16のリスト ${Date.now()}`;
+    const uris = await createRecords(
+      "alice.test",
+      Array.from({ length: 51 }, (_, i) => ({
+        $type: "app.bsky.graph.list",
+        purpose: "app.bsky.graph.defs#curatelist",
+        name: `${prefix} ${i + 1}件目`,
+        createdAt: new Date(Date.UTC(2019, 0, 1) - i).toISOString(),
+      })),
+    );
+    const lists = page
+      .getByRole("dialog", { name: "リストに追加" })
+      .getByRole("listitem")
+      .filter({ hasText: prefix });
+    const oldest = lists.filter({ hasText: " 51件目" });
+
+    await expect(async () => {
+      await page.goto("/bob.test");
+      await page
+        .getByRole("main")
+        .getByRole("button", { name: "その他" })
+        .click();
+      await page
+        .getByRole("button", { name: "リストに追加" })
+        .click(menuItemClick);
+      await expect(lists.first()).toBeVisible({ timeout: 1000 });
+      await expect(oldest).toBeHidden({ timeout: 1000 });
+      await lists.last().scrollIntoViewIfNeeded();
+      await expect(oldest).toBeVisible({ timeout: 1000 });
+    }).toPass();
+
+    await deleteRecords("alice.test", uris);
+  });
+
   test("list-e13: 自分のプロフィールにも「…」メニューを出す", async ({
     page,
   }) => {

@@ -593,7 +593,10 @@ export const TabSwitchShowsStart: Story = {
 };
 
 const seedMembership = (lists: Data<typeof membershipLoader>["lists"]) =>
-  queryClient.setQueryData(["listMembership", alice.did], { lists });
+  queryClient.setQueryData(["listMembership", alice.did], {
+    pages: [{ lists }],
+    pageParams: [undefined],
+  });
 
 const openAddToList = async (canvasElement: HTMLElement) => {
   await userEvent.click(
@@ -649,7 +652,7 @@ export const AddToListLoading: Story = {
       dialog.getByRole("status", { name: "読み込み中" }),
     ).toBeVisible();
 
-    queryClient.setQueryData(["listMembership", alice.did], { lists: [] });
+    seedMembership([]);
 
     await expect(
       await dialog.findByRole("link", { name: "リストを作成" }),

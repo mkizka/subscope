@@ -1,5 +1,5 @@
 import { ListIcon } from "lucide-react";
-import type { RefObject } from "react";
+import type { ReactNode, RefObject } from "react";
 import { Link } from "react-router";
 
 import { ListsSkeleton } from "@/app/components/rows-skeleton";
@@ -25,9 +25,10 @@ type Props = {
   did: string;
   lists?: MembershipList[];
   onClose: () => void;
+  children?: ReactNode;
 };
 
-export function AddToListDialog({ ref, did, lists, onClose }: Props) {
+export function AddToListDialog({ ref, did, lists, onClose, children }: Props) {
   return (
     <Dialog
       ref={ref}
@@ -72,6 +73,7 @@ export function AddToListDialog({ ref, did, lists, onClose }: Props) {
           ))}
         </ul>
       )}
+      {children}
     </Dialog>
   );
 }

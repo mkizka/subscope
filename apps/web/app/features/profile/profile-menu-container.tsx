@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { useInfiniteQuery } from "@tanstack/react-query";
 import {
   CopyIcon,
   EllipsisIcon,
@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 import { useRef, useState } from "react";
 
+import { LoadMore } from "@/app/components/load-more";
 import { Menu, menuItemClass } from "@/app/components/ui/menu";
 import { AddToListDialog } from "@/app/features/list/add-to-list-dialog";
 import { fetchJson } from "@/app/lib/fetch-json";
@@ -24,9 +25,15 @@ export function ProfileMenuContainer({ did, handle }: Props) {
   const ref = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState(false);
   const actor = handle === "handle.invalid" ? did : handle;
-  const { data } = useQuery({
+  const query = useInfiniteQuery({
     queryKey: ["listMembership", did],
-    queryFn: () => fetchJson<MembershipResponse>(`/api/list-membership/${did}`),
+    queryFn: ({ pageParam }) =>
+      fetchJson<MembershipResponse>(
+        `/api/list-membership/${did}?${new URLSearchParams(pageParam && { cursor: pageParam })}`,
+      ),
+    // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
+    initialPageParam: undefined as string | undefined,
+    getNextPageParam: (lastPage) => lastPage.cursor,
     enabled: open,
     throwOnError: true,
   });
@@ -80,9 +87,11 @@ export function ProfileMenuContainer({ did, handle }: Props) {
       <AddToListDialog
         ref={ref}
         did={did}
-        lists={data?.lists}
+        lists={query.data?.pages.flatMap((page) => page.lists)}
         onClose={() => setOpen(false)}
-      />
+      >
+        <LoadMore query={query} />
+      </AddToListDialog>
     </>
   );
 }
