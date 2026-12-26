@@ -66,6 +66,7 @@ export function ListDetail({
               >
                 <button
                   type="button"
+                  data-write
                   className={menuItemClass}
                   onClick={() => editRef.current?.showModal()}
                 >
@@ -74,6 +75,7 @@ export function ListDetail({
                 </button>
                 <button
                   type="button"
+                  data-write
                   className={`
                     ${menuItemClass}
                     text-danger
