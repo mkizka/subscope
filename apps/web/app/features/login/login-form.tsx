@@ -57,7 +57,7 @@ export function LoginForm({
         <span>
           閲覧のみでログイン
           <span className="block text-label text-muted">
-            投稿やいいねはできません。あとから許可できます
+            書き込みを禁止して安全に試せます。後から許可もできます
           </span>
         </span>
       </label>
