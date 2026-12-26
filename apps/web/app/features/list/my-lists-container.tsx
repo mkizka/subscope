@@ -18,7 +18,7 @@ export function MyListsContainer() {
       <PageHeader>
         <DrawerContainer />
         <h1 className="flex-1 text-title">リスト</h1>
-        <Button size="sm" onClick={() => ref.current?.showModal()}>
+        <Button size="sm" data-write onClick={() => ref.current?.showModal()}>
           新しいリスト
         </Button>
       </PageHeader>

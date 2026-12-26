@@ -63,6 +63,7 @@ function ToolbarButton({
   return (
     <button
       type="button"
+      data-write
       aria-label={label}
       aria-pressed={pressed}
       aria-disabled={busy}
@@ -197,6 +198,7 @@ export function PostToolbar({
                 <button
                   type="button"
                   className={menuItemClass}
+                  data-write
                   disabled={pinBusy}
                   onClick={onPin}
                 >
@@ -215,6 +217,7 @@ export function PostToolbar({
                     ${menuItemClass}
                     text-danger
                   `}
+                  data-write
                   disabled={deleteBusy}
                   onClick={open}
                 >

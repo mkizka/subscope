@@ -289,7 +289,7 @@ export function ComposeLink({
   children?: ReactNode;
 }) {
   return (
-    <Link to="/compose" className={className} aria-label="新規投稿">
+    <Link to="/compose" data-write className={className} aria-label="新規投稿">
       <PenSquareIcon className="size-5" />
       {children}
     </Link>

@@ -132,6 +132,7 @@ export function PostForm({
         </h1>
         <div className="ml-auto">
           <Button
+            data-write
             type="submit"
             form={form.id}
             variant="header"

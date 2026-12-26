@@ -48,6 +48,7 @@ export function ProfileEditDialog({
     <>
       <Button
         type="button"
+        data-write
         variant="secondary"
         onClick={() => {
           setOpen(true);

@@ -19,6 +19,7 @@ import {
 import type { TextLink } from "@/app/features/post/rich-text";
 import TimelineFeedStories from "@/app/features/timeline/timeline-feed.stories";
 import type { loader as backfillStatusLoader } from "@/app/routes/api.backfill-status";
+import type { loader as meLoader } from "@/app/routes/api.me";
 import type { loader as timelineLoader } from "@/app/routes/api.timeline";
 
 import { TimelinePage } from "./timeline-page";
@@ -444,6 +445,47 @@ export const DeleteOnlyOwnPost: Story = {
       others.getByRole("button", { name: "投稿のメニュー" }),
     );
     await expect(others.queryByRole("button", { name: "削除" })).toBeNull();
+  },
+};
+
+export const WritePermission: Story = {
+  name: "writePermission-s1: 閲覧のみでログインした人が書き込みの操作をすると、許可を求めるダイアログを出す",
+  globals: { viewport: { value: "mobile1" } },
+  beforeEach: () => {
+    withToolbarPosts();
+    queryClient.setQueryData<NonNullable<Data<typeof meLoader>>>(["me"], {
+      did: alice.did,
+      avatarUrl: undefined,
+      handle: alice.handle,
+      isAdmin: false,
+      canWrite: false,
+    });
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const others = article(canvasElement, "他人の投稿");
+    const like = others.getByRole("button", { name: "いいね" });
+
+    for (const operation of [
+      others.getByRole("button", { name: "返信" }),
+      others.getByRole("button", { name: "リポスト" }),
+      like,
+      canvas.getByRole("link", { name: "新規投稿" }),
+    ]) {
+      await userEvent.click(operation);
+      const dialog = canvas.getByRole("dialog", {
+        name: "書き込みの許可が必要です",
+      });
+      await expect(dialog).toBeVisible();
+      await expect(
+        within(dialog).getByRole("button", { name: "許可する" }),
+      ).toBeEnabled();
+      await userEvent.click(
+        within(dialog).getByRole("button", { name: "キャンセル" }),
+      );
+      await expect(dialog).not.toBeVisible();
+    }
+    await expect(like).toHaveAttribute("aria-pressed", "false");
   },
 };
 

@@ -34,7 +34,7 @@ export function AddListMemberForm({ listUri }: { listUri: string }) {
           required
         />
       </div>
-      <Button type="submit" loading={fetcher.state !== "idle"}>
+      <Button type="submit" data-write loading={fetcher.state !== "idle"}>
         追加する
       </Button>
     </fetcher.Form>
@@ -52,6 +52,7 @@ export function RemoveListMemberButton({
       <input type="hidden" name="listItemUri" value={listItemUri} />
       <Button
         type="submit"
+        data-write
         variant="secondary"
         size="sm"
         loading={fetcher.state !== "idle"}
@@ -76,6 +77,7 @@ export function AddListMemberButton({
       <input type="hidden" name="handle" value={did} />
       <Button
         type="submit"
+        data-write
         variant="secondary"
         size="sm"
         loading={fetcher.state !== "idle"}
