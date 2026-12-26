@@ -14,8 +14,11 @@ export interface IListFetcher {
   ) => Promise<{ list: ListDto; members: ListMemberDto[]; cursor?: string }>;
   findListsWithMembership: (
     did: string,
-    subjectDid: DidString,
-  ) => Promise<{ list: ListDto; listItemUri?: string }[]>;
+    params: { subjectDid: DidString; cursor?: string },
+  ) => Promise<{
+    lists: (ListDto & { listItemUri?: string })[];
+    cursor?: string;
+  }>;
   findPosts: (
     did: string,
     params: { listUri: ListDto["uri"]; cursor?: string },

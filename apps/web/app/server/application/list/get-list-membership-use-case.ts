@@ -10,11 +10,11 @@ export const getListMembershipUseCaseFactory = ({
 }) => ({
   async execute(
     did: string,
-    subjectDid: DidString,
-  ): Promise<{ lists: (ListDto & { listItemUri?: string })[] }> {
-    const items = await listFetcher.findListsWithMembership(did, subjectDid);
-    return {
-      lists: items.map(({ list, listItemUri }) => ({ ...list, listItemUri })),
-    };
+    params: { subjectDid: DidString; cursor?: string },
+  ): Promise<{
+    lists: (ListDto & { listItemUri?: string })[];
+    cursor?: string;
+  }> {
+    return listFetcher.findListsWithMembership(did, params);
   },
 });

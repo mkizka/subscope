@@ -11,14 +11,19 @@ export const middleware: Route.MiddlewareFunction[] = [
   memberRequiredMiddleware,
 ];
 
-export const loader = async ({ params, context }: Route.LoaderArgs) => {
+export const loader = async ({
+  params,
+  request,
+  context,
+}: Route.LoaderArgs) => {
   if (!isValidDid(params.did)) {
     throw data("ユーザーが見つかりません", { status: 404 });
   }
+  const { searchParams } = new URL(request.url);
   return data(
-    await di.getListMembershipUseCase.execute(
-      context.get(didContext),
-      params.did,
-    ),
+    await di.getListMembershipUseCase.execute(context.get(didContext), {
+      subjectDid: params.did,
+      cursor: searchParams.get("cursor") ?? undefined,
+    }),
   );
 };
