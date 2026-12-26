@@ -44,10 +44,8 @@ export class DidResolver implements IDidResolver {
     metricReporter: IMetricReporter;
   }) {
     this.metricReporter = metricReporter;
-    const fetch =
-      new URL(env.PLC_URL).protocol === "http:" ? globalThis.fetch : undefined;
     this.resolver = new Resolver(
-      { didCache, plcUrl: env.PLC_URL, fetch },
+      { didCache, plcUrl: env.PLC_URL },
       metricReporter,
     );
     this.logger = loggerManager.createLogger("DidResolver");

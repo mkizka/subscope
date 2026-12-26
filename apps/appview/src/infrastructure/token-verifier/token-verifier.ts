@@ -4,6 +4,7 @@ import {
   LexServerAuthError,
   serviceAuth,
 } from "@atproto/lex-server";
+import { createSafeFetch } from "@atproto-labs/fetch-node";
 import { RedisDidDocumentStore } from "@repo/common/infrastructure";
 
 import type { ITokenVerifier } from "../../application/interfaces/token-verifier.js";
@@ -18,6 +19,7 @@ export class TokenVerifier implements ITokenVerifier {
       unique: () => Promise.resolve(true),
       plcDirectoryUrl: env.PLC_URL,
       didCache: new RedisDidDocumentStore(env),
+      safeFetch: createSafeFetch(),
     });
   }
 
