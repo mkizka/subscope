@@ -6,7 +6,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./db": "./src/db/index.ts",
-    "./global-setup": "./src/global-setup.ts"
+    "./global-setup": "./src/db/global-setup.ts"
   },
   "scripts": {
     "_eslint": "eslint --cache --cache-location ./node_modules/.cache/eslint",
