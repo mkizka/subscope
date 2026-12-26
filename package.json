@@ -23,8 +23,8 @@
     "typecheck": "turbo run typecheck"
   },
   "devDependencies": {
-    "@atproto/dev-env": "0.10.2",
-    "@atproto/identity": "0.5.32",
+    "@atproto/dev-env": "0.10.3",
+    "@atproto/identity": "0.6.0",
     "@testcontainers/postgresql": "12.2.3",
     "@vitest/coverage-v8": "5.1.2",
     "husky": "9.1.7",

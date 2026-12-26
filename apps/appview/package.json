@@ -16,9 +16,10 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@atproto-labs/fetch-node": "0.7.0",
     "@atproto/did": "0.5.7",
-    "@atproto/lex": "0.8.4",
-    "@atproto/lex-server": "0.3.6",
+    "@atproto/lex": "0.8.5",
+    "@atproto/lex-server": "0.4.0",
     "@atproto/syntax": "0.8.0",
     "@gyaku/di": "5.0.0",
     "@repo/client": "workspace:*",

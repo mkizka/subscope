@@ -17,8 +17,8 @@
   },
   "dependencies": {
     "@atproto/did": "0.5.7",
-    "@atproto/identity": "0.5.32",
-    "@atproto/lex": "0.8.4",
+    "@atproto/identity": "0.6.0",
+    "@atproto/lex": "0.8.5",
     "@atproto/syntax": "0.8.0",
     "@keyv/redis": "6.2.0",
     "@prometheus-io/client": "0.16.1",
