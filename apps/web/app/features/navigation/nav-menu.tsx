@@ -19,7 +19,7 @@ import { useReloadTimeline } from "@/app/lib/use-reload-timeline";
 
 export const navItemClass = `
   flex h-12 items-center gap-3 rounded-full px-4 text-body
-  hover:bg-current/10
+  not-aria-[current=page]:hover:bg-current/10
 `;
 
 function Item({
