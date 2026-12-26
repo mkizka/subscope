@@ -33,6 +33,7 @@ export function UntrackedBadge() {
               positionAnchor: anchor,
               positionArea: "bottom span-right",
               positionTryFallbacks: "flip-inline",
+              transformOrigin: "top left",
             }}
           >
             <p className="font-bold">一部のみ表示</p>
