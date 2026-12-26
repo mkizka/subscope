@@ -61,12 +61,10 @@ function GuestSide() {
         Subscopeは、最小限のデータでBlueskyと連携する、実験的な分散SNS実装です。
       </p>
       <AboutButton />
-      <div className="mt-8 flex min-h-0 flex-1 items-start">
-        <Periscope
-          rising
-          className="aspect-square h-full max-h-125 max-w-full text-scope"
-        />
-      </div>
+      <Periscope
+        rising
+        className="mt-8 min-h-0 w-full max-w-125 flex-1 text-scope"
+      />
     </div>
   );
 }

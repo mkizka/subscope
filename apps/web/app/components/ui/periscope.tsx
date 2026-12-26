@@ -11,7 +11,12 @@ export function Periscope({
 }) {
   const clipId = useId();
   return (
-    <svg aria-hidden viewBox="-10 0 380 400" className={className}>
+    <svg
+      aria-hidden
+      viewBox="-10 0 380 400"
+      preserveAspectRatio="xMinYMax"
+      className={className}
+    >
       <clipPath id={clipId}>
         <path d={`M-10 0V350H7.5${WAVE}H370V0Z`} />
       </clipPath>
