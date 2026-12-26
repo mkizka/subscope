@@ -63,10 +63,8 @@ function GuestSide() {
       <AboutButton />
       <div className="mt-8 flex min-h-0 flex-1 items-start">
         <Periscope
-          className="
-            size-125 max-w-full shrink-0 text-scope
-            motion-safe:animate-rise
-          "
+          rising
+          className="aspect-square h-full max-h-125 max-w-full text-scope"
         />
       </div>
     </div>
@@ -84,10 +82,8 @@ function GuestHero() {
     >
       <div className="absolute inset-0 overflow-hidden">
         <Periscope
-          className="
-            absolute -right-2 -bottom-8 size-30 text-scope
-            motion-safe:animate-rise
-          "
+          rising
+          className="absolute right-2 bottom-4 size-30 text-scope"
         />
       </div>
       <div className="relative">
