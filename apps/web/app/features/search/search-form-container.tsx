@@ -13,6 +13,7 @@ import { useSearchHistory } from "./use-search-history";
 export const searchSchema = z.object({
   q: z.string().optional(),
   tab: z.literal("accounts").optional(),
+  cursor: z.string().optional(),
 });
 
 type Props = {
@@ -21,7 +22,11 @@ type Props = {
 
 export const SearchFormContainer = ({ q }: Props) => {
   const { history, remove, clear } = useSearchHistory(q);
-  const fetching = useIsFetching({ queryKey: ["search"] }) > 0;
+  const fetching =
+    useIsFetching({
+      queryKey: ["search"],
+      predicate: ({ state }) => state.status === "pending",
+    }) > 0;
   const inputRef = useRef<HTMLInputElement>(null);
   const [typed, setTyped] = useState("");
   const [debounced, setDebounced] = useState("");

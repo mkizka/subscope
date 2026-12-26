@@ -134,11 +134,10 @@ export const accountFetcherFactory = ({
       const { status } = await agent.call(verifyAccess);
       return status === "authorized";
     },
-    async searchActors(did, q) {
+    async searchActors(did, { q, cursor }) {
       const agent = await restore(did);
-      // ponytail: 最初の25件のみ。続きの読み込みはcursorを使うAPIルートを足すとき
-      const { actors: accounts } = await agent.call(searchActors, { q });
-      return accounts.map(toAccount);
+      const res = await agent.call(searchActors, { q, cursor });
+      return { accounts: res.actors.map(toAccount), cursor: res.cursor };
     },
     async searchActorsTypeahead(did, q) {
       const agent = await restore(did);

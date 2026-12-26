@@ -66,13 +66,17 @@ export const timelineFetcherFactory = ({
       });
       return { posts: feed.map(toTimelinePost), cursor: next };
     },
-    async searchPosts(did, q) {
+    async searchPosts(did, { q, cursor }) {
       const agent = await restore(did);
-      const { posts } = await agent.call(searchPostsV2, {
+      const { posts, cursor: next } = await agent.call(searchPostsV2, {
         query: q,
         excludeReplies: true,
+        cursor,
       });
-      return posts.map((post) => toTimelinePost({ post }));
+      return {
+        posts: posts.map((post) => toTimelinePost({ post })),
+        cursor: next,
+      };
     },
   };
 };

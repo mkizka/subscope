@@ -1,6 +1,11 @@
 import { expect, type Page, test } from "@playwright/test";
 
-import { createRecord, putRecord } from "../../helpers/pds";
+import {
+  createRecord,
+  createRecords,
+  deleteRecords,
+  putRecord,
+} from "../../helpers/pds";
 
 const post = (text: string, parent?: { uri: string; cid: string }) =>
   createRecord("alice.test", {
@@ -96,5 +101,31 @@ test.describe("検索", () => {
       new RegExp(`新しい ${q} 投稿`),
       new RegExp(`古い ${q} 投稿`),
     ]);
+  });
+
+  test("search-e4: 一番下までスクロールすると、続きの検索結果を読み込む", async ({
+    page,
+  }) => {
+    const now = Date.now();
+    const q = `search4-${now}`;
+    const texts = Array.from({ length: 26 }, (_, i) => `${q} ${i + 1}件目`);
+    const uris = await createRecords(
+      "alice.test",
+      texts.map((text, i) => ({
+        $type: "app.bsky.feed.post",
+        text,
+        createdAt: new Date(now - i * 1000).toISOString(),
+      })),
+    );
+    const bodies = page.getByRole("main").getByText(q);
+
+    await expect(async () => {
+      await page.goto(`/search?${new URLSearchParams({ q })}`);
+      await expect(bodies).not.toHaveCount(0, { timeout: 1000 });
+      await bodies.last().scrollIntoViewIfNeeded();
+      await expect(bodies).toHaveText(texts, { timeout: 1000 });
+    }).toPass();
+
+    await deleteRecords("alice.test", uris);
   });
 });
