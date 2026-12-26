@@ -2,16 +2,16 @@ import { asAtUriString } from "@atproto/syntax";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
 
-import { alice, type Data, queryClient } from "@/.storybook/query-client";
+import { alice, infinite, queryClient } from "@/.storybook/query-client";
 import type { loader as listsLoader } from "@/app/routes/api.lists.$handle";
 
 import { MyListsPage } from "./my-lists-page";
 
 const meta = {
   beforeEach: () => {
-    queryClient.setQueryData<Data<typeof listsLoader>>(
+    queryClient.setQueryData(
       ["lists", alice.handle],
-      {
+      infinite<typeof listsLoader>({
         lists: [
           {
             uri: asAtUriString("at://did:plc:alice/app.bsky.graph.list/1"),
@@ -27,8 +27,7 @@ const meta = {
             name: "ニュース",
           },
         ],
-        isSelf: true,
-      },
+      }),
     );
   },
   component: MyListsPage,
@@ -46,9 +45,9 @@ export const Default: Story = {};
 
 export const Empty: Story = {
   beforeEach: () => {
-    queryClient.setQueryData<Data<typeof listsLoader>>(
+    queryClient.setQueryData(
       ["lists", alice.handle],
-      { lists: [], isSelf: true },
+      infinite<typeof listsLoader>({ lists: [] }),
     );
   },
 };
@@ -56,9 +55,9 @@ export const Empty: Story = {
 export const ListAvatar: Story = {
   name: "list-s7: 一覧の各行の左にリストの画像を出し、未設定ならリストのアイコンを出す",
   beforeEach: () => {
-    queryClient.setQueryData<Data<typeof listsLoader>>(
+    queryClient.setQueryData(
       ["lists", alice.handle],
-      {
+      infinite<typeof listsLoader>({
         lists: [
           {
             uri: asAtUriString("at://did:plc:alice/app.bsky.graph.list/1"),
@@ -75,8 +74,7 @@ export const ListAvatar: Story = {
             name: "アバターなし",
           },
         ],
-        isSelf: true,
-      },
+      }),
     );
   },
   play: async ({ canvasElement }) => {

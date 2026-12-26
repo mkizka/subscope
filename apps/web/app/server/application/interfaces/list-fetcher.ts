@@ -4,7 +4,10 @@ import type { ListDto, ListMemberDto } from "@/app/server/application/dto/list";
 import type { TimelinePostDto } from "@/app/server/application/dto/timeline-post-dto";
 
 export interface IListFetcher {
-  findLists: (did: string, account: AtIdentifierString) => Promise<ListDto[]>;
+  findLists: (
+    did: string,
+    params: { account: AtIdentifierString; cursor?: string },
+  ) => Promise<{ lists: ListDto[]; cursor?: string }>;
   findList: (
     did: string,
     params: { account: AtIdentifierString; rkey: string; cursor?: string },
