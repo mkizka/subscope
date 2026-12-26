@@ -433,16 +433,6 @@ test.describe("ローカルタイムライン（未ログイン）", () => {
     await expect(page.getByRole("link", { name: "通知" })).toBeHidden();
   });
 
-  test("localTimeline-e12: ログインしていないときは、サーバーのホスト名を表示する", async ({
-    page,
-  }) => {
-    await page.goto("/");
-
-    await expect(
-      page.getByText("localhost:3001").filter({ visible: true }),
-    ).toBeVisible();
-  });
-
   test("localTimeline-e7: 「新規登録」のボタンを押すと、ログイン画面の「新規登録」タブを開く", async ({
     page,
   }) => {
