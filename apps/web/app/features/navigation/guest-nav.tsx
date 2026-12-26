@@ -4,9 +4,6 @@ import { Link } from "react-router";
 import { buttonClass } from "@/app/components/ui/button";
 import { Periscope } from "@/app/components/ui/periscope";
 import { AboutDialog } from "@/app/features/server/about-dialog";
-import { useServerHost } from "@/app/lib/use-server-host";
-
-import { Brand } from "./brand";
 
 function LoginLinks() {
   return (
@@ -40,7 +37,7 @@ function AboutButton() {
           "
           onClick={open}
         >
-          Subscopeとは
+          くわしく
           <ChevronRightIcon className="size-4" />
         </button>
       )}
@@ -49,18 +46,18 @@ function AboutButton() {
 }
 
 function GuestSide() {
-  const serverHost = useServerHost();
   return (
-    <div className="relative flex h-full flex-col overflow-hidden py-6">
-      <Brand />
-      <h1 className="mt-16 text-hero wrap-break-word">{serverHost}</h1>
-      <nav aria-label="ログイン" className="mt-8 flex gap-3">
-        <LoginLinks />
-      </nav>
-      <p className="mt-10 text-body">
-        Subscopeは、最小限のデータでBlueskyと連携する、実験的な分散SNS実装です。
+    <div className="relative flex h-full flex-col overflow-hidden pt-18 pb-6">
+      <h1 className="text-hero">Subscope</h1>
+      <p className="mt-3 text-body">
+        最小限のデータでBlueskyと連携する、
+        <br />
+        実験的な分散SNS実装です。
       </p>
       <AboutButton />
+      <nav aria-label="ログイン" className="mt-6 flex gap-3">
+        <LoginLinks />
+      </nav>
       <Periscope
         rising
         className="mt-8 min-h-0 w-full max-w-125 flex-1 text-scope"
@@ -70,7 +67,6 @@ function GuestSide() {
 }
 
 function GuestHero() {
-  const serverHost = useServerHost();
   return (
     <header
       className="
@@ -85,8 +81,12 @@ function GuestHero() {
         />
       </div>
       <div className="relative">
-        <p className="text-label font-bold text-sky">Subscope</p>
-        <h1 className="truncate pr-24 text-hero">{serverHost}</h1>
+        <h1 className="text-hero">Subscope</h1>
+        <p className="mt-1 text-label">
+          最小限のデータで
+          <br />
+          Blueskyと連携する分散SNS
+        </p>
         <AboutButton />
       </div>
       <div className="frame-corners absolute inset-x-0 bottom-0" />
