@@ -1,31 +1,28 @@
 import type { Did, DidDocument } from "@atproto/did";
-import Keyv from "keyv";
+import { Redis } from "ioredis";
 
-import { createKeyvRedis } from "../keyv-redis/keyv-redis.js";
+const TTL_SECONDS = 24 * 60 * 60;
 
-const DAY = 24 * 60 * 60 * 1000;
+const cacheKey = (did: Did) => `did-document-store:${did}`;
 
 export class RedisDidDocumentStore {
-  private readonly cache: Keyv<DidDocument>;
+  private readonly redis: Redis;
 
   constructor(env: { REDIS_URL: string }) {
-    this.cache = new Keyv({
-      namespace: "did-document-store",
-      // https://github.com/jaredwray/keyv/issues/1255
-      useKeyPrefix: false,
-      store: createKeyvRedis<DidDocument>(env.REDIS_URL),
-    });
+    this.redis = new Redis(env.REDIS_URL, { lazyConnect: true });
   }
 
   async get(did: Did) {
-    return await this.cache.get(did);
+    const json = await this.redis.get(cacheKey(did));
+    // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
+    return json ? (JSON.parse(json) as DidDocument) : undefined;
   }
 
   async set(did: Did, doc: DidDocument) {
-    await this.cache.set(did, doc, DAY);
+    await this.redis.set(cacheKey(did), JSON.stringify(doc), "EX", TTL_SECONDS);
   }
 
   async del(did: Did) {
-    await this.cache.delete(did);
+    await this.redis.del(cacheKey(did));
   }
 }

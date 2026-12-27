@@ -9,12 +9,12 @@ description: PRを作成・更新する前に必ず実行する。mainとの差�
 
 ライブラリを差し替えたいときに、修正箇所をラッパークラス1つに限定するためのルール。
 
-- registryに登録するサービスの型は、自前のinterfaceかクラスにする。ライブラリのクラスや型(`Keyv<number>`など)をそのまま登録・注入しない
+- registryに登録するサービスの型は、自前のinterfaceかクラスにする。ライブラリのクラスや型(ioredisの`Redis`など)をそのまま登録・注入しない
 - ラッパークラスはライブラリを継承せず、privateに保持する。継承するとライブラリのAPIが使う側に漏れ、差し替えられなくなる
 - 使う側のコンストラクタ引数はinterfaceで受け取る
 - テストではライブラリではなく `*.in-memory.ts` の実装を使う
 
-例: `apps/worker/src/infrastructure/cursor-store/cursor-store.ts` は `ICursorStore` を実装し、Keyvをprivateに持つ。
+例: `apps/worker/src/infrastructure/cursor-store/cursor-store.ts` は `ICursorStore` を実装し、ioredisの`Redis`をprivateに持つ。
 
 例外: `db`(drizzle)とexpressのRouterは許容する。dbを使うのはinfrastructureのリポジトリだけで、差し替えの単位はリポジトリだから。Routerを使うのはpresentationのサーバークラスだけだから。
 
