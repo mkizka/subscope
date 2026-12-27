@@ -1,26 +1,47 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import {
+  type MutationState,
+  useMutation,
+  useMutationState,
+  useQueryClient,
+} from "@tanstack/react-query";
 
 import { fetchJson } from "./fetch-json";
 
+type ToggleResponse = { uri: string | null };
+
 export function useRecordToggle(
   url: string,
-  { params, viewerUri }: { params: Record<string, string>; viewerUri?: string },
+  {
+    params,
+    viewerUri,
+    refetchType,
+  }: {
+    params: Record<string, string>;
+    viewerUri?: string;
+    refetchType: "active" | "none";
+  },
 ) {
   const queryClient = useQueryClient();
-  const mutation = useMutation({
+  const mutationKey = [url, params];
+  const { mutate } = useMutation({
+    mutationKey,
     mutationFn: (recordUri: string) =>
-      fetchJson<{ uri: string | null }>(url, {
+      fetchJson<ToggleResponse>(url, {
         method: "POST",
         body: new URLSearchParams({ ...params, recordUri }),
       }).catch(() => ({ uri: recordUri })),
-    onSuccess: () => void queryClient.invalidateQueries(),
+    onSuccess: () => void queryClient.invalidateQueries({ refetchType }),
   });
-  const recordUri = (mutation.data ? mutation.data.uri : viewerUri) ?? "";
+  const latest = useMutationState<MutationState<ToggleResponse, Error, string>>(
+    { filters: { mutationKey, exact: true } },
+  ).at(-1);
+  const busy = latest?.status === "pending";
+  const recordUri = (latest?.data ? latest.data.uri : viewerUri) ?? "";
   return {
-    active: mutation.isPending ? !mutation.variables : !!recordUri,
-    busy: mutation.isPending,
+    active: busy ? !latest.variables : !!recordUri,
+    busy,
     toggle: () => {
-      if (!mutation.isPending) mutation.mutate(recordUri);
+      if (!busy) mutate(recordUri);
     },
   };
 }

@@ -54,11 +54,12 @@ function useReaction(
     post,
     viewerUri,
     count = 0,
-  }: { post: Props; viewerUri?: string; count?: number },
+  }: { post: TimelinePost; viewerUri?: string; count?: number },
 ) {
   const { active, busy, toggle } = useRecordToggle("/api/reactions", {
     params: { type, uri: post.uri, cid: post.cid },
     viewerUri,
+    refetchType: "none",
   });
   return {
     active,
@@ -68,17 +69,21 @@ function useReaction(
   };
 }
 
+export const usePostReactions = (post: TimelinePost) => ({
+  like: useReaction("like", {
+    post,
+    viewerUri: post.viewerLike,
+    count: post.likeCount,
+  }),
+  repost: useReaction("repost", {
+    post,
+    viewerUri: post.viewerRepost,
+    count: post.repostCount,
+  }),
+});
+
 export function PostToolbarContainer(props: Props) {
-  const like = useReaction("like", {
-    post: props,
-    viewerUri: props.viewerLike,
-    count: props.likeCount,
-  });
-  const repost = useReaction("repost", {
-    post: props,
-    viewerUri: props.viewerRepost,
-    count: props.repostCount,
-  });
+  const { like, repost } = usePostReactions(props);
   const openCompose = useCompose();
   const me = useMe();
   const queryClient = useQueryClient();
