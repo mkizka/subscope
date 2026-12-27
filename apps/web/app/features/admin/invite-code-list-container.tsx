@@ -6,7 +6,7 @@ import {
 
 import { LoadMore } from "@/app/components/load-more";
 import { Skeleton } from "@/app/components/ui/skeleton";
-import { fetchJson } from "@/app/lib/fetch-json";
+import { fetchJson, isLoadError } from "@/app/lib/fetch-json";
 import type { loader } from "@/app/routes/admin.api.invite-codes";
 
 import { InviteCodeList } from "./invite-code-list";
@@ -41,7 +41,7 @@ export function InviteCodeListContainer() {
     // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
     initialPageParam: undefined as string | undefined,
     getNextPageParam: (lastPage) => lastPage.cursor,
-    throwOnError: true,
+    throwOnError: isLoadError,
   });
   const { data } = query;
 

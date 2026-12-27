@@ -4,7 +4,7 @@ import { LoadMore } from "@/app/components/load-more";
 import { BackLink, PageHeader } from "@/app/components/page-header";
 import { PostsSkeleton } from "@/app/components/posts-skeleton";
 import { TimelineFeed } from "@/app/features/timeline/timeline-feed";
-import { fetchJson } from "@/app/lib/fetch-json";
+import { fetchJson, isLoadError } from "@/app/lib/fetch-json";
 import type { loader } from "@/app/routes/api.quotes";
 
 type QuotesResponse = Awaited<ReturnType<typeof loader>>["data"];
@@ -24,7 +24,7 @@ export function QuotesContainer({ handle, rkey }: Props) {
     // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
     initialPageParam: undefined as string | undefined,
     getNextPageParam: (lastPage) => lastPage.cursor,
-    throwOnError: true,
+    throwOnError: isLoadError,
   });
   const { data } = query;
 

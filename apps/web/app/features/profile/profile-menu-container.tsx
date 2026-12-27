@@ -11,7 +11,7 @@ import { useRef, useState } from "react";
 import { LoadMore } from "@/app/components/load-more";
 import { Menu, menuItemClass } from "@/app/components/ui/menu";
 import { AddToListDialog } from "@/app/features/list/add-to-list-dialog";
-import { fetchJson } from "@/app/lib/fetch-json";
+import { fetchJson, isLoadError } from "@/app/lib/fetch-json";
 import type { loader } from "@/app/routes/api.list-membership.$did";
 
 type MembershipResponse = Awaited<ReturnType<typeof loader>>["data"];
@@ -35,7 +35,7 @@ export function ProfileMenuContainer({ did, handle }: Props) {
     initialPageParam: undefined as string | undefined,
     getNextPageParam: (lastPage) => lastPage.cursor,
     enabled: open,
-    throwOnError: true,
+    throwOnError: isLoadError,
   });
 
   return (
