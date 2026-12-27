@@ -6,12 +6,13 @@ import { Button } from "@/app/components/ui/button";
 import { Periscope } from "@/app/components/ui/periscope";
 import { Tabs } from "@/app/components/ui/tabs";
 import type { RegistrationPolicy } from "@/app/features/admin/registration-policy-form";
-import { InviteCodeFormContainer } from "@/app/features/login/invite-code-form-container";
 import { LoginFormContainer } from "@/app/features/login/login-form-container";
+import { RegisterFormContainer } from "@/app/features/login/register-form-container";
 import { AboutDialog } from "@/app/features/server/about-dialog";
 
 type Props = {
-  step: "setup" | "login" | "inviteCode" | "full";
+  step: "setup" | "login" | "inviteCode" | "confirm" | "full";
+  handle?: string | null;
   defaultTab?: "login" | "register";
   loginError?: string;
   inviteCodeError?: string;
@@ -29,9 +30,20 @@ const registrationNotice = (policy: RegistrationPolicy) => {
   }
 };
 
+function LogoutForm() {
+  return (
+    <Form method="post" action="/oauth/logout" className="flex flex-col">
+      <Button type="submit" variant="secondary">
+        ログアウト
+      </Button>
+    </Form>
+  );
+}
+
 export function LoginPage({
   step,
-  defaultTab = "login",
+  handle,
+  defaultTab = "register",
   loginError,
   inviteCodeError,
   policy = { mode: "inviteCode" },
@@ -98,14 +110,14 @@ export function LoginPage({
             <Tabs
               tabs={[
                 {
-                  label: "ログイン",
-                  selected: tab === "login",
-                  onClick: () => setTab("login"),
-                },
-                {
                   label: "新規登録",
                   selected: tab === "register",
                   onClick: () => setTab("register"),
+                },
+                {
+                  label: "ログイン",
+                  selected: tab === "login",
+                  onClick: () => setTab("login"),
                 },
               ]}
             />
@@ -141,22 +153,26 @@ export function LoginPage({
               <p>このサーバーを使うには招待コードを入力してください</p>
             </>
           )}
-          {step === "full" && (
+          {step === "confirm" && (
             <>
-              <p>定員に達したため、このサーバーには登録できません</p>
-              <Form
-                method="post"
-                action="/oauth/logout"
-                className="flex flex-col"
-              >
-                <Button type="submit" variant="secondary">
-                  ログアウト
-                </Button>
-              </Form>
+              <h2 className="text-heading">このサーバーに登録しますか？</h2>
+              <p className="wrap-anywhere">
+                {handle ? `@${handle} ` : "ログイン中のアカウント"}
+                はまだ登録されていません
+              </p>
             </>
           )}
-          {step === "inviteCode" && (
-            <InviteCodeFormContainer error={inviteCodeError} />
+          {step === "full" && (
+            <p>定員に達したため、このサーバーには登録できません</p>
+          )}
+          {(step === "inviteCode" || step === "confirm") && (
+            <RegisterFormContainer
+              error={inviteCodeError}
+              withInviteCode={step === "inviteCode"}
+            />
+          )}
+          {(step === "inviteCode" || step === "confirm" || step === "full") && (
+            <LogoutForm />
           )}
           {isRegisterTab && policy.mode === "memberLimit" && (
             <p
@@ -173,6 +189,7 @@ export function LoginPage({
             !(isRegisterTab && isFull) && (
               <LoginFormContainer
                 error={loginError}
+                register={isRegisterTab}
                 withInviteCode={isRegisterTab && policy.mode === "inviteCode"}
               />
             )}

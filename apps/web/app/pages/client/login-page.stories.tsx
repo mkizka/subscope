@@ -19,6 +19,19 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
 
+export const Login: Story = {
+  args: {
+    defaultTab: "login",
+  },
+};
+
+export const OpenLogin: Story = {
+  args: {
+    defaultTab: "login",
+    policy: { mode: "open" },
+  },
+};
+
 export const Setup: Story = {
   args: {
     step: "setup",
@@ -27,6 +40,7 @@ export const Setup: Story = {
 
 export const LoginFailed: Story = {
   args: {
+    defaultTab: "login",
     loginError:
       "ログインできませんでした。ハンドルを確認して、もう一度お試しください",
   },
@@ -35,6 +49,14 @@ export const LoginFailed: Story = {
 export const InviteCode: Story = {
   args: {
     step: "inviteCode",
+  },
+};
+
+export const Confirm: Story = {
+  args: {
+    step: "confirm",
+    handle: "example.bsky.social",
+    policy: { mode: "open" },
   },
 };
 
@@ -100,19 +122,16 @@ export const InviteCodeSteps: Story = {
 };
 
 export const MemberNotice: Story = {
-  name: "login-s5: 管理者がいる招待コード制のサーバーのログイン画面には、登録していないアカウントはログイン後に招待コードの入力が必要なことを出す",
+  name: "login-s5: 招待コード制のサーバーの「ログイン」タブには、登録していないアカウントはログイン後に招待コードの入力が必要なことを出す",
+  args: {
+    defaultTab: "login",
+  },
   play: async ({ canvasElement }) => {
     await expect(
       within(canvasElement).getByText(
         "このサーバーに登録していないアカウントは、ログイン後に招待コードの入力が必要です",
       ),
     ).toBeVisible();
-  },
-};
-
-export const Register: Story = {
-  args: {
-    defaultTab: "register",
   },
 };
 
@@ -124,22 +143,21 @@ export const InviteCodeError: Story = {
 };
 
 export const Tabs: Story = {
-  name: "login-s7: 管理者がいるサーバーのログイン画面には「ログイン」「新規登録」のタブを出し、最初は「ログイン」を選ぶ",
+  name: "login-s7: 管理者がいるサーバーのログイン画面には「新規登録」「ログイン」のタブを出し、最初は「新規登録」を選ぶ",
   play: async ({ canvasElement }) => {
     const tabs = within(canvasElement).getAllByRole("tab");
     await expect(tabs.map((tab) => tab.textContent)).toEqual([
-      "ログイン",
       "新規登録",
+      "ログイン",
     ]);
     await expect(tabs[0]).toHaveAttribute("aria-selected", "true");
   },
 };
 
 export const RegisterFields: Story = {
-  name: "login-s8: 招待コード制では、「新規登録」タブを押すと、ハンドルと招待コードの入力欄を出す",
+  name: "login-s8: 招待コード制では、「新規登録」タブにハンドルと招待コードの入力欄を出す",
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole("tab", { name: "新規登録" }));
     await expect(canvas.getByLabelText("ハンドル")).toBeVisible();
     await expect(canvas.getByLabelText("招待コード")).toBeVisible();
   },
@@ -158,7 +176,10 @@ export const SetupWithoutTabs: Story = {
 };
 
 export const PassportButton: Story = {
-  name: "login-s10: ログインタブには@passportのアイコン付きの「@passportでログイン」ボタンを出す",
+  name: "login-s10: 「ログイン」タブには@passportのアイコン付きの「@passportでログイン」ボタンを出す",
+  args: {
+    defaultTab: "login",
+  },
   play: async ({ canvasElement }) => {
     const link = within(canvasElement).getByRole("link", {
       name: "@passportでログイン",
@@ -194,21 +215,18 @@ const full = {
 
 export const MemberLimitRegister: Story = {
   args: {
-    defaultTab: "register",
     policy: memberLimit,
   },
 };
 
 export const FullRegister: Story = {
   args: {
-    defaultTab: "register",
     policy: full,
   },
 };
 
 export const OpenRegister: Story = {
   args: {
-    defaultTab: "register",
     policy: { mode: "open" },
   },
 };
@@ -220,7 +238,6 @@ export const AvailableSlots: Story = {
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole("tab", { name: "新規登録" }));
     await expect(
       canvas.getByText("あと3人登録できます（定員10人）"),
     ).toBeVisible();
@@ -234,7 +251,6 @@ export const FullNotice: Story = {
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole("tab", { name: "新規登録" }));
     await expect(
       canvas.getByText(
         "定員（10人）に達したため、新規登録を受け付けていません",
@@ -250,7 +266,6 @@ export const FullRegisterFields: Story = {
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole("tab", { name: "新規登録" }));
     await expect(canvas.queryByLabelText("ハンドル")).not.toBeInTheDocument();
   },
 };
@@ -262,8 +277,66 @@ export const NoInviteCodeField: Story = {
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole("tab", { name: "新規登録" }));
     await expect(canvas.getByLabelText("ハンドル")).toBeVisible();
     await expect(canvas.queryByLabelText("招待コード")).not.toBeInTheDocument();
+  },
+};
+
+export const RegisterButtons: Story = {
+  name: "login-s17: 招待コード制でなければ、「新規登録」タブに「新規登録」「@passportで新規登録」のボタンを出す",
+  args: {
+    policy: { mode: "open" },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      canvas.getByRole("button", { name: "新規登録" }),
+    ).toBeVisible();
+    await expect(
+      canvas.getByRole("link", { name: "@passportで新規登録" }),
+    ).toHaveAttribute("href", "/login/atpassport?register=on");
+  },
+};
+
+export const ReadonlyDescription: Story = {
+  name: "login-s18: 「閲覧のみ」の説明は、「新規登録」タブだけに出す",
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const description =
+      "書き込みを禁止して安全に試せます。後から許可もできます";
+    await expect(canvas.getByText(description)).toBeVisible();
+    await userEvent.click(canvas.getByRole("tab", { name: "ログイン" }));
+    await expect(canvas.getByLabelText("閲覧のみでログイン")).toBeVisible();
+    await expect(canvas.queryByText(description)).not.toBeInTheDocument();
+  },
+};
+
+export const InviteCodeLogout: Story = {
+  name: "login-s19: 招待コードの入力を求めるときは、ログアウトのボタンを出す",
+  args: {
+    step: "inviteCode",
+  },
+  play: async ({ canvasElement }) => {
+    await expect(
+      within(canvasElement).getByRole("button", { name: "ログアウト" }),
+    ).toBeVisible();
+  },
+};
+
+export const ConfirmButtons: Story = {
+  name: "login-s20: 登録するかを確認するときは、ログイン中のハンドルと、「登録する」「ログアウト」のボタンを出す",
+  args: {
+    step: "confirm",
+    handle: "example.bsky.social",
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByText(/@example\.bsky\.social/)).toBeVisible();
+    await expect(
+      canvas.getByRole("button", { name: "登録する" }),
+    ).toBeVisible();
+    await expect(
+      canvas.getByRole("button", { name: "ログアウト" }),
+    ).toBeVisible();
   },
 };

@@ -22,6 +22,12 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
 
+export const Register: Story = {
+  args: {
+    register: true,
+  },
+};
+
 export const WithError: Story = {
   args: {
     error: "有効なハンドルを入力してください",

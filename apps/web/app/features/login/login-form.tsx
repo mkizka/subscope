@@ -11,6 +11,7 @@ type Props = {
   inviteCodeInputProps?: ComponentProps<"input">;
   inviteCodeError?: string;
   readonlyInputProps: ComponentProps<"input">;
+  register?: boolean;
   atPassportHref: string;
   error?: string;
   loading: boolean;
@@ -22,10 +23,12 @@ export function LoginForm({
   inviteCodeInputProps,
   inviteCodeError,
   readonlyInputProps,
+  register = false,
   atPassportHref,
   error,
   loading,
 }: Props) {
+  const submitLabel = register ? "新規登録" : "ログイン";
   return (
     <Form
       action="/oauth/login"
@@ -33,6 +36,7 @@ export function LoginForm({
       className="flex flex-col gap-4"
       {...formProps}
     >
+      {register && <input type="hidden" name="register" value="on" />}
       <Input
         label="ハンドル"
         placeholder="example.bsky.social"
@@ -55,14 +59,16 @@ export function LoginForm({
           {...readonlyInputProps}
         />
         <span>
-          閲覧のみでログイン
-          <span className="block text-label text-muted">
-            書き込みを禁止して安全に試せます。後から許可もできます
-          </span>
+          {register ? "閲覧のみで登録" : "閲覧のみでログイン"}
+          {register && (
+            <span className="block text-label text-muted">
+              書き込みを禁止して安全に試せます。後から許可もできます
+            </span>
+          )}
         </span>
       </label>
       <Button type="submit" loading={loading}>
-        {inviteCodeInputProps ? "新規登録" : "ログイン"}
+        {submitLabel}
       </Button>
       {!inviteCodeInputProps && (
         <a
@@ -70,7 +76,7 @@ export function LoginForm({
           className={buttonClass({ variant: "secondary" })}
         >
           <AtPassportIcon size={20} />
-          @passportでログイン
+          @passportで{submitLabel}
         </a>
       )}
     </Form>

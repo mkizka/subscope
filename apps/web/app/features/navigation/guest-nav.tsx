@@ -8,15 +8,11 @@ import { AboutDialog } from "@/app/features/server/about-dialog";
 function LoginLinks() {
   return (
     <>
-      <Link
-        to="/login"
-        state={{ tab: "register" }}
-        className={buttonClass({ variant: "sky", size: "lg" })}
-      >
+      <Link to="/login" className={buttonClass({ variant: "sky", size: "lg" })}>
         新規登録
       </Link>
       <Link
-        to="/login"
+        to="/login?tab=login"
         className={buttonClass({ variant: "frame", size: "lg" })}
       >
         ログイン

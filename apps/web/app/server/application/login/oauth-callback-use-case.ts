@@ -4,11 +4,9 @@ import type { IOAuthClient } from "@/app/server/application/interfaces/oauth-cli
 import type { ISubscopeFetcher } from "@/app/server/application/interfaces/subscope-fetcher";
 import type { ISubscopeWriter } from "@/app/server/application/interfaces/subscope-writer";
 
-type OAuthCallbackResult = {
-  did: string;
-  invalidInviteCode: boolean;
-  returnTo?: string;
-} | null;
+type OAuthCallbackResult =
+  | { did: string; invalidInviteCode: boolean; returnTo?: string }
+  | { did: null; register?: boolean };
 
 export const oauthCallbackUseCaseFactory = ({
   oauthClient,
@@ -24,24 +22,18 @@ export const oauthCallbackUseCaseFactory = ({
   const logger = loggerManager.createLogger("oauthCallbackUseCase");
   return {
     async execute(params: URLSearchParams): Promise<OAuthCallbackResult> {
-      let did;
-      let inviteCode;
-      let returnTo;
-      try {
-        const { client, state } = await oauthClient.callback(params);
-        did = client.assertDid;
-        ({ inviteCode, returnTo } = state);
-      } catch (e) {
-        logger.error(e, "OAuth callback failed");
-        return null;
-      }
+      const { client, state } = await oauthClient.callback(params);
+      const { register, inviteCode, returnTo } = state;
+      const failed = { did: null, register };
+      if (!client) return failed;
+      const did = client.assertDid;
 
       let initialized;
       try {
         initialized = await subscopeFetcher.isInitialized();
       } catch (e) {
         logger.error(e, "Failed to check server setup status");
-        return null;
+        return failed;
       }
 
       try {
@@ -50,13 +42,13 @@ export const oauthCallbackUseCaseFactory = ({
         }
       } catch (e) {
         logger.error(e, "Admin registration failed");
-        return null;
+        return failed;
       }
 
-      if (initialized && inviteCode) {
+      if (initialized && register) {
         const result = await subscopeWriter.subscribe(did, inviteCode);
         if (result === "failed") {
-          return null;
+          return failed;
         }
         return { did, invalidInviteCode: result === "invalidInviteCode" };
       }
