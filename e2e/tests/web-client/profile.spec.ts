@@ -562,13 +562,17 @@ test.describe("プロフィール", () => {
       .getByRole("button", { name: "プロフィールを編集" })
       .click();
     const dialog = page.getByRole("dialog");
-    await dialog.getByLabel("名前").fill("profile-e21の名前");
+    const nameInput = dialog.getByRole("textbox", {
+      name: "名前",
+      exact: true,
+    });
+    await nameInput.fill("profile-e21の名前");
     await dialog.getByRole("button", { name: "保存する" }).click();
 
     await expect(
       dialog.getByText("プロフィールを保存できませんでした"),
     ).toBeVisible();
-    await expect(dialog.getByLabel("名前")).toHaveValue("profile-e21の名前");
+    await expect(nameInput).toHaveValue("profile-e21の名前");
   });
 
   test("profile-e16: 自分のプロフィールの「プロフィールを編集」から、アイコンとバナーをPNGかJPEGの画像に変更する", async ({
