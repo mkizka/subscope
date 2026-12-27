@@ -35,15 +35,6 @@ export const LoginFailed: Story = {
 export const InviteCode: Story = {
   args: {
     step: "inviteCode",
-    handle: "example.bsky.social",
-  },
-};
-
-export const Confirm: Story = {
-  args: {
-    step: "confirm",
-    handle: "example.bsky.social",
-    policy: { mode: "open" },
   },
 };
 
@@ -91,7 +82,7 @@ export const Description: Story = {
 };
 
 export const InviteCodeSteps: Story = {
-  name: "login-s3: 登録するかを確認するときは「ログイン」「登録」の2段階の手順を出し、今が「登録」の段階であることを示す",
+  name: "login-s3: 招待コードの入力を求めるときは「ログイン」「招待コード」の2段階の手順を出し、今が「招待コード」の段階であることを示す",
   args: {
     step: "inviteCode",
   },
@@ -100,11 +91,11 @@ export const InviteCodeSteps: Story = {
     const items = within(steps).getAllByRole("listitem");
     await expect(items.map((item) => item.textContent)).toEqual([
       "ログイン",
-      "登録",
+      "招待コード",
     ]);
     await expect(
       steps.querySelector('[aria-current="step"]'),
-    ).toHaveTextContent("登録");
+    ).toHaveTextContent("招待コード");
   },
 };
 
@@ -187,29 +178,10 @@ export const FullNotice: Story = {
   },
 };
 
-export const ConfirmButtons: Story = {
-  name: "login-s20: 登録するかを確認するときは、ログイン中のハンドルと、「登録する」「ログアウト」のボタンを出す",
-  args: {
-    step: "confirm",
-    handle: "example.bsky.social",
-  },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getByText(/@example\.bsky\.social/)).toBeVisible();
-    await expect(
-      canvas.getByRole("button", { name: "登録する" }),
-    ).toBeVisible();
-    await expect(
-      canvas.getByRole("button", { name: "ログアウト" }),
-    ).toBeVisible();
-  },
-};
-
 export const RegisterDescription: Story = {
-  name: "login-s21: 登録するかを確認するときは、登録するとデータを保存すること、投稿を公開すること、登録を解除できることを出す",
+  name: "login-s21: 招待コードの入力を求めるときは、登録するとデータを保存すること、投稿を公開すること、登録を解除できることを出す",
   args: {
-    step: "confirm",
-    handle: "example.bsky.social",
+    step: "inviteCode",
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -222,5 +194,31 @@ export const RegisterDescription: Story = {
     await expect(
       canvas.getByText(/登録は設定からいつでも解除できます/),
     ).toBeVisible();
+  },
+};
+
+export const InviteCodeLogout: Story = {
+  name: "login-s19: 招待コードの入力を求めるときは、ログアウトのボタンを出す",
+  args: {
+    step: "inviteCode",
+  },
+  play: async ({ canvasElement }) => {
+    await expect(
+      within(canvasElement).getByRole("button", { name: "ログアウト" }),
+    ).toBeVisible();
+  },
+};
+
+export const ReadonlyButtons: Story = {
+  name: "login-s22: 「閲覧のみで使う」を選ぶと、ログインのボタンの文字を閲覧のみと分かるものに変える",
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByLabelText(/閲覧のみで使う/));
+    await expect(
+      canvas.getByRole("button", { name: "閲覧のみでログイン" }),
+    ).toBeVisible();
+    await expect(
+      canvas.getByRole("link", { name: "@passportで閲覧のみログイン" }),
+    ).toHaveAttribute("href", "/login/atpassport?readonly=on");
   },
 };

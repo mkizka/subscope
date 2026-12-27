@@ -9,8 +9,7 @@ import { RegisterFormContainer } from "@/app/features/login/register-form-contai
 import { AboutDialog } from "@/app/features/server/about-dialog";
 
 type Props = {
-  step: "setup" | "login" | "inviteCode" | "confirm" | "full";
-  handle?: string | null;
+  step: "setup" | "login" | "inviteCode" | "full";
   loginError?: string;
   policy?: RegistrationPolicy;
 };
@@ -40,7 +39,6 @@ function LogoutForm() {
 
 export function LoginPage({
   step,
-  handle,
   loginError,
   policy = { mode: "inviteCode" },
 }: Props) {
@@ -99,7 +97,7 @@ export function LoginPage({
           {(step === "setup" || step === "login") && (
             <LoginFormContainer error={loginError} />
           )}
-          {(step === "inviteCode" || step === "confirm") && (
+          {step === "inviteCode" && (
             <>
               <ol
                 aria-label="手順"
@@ -114,13 +112,10 @@ export function LoginPage({
                   aria-current="step"
                   className="rounded-full bg-groove px-3 py-1 font-bold"
                 >
-                  登録
+                  招待コード
                 </li>
               </ol>
-              <h2 className="text-heading wrap-anywhere">
-                {handle ? `@${handle} ` : "ログイン中のアカウント"}
-                をこのサーバーに登録します
-              </h2>
+              <p>登録すると、次のようになります</p>
               <ul className="list-disc space-y-1 pl-5 text-label">
                 <li>
                   投稿・いいね・フォローなどの公開データを、過去の分も含めてこのサーバーに保存します
@@ -132,15 +127,13 @@ export function LoginPage({
                   登録は設定からいつでも解除できます。保存したデータは解除しても残ります
                 </li>
               </ul>
-              <RegisterFormContainer withInviteCode={step === "inviteCode"} />
+              <RegisterFormContainer />
             </>
           )}
           {step === "full" && (
             <p>定員に達したため、このサーバーには登録できません</p>
           )}
-          {(step === "inviteCode" || step === "confirm" || step === "full") && (
-            <LogoutForm />
-          )}
+          {(step === "inviteCode" || step === "full") && <LogoutForm />}
         </div>
       </div>
     </main>

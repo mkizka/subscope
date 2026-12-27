@@ -146,7 +146,7 @@ test.describe("ログイン", () => {
     await expect(page).toHaveURL("/login");
   });
 
-  test("login-e16: 「閲覧のみでログイン」を選ぶと、書き込みの権限を要求せずにログインする", async ({
+  test("login-e16: 「閲覧のみで使う」を選ぶと、書き込みの権限を要求せずにログインする", async ({
     page,
     browser,
   }) => {
@@ -163,13 +163,13 @@ test.describe("ログイン", () => {
     expect(response.status()).toBe(500);
   });
 
-  test("login-e17: 「閲覧のみでログイン」を選んで@passportでログインしても、書き込みの権限を要求しない", async ({
+  test("login-e17: 「閲覧のみで使う」を選んで@passportでログインしても、書き込みの権限を要求しない", async ({
     page,
   }) => {
     await page.goto("/login");
-    await page.getByLabel("閲覧のみでログイン").check();
+    await page.getByLabel("閲覧のみで使う").check();
     const href = await page
-      .getByRole("link", { name: "@passportでログイン" })
+      .getByRole("link", { name: "@passportで閲覧のみログイン" })
       .getAttribute("href");
     const start = await page.request.get(href ?? "", { maxRedirects: 0 });
     const atpstate = new URL(
@@ -261,35 +261,16 @@ test.describe("招待コード制でないときのログイン", () => {
     await adminPage.close();
   });
 
-  const setOpenPolicy = async (browser: Browser) => {
+  test("login-e20: 招待コード制でないサーバーでは、メンバーでないアカウントでログインすると、確認せずにメンバーとして登録してタイムラインに移動する", async ({
+    page,
+    browser,
+  }) => {
     const adminPage = await browser.newPage();
     await setRegistrationPolicy(adminPage, { mode: "無制限" });
     await adminPage.close();
-  };
 
-  test("login-e20: 招待コード制でないサーバーでは、メンバーでないアカウントでログインすると、登録するかを確認する", async ({
-    page,
-    browser,
-  }) => {
-    await setOpenPolicy(browser);
+    await login(page, { handle: "judy.test" });
 
-    await login(page, { handle: "erin.test", url: "/login" });
-
-    await expect(
-      page.getByText("@erin.test をこのサーバーに登録します"),
-    ).toBeVisible();
-  });
-
-  test("login-e21: 登録するかの確認で「登録する」を押すと、メンバーとして登録してタイムラインに移動する", async ({
-    page,
-    browser,
-  }) => {
-    await setOpenPolicy(browser);
-    await login(page, { handle: "judy.test", url: "/login" });
-
-    await page.getByRole("button", { name: "登録する" }).click();
-
-    await page.waitForURL("/");
     await expect(page.getByRole("navigation")).toBeVisible();
   });
 

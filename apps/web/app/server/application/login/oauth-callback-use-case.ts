@@ -44,6 +44,18 @@ export const oauthCallbackUseCaseFactory = ({
         return failed;
       }
 
+      try {
+        const { mode } = await subscopeFetcher.getRegistrationPolicy();
+        const isMember = await subscopeFetcher.isMember(did);
+        if (mode !== "inviteCode" && !isMember) {
+          const result = await subscopeWriter.subscribe(did);
+          if (result === "failed") return failed;
+        }
+      } catch (e) {
+        logger.error(e, "Account registration failed");
+        return failed;
+      }
+
       return { did, returnTo };
     },
   };

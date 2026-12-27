@@ -140,15 +140,6 @@ export const oauthClientFactory = async ({
       const { scope } = tokenInfoSchema.parse(await session.getTokenInfo());
       return scope.split(" ").some((value) => value.startsWith("repo"));
     },
-    async getHandle(did) {
-      try {
-        const { handle } = await client.identityResolver.resolve(did);
-        return handle === "handle.invalid" ? null : handle;
-      } catch (e) {
-        logger.warn(e, "Failed to resolve handle");
-        return null;
-      }
-    },
     async getAccountUrl(did) {
       try {
         const session = await client.restore(did);

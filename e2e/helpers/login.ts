@@ -17,7 +17,7 @@ export const login = async (
   await page.goto("/login");
   if (new URL(page.url()).pathname !== "/login") return;
   await page.getByLabel("Atmosphereアカウント").fill(handle);
-  if (readonly) await page.getByLabel("閲覧のみでログイン").check();
+  if (readonly) await page.getByLabel("閲覧のみで使う").check();
   await page.getByRole("button", { name: "ログイン" }).click();
   await authorize(page);
   await page.waitForURL(url);

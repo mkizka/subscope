@@ -21,10 +21,6 @@ export const loader = async ({ request }: Route.LoaderArgs) => {
   const { searchParams } = new URL(request.url);
   return data({
     step,
-    handle:
-      agent && (step === "inviteCode" || step === "confirm")
-        ? await di.oauthClient.getHandle(agent.assertDid)
-        : undefined,
     policy: await di.getRegistrationPolicyUseCase(),
     loginError:
       searchParams.get("error") === "auth_failed"
@@ -75,7 +71,6 @@ export default function Login({ loaderData }: Route.ComponentProps) {
   return (
     <LoginPage
       step={loaderData.step}
-      handle={loaderData.handle}
       loginError={loaderData.loginError}
       policy={loaderData.policy}
     />

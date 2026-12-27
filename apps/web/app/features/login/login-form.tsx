@@ -22,6 +22,7 @@ export function LoginForm({
   error,
   loading,
 }: Props) {
+  const readonly = readonlyInputProps.checked;
   return (
     <Form
       action="/oauth/login"
@@ -29,13 +30,6 @@ export function LoginForm({
       className="flex flex-col gap-4"
       {...formProps}
     >
-      <Input
-        label="Atmosphereアカウント"
-        placeholder="example.bsky.social"
-        autoComplete="username"
-        error={error}
-        {...inputProps}
-      />
       <label className="flex items-start gap-3 text-body">
         <input
           type="checkbox"
@@ -43,21 +37,28 @@ export function LoginForm({
           {...readonlyInputProps}
         />
         <span>
-          閲覧のみでログイン
+          閲覧のみで使う
           <span className="block text-label text-muted">
             書き込みを禁止して安全に試せます。後から許可もできます
           </span>
         </span>
       </label>
+      <Input
+        label="Atmosphereアカウント"
+        placeholder="example.bsky.social"
+        autoComplete="username"
+        error={error}
+        {...inputProps}
+      />
       <Button type="submit" loading={loading}>
-        ログイン
+        {readonly ? "閲覧のみでログイン" : "ログイン"}
       </Button>
       <a
         href={atPassportHref}
         className={buttonClass({ variant: "secondary" })}
       >
         <AtPassportIcon size={20} />
-        @passportでログイン
+        {readonly ? "@passportで閲覧のみログイン" : "@passportでログイン"}
       </a>
     </Form>
   );

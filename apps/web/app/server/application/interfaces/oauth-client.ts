@@ -16,7 +16,6 @@ export interface IOAuthClient {
   ) => Promise<{ client: Client | null; state: OAuthState }>;
   restore: (did: string) => Promise<Client | null>;
   canWrite: (did: string) => Promise<boolean>;
-  getHandle: (did: string) => Promise<string | null>;
   getAccountUrl: (did: string) => Promise<string | null>;
   scope: string;
   clientMetadata: object;
