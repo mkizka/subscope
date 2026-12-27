@@ -72,19 +72,11 @@ export function LoginPage({
             <h1 className="text-title">Subscope</h1>
           </div>
           <h2 className="text-heading">
-            Blueskyでフォローしている人だけを
+            Blueskyとつながる
             <br />
-            表示する分散SNS実装
+            省ストレージな分散SNS実装
           </h2>
-          <p className="text-label">
-            ただいまテスト中！
-            {notice && (
-              <>
-                <br />
-                {notice}
-              </>
-            )}
-          </p>
+          {notice && <p className="text-label">{notice}</p>}
           <AboutDialog>
             {(open) => (
               <button
@@ -95,7 +87,7 @@ export function LoginPage({
                 "
                 onClick={open}
               >
-                Subscopeについて
+                くわしく
                 <ChevronRightIcon className="size-4" />
               </button>
             )}
