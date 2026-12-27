@@ -1,6 +1,6 @@
 import { setTimeout as sleep } from "node:timers/promises";
 
-import { asDid } from "@atproto/did";
+import { type Did, isDid } from "@atproto/did";
 import { AtUri } from "@atproto/syntax";
 import {
   Jetstream,
@@ -44,8 +44,8 @@ const streamEventFactory = (event: JetstreamEvent): StreamEvent => {
     authorDid: event.did,
     operation: event.commit.operation,
     collection: event.commit.collection,
-    containedDids: (JSON.stringify(record).match(DID_PATTERN) ?? []).map(
-      (did) => asDid(did),
+    containedDids: (JSON.stringify(record).match(DID_PATTERN) ?? []).filter(
+      (did): did is Did => isDid(did),
     ),
   };
 };

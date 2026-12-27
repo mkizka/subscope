@@ -59,6 +59,19 @@ const recordEvent = ({
   },
 });
 
+const tooLongPost = {
+  $type: "app.bsky.feed.post",
+  text: "too long uri",
+  embed: {
+    $type: "app.bsky.embed.record",
+    record: {
+      uri: `at://did:plc:other/app.bsky.feed.post/${"a".repeat(256)}`,
+      cid,
+    },
+  },
+  createdAt: "2026-01-01T00:00:00.000Z",
+};
+
 const test = base.extend("tap", async ({ db }, { onCleanup }) => {
   const services = await registry.replaceValue("db", db).resolve();
   const server = new WebSocketServer({ port: 0 });
@@ -162,7 +175,7 @@ describe("Tapからのイベント受信", () => {
     expect(await db.select().from(schema.records)).toEqual([]);
   });
 
-  test("channel-3: DBに保存できなかったイベントはackしない", async ({
+  test("channel-3: DBの障害で保存できなかったイベントはackしない", async ({
     seed,
     tap,
   }) => {
@@ -196,10 +209,16 @@ describe("Tapからのイベント受信", () => {
         did: alice.did,
         record: { $type: "app.bsky.feed.post", text: "no createdAt" },
       }),
+      recordEvent({
+        id: 2,
+        did: alice.did,
+        rkey: "tooLong",
+        record: tooLongPost,
+      }),
     );
 
     // assert
-    await vi.waitFor(() => expect(tap.acks).toEqual([1]));
+    await vi.waitFor(() => expect(tap.acks.toSorted()).toEqual([1, 2]));
     expect(await tap.findPosts(alice.did)).toEqual([]);
   });
 
@@ -277,6 +296,7 @@ describe("Tapからのイベント受信", () => {
     // arrange
     const unsupported = await seed.account("unsupported");
     const invalid = await seed.account("invalid");
+    const tooLong = await seed.member("tooLong");
 
     // act
     tap.send(
@@ -292,12 +312,19 @@ describe("Tapからのイベント受信", () => {
         rev: "3bbbbbbbbbbbb",
         record: { $type: "app.bsky.feed.post", text: "no createdAt" },
       }),
+      recordEvent({
+        id: 3,
+        did: tooLong.did,
+        rev: "3cccccccccccc",
+        record: tooLongPost,
+      }),
     );
 
     // assert
-    await vi.waitFor(() => expect(tap.acks.toSorted()).toEqual([1, 2]));
+    await vi.waitFor(() => expect(tap.acks.toSorted()).toEqual([1, 2, 3]));
     expect(await tap.findRev(unsupported.did)).toBe("3aaaaaaaaaaaa");
     expect(await tap.findRev(invalid.did)).toBe("3bbbbbbbbbbbb");
+    expect(await tap.findRev(tooLong.did)).toBe("3cccccccccccc");
   });
 
   test("repoRev-3: 記録済みより古いrevでは更新しない", async ({
@@ -320,7 +347,7 @@ describe("Tapからのイベント受信", () => {
     expect(await tap.findRev(alice.did)).toBe("3bbbbbbbbbbbb");
   });
 
-  test("repoRev-4: DBに保存できなかったイベントのrevは記録しない", async ({
+  test("repoRev-4: DBの障害で保存できなかったイベントのrevは記録しない", async ({
     seed,
     tap,
   }) => {

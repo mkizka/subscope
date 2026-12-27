@@ -1,7 +1,11 @@
-import type { AtUri } from "@atproto/syntax";
-import type { AfterCommitContext } from "@repo/common/interface";
+import { type AtUri, InvalidDidError } from "@atproto/syntax";
+import {
+  type AfterCommitContext,
+  UnstorableValueError,
+} from "@repo/common/interface";
 import {
   isSupportedCollection,
+  RecordValidationError,
   type SupportedCollection,
 } from "@repo/common/utils";
 
@@ -19,6 +23,11 @@ import type { ListItemIndexer } from "./list-item-indexer.js";
 import type { PostIndexer } from "./post-indexer.js";
 import type { ProfileIndexer } from "./profile-indexer.js";
 import type { RepostIndexer } from "./repost-indexer.js";
+
+export const isUnsavableRecordError = (error: unknown): error is Error =>
+  error instanceof RecordValidationError ||
+  error instanceof UnstorableValueError ||
+  error instanceof InvalidDidError;
 
 export class RecordIndexer {
   private readonly indexers: { [key in SupportedCollection]: IRecordIndexer };

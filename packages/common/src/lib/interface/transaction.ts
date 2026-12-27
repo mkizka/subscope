@@ -11,6 +11,13 @@ export type AfterCommitContext = TransactionContext & {
   afterCommit: (task: () => Promise<void>) => void;
 };
 
+export class UnstorableValueError extends Error {
+  constructor(message: string, options: ErrorOptions) {
+    super(message, options);
+    this.name = "UnstorableValueError";
+  }
+}
+
 export interface ITransactionManager {
   transaction: <T>(
     fn: (context: AfterCommitContext) => Promise<T>,

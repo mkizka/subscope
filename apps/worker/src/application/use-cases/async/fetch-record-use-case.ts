@@ -1,6 +1,5 @@
 import { AtUri } from "@atproto/syntax";
 import { type ITransactionManager } from "@repo/common/interface";
-import { RecordValidationError } from "@repo/common/utils";
 
 import { Origin } from "../../../domain/origin.js";
 import type { JobLogger } from "../../../shared/job.js";
@@ -8,7 +7,10 @@ import {
   type IRecordFetcher,
   RecordFetchError,
 } from "../../interfaces/external/record-fetcher.js";
-import type { RecordIndexer } from "../../services/indexer/record-indexer.js";
+import {
+  isUnsavableRecordError,
+  type RecordIndexer,
+} from "../../services/indexer/record-indexer.js";
 
 export class FetchRecordUseCase {
   constructor(
@@ -33,10 +35,7 @@ export class FetchRecordUseCase {
     try {
       await this.doFetchRecord({ uri, depth, live });
     } catch (error) {
-      if (
-        error instanceof RecordFetchError ||
-        error instanceof RecordValidationError
-      ) {
+      if (error instanceof RecordFetchError || isUnsavableRecordError(error)) {
         await jobLogger.log(error.message);
         return;
       }

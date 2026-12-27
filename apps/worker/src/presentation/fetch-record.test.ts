@@ -294,6 +294,22 @@ describe("受け取ったレコードからの取得", () => {
     expect(jobTest.fetchJobsOf(uri)).toEqual([]);
   });
 
+  test("fetchRecord-10: 取得したレコードが保存できないものなら、再試行せずに終える", async ({
+    jobTest,
+  }) => {
+    // arrange
+    jobTest.pds.returnRecord(
+      postUri,
+      quoteOf(`at://did:plc:carol/app.bsky.feed.post/${"a".repeat(256)}`),
+    );
+
+    // act & assert
+    await expect(
+      jobTest.fetchRecord({ uri: postUri, depth: 0, live: false }),
+    ).resolves.toBeUndefined();
+    expect(await jobTest.savedUris()).toEqual([]);
+  });
+
   test.for([
     { name: "保存していない", saved: false },
     { name: "保存している", saved: true },
