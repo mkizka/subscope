@@ -32,10 +32,9 @@ export class AddMemberUseCase {
   ) {}
 
   private async resolveDid(actor: string): Promise<Did> {
-    const did =
-      isHandle(actor) && !isDid(actor)
-        ? await this.deps.atprotoHandleResolver.resolve(actor)
-        : actor;
+    const did = isHandle(actor)
+      ? await this.deps.atprotoHandleResolver.resolve(actor)
+      : actor;
     if (!isDid(did)) {
       throw new AccountNotFoundError(`Account not found: ${actor}`);
     }
