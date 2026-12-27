@@ -42,7 +42,7 @@ export const action = async ({ request, context }: Route.ActionArgs) => {
         schema: addMemberSchema,
       });
       if (submission.status !== "success") {
-        return data(submission.reply(), { status: 400 });
+        return data(submission.reply());
       }
       const result = await di.addMemberUseCase(did, submission.value.actor);
       if (result === "added") {
@@ -50,7 +50,6 @@ export const action = async ({ request, context }: Route.ActionArgs) => {
       }
       return data(
         submission.reply({ formErrors: [ADD_MEMBER_ERRORS[result]] }),
-        { status: 400 },
       );
     }
     const { did: target } = z

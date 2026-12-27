@@ -245,6 +245,26 @@ test.describe("メンバー", () => {
     await expect(dialog.getByRole("alert")).toHaveText("すでにメンバーです");
     await expect(dialog).toBeVisible();
   });
+
+  test("adminAccounts-e10: 通信などの失敗でメンバーに追加できないときは、入力を残したままエラーを出す", async ({
+    page,
+  }) => {
+    await page.goto("/admin/server-members");
+    await page.getByRole("button", { name: "メンバーを追加" }).click();
+    const dialog = page.getByRole("dialog", { name: "メンバーを追加" });
+    await page.route(/\/admin\/api\/server-members/, (route) =>
+      route.fulfill({ status: 500 }),
+    );
+    await dialog.getByLabel("ハンドルまたはDID").fill("grace.test");
+    await dialog.getByRole("button", { name: "追加する" }).click();
+
+    await expect(dialog.getByRole("alert")).toHaveText(
+      "メンバーを追加できませんでした",
+    );
+    await expect(dialog.getByLabel("ハンドルまたはDID")).toHaveValue(
+      "grace.test",
+    );
+  });
 });
 
 test.describe("招待コード", () => {
