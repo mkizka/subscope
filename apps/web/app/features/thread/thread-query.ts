@@ -25,7 +25,6 @@ export const threadQueryOptions = ({ handle, rkey }: ThreadParams) =>
       fetchJson<ThreadResponse>(
         `/api/thread?${new URLSearchParams({ handle, rkey })}`,
       ),
-    retry: false,
     staleTime: 5_000,
   });
 

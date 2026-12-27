@@ -1,9 +1,10 @@
-import { AtUri } from "@atproto/syntax";
+import { AtUri, isAtIdentifierString, isValidRecordKey } from "@atproto/syntax";
 import { data } from "react-router";
 
 import { didContext } from "@/app/context/did";
 import { memberRequiredMiddleware } from "@/app/middlewares/auth";
 import { di } from "@/app/server/di";
+import { rethrowAsNotFound } from "@/app/server/not-found";
 
 import type { Route } from "./+types/api.thread";
 
@@ -13,18 +14,17 @@ export const middleware: Route.MiddlewareFunction[] = [
 
 export const loader = async ({ request, context }: Route.LoaderArgs) => {
   const params = new URL(request.url).searchParams;
-  const thread = await Promise.resolve()
-    .then(() =>
-      di.getThreadUseCase.execute(
-        context.get(didContext),
-        AtUri.make(
-          params.get("handle") ?? "",
-          "app.bsky.feed.post",
-          params.get("rkey") ?? "",
-        ).toString(),
-      ),
+  const handle = params.get("handle");
+  const rkey = params.get("rkey");
+  if (!isAtIdentifierString(handle) || !isValidRecordKey(rkey)) {
+    throw data("投稿が見つかりません", { status: 404 });
+  }
+  const thread = await di.getThreadUseCase
+    .execute(
+      context.get(didContext),
+      AtUri.make(handle, "app.bsky.feed.post", rkey).toString(),
     )
-    .catch(() => null);
+    .catch(rethrowAsNotFound);
   if (!thread) {
     throw data("投稿が見つかりません", { status: 404 });
   }

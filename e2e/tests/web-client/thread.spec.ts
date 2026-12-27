@@ -378,6 +378,20 @@ test.describe("スレッド", () => {
     expect(requests).toBe(1);
   });
 
+  test("thread-e18: 読み込みに失敗したときは「エラーが発生しました」を表示する", async ({
+    page,
+  }) => {
+    await page.route("**/api/thread?*", (route) =>
+      route.fulfill({ status: 500 }),
+    );
+
+    await page.goto("/alice.test/post/3zzzzzzzzzzzz");
+
+    await expect(
+      page.getByRole("heading", { name: "エラーが発生しました" }),
+    ).toBeVisible({ timeout: 20_000 });
+  });
+
   test("thread-e14: PCでは、スクロールしても見出しは画面上部に残り、投稿やツイートの埋め込みより手前に表示する", async ({
     page,
   }) => {
