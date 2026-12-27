@@ -39,6 +39,12 @@ const likeAlicePost = async (text: string) => {
     text,
     createdAt,
   });
+  await expect(async () => {
+    const response = await fetch(
+      `http://localhost:3001/xrpc/app.bsky.feed.getPosts?uris=${encodeURIComponent(post.uri)}`,
+    );
+    expect(await response.json()).toMatchObject({ posts: [{ uri: post.uri }] });
+  }).toPass();
   await putRecord("bob.test", {
     collection: "app.bsky.actor.profile",
     rkey: "self",
