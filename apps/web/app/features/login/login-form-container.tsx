@@ -24,6 +24,7 @@ export const LoginFormContainer = ({ error }: { error?: string }) => {
   const navigation = useNavigation();
   const hydrated = useHydrated();
   const [readonly, setReadonly] = useState(false);
+  const search = readonly ? "?readonly=on" : "";
   const [form, fields] = useForm({
     id: "login-form",
     constraint: getZodConstraint(loginSchema),
@@ -43,9 +44,8 @@ export const LoginFormContainer = ({ error }: { error?: string }) => {
         disabled: !hydrated,
         onChange: (e) => setReadonly(e.target.checked),
       }}
-      atPassportHref={
-        readonly ? "/login/atpassport?readonly=on" : "/login/atpassport"
-      }
+      blueskyHref={`/login/bluesky${search}`}
+      atPassportHref={`/login/atpassport${search}`}
       error={fields.identifier.errors?.[0] ?? error}
       loading={navigation.formAction === "/oauth/login"}
     />

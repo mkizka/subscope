@@ -169,7 +169,7 @@ test.describe("ログイン", () => {
     await page.goto("/login");
     await page.getByLabel("閲覧のみで使う").check();
     const href = await page
-      .getByRole("link", { name: "@passportでログイン（閲覧のみ）" })
+      .getByRole("link", { name: "@passport" })
       .getAttribute("href");
     const start = await page.request.get(href ?? "", { maxRedirects: 0 });
     const atpstate = new URL(
@@ -179,6 +179,32 @@ test.describe("ログイン", () => {
     await page.goto(
       `/login/atpassport/callback?username=carol.test&atpstate=${atpstate}`,
     );
+    await authorize(page);
+    await page.waitForURL("/");
+
+    await page.goto("/settings");
+    await expect(page.getByRole("button", { name: "許可する" })).toBeVisible();
+  });
+
+  test("login-e21: Blueskyのボタンを押すと、ハンドルを入力せずにBlueskyの認可画面に移動する", async ({
+    page,
+  }) => {
+    await page.goto("/login");
+
+    await page.getByRole("link", { name: "Bluesky" }).click();
+
+    await page.waitForURL(/\/oauth\/authorize/);
+    await expect(page.getByRole("button", { name: "Sign in" })).toBeVisible();
+  });
+
+  test("login-e22: 「閲覧のみで使う」を選んでBlueskyのボタンでログインしても、書き込みの権限を要求しない", async ({
+    page,
+  }) => {
+    await page.goto("/login");
+    await page.getByLabel("閲覧のみで使う").check();
+    await page.getByRole("link", { name: "Bluesky" }).click();
+    await page.getByRole("button", { name: "Sign in" }).click();
+    await page.getByRole("textbox", { name: "Username" }).fill("carol.test");
     await authorize(page);
     await page.waitForURL("/");
 

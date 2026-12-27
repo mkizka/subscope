@@ -5,10 +5,13 @@ import { Form } from "react-router";
 import { Button, buttonClass } from "@/app/components/ui/button";
 import { Input } from "@/app/components/ui/input";
 
+import { BlueskyIcon } from "./bluesky-icon";
+
 type Props = {
   formProps: ComponentProps<typeof Form>;
   inputProps: ComponentProps<"input">;
   readonlyInputProps: ComponentProps<"input">;
+  blueskyHref: string;
   atPassportHref: string;
   error?: string;
   loading: boolean;
@@ -18,6 +21,7 @@ export function LoginForm({
   formProps,
   inputProps,
   readonlyInputProps,
+  blueskyHref,
   atPassportHref,
   error,
   loading,
@@ -53,13 +57,28 @@ export function LoginForm({
       <Button type="submit" loading={loading}>
         {readonly ? "ログイン（閲覧のみ）" : "ログイン"}
       </Button>
-      <a
-        href={atPassportHref}
-        className={buttonClass({ variant: "secondary" })}
+      <p
+        className="
+          flex items-center gap-3 text-label text-muted
+          before:h-px before:flex-1 before:bg-line
+          after:h-px after:flex-1 after:bg-line
+        "
       >
-        <AtPassportIcon size={20} />
-        {readonly ? "@passportでログイン（閲覧のみ）" : "@passportでログイン"}
-      </a>
+        {readonly ? "または以下でログイン（閲覧のみ）" : "または以下でログイン"}
+      </p>
+      <div className="grid grid-cols-2 gap-2">
+        <a href={blueskyHref} className={buttonClass({ variant: "secondary" })}>
+          <BlueskyIcon />
+          Bluesky
+        </a>
+        <a
+          href={atPassportHref}
+          className={buttonClass({ variant: "secondary" })}
+        >
+          <AtPassportIcon size={20} />
+          @passport
+        </a>
+      </div>
     </Form>
   );
 }

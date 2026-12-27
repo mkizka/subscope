@@ -41,6 +41,7 @@ export const oauthClientFactory = async ({
     | "PRIVATE_KEY_ES256_B64"
     | "ATPROTO_PLC_URL"
     | "ATPROTO_HANDLE_RESOLVER_URL"
+    | "BLUESKY_PDS_URL"
   >;
 }): Promise<IOAuthClient> => {
   const appviewAud = encodeURIComponent(`${env.APPVIEW_DID}#bsky_appview`);
@@ -109,14 +110,20 @@ export const oauthClientFactory = async ({
   const createAgent = (session: ConstructorParameters<typeof Client>[0]) =>
     new Client(session, { service: `${env.APPVIEW_DID}#bsky_appview` });
 
+  const authorize: IOAuthClient["authorize"] = async (
+    identifier,
+    { readonly = false, ...state } = {},
+  ) => {
+    const url = await client.authorize(identifier, {
+      scope: readonly ? readonlyScope : scope,
+      state: JSON.stringify(state),
+    });
+    return url.toString();
+  };
+
   return {
-    async authorize(identifier, { readonly = false, ...state } = {}) {
-      const url = await client.authorize(identifier, {
-        scope: readonly ? readonlyScope : scope,
-        state: JSON.stringify(state),
-      });
-      return url.toString();
-    },
+    authorize,
+    authorizeWithBluesky: (options) => authorize(env.BLUESKY_PDS_URL, options),
     async callback(params) {
       try {
         const { session, state } = await client.callback(params);
