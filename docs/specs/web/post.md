@@ -71,6 +71,8 @@
 | postToolbar-s3  | 「Blueskyで見る」で、公式のBlueskyのWebで投稿を新しいタブで開く                        |
 | postToolbar-e12 | 「Blueskyのリンクをコピー」で、bsky.appの投稿のURLをコピーする                         |
 | postToolbar-e13 | いいね・リポスト・ピン留めに失敗すると、押す前の表示に戻す                             |
+| postToolbar-s4  | いいね・リポストしても、表示中の投稿一覧を読み込み直さない                             |
+| postToolbar-s5  | いいね・リポストは、画面に出ている同じ投稿のすべてに反映する                           |
 
 ピン留めは、プロフィールの他の項目を保ったままピン留めの投稿だけを書き換える。
 

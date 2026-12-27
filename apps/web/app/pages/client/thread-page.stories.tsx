@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, waitFor, within } from "storybook/test";
+import { expect, spyOn, userEvent, waitFor, within } from "storybook/test";
 
 import { alice, type Data, queryClient } from "@/.storybook/query-client";
 import type { loader as threadLoader } from "@/app/routes/api.thread";
@@ -108,6 +108,29 @@ export const Toolbars: Story = {
         within(article).getByRole("button", { name: "いいね" }),
       ).toBeVisible();
     }
+  },
+};
+
+export const ReactToFocusedPost: Story = {
+  name: "thread-s4: 選んだ投稿をいいね・リポストすると、件数の表示もすぐに変える",
+  beforeEach: () => {
+    const spy = spyOn(window, "fetch").mockReturnValue(new Promise(() => {}));
+    return () => spy.mockRestore();
+  },
+  play: async ({ canvasElement }) => {
+    const focused = within(canvasElement).getByRole("article", {
+      name: "選んだ投稿",
+    });
+
+    await userEvent.click(
+      within(focused).getByRole("button", { name: "いいね" }),
+    );
+
+    await waitFor(() =>
+      expect(
+        within(focused).getByRole("link", { name: "9 いいね" }),
+      ).toBeVisible(),
+    );
   },
 };
 

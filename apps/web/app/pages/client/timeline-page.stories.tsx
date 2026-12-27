@@ -586,6 +586,87 @@ export const LikedHeartFilled: Story = {
   },
 };
 
+const mockReaction = () => {
+  const spy = spyOn(window, "fetch").mockImplementation((url) =>
+    url === "/api/reactions"
+      ? Promise.resolve(
+          Response.json({ uri: `at://${alice.did}/app.bsky.feed.like/new` }),
+        )
+      : new Promise(() => {}),
+  );
+  return () => spy.mockRestore();
+};
+
+export const ReactWithoutRefetch: Story = {
+  name: "postToolbar-s4: いいね・リポストしても、表示中の投稿一覧を読み込み直さない",
+  beforeEach: () => {
+    withToolbarPosts();
+    return mockReaction();
+  },
+  play: async ({ canvasElement }) => {
+    const others = article(canvasElement, "他人の投稿");
+    const like = others.getByRole("button", { name: "いいね" });
+    const repost = others.getByRole("button", { name: "リポスト" });
+    const timelineRequests = () =>
+      spyOn(window, "fetch").mock.calls.filter(
+        ([url]) => typeof url === "string" && url.startsWith("/api/timeline"),
+      ).length;
+    const before = timelineRequests();
+
+    await userEvent.click(like);
+    await userEvent.click(repost);
+    await userEvent.click(
+      others.getByText("リポスト", { selector: "[popover] button" }),
+    );
+
+    for (const button of [like, repost]) {
+      await waitFor(() =>
+        expect(button).not.toHaveAttribute("aria-disabled", "true"),
+      );
+      await expect(button).toHaveAttribute("aria-pressed", "true");
+    }
+    await expect(timelineRequests()).toBe(before);
+  },
+};
+
+export const ReactToSamePosts: Story = {
+  name: "postToolbar-s5: いいね・リポストは、画面に出ている同じ投稿のすべてに反映する",
+  beforeEach: () => {
+    const post = {
+      uri: `at://${bob.did}/app.bsky.feed.post/1`,
+      cid: "bafybob",
+      authorHandle: bob.handle,
+      text: "他人の投稿",
+    };
+    queryClient.setQueryData(
+      ["timeline"],
+      infinite<typeof timelineLoader>({
+        posts: [post, { ...post, reasonRepost: { byHandle: alice.handle } }],
+      }),
+    );
+    return mockReaction();
+  },
+  play: async ({ canvasElement }) => {
+    const buttons = within(canvasElement).getAllByRole("button", {
+      name: "いいね",
+    });
+    await expect(buttons).toHaveLength(2);
+
+    await userEvent.click(
+      article(canvasElement, "他人の投稿").getByRole("button", {
+        name: "いいね",
+      }),
+    );
+
+    for (const button of buttons) {
+      await waitFor(() =>
+        expect(button).toHaveAttribute("aria-pressed", "true"),
+      );
+      await expect(button).toHaveTextContent("1");
+    }
+  },
+};
+
 const setBackfillStatus = (
   status: Data<typeof backfillStatusLoader>["status"],
 ) => {

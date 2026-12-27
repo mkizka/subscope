@@ -19,6 +19,7 @@ export function FollowButtonContainer({ did, viewerFollowing }: Props) {
   const { active, busy, toggle } = useRecordToggle("/api/follows", {
     params: { did },
     viewerUri: viewerFollowing,
+    refetchType: "active",
   });
   return <FollowButton following={active} busy={busy} onClick={toggle} />;
 }

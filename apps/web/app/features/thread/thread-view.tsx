@@ -13,7 +13,10 @@ import {
 } from "@/app/features/post/post-card";
 import { useCompose } from "@/app/features/post/post-form-container";
 import { PostMedia } from "@/app/features/post/post-media";
-import { PostToolbarContainer } from "@/app/features/post/post-toolbar-container";
+import {
+  PostToolbarContainer,
+  usePostReactions,
+} from "@/app/features/post/post-toolbar-container";
 import { ProfileLink } from "@/app/features/post/profile-link";
 import { RichText } from "@/app/features/post/rich-text";
 import { type TimelinePost } from "@/app/features/timeline/timeline-feed";
@@ -48,18 +51,17 @@ function FocusedPost({
   quotedFeed,
   createdAt,
   replyCount,
-  repostCount,
   quoteCount,
-  likeCount,
   toolbar,
   ref,
   ...post
 }: TimelinePost & { toolbar: ReactNode; ref: Ref<HTMLElement> }) {
   const hydrated = useHydrated();
+  const { like, repost } = usePostReactions({ authorHandle, ...post });
   const counts = [
     { count: replyCount, label: "返信" },
     {
-      count: repostCount,
+      count: repost.count,
       label: "リポスト",
       to: `${threadPath({ authorHandle, ...post })}/reposted-by`,
     },
@@ -69,7 +71,7 @@ function FocusedPost({
       to: `${threadPath({ authorHandle, ...post })}/quotes`,
     },
     {
-      count: likeCount,
+      count: like.count,
       label: "いいね",
       to: `${threadPath({ authorHandle, ...post })}/liked-by`,
     },

@@ -32,7 +32,7 @@ loaderとactionの処理はオニオンアーキテクチャで置き、routes�
 | アイコン       | lucide-react                               |
 
 - 読み込みは画面のloaderで待たず、ContainerがTanStack QueryでwebのAPIから取る。遷移を待たせず、戻ったときにキャッシュを出すため
-- actionの後は全クエリを取り直す
+- actionの後は全クエリを取り直す。いいねとリポストは、押した結果を画面に反映するだけで取り直さない。読み込み済みの全ページを取り直すと重いため
 - tRPCは使わず、APIの型はReact Routerの型生成を使う
 
 ## UIの方針
