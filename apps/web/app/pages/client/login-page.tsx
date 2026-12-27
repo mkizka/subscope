@@ -72,9 +72,9 @@ export function LoginPage({
             <h1 className="text-title">Subscope</h1>
           </div>
           <h2 className="text-heading">
-            Blueskyでフォローしている人だけを
+            最小限のデータで
             <br />
-            表示する分散SNS実装
+            Blueskyと連携する分散SNS
           </h2>
           <p className="text-label">
             ただいまテスト中！

@@ -46,9 +46,9 @@ function GuestSide() {
     <div className="relative flex h-full flex-col overflow-hidden pt-18 pb-6">
       <h1 className="text-hero">Subscope</h1>
       <p className="mt-3 text-body">
-        最小限のデータでBlueskyと連携する、
+        最小限のデータで
         <br />
-        実験的な分散SNS実装です。
+        Blueskyと連携する分散SNS
       </p>
       <AboutButton />
       <nav aria-label="ログイン" className="mt-6 flex gap-3">
