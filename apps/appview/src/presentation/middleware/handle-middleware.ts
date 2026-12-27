@@ -1,7 +1,7 @@
 import { type Did, isDid } from "@atproto/did";
 import { LexServerError } from "@atproto/lex-server";
+import { type Handle, isHandle } from "@repo/common/domain";
 import type { ILoggerManager, Logger } from "@repo/common/interface";
-import { type Handle, isHandle } from "@repo/common/utils";
 
 import {
   HandleResolutionError,

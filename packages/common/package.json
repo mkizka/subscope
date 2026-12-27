@@ -4,6 +4,7 @@
   "type": "module",
   "private": true,
   "exports": {
+    "./domain": "./src/domain.js",
     "./utils": "./src/utils.js",
     "./interface": "./src/interface.js",
     "./infrastructure": "./src/infrastructure.js"

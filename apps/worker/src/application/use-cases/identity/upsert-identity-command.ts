@@ -1,5 +1,5 @@
 import type { Did } from "@atproto/did";
-import type { Handle } from "@repo/common/utils";
+import type { Handle } from "@repo/common/domain";
 
 import type { AccountStatus } from "../../../domain/account.js";
 

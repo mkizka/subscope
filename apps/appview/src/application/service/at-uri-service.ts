@@ -1,5 +1,5 @@
 import { AtUri } from "@atproto/syntax";
-import { isHandle } from "@repo/common/utils";
+import { isHandle } from "@repo/common/domain";
 
 import type { IHandleResolver } from "../interfaces/handle-resolver.js";
 

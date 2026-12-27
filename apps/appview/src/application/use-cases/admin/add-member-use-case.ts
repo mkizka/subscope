@@ -1,11 +1,11 @@
 import { type Did, isDid } from "@atproto/did";
+import { isHandle } from "@repo/common/domain";
 import {
   DidResolutionError,
   type IDidResolver,
   type IHandleResolver,
   type ITransactionManager,
 } from "@repo/common/interface";
-import { isHandle } from "@repo/common/utils";
 
 import { Account } from "../../../domain/models/account.js";
 import type { IAccountRepository } from "../../interfaces/account-repository.js";

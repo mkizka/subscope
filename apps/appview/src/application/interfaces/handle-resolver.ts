@@ -1,5 +1,5 @@
 import type { Did } from "@atproto/did";
-import type { Handle } from "@repo/common/utils";
+import type { Handle } from "@repo/common/domain";
 
 export interface IHandleResolver {
   resolve: (handle: Handle) => Promise<Did>;

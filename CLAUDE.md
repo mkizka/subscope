@@ -27,6 +27,7 @@ appsディレクトリ(アプリケーション)
 packagesディレクトリ(共通パッケージ)
 
 - `@repo/db` - Drizzle ORMデータベースの定義
+- `@repo/common/domain` - 複数のアプリで使うドメインの型と検証関数
 - `@repo/common/interface` - インターフェース定義
 - `@repo/common/infrastructure` - インフラストラクチャ
 - `@repo/common/utils` - 共有ユーティリティ関数

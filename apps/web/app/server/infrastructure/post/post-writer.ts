@@ -6,8 +6,8 @@ import profileRecord from "@repo/client/app/bsky/actor/profile";
 import postRecord from "@repo/client/app/bsky/feed/post";
 import threadgate from "@repo/client/app/bsky/feed/threadgate";
 import * as facet from "@repo/client/app/bsky/richtext/facet";
+import { asHandle } from "@repo/common/domain";
 import type { IHandleResolver } from "@repo/common/interface";
-import { asHandle } from "@repo/common/utils";
 import { imageSize } from "image-size";
 
 import type { ReplyRule } from "@/app/features/post/post-form";
