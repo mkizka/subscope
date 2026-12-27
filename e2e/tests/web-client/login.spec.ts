@@ -246,10 +246,11 @@ test.describe("ログイン", () => {
 });
 
 test.describe("書き込みの許可", () => {
-  test("writePermission-e2: 認可画面でキャンセルすると、閲覧のみのままログインが続く", async ({
+  test("writePermission-e2: 認可画面でキャンセルすると、閲覧のみのまま元の画面に戻る", async ({
     page,
   }) => {
     await login(page, { handle: "carol.test", readonly: true });
+    await page.goto("/notifications");
     await page.getByRole("link", { name: "新規投稿" }).click();
     await page.getByRole("button", { name: "許可する" }).click();
     await page.getByRole("textbox", { name: "Password" }).fill("password");
@@ -257,7 +258,7 @@ test.describe("書き込みの許可", () => {
 
     await page.getByRole("button", { name: "Deny access" }).click();
 
-    await page.waitForURL((url) => url.pathname === "/");
+    await page.waitForURL("/notifications");
     await page.getByRole("link", { name: "新規投稿" }).click();
     await expect(
       page.getByRole("dialog", { name: "書き込みの許可が必要です" }),

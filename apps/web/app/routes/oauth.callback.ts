@@ -10,7 +10,7 @@ export const loader = async ({ request }: Route.LoaderArgs) => {
     new URL(request.url).searchParams,
   );
   if (result.did === null) {
-    return redirect(loginFailedPath(result.register));
+    return redirect(result.returnTo ?? loginFailedPath(result.register));
   }
   return redirect(
     result.invalidInviteCode
