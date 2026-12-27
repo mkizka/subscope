@@ -8,7 +8,6 @@ import {
   Outlet,
   Scripts,
   ScrollRestoration,
-  useFetchers,
   useNavigation,
 } from "react-router";
 
@@ -64,9 +63,7 @@ export default function App() {
   );
   usePostTransition();
   const navigation = useNavigation();
-  const submitting = [navigation, ...useFetchers()].some(
-    (submission) => submission.state === "submitting",
-  );
+  const submitting = navigation.state === "submitting";
   const wasSubmitting = useRef(false);
 
   useEffect(() => {

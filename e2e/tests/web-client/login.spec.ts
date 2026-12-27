@@ -185,12 +185,11 @@ test.describe("ログイン", () => {
   }) => {
     await login(page, { handle: "carol.test", readonly: true });
 
-    const response = await page.request.post("/compose.data", {
+    const response = await page.request.post("/api/posts", {
       form: { text: "閲覧のみの投稿" },
     });
 
     expect(response.status()).toBe(500);
-    expect(await response.text()).toContain("投稿に失敗しました");
   });
 
   test("login-e17: 「閲覧のみでログイン」を選んで@passportでログインしても、書き込みの権限を要求しない", async ({
@@ -276,7 +275,7 @@ test.describe("書き込みの許可", () => {
     await authorize(page);
 
     await page.waitForURL("/notifications");
-    const response = await page.request.post("/compose.data", {
+    const response = await page.request.post("/api/posts", {
       form: { text: "許可したあとの投稿" },
     });
     expect(response.status()).toBe(200);

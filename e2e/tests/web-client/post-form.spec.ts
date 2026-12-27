@@ -477,6 +477,19 @@ test.describe("投稿欄", () => {
     await expect(target).toContainText(text);
   });
 
+  test("postForm-e17: 投稿に失敗すると、書いた内容を残したままエラーを表示する", async ({
+    page,
+  }) => {
+    const textbox = page.getByRole("textbox", { name: "投稿内容" });
+    await textbox.fill("postForm-e17: 投稿");
+    await page.route("**/api/posts", (route) => route.abort());
+
+    await page.getByRole("button", { name: "投稿", exact: true }).click();
+
+    await expect(page.getByText("投稿に失敗しました")).toBeVisible();
+    await expect(textbox).toHaveValue("postForm-e17: 投稿");
+  });
+
   test.describe(() => {
     test.use({ locale: "ja-JP" });
 
