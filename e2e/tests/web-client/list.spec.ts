@@ -293,6 +293,54 @@ test.describe("リスト", () => {
     }).toPass();
   });
 
+  test("list-e17: メンバーの追加に失敗すると、入力したハンドルを残したままエラーを表示する", async ({
+    page,
+  }) => {
+    const list = await createEmptyList(`list-e17のリスト ${Date.now()}`);
+    await page.goto(`/alice.test/lists/${new AtUri(list.uri).rkey}`);
+    const main = page.getByRole("main");
+    await expect(async () => {
+      await page.reload();
+      await main
+        .getByRole("tab", { name: "メンバー" })
+        .click({ timeout: 1000 });
+      await expect(main.getByLabel("ハンドル")).toBeVisible({ timeout: 1000 });
+    }).toPass();
+
+    await main.getByLabel("ハンドル").fill("notfound.test");
+    await main.getByRole("button", { name: "追加する" }).click();
+
+    await expect(main.getByRole("alert")).toHaveText(
+      "メンバーを追加できませんでした",
+    );
+    await expect(main.getByLabel("ハンドル")).toHaveValue("notfound.test");
+  });
+
+  test("list-e18: メンバーの削除に失敗すると、押す前の表示に戻す", async ({
+    page,
+  }) => {
+    const rkey = await createList(`list-e18のリスト ${Date.now()}`);
+    await page.goto(`/alice.test/lists/${rkey}`);
+    const main = page.getByRole("main");
+    const remove = main.getByRole("button", { name: "削除", exact: true });
+    await expect(async () => {
+      await page.reload();
+      await main
+        .getByRole("tab", { name: "メンバー" })
+        .click({ timeout: 1000 });
+      await expect(remove).toBeVisible({ timeout: 1000 });
+    }).toPass();
+
+    await page.route(/\/api\/list-members/, (route) =>
+      route.fulfill({ status: 500 }),
+    );
+    const failed = page.waitForResponse(/\/api\/list-members/);
+    await remove.click();
+    await failed;
+
+    await expect(remove).toBeEnabled();
+  });
+
   test("list-e9: メンバーの投稿は、タイムラインと同じ規則でリプライを絞り込む", async ({
     page,
   }) => {

@@ -1,9 +1,11 @@
 import { isAtIdentifierString, isAtUriString } from "@atproto/syntax";
-import { useFetcher } from "react-router";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { Form } from "react-router";
 import { z } from "zodV4";
 
 import { Button } from "@/app/components/ui/button";
 import { Input } from "@/app/components/ui/input";
+import { fetchJson } from "@/app/lib/fetch-json";
 
 export const addListMemberSchema = z.object({
   listUri: z.string().refine(isAtUriString),
@@ -14,12 +16,23 @@ export const removeListMemberSchema = z.object({
   listItemUri: z.string().refine(isAtUriString),
 });
 
+function useListMemberMutation(method: "POST" | "DELETE") {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (body: FormData | URLSearchParams) =>
+      fetchJson<null>("/api/list-members", { method, body }),
+    onSuccess: () => void queryClient.invalidateQueries(),
+  });
+}
+
 export function AddListMemberForm({ listUri }: { listUri: string }) {
-  const fetcher = useFetcher();
+  const { mutate, isPending, isError } = useListMemberMutation("POST");
   return (
-    <fetcher.Form
-      method="post"
-      action="/api/list-members"
+    <Form
+      onSubmit={(e) => {
+        e.preventDefault();
+        mutate(new FormData(e.currentTarget));
+      }}
       className="
         flex gap-2 border-b border-line p-4
         lg:px-6
@@ -32,12 +45,13 @@ export function AddListMemberForm({ listUri }: { listUri: string }) {
           aria-label="ハンドル"
           placeholder="alice.bsky.social"
           required
+          error={isError ? "メンバーを追加できませんでした" : undefined}
         />
       </div>
-      <Button type="submit" data-write loading={fetcher.state !== "idle"}>
+      <Button type="submit" data-write loading={isPending}>
         追加する
       </Button>
-    </fetcher.Form>
+    </Form>
   );
 }
 
@@ -46,20 +60,18 @@ export function RemoveListMemberButton({
 }: {
   listItemUri: string;
 }) {
-  const fetcher = useFetcher();
+  const { mutate, isPending } = useListMemberMutation("DELETE");
   return (
-    <fetcher.Form method="delete" action="/api/list-members">
-      <input type="hidden" name="listItemUri" value={listItemUri} />
-      <Button
-        type="submit"
-        data-write
-        variant="secondary"
-        size="sm"
-        loading={fetcher.state !== "idle"}
-      >
-        削除
-      </Button>
-    </fetcher.Form>
+    <Button
+      type="button"
+      data-write
+      variant="secondary"
+      size="sm"
+      loading={isPending}
+      onClick={() => mutate(new URLSearchParams({ listItemUri }))}
+    >
+      削除
+    </Button>
   );
 }
 
@@ -70,20 +82,17 @@ export function AddListMemberButton({
   listUri: string;
   did: string;
 }) {
-  const fetcher = useFetcher();
+  const { mutate, isPending } = useListMemberMutation("POST");
   return (
-    <fetcher.Form method="post" action="/api/list-members">
-      <input type="hidden" name="listUri" value={listUri} />
-      <input type="hidden" name="handle" value={did} />
-      <Button
-        type="submit"
-        data-write
-        variant="secondary"
-        size="sm"
-        loading={fetcher.state !== "idle"}
-      >
-        追加
-      </Button>
-    </fetcher.Form>
+    <Button
+      type="button"
+      data-write
+      variant="secondary"
+      size="sm"
+      loading={isPending}
+      onClick={() => mutate(new URLSearchParams({ listUri, handle: did }))}
+    >
+      追加
+    </Button>
   );
 }

@@ -549,6 +549,28 @@ test.describe("プロフィール", () => {
       record: { displayName: "Alice" },
     });
   });
+
+  test("profile-e21: プロフィールの編集に失敗すると、入力した内容を残したままエラーを表示する", async ({
+    page,
+  }) => {
+    await page.goto("/alice.test");
+    await page.route(/\/api\/my-profile/, (route) =>
+      route.fulfill({ status: 500 }),
+    );
+    await page
+      .getByRole("main")
+      .getByRole("button", { name: "プロフィールを編集" })
+      .click();
+    const dialog = page.getByRole("dialog");
+    await dialog.getByLabel("名前").fill("profile-e21の名前");
+    await dialog.getByRole("button", { name: "保存する" }).click();
+
+    await expect(
+      dialog.getByText("プロフィールを保存できませんでした"),
+    ).toBeVisible();
+    await expect(dialog.getByLabel("名前")).toHaveValue("profile-e21の名前");
+  });
+
   test("profile-e16: 自分のプロフィールの「プロフィールを編集」から、アイコンとバナーをPNGかJPEGの画像に変更する", async ({
     page,
   }) => {
