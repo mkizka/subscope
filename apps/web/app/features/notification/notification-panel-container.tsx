@@ -2,7 +2,7 @@ import { AtUri } from "@atproto/syntax";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { useEffect, useRef } from "react";
 
-import { fetchJson } from "@/app/lib/fetch-json";
+import { fetchJson, isLoadError } from "@/app/lib/fetch-json";
 import { hasSensitiveLabel } from "@/app/lib/sensitive-labels";
 import type { loader } from "@/app/routes/api.notifications";
 
@@ -48,6 +48,7 @@ export function NotificationPanelContainer() {
       // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
       initialPageParam: undefined as string | undefined,
       getNextPageParam: (lastPage) => lastPage.cursor,
+      throwOnError: isLoadError,
     });
   const ref = useRef<HTMLDivElement>(null);
   const latest = data?.pages[0]?.notifications[0];

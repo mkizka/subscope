@@ -5,7 +5,7 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 
-import { fetchJson } from "@/app/lib/fetch-json";
+import { fetchJson, isLoadError } from "@/app/lib/fetch-json";
 
 import { AddMemberDialogContainer } from "./add-member-dialog-container";
 import { ServerMemberList } from "./server-member-list";
@@ -49,6 +49,7 @@ export function ServerMemberListContainer() {
     // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
     initialPageParam: undefined as string | undefined,
     getNextPageParam: (lastPage) => lastPage.cursor,
+    throwOnError: isLoadError,
     select: (data) => ({
       serverMembers: data.pages.flatMap((page) =>
         page.serverMembers.map(({ profile, ...serverMember }) => ({
