@@ -1,7 +1,7 @@
 import { isDid } from "@atproto/did";
 import type { LexRouter } from "@atproto/lex-server";
 import searchPosts from "@repo/client/app/bsky/feed/searchPosts";
-import { isHandle } from "@repo/common/utils";
+import { isHandle } from "@repo/common/domain";
 
 import type { SearchPostsUseCase } from "../../../../../application/use-cases/feed/search-posts-use-case.js";
 import type { AuthVerifierMiddleware } from "../../../../middleware/auth-verifier-middleware.js";

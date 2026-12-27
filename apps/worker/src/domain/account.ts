@@ -1,6 +1,5 @@
 import type { Did } from "@atproto/did";
-import type { Handle } from "@repo/common/utils";
-import { asHandle } from "@repo/common/utils";
+import { asHandle, type Handle, INVALID_HANDLE } from "@repo/common/domain";
 
 const ACCOUNT_STATUSES = [
   "active",
@@ -16,8 +15,6 @@ export const isAccountStatus = (status: string): status is AccountStatus =>
   ACCOUNT_STATUSES.some((known) => known === status);
 
 export type BackfillStatus = "inProgress" | "completed" | "error";
-
-const INVALID_HANDLE = "handle.invalid";
 
 const IN_PROGRESS_TAP_STATES = ["pending", "desynchronized", "resyncing"];
 

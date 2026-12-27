@@ -7,6 +7,7 @@ import {
   toDatetimeString,
 } from "@atproto/syntax";
 import type * as AppBskyActorDefs from "@repo/client/app/bsky/actor/defs";
+import { INVALID_HANDLE } from "@repo/common/domain";
 import { validateRecord } from "@repo/common/utils";
 
 import type { ProfileDto } from "../dto/profile-dto.js";
@@ -174,7 +175,7 @@ export class ProfileViews {
     return {
       $type: "app.bsky.actor.defs#profileViewBasic",
       did: profile.accountDid,
-      handle: profile.handle ?? "handle.invalid",
+      handle: profile.handle ?? INVALID_HANDLE,
       displayName: profile.displayName ?? undefined,
       avatar: profile.avatarCid
         ? this.assetUrlBuilder.getAvatarUrl(

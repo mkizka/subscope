@@ -1,3 +1,4 @@
+import { INVALID_HANDLE } from "@repo/common/domain";
 import type { ITransactionManager } from "@repo/common/interface";
 
 import { Origin } from "../../../domain/origin.js";
@@ -36,7 +37,7 @@ export class UpsertIdentityUseCase {
         did: command.did,
       });
     });
-    if (command.handle === "handle.invalid") {
+    if (command.handle === INVALID_HANDLE) {
       await this.deps.resolveDidService.resolve(command.did);
     }
   }

@@ -2,8 +2,8 @@ import { HandleResolver as AtprotoHandleResolver } from "@atproto/identity";
 import { Client, XrpcResponseError } from "@atproto/lex";
 import resolveHandle from "@repo/client/com/atproto/identity/resolveHandle";
 
+import type { Handle } from "../../domain/handle.js";
 import type { IHandleResolver } from "../../interface/handle-resolver.js";
-import type { Handle } from "../../utils/handle.js";
 
 export class HandleResolver implements IHandleResolver {
   private readonly resolver = new AtprotoHandleResolver();

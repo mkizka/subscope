@@ -1,6 +1,6 @@
 import type { Did } from "@atproto/did";
+import type { Handle } from "@repo/common/domain";
 import type { IHandleResolver } from "@repo/common/interface";
-import type { Handle } from "@repo/common/utils";
 
 export class InMemoryHandleResolver implements IHandleResolver {
   private handleToDid: Map<Handle, Did> = new Map();

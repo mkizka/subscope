@@ -12,6 +12,7 @@ const meta = {
     },
     loading: false,
     readonlyInputProps: {},
+    blueskyHref: "/login/bluesky",
     atPassportHref: "/login/atpassport",
   },
 } satisfies Meta<typeof LoginForm>;

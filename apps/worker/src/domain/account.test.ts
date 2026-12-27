@@ -1,4 +1,4 @@
-import { asHandle } from "@repo/common/utils";
+import { asHandle } from "@repo/common/domain";
 import { describe, expect, test } from "vitest";
 
 import { accountFactory } from "./account.factory.js";

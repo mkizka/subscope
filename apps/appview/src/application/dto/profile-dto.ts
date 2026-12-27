@@ -1,9 +1,9 @@
 import type { Did } from "@atproto/did";
-import type { HandleString } from "@atproto/syntax";
+import type { Handle } from "@repo/common/domain";
 
 export type ProfileDto = {
   accountDid: Did;
-  handle: HandleString | null;
+  handle: Handle | null;
   displayName: string | null;
   description: string | null;
   avatarCid: string | null;

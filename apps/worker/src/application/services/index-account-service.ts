@@ -1,6 +1,6 @@
 import type { Did } from "@atproto/did";
+import type { Handle } from "@repo/common/domain";
 import type { TransactionContext } from "@repo/common/interface";
-import type { Handle } from "@repo/common/utils";
 
 import type { AccountStatus } from "../../domain/account.js";
 import { Account } from "../../domain/account.js";

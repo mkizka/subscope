@@ -60,6 +60,7 @@ const schema = z
     }),
     ATPROTO_PLC_URL: z.string().default("https://plc.directory"),
     ATPROTO_HANDLE_RESOLVER_URL: z.url().optional(),
+    BLUESKY_PDS_URL: z.url().default("https://bsky.social"),
     DATABASE_URL: z.url(),
   })
   .transform((val) => ({

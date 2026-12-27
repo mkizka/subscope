@@ -1,4 +1,4 @@
-import { asHandle } from "@repo/common/utils";
+import { asHandle } from "@repo/common/domain";
 import { test } from "@repo/common-dev/db";
 import { schema } from "@repo/db";
 import { eq } from "drizzle-orm";
