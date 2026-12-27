@@ -8,7 +8,7 @@ import { AboutDialog } from "@/app/features/server/about-dialog";
 function LoginLink() {
   return (
     <Link to="/login" className={buttonClass({ variant: "sky", size: "lg" })}>
-      ログインまたは新規登録
+      ログイン
     </Link>
   );
 }
