@@ -5,7 +5,11 @@ import { z } from "zodV4";
 import type { IAtPassport } from "@/app/server/application/interfaces/atpassport";
 import type { Env } from "@/app/server/env";
 
-const cookieSchema = z.object({ atpstate: z.string(), readonly: z.boolean() });
+const cookieSchema = z.object({
+  atpstate: z.string(),
+  readonly: z.boolean(),
+  register: z.boolean(),
+});
 
 export const atPassportFactory = ({
   env,
@@ -24,17 +28,20 @@ export const atPassportFactory = ({
     sameSite: "lax",
   });
   return {
-    async start({ readonly }) {
+    async start(options) {
       const { url, atpstate } = client.generateAuthUrl();
-      return { url, setCookie: await cookie.serialize({ atpstate, readonly }) };
+      return {
+        url,
+        setCookie: await cookie.serialize({ atpstate, ...options }),
+      };
     },
     async finish(url, cookieHeader) {
       const parsed = cookieSchema.safeParse(await cookie.parse(cookieHeader));
       if (!parsed.success) return null;
-      const { atpstate, readonly } = parsed.data;
+      const { atpstate, ...options } = parsed.data;
       try {
         const { handle } = client.parseCallback(url, atpstate);
-        return handle ? { handle, readonly } : null;
+        return handle ? { handle, ...options } : null;
       } catch {
         return null;
       }

@@ -446,6 +446,18 @@ test.describe("ローカルタイムライン（未ログイン）", () => {
     );
   });
 
+  test("localTimeline-e14: 「ログイン」のボタンを押すと、ログイン画面の「ログイン」タブを開く", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    await page.getByRole("link", { name: "ログイン" }).click();
+
+    await expect(page.getByRole("tab", { name: "ログイン" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+  });
+
   const openGuestPost = async (
     { page, request }: { page: Page; request: APIRequestContext },
     text: string,

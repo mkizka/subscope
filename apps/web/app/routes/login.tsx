@@ -1,7 +1,7 @@
 import { parseWithZod } from "@conform-to/zod/v4";
-import { data, redirect, useLocation } from "react-router";
+import { data, redirect } from "react-router";
 
-import { inviteCodeSchema } from "@/app/features/login/invite-code-form-container";
+import { registerSchema } from "@/app/features/login/register-form-container";
 import { getAgent } from "@/app/middlewares/auth";
 import { LoginPage } from "@/app/pages/client/login-page";
 import { di } from "@/app/server/di";
@@ -18,27 +18,16 @@ export const loader = async ({ request }: Route.LoaderArgs) => {
   if (step === "member") {
     throw redirect("/");
   }
-  if (step === "register") {
-    if (!agent) throw redirect("/login");
-    const result = await di.registerAccountUseCase.execute(agent.assertDid);
-    if (result === "registered") {
-      throw redirect("/");
-    }
-    if (result === "failed") {
-      throw new Error("Failed to register account");
-    }
-    return data({
-      step: "full",
-      policy: undefined,
-      loginError: undefined,
-      inviteCodeError: undefined,
-    } as const);
-  }
-  const error = new URL(request.url).searchParams.get("error");
+  const { searchParams } = new URL(request.url);
+  const error = searchParams.get("error");
   return data({
     step,
-    policy:
-      step === "login" ? await di.getRegistrationPolicyUseCase() : undefined,
+    tab: searchParams.get("tab") === "login" ? "login" : "register",
+    handle:
+      agent && step === "confirm"
+        ? await di.oauthClient.getHandle(agent.assertDid)
+        : undefined,
+    policy: await di.getRegistrationPolicyUseCase(),
     loginError:
       error === "auth_failed"
         ? "ログインできませんでした。ハンドルを確認して、もう一度お試しください"
@@ -57,7 +46,7 @@ export const action = async ({ request }: Route.ActionArgs) => {
   }
 
   const formData = await request.formData();
-  const submission = parseWithZod(formData, { schema: inviteCodeSchema });
+  const submission = parseWithZod(formData, { schema: registerSchema });
   if (submission.status !== "success") {
     return data(submission.reply(), { status: 400 });
   }
@@ -76,6 +65,8 @@ export const action = async ({ request }: Route.ActionArgs) => {
         }),
         { status: 400 },
       );
+    case "memberLimitReached":
+      return redirect("/login");
     case "failed":
       return data(
         submission.reply({
@@ -87,14 +78,11 @@ export const action = async ({ request }: Route.ActionArgs) => {
 };
 
 export default function Login({ loaderData }: Route.ComponentProps) {
-  const location = useLocation();
   return (
     <LoginPage
       step={loaderData.step}
-      defaultTab={
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
-        location.state?.tab === "register" ? "register" : undefined
-      }
+      handle={loaderData.handle}
+      defaultTab={loaderData.tab}
       loginError={loaderData.loginError}
       inviteCodeError={loaderData.inviteCodeError}
       policy={loaderData.policy}

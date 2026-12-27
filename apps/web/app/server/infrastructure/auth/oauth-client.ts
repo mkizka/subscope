@@ -4,6 +4,7 @@ import {
   NodeOAuthClient,
   type NodeSavedSessionStore,
   type NodeSavedStateStore,
+  OAuthCallbackError,
   requestLocalLock,
 } from "@atproto/oauth-client-node";
 import type { ILoggerManager } from "@repo/common/interface";
@@ -17,9 +18,13 @@ const issuerSchema = z.object({ issuer: z.string() });
 const tokenInfoSchema = z.object({ scope: z.string() });
 
 const stateSchema = z.object({
+  register: z.boolean().optional(),
   inviteCode: z.string().optional(),
   returnTo: z.string().optional(),
 });
+
+const parseState = (state: string | null | undefined) =>
+  stateSchema.parse(JSON.parse(state ?? "{}"));
 
 export const oauthClientFactory = async ({
   oauthStateStore,
@@ -115,11 +120,14 @@ export const oauthClientFactory = async ({
       return url.toString();
     },
     async callback(params) {
-      const { session, state } = await client.callback(params);
-      return {
-        client: createAgent(session),
-        state: stateSchema.parse(JSON.parse(state ?? "{}")),
-      };
+      try {
+        const { session, state } = await client.callback(params);
+        return { client: createAgent(session), state: parseState(state) };
+      } catch (e) {
+        if (!(e instanceof OAuthCallbackError)) throw e;
+        logger.error(e, "OAuth callback failed");
+        return { client: null, state: parseState(e.state) };
+      }
     },
     async restore(did) {
       try {
@@ -133,6 +141,15 @@ export const oauthClientFactory = async ({
       const session = await client.restore(did);
       const { scope } = tokenInfoSchema.parse(await session.getTokenInfo());
       return scope.split(" ").some((value) => value.startsWith("repo"));
+    },
+    async getHandle(did) {
+      try {
+        const { handle } = await client.identityResolver.resolve(did);
+        return handle === "handle.invalid" ? null : handle;
+      } catch (e) {
+        logger.warn(e, "Failed to resolve handle");
+        return null;
+      }
     },
     async getAccountUrl(did) {
       try {

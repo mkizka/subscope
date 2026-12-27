@@ -21,23 +21,33 @@ export const loginSchema = z.object({
   identifier: identifierSchema,
   inviteCode: z.string().optional(),
   readonly: z.boolean().optional(),
+  register: z.boolean().optional(),
 });
 
-const registerSchema = z.object({
+const inviteCodeRequiredSchema = z.object({
   identifier: identifierSchema,
   inviteCode: z.string({
     message: "招待コードを入力してください",
   }),
 });
 
+const atPassportHref = (options: { readonly: boolean; register: boolean }) => {
+  const params = new URLSearchParams();
+  if (options.readonly) params.set("readonly", "on");
+  if (options.register) params.set("register", "on");
+  return params.size > 0 ? `/login/atpassport?${params}` : "/login/atpassport";
+};
+
 export const LoginFormContainer = ({
   error,
+  register = false,
   withInviteCode = false,
 }: {
   error?: string;
+  register?: boolean;
   withInviteCode?: boolean;
 }) => {
-  const schema = withInviteCode ? registerSchema : loginSchema;
+  const schema = withInviteCode ? inviteCodeRequiredSchema : loginSchema;
   const navigation = useNavigation();
   const hydrated = useHydrated();
   const [readonly, setReadonly] = useState(false);
@@ -66,9 +76,8 @@ export const LoginFormContainer = ({
         disabled: !hydrated,
         onChange: (e) => setReadonly(e.target.checked),
       }}
-      atPassportHref={
-        readonly ? "/login/atpassport?readonly=on" : "/login/atpassport"
-      }
+      register={register}
+      atPassportHref={atPassportHref({ readonly, register })}
       error={fields.identifier.errors?.[0] ?? error}
       loading={navigation.formAction === "/oauth/login"}
     />
