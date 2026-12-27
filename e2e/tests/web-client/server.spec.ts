@@ -1,6 +1,6 @@
 import { expect, type Page, test } from "@playwright/test";
 
-import { follow, putRecord } from "../../helpers/pds";
+import { follow, putRecord, uploadImage } from "../../helpers/pds";
 
 test.describe("サーバー", () => {
   test.beforeEach(async ({ page }) => {
@@ -121,5 +121,48 @@ test.describe("サーバー", () => {
 
     await expect(page).toHaveURL("/server?q=alice");
     await expect(items(page).filter({ hasText: "Bob" })).toBeHidden();
+  });
+
+  test("server-e8: porn・sexual・nudity・graphic-mediaのラベルが付いたアカウントは、一覧にアイコンを出さない", async ({
+    page,
+  }) => {
+    const accounts = [
+      { handle: "alice.test", displayName: "Alice", tab: "メンバー" },
+      { handle: "bob.test", displayName: "Bob", tab: "誰かがフォロー" },
+    ];
+    for (const { handle, displayName, tab } of accounts) {
+      const profile = { collection: "app.bsky.actor.profile", rkey: "self" };
+      const record = { displayName, avatar: await uploadImage(handle) };
+      const link = items(page).getByRole("link", {
+        name: new RegExp(`^${displayName}`),
+      });
+
+      await putRecord(handle, { ...profile, record });
+      await expect(async () => {
+        await page.goto("/server");
+        await page.getByRole("tab", { name: tab }).click();
+        await expect(link.locator("img")).toBeVisible({ timeout: 1000 });
+      }).toPass();
+
+      await putRecord(handle, {
+        ...profile,
+        record: {
+          ...record,
+          labels: {
+            $type: "com.atproto.label.defs#selfLabels",
+            values: [{ val: "porn" }],
+          },
+        },
+      });
+      await expect(async () => {
+        await page.goto("/server");
+        await page.getByRole("tab", { name: tab }).click();
+        await expect(link.getByTestId("avatar-fallback")).toBeVisible({
+          timeout: 1000,
+        });
+      }).toPass();
+
+      await putRecord(handle, { ...profile, record: { displayName } });
+    }
   });
 });
