@@ -10,19 +10,14 @@ export const loader = async ({ request }: Route.LoaderArgs) => {
     new URL(request.url).searchParams,
   );
   if (result.did === null) {
-    return redirect(result.returnTo ?? loginFailedPath(result.register));
+    return redirect(result.returnTo ?? loginFailedPath);
   }
-  return redirect(
-    result.invalidInviteCode
-      ? "/login?error=invalid_invite_code"
-      : (result.returnTo ?? "/login"),
-    {
-      headers: {
-        "Set-Cookie": await di.cookieSessionStorage.commit(
-          request.headers.get("Cookie"),
-          result.did,
-        ),
-      },
+  return redirect(result.returnTo ?? "/login", {
+    headers: {
+      "Set-Cookie": await di.cookieSessionStorage.commit(
+        request.headers.get("Cookie"),
+        result.did,
+      ),
     },
-  );
+  });
 };

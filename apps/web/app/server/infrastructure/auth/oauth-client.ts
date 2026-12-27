@@ -18,8 +18,6 @@ const issuerSchema = z.object({ issuer: z.string() });
 const tokenInfoSchema = z.object({ scope: z.string() });
 
 const stateSchema = z.object({
-  register: z.boolean().optional(),
-  inviteCode: z.string().optional(),
   returnTo: z.string().optional(),
 });
 
@@ -141,15 +139,6 @@ export const oauthClientFactory = async ({
       const session = await client.restore(did);
       const { scope } = tokenInfoSchema.parse(await session.getTokenInfo());
       return scope.split(" ").some((value) => value.startsWith("repo"));
-    },
-    async getHandle(did) {
-      try {
-        const { handle } = await client.identityResolver.resolve(did);
-        return handle === "handle.invalid" ? null : handle;
-      } catch (e) {
-        logger.warn(e, "Failed to resolve handle");
-        return null;
-      }
     },
     async getAccountUrl(did) {
       try {

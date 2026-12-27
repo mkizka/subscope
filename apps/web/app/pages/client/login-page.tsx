@@ -1,32 +1,29 @@
 import { CheckIcon, ChevronRightIcon } from "lucide-react";
-import { useState } from "react";
 import { Form } from "react-router";
 
 import { Button } from "@/app/components/ui/button";
 import { Periscope } from "@/app/components/ui/periscope";
-import { Tabs } from "@/app/components/ui/tabs";
 import type { RegistrationPolicy } from "@/app/features/admin/registration-policy-form";
 import { LoginFormContainer } from "@/app/features/login/login-form-container";
 import { RegisterFormContainer } from "@/app/features/login/register-form-container";
 import { AboutDialog } from "@/app/features/server/about-dialog";
 
 type Props = {
-  step: "setup" | "login" | "inviteCode" | "confirm" | "full";
-  handle?: string | null;
-  defaultTab?: "login" | "register";
+  step: "setup" | "login" | "inviteCode" | "full";
   loginError?: string;
-  inviteCodeError?: string;
   policy?: RegistrationPolicy;
 };
 
 const registrationNotice = (policy: RegistrationPolicy) => {
   switch (policy.mode) {
     case "inviteCode":
-      return "招待コードで新規登録してください";
+      return "このサーバーに登録していない方は、ログイン後に招待コードの入力が必要です";
     case "open":
-      return "誰でも新規登録できます";
-    case "memberLimit":
       return null;
+    case "memberLimit":
+      return policy.availableSlots === 0
+        ? `定員（${policy.maxMembers}人）に達したため、新規登録を受け付けていません`
+        : `あと${policy.availableSlots}人登録できます（定員${policy.maxMembers}人）`;
   }
 };
 
@@ -42,15 +39,9 @@ function LogoutForm() {
 
 export function LoginPage({
   step,
-  handle,
-  defaultTab = "register",
   loginError,
-  inviteCodeError,
   policy = { mode: "inviteCode" },
 }: Props) {
-  const [tab, setTab] = useState(defaultTab);
-  const isFull = policy.availableSlots === 0;
-  const isRegisterTab = step === "login" && tab === "register";
   const notice = registrationNotice(policy);
   return (
     <main className="flex min-h-dvh items-center justify-center p-4">
@@ -76,7 +67,6 @@ export function LoginPage({
             <br />
             省ストレージな分散SNS実装
           </h2>
-          {notice && <p className="text-label">{notice}</p>}
           <AboutDialog>
             {(open) => (
               <button
@@ -98,31 +88,14 @@ export function LoginPage({
             flex w-full max-w-sm flex-col gap-4 rounded-3xl bg-surface p-6
           "
         >
-          {step === "login" && (
-            <Tabs
-              tabs={[
-                {
-                  label: "新規登録",
-                  selected: tab === "register",
-                  onClick: () => setTab("register"),
-                },
-                {
-                  label: "ログイン",
-                  selected: tab === "login",
-                  onClick: () => setTab("login"),
-                },
-              ]}
-            />
-          )}
-          {step === "login" &&
-            tab === "login" &&
-            policy.mode === "inviteCode" && (
-              <p className="text-label text-muted">
-                このサーバーに登録していないアカウントは、ログイン後に招待コードの入力が必要です
-              </p>
-            )}
           {step === "setup" && (
             <p>最初にログインしたアカウントがこのサーバーの管理者になります</p>
+          )}
+          {step === "login" && notice && (
+            <p className="rounded-xl bg-surface-2 p-3 text-label">{notice}</p>
+          )}
+          {(step === "setup" || step === "login") && (
+            <LoginFormContainer error={loginError} />
           )}
           {step === "inviteCode" && (
             <>
@@ -142,49 +115,13 @@ export function LoginPage({
                   招待コード
                 </li>
               </ol>
-              <p>このサーバーを使うには招待コードを入力してください</p>
-            </>
-          )}
-          {step === "confirm" && (
-            <>
-              <h2 className="text-heading">このサーバーに登録しますか？</h2>
-              <p className="wrap-anywhere">
-                {handle ? `@${handle} ` : "ログイン中のアカウント"}
-                はまだ登録されていません
-              </p>
+              <RegisterFormContainer />
             </>
           )}
           {step === "full" && (
             <p>定員に達したため、このサーバーには登録できません</p>
           )}
-          {(step === "inviteCode" || step === "confirm") && (
-            <RegisterFormContainer
-              error={inviteCodeError}
-              withInviteCode={step === "inviteCode"}
-            />
-          )}
-          {(step === "inviteCode" || step === "confirm" || step === "full") && (
-            <LogoutForm />
-          )}
-          {isRegisterTab && policy.mode === "memberLimit" && (
-            <p
-              className={
-                isFull ? "rounded-xl bg-surface-2 p-3 text-label" : "text-label"
-              }
-            >
-              {isFull
-                ? `定員（${policy.maxMembers}人）に達したため、新規登録を受け付けていません`
-                : `あと${policy.availableSlots}人登録できます（定員${policy.maxMembers}人）`}
-            </p>
-          )}
-          {(step === "setup" || step === "login") &&
-            !(isRegisterTab && isFull) && (
-              <LoginFormContainer
-                error={loginError}
-                register={isRegisterTab}
-                withInviteCode={isRegisterTab && policy.mode === "inviteCode"}
-              />
-            )}
+          {(step === "inviteCode" || step === "full") && <LogoutForm />}
         </div>
       </div>
     </main>

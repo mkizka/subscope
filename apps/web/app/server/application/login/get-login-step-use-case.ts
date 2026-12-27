@@ -7,7 +7,7 @@ export const getLoginStepUseCaseFactory = ({
 }) => ({
   async execute(
     did: string | null,
-  ): Promise<"setup" | "login" | "inviteCode" | "confirm" | "full" | "member"> {
+  ): Promise<"setup" | "login" | "inviteCode" | "full" | "member"> {
     if (!did) {
       return (await subscopeFetcher.isInitialized()) ? "login" : "setup";
     }
@@ -18,6 +18,6 @@ export const getLoginStepUseCaseFactory = ({
     const { mode, availableSlots } =
       await subscopeFetcher.getRegistrationPolicy();
     if (mode === "inviteCode") return "inviteCode";
-    return availableSlots === 0 ? "full" : "confirm";
+    return availableSlots === 0 ? "full" : "login";
   },
 });

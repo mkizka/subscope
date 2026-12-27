@@ -2,8 +2,18 @@ import { createHmac } from "node:crypto";
 
 import { type Browser, expect, test } from "@playwright/test";
 
-import { authorize, login, register } from "../../helpers/login";
+import { authorize, login } from "../../helpers/login";
 import { setRegistrationPolicy } from "../../helpers/registration-policy";
+
+const createInviteCode = async (browser: Browser) => {
+  const adminPage = await browser.newPage();
+  await login(adminPage);
+  const response = await adminPage.request.post("/admin/api/invite-codes");
+  // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
+  const { code } = (await response.json()) as { code: string };
+  await adminPage.close();
+  return code;
+};
 
 test.describe("ログイン", () => {
   test("login-e15: 管理者がまだいないサーバーでは、ログインしていないときにトップページを開くとログイン画面に移動する", async ({
@@ -29,17 +39,6 @@ test.describe("ログイン", () => {
         .getByRole("navigation")
         .getByRole("link", { name: "アカウント管理" }),
     ).toBeVisible();
-  });
-
-  test("login-e11: 「ログイン」「新規登録」のタブを切り替えても、URLは変えない", async ({
-    page,
-  }) => {
-    await page.goto("/login");
-
-    await page.getByRole("tab", { name: "ログイン" }).click();
-
-    await expect(page.getByLabel("招待コード")).toBeHidden();
-    await expect(page).toHaveURL("/login");
   });
 
   test("login-e3: メンバーでないアカウントでログインすると、ログイン画面で招待コードの入力を求める", async ({
@@ -78,12 +77,7 @@ test.describe("ログイン", () => {
     page,
     browser,
   }) => {
-    const adminPage = await browser.newPage();
-    await login(adminPage);
-    const response = await adminPage.request.post("/admin/api/invite-codes");
-    // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
-    const { code } = (await response.json()) as { code: string };
-    await adminPage.close();
+    const code = await createInviteCode(browser);
     await login(page, { handle: "bob.test", url: "/login" });
 
     await page.getByLabel("招待コード").fill(code);
@@ -91,34 +85,6 @@ test.describe("ログイン", () => {
 
     await page.waitForURL("/");
     await expect(page.getByRole("navigation")).toBeVisible();
-  });
-
-  test("login-e6: 「新規登録」タブで有効な招待コードを入力してログインすると、メンバーとして登録してタイムラインに移動する", async ({
-    page,
-    browser,
-  }) => {
-    const adminPage = await browser.newPage();
-    await login(adminPage);
-    const response = await adminPage.request.post("/admin/api/invite-codes");
-    // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
-    const { code } = (await response.json()) as { code: string };
-    await adminPage.close();
-
-    await register(page, { handle: "carol.test", code });
-
-    await page.waitForURL("/");
-    await expect(page.getByRole("navigation")).toBeVisible();
-  });
-
-  test("login-e7: 「新規登録」タブで無効な招待コードを入力してログインすると、招待コードの入力画面に戻って「招待コードが無効または期限切れです」と出す", async ({
-    page,
-  }) => {
-    await register(page, { handle: "erin.test", code: "invalid-code" });
-
-    await page.waitForURL("/login?error=invalid_invite_code");
-    await expect(page.getByRole("alert")).toHaveText(
-      "招待コードが無効または期限切れです",
-    );
   });
 
   test("login-e8: ログイン後にOAuthで要求する権限が変わった場合、ログイン画面に移動する", async ({
@@ -180,10 +146,15 @@ test.describe("ログイン", () => {
     await expect(page).toHaveURL("/login");
   });
 
-  test("login-e16: 「閲覧のみでログイン」を選ぶと、書き込みの権限を要求せずにログインする", async ({
+  test("login-e16: 「閲覧のみで使う」を選ぶと、書き込みの権限を要求せずにログインする", async ({
     page,
+    browser,
   }) => {
-    await login(page, { handle: "carol.test", readonly: true });
+    const code = await createInviteCode(browser);
+    await login(page, { handle: "carol.test", url: "/login", readonly: true });
+    await page.getByLabel("招待コード").fill(code);
+    await page.getByRole("button", { name: "登録する" }).click();
+    await page.waitForURL("/");
 
     const response = await page.request.post("/api/posts", {
       form: { text: "閲覧のみの投稿" },
@@ -192,13 +163,13 @@ test.describe("ログイン", () => {
     expect(response.status()).toBe(500);
   });
 
-  test("login-e17: 「閲覧のみでログイン」を選んで@passportでログインしても、書き込みの権限を要求しない", async ({
+  test("login-e17: 「閲覧のみで使う」を選んで@passportでログインしても、書き込みの権限を要求しない", async ({
     page,
   }) => {
-    await page.goto("/login?tab=login");
-    await page.getByLabel("閲覧のみでログイン").check();
+    await page.goto("/login");
+    await page.getByLabel("閲覧のみで使う").check();
     const href = await page
-      .getByRole("link", { name: "@passportでログイン" })
+      .getByRole("link", { name: "@passportでログイン（閲覧のみ）" })
       .getAttribute("href");
     const start = await page.request.get(href ?? "", { maxRedirects: 0 });
     const atpstate = new URL(
@@ -218,8 +189,8 @@ test.describe("ログイン", () => {
   test("login-e18: 存在しないハンドルでログインすると、ログイン画面で失敗を伝える", async ({
     page,
   }) => {
-    await page.goto("/login?tab=login");
-    await page.getByLabel("ハンドル").fill("nobody.test");
+    await page.goto("/login");
+    await page.getByLabel("Atmosphereアカウント").fill("nobody.test");
 
     await page.getByRole("button", { name: "ログイン" }).click();
 
@@ -231,8 +202,8 @@ test.describe("ログイン", () => {
   test("login-e19: 認可画面でキャンセルすると、ログイン画面で失敗を伝える", async ({
     page,
   }) => {
-    await page.goto("/login?tab=login");
-    await page.getByLabel("ハンドル").fill("carol.test");
+    await page.goto("/login");
+    await page.getByLabel("Atmosphereアカウント").fill("carol.test");
     await page.getByRole("button", { name: "ログイン" }).click();
     await page.getByRole("textbox", { name: "Password" }).fill("password");
     await page.getByRole("button", { name: "Sign in" }).click();
@@ -290,93 +261,17 @@ test.describe("招待コード制でないときのログイン", () => {
     await adminPage.close();
   });
 
-  const setOpenPolicy = async (browser: Browser) => {
+  test("login-e20: 招待コード制でないサーバーでは、メンバーでないアカウントでログインすると、確認せずにメンバーとして登録してタイムラインに移動する", async ({
+    page,
+    browser,
+  }) => {
     const adminPage = await browser.newPage();
     await setRegistrationPolicy(adminPage, { mode: "無制限" });
     await adminPage.close();
-  };
 
-  test("login-e13: 招待コード制でないサーバーでは、「新規登録」タブから認可すると、確認せずにメンバーとして登録してタイムラインに移動する", async ({
-    page,
-    browser,
-  }) => {
-    await setOpenPolicy(browser);
+    await login(page, { handle: "judy.test" });
 
-    await register(page, { handle: "frank.test" });
-
-    await page.waitForURL("/");
     await expect(page.getByRole("navigation")).toBeVisible();
-  });
-
-  test("login-e20: 招待コード制でないサーバーでは、メンバーでないアカウントで「ログイン」タブからログインすると、登録するかを確認する", async ({
-    page,
-    browser,
-  }) => {
-    await setOpenPolicy(browser);
-
-    await login(page, { handle: "erin.test", url: "/login" });
-
-    await expect(
-      page.getByText("@erin.test はまだ登録されていません"),
-    ).toBeVisible();
-  });
-
-  test("login-e21: 登録するかの確認で「登録する」を押すと、メンバーとして登録してタイムラインに移動する", async ({
-    page,
-    browser,
-  }) => {
-    await setOpenPolicy(browser);
-    await login(page, { handle: "judy.test", url: "/login" });
-
-    await page.getByRole("button", { name: "登録する" }).click();
-
-    await page.waitForURL("/");
-    await expect(page.getByRole("navigation")).toBeVisible();
-  });
-
-  test("login-e22: 「@passportで新規登録」から認可すると、確認せずにメンバーとして登録してタイムラインに移動する", async ({
-    page,
-    browser,
-  }) => {
-    await setOpenPolicy(browser);
-    await page.goto("/login");
-    const href = await page
-      .getByRole("link", { name: "@passportで新規登録" })
-      .getAttribute("href");
-    const start = await page.request.get(href ?? "", { maxRedirects: 0 });
-    const atpstate = new URL(
-      start.headers()["location"] ?? "",
-    ).searchParams.get("atpstate");
-
-    await page.goto(
-      `/login/atpassport/callback?username=mike.test&atpstate=${atpstate}`,
-    );
-    await authorize(page);
-
-    await page.waitForURL("/");
-    await expect(page.getByRole("navigation")).toBeVisible();
-  });
-
-  test("login-e23: 「新規登録」タブからの認可に失敗すると、「新規登録」タブに戻って失敗を伝える", async ({
-    page,
-    browser,
-  }) => {
-    await setOpenPolicy(browser);
-    await page.goto("/login");
-    await page.getByLabel("ハンドル").fill("erin.test");
-    await page.getByRole("button", { name: "新規登録" }).click();
-    await page.getByRole("textbox", { name: "Password" }).fill("password");
-    await page.getByRole("button", { name: "Sign in" }).click();
-
-    await page.getByRole("button", { name: "Deny access" }).click();
-
-    await expect(page.getByRole("alert")).toHaveText(
-      "ログインできませんでした。ハンドルを確認して、もう一度お試しください",
-    );
-    await expect(page.getByRole("tab", { name: "新規登録" })).toHaveAttribute(
-      "aria-selected",
-      "true",
-    );
   });
 
   test("login-e14: 最大人数に達したサーバーでは、メンバーでないアカウントでログインすると「定員に達したため、このサーバーには登録できません」と出す", async ({

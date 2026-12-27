@@ -5,8 +5,7 @@ import type { ISubscopeFetcher } from "@/app/server/application/interfaces/subsc
 import type { ISubscopeWriter } from "@/app/server/application/interfaces/subscope-writer";
 
 type OAuthCallbackResult =
-  | { did: string; invalidInviteCode: boolean; returnTo?: string }
-  | { did: null; register?: boolean; returnTo?: string };
+  { did: string; returnTo?: string } | { did: null; returnTo?: string };
 
 export const oauthCallbackUseCaseFactory = ({
   oauthClient,
@@ -23,8 +22,8 @@ export const oauthCallbackUseCaseFactory = ({
   return {
     async execute(params: URLSearchParams): Promise<OAuthCallbackResult> {
       const { client, state } = await oauthClient.callback(params);
-      const { register, inviteCode, returnTo } = state;
-      const failed = { did: null, register, returnTo };
+      const { returnTo } = state;
+      const failed = { did: null, returnTo };
       if (!client) return failed;
       const did = client.assertDid;
 
@@ -45,15 +44,19 @@ export const oauthCallbackUseCaseFactory = ({
         return failed;
       }
 
-      if (initialized && register) {
-        const result = await subscopeWriter.subscribe(did, inviteCode);
-        if (result === "failed") {
-          return failed;
+      try {
+        const { mode } = await subscopeFetcher.getRegistrationPolicy();
+        const isMember = await subscopeFetcher.isMember(did);
+        if (mode !== "inviteCode" && !isMember) {
+          const result = await subscopeWriter.subscribe(did);
+          if (result === "failed") return failed;
         }
-        return { did, invalidInviteCode: result === "invalidInviteCode" };
+      } catch (e) {
+        logger.error(e, "Account registration failed");
+        return failed;
       }
 
-      return { did, invalidInviteCode: false, returnTo };
+      return { did, returnTo };
     },
   };
 };

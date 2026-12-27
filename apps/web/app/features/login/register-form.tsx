@@ -6,7 +6,7 @@ import { Input } from "@/app/components/ui/input";
 
 type Props = {
   formProps: ComponentProps<typeof Form>;
-  inviteCodeInputProps?: ComponentProps<"input">;
+  inviteCodeInputProps: ComponentProps<"input">;
   error?: string;
   loading: boolean;
 };
@@ -19,20 +19,12 @@ export function RegisterForm({
 }: Props) {
   return (
     <Form method="post" className="flex flex-col gap-4" {...formProps}>
-      {inviteCodeInputProps ? (
-        <Input
-          label="招待コード"
-          placeholder="subsco-me-abcde"
-          error={error}
-          {...inviteCodeInputProps}
-        />
-      ) : (
-        error && (
-          <p role="alert" className="text-label text-danger">
-            {error}
-          </p>
-        )
-      )}
+      <Input
+        label="招待コード"
+        placeholder="subsco-me-abcde"
+        error={error}
+        {...inviteCodeInputProps}
+      />
       <Button type="submit" loading={loading}>
         登録する
       </Button>

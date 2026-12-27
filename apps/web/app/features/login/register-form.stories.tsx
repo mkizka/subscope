@@ -26,19 +26,6 @@ export const WithError: Story = {
   },
 };
 
-export const WithoutInviteCode: Story = {
-  args: {
-    inviteCodeInputProps: undefined,
-  },
-};
-
-export const WithoutInviteCodeError: Story = {
-  args: {
-    inviteCodeInputProps: undefined,
-    error: "登録に失敗しました。もう一度お試しください",
-  },
-};
-
 export const Loading: Story = {
   args: {
     loading: true,

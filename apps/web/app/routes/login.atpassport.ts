@@ -8,7 +8,6 @@ export const loader = async ({ request }: Route.LoaderArgs) => {
   const { searchParams } = new URL(request.url);
   const { url, setCookie } = await di.atPassport.start({
     readonly: searchParams.get("readonly") === "on",
-    register: searchParams.get("register") === "on",
   });
   return redirect(url, { headers: { "Set-Cookie": setCookie } });
 };

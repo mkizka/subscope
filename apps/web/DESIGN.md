@@ -101,13 +101,6 @@ components:
     rounded: "{rounded.full}"
     height: 48px
     padding: 24px
-  button-frame:
-    backgroundColor: "{colors.frame-2}"
-    textColor: "{colors.on-frame}"
-    typography: "{typography.label}"
-    rounded: "{rounded.full}"
-    height: 48px
-    padding: 24px
   button-danger:
     backgroundColor: "{colors.danger}"
     textColor: "{colors.on-brand}"
@@ -200,7 +193,7 @@ Blueskyが使えなくなったときに、同じ会話をそのまま続けら�
 | トークン         | 使う場所                                                       | ライト    | ダーク    |
 | ---------------- | -------------------------------------------------------------- | --------- | --------- |
 | `frame`          | 画面の外側、スマホのヘッダーと下タブ                           | `#0D3D55` | `#0B3042` |
-| `frame-2`        | 枠の上の溝・副ボタン・ホバー                                   | `#1A5470` | `#174559` |
+| `frame-2`        | 枠の上の溝・ホバー                                             | `#1A5470` | `#174559` |
 | `on-frame`       | 枠の上の文字                                                   | `#FFFFFF` | 同じ      |
 | `on-frame-muted` | 枠の上の補足                                                   | `#A5C3D1` | 同じ      |
 | `sky`            | 枠の上の主ボタン・選択中のタブ・リンク                         | `#A9D6EE` | 同じ      |
@@ -350,17 +343,17 @@ PCは2カラム、スマホは1カラムにする。切り替えは `lg`（1024p
 
 ### 一覧
 
-| 部品        | ファイル        | 使い方                                                                                                                                                                                                                                                                                                   |
-| ----------- | --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Button`    | `button.tsx`    | 種類は `primary`（塗り）、`secondary`（`line` の枠）、`ghost`（枠なし・アイコンだけ）、`danger` と、枠の上で使う `sky`（主）、`frame`（副）、`PageHeader` の右に置く `header`（スマホは `sky`、PCは `primary` の色）。大きさは高さ48px（`lg`）、40px、32px（`sm`）。`<Link>` には `buttonClass()` を使う |
-| `Input`     | `input.tsx`     | 1行の入力欄。ラベルは上に `text-label` で置く                                                                                                                                                                                                                                                            |
-| `Dialog`    | `dialog.tsx`    | `<dialog>` で作る。幅は最大512px、見出しは `text-heading`、ボタンは右寄せで主ボタンを右端に置く。暗幕のクリックで閉じる                                                                                                                                                                                  |
-| `Menu`      | `menu.tsx`      | `popover` 属性で作るメニュー。「…」以外のボタンから開くときは `PopoverMenu` を使う。項目はPCで `px-4 py-2 text-label`、スマホで `px-6 py-3 text-body`。スマホでは画面の下から出し、下にスワイプすると閉じる                                                                                              |
-| `Tabs`      | `tabs.tsx`      | 溝の中を選択中の丸が滑るタブ。枠の上では `onFrame` を付ける。画面の途中に置いて上に固定するときは `StickyTabs`。数が多いときは `collapsible` を付け、入りきらない分を「その他」のメニューに入れる                                                                                                        |
-| `Avatar`    | `avatar.tsx`    | 角丸四角。大きさは `xs`（24px）、`sm`（32px）、`md`（40px）、`post`（40px、PCは48px）、`lg`（48px）、`xl`（88px）                                                                                                                                                                                        |
-| `Skeleton`  | `skeleton.tsx`  | 読み込み前の文字や数字の場所に置く丸い棒。左から右へ光が流れ、高さと幅はクラスで指定する                                                                                                                                                                                                                 |
-| `Badge`     | `badge.tsx`     | 件数は `brand` の塗り、状態は `surface-2` の塗り、エラーの状態は `surface-2` の塗りに `danger` の文字                                                                                                                                                                                                    |
-| `Periscope` | `periscope.tsx` | 潜望鏡の絵。枠の上だけで使う                                                                                                                                                                                                                                                                             |
+| 部品        | ファイル        | 使い方                                                                                                                                                                                                                                                                              |
+| ----------- | --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Button`    | `button.tsx`    | 種類は `primary`（塗り）、`secondary`（`line` の枠）、`ghost`（枠なし・アイコンだけ）、`danger` と、枠の上で使う `sky`、`PageHeader` の右に置く `header`（スマホは `sky`、PCは `primary` の色）。大きさは高さ48px（`lg`）、40px、32px（`sm`）。`<Link>` には `buttonClass()` を使う |
+| `Input`     | `input.tsx`     | 1行の入力欄。ラベルは上に `text-label` で置く                                                                                                                                                                                                                                       |
+| `Dialog`    | `dialog.tsx`    | `<dialog>` で作る。幅は最大512px、見出しは `text-heading`、ボタンは右寄せで主ボタンを右端に置く。暗幕のクリックで閉じる                                                                                                                                                             |
+| `Menu`      | `menu.tsx`      | `popover` 属性で作るメニュー。「…」以外のボタンから開くときは `PopoverMenu` を使う。項目はPCで `px-4 py-2 text-label`、スマホで `px-6 py-3 text-body`。スマホでは画面の下から出し、下にスワイプすると閉じる                                                                         |
+| `Tabs`      | `tabs.tsx`      | 溝の中を選択中の丸が滑るタブ。枠の上では `onFrame` を付ける。画面の途中に置いて上に固定するときは `StickyTabs`。数が多いときは `collapsible` を付け、入りきらない分を「その他」のメニューに入れる                                                                                   |
+| `Avatar`    | `avatar.tsx`    | 角丸四角。大きさは `xs`（24px）、`sm`（32px）、`md`（40px）、`post`（40px、PCは48px）、`lg`（48px）、`xl`（88px）                                                                                                                                                                   |
+| `Skeleton`  | `skeleton.tsx`  | 読み込み前の文字や数字の場所に置く丸い棒。左から右へ光が流れ、高さと幅はクラスで指定する                                                                                                                                                                                            |
+| `Badge`     | `badge.tsx`     | 件数は `brand` の塗り、状態は `surface-2` の塗り、エラーの状態は `surface-2` の塗りに `danger` の文字                                                                                                                                                                               |
+| `Periscope` | `periscope.tsx` | 潜望鏡の絵。枠の上だけで使う                                                                                                                                                                                                                                                        |
 
 - チェックボックス・ラジオ・セレクトはブラウザ標準の要素を使う。色は `app.css` の `accent-color` で `brand` になる
 - アイコンは lucide-react だけを使う。大きさはボタンや補足の中で `size-4`、投稿のアクションで `size-5`、ナビとタブで `size-6`

@@ -10,7 +10,6 @@ const VARIANTS = {
   sky: "bg-sky font-bold text-on-sky hover:opacity-90",
   header:
     "bg-sky font-bold text-on-sky hover:opacity-90 lg:bg-brand lg:text-on-brand",
-  frame: "bg-frame-2 font-bold text-on-frame hover:opacity-90",
 };
 
 const SIZES = { sm: "h-8", md: "h-10", lg: "h-12" };

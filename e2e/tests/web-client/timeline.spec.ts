@@ -423,39 +423,22 @@ test.describe("ローカルタイムライン（未ログイン）", () => {
     await expect(page.getByRole("tab")).toHaveCount(0);
   });
 
-  test("localTimeline-e6: ログインしていないときは、メニューの代わりに「ログイン」「新規登録」のボタンを出す", async ({
+  test("localTimeline-e6: ログインしていないときは、メニューの代わりに「ログイン」のボタンを出す", async ({
     page,
   }) => {
     await page.goto("/");
 
     await expect(page.getByRole("link", { name: "ログイン" })).toBeVisible();
-    await expect(page.getByRole("link", { name: "新規登録" })).toBeVisible();
     await expect(page.getByRole("link", { name: "通知" })).toBeHidden();
   });
 
-  test("localTimeline-e7: 「新規登録」のボタンを押すと、ログイン画面の「新規登録」タブを開く", async ({
-    page,
-  }) => {
-    await page.goto("/");
-    await page.getByRole("link", { name: "新規登録" }).click();
-
-    await expect(page).toHaveURL("/login");
-    await expect(page.getByRole("tab", { name: "新規登録" })).toHaveAttribute(
-      "aria-selected",
-      "true",
-    );
-  });
-
-  test("localTimeline-e14: 「ログイン」のボタンを押すと、ログイン画面の「ログイン」タブを開く", async ({
+  test("localTimeline-e14: 「ログイン」のボタンを押すと、ログイン画面を開く", async ({
     page,
   }) => {
     await page.goto("/");
     await page.getByRole("link", { name: "ログイン" }).click();
 
-    await expect(page.getByRole("tab", { name: "ログイン" })).toHaveAttribute(
-      "aria-selected",
-      "true",
-    );
+    await expect(page).toHaveURL("/login");
   });
 
   const openGuestPost = async (

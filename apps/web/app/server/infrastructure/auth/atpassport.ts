@@ -8,7 +8,6 @@ import type { Env } from "@/app/server/env";
 const cookieSchema = z.object({
   atpstate: z.string(),
   readonly: z.boolean(),
-  register: z.boolean(),
 });
 
 export const atPassportFactory = ({

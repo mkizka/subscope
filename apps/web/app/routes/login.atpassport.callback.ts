@@ -17,10 +17,9 @@ export const loader = async ({ request }: Route.LoaderArgs) => {
     return redirect(
       await di.oauthClient.authorize(result.handle, {
         readonly: result.readonly,
-        register: result.register,
       }),
     );
   } catch {
-    return redirect(loginFailedPath(result.register));
+    return redirect(loginFailedPath);
   }
 };

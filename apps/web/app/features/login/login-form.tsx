@@ -8,10 +8,7 @@ import { Input } from "@/app/components/ui/input";
 type Props = {
   formProps: ComponentProps<typeof Form>;
   inputProps: ComponentProps<"input">;
-  inviteCodeInputProps?: ComponentProps<"input">;
-  inviteCodeError?: string;
   readonlyInputProps: ComponentProps<"input">;
-  register?: boolean;
   atPassportHref: string;
   error?: string;
   loading: boolean;
@@ -20,15 +17,12 @@ type Props = {
 export function LoginForm({
   formProps,
   inputProps,
-  inviteCodeInputProps,
-  inviteCodeError,
   readonlyInputProps,
-  register = false,
   atPassportHref,
   error,
   loading,
 }: Props) {
-  const submitLabel = register ? "新規登録" : "ログイン";
+  const readonly = readonlyInputProps.checked;
   return (
     <Form
       action="/oauth/login"
@@ -36,22 +30,6 @@ export function LoginForm({
       className="flex flex-col gap-4"
       {...formProps}
     >
-      {register && <input type="hidden" name="register" value="on" />}
-      <Input
-        label="ハンドル"
-        placeholder="example.bsky.social"
-        autoComplete="username"
-        error={error}
-        {...inputProps}
-      />
-      {inviteCodeInputProps && (
-        <Input
-          label="招待コード"
-          placeholder="subsco-me-abcde"
-          error={inviteCodeError}
-          {...inviteCodeInputProps}
-        />
-      )}
       <label className="flex items-start gap-3 text-body">
         <input
           type="checkbox"
@@ -59,26 +37,29 @@ export function LoginForm({
           {...readonlyInputProps}
         />
         <span>
-          {register ? "閲覧のみで登録" : "閲覧のみでログイン"}
-          {register && (
-            <span className="block text-label text-muted">
-              書き込みを禁止して安全に試せます。後から許可もできます
-            </span>
-          )}
+          閲覧のみで使う
+          <span className="block text-label text-muted">
+            書き込みを禁止して安全に試せます。後から許可もできます
+          </span>
         </span>
       </label>
+      <Input
+        label="Atmosphereアカウント"
+        placeholder="example.bsky.social"
+        autoComplete="username"
+        error={error}
+        {...inputProps}
+      />
       <Button type="submit" loading={loading}>
-        {submitLabel}
+        {readonly ? "ログイン（閲覧のみ）" : "ログイン"}
       </Button>
-      {!inviteCodeInputProps && (
-        <a
-          href={atPassportHref}
-          className={buttonClass({ variant: "secondary" })}
-        >
-          <AtPassportIcon size={20} />
-          @passportで{submitLabel}
-        </a>
-      )}
+      <a
+        href={atPassportHref}
+        className={buttonClass({ variant: "secondary" })}
+      >
+        <AtPassportIcon size={20} />
+        {readonly ? "@passportでログイン（閲覧のみ）" : "@passportでログイン"}
+      </a>
     </Form>
   );
 }
