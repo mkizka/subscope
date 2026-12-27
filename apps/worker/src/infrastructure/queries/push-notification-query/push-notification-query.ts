@@ -1,3 +1,4 @@
+import type { Did } from "@atproto/did";
 import type { TransactionContext } from "@repo/common/interface";
 import { schema } from "@repo/db";
 import { and, eq, sql } from "drizzle-orm";
@@ -14,7 +15,7 @@ export class PushNotificationQuery implements IPushNotificationQuery {
   }: {
     ctx: TransactionContext;
     recordUri: string;
-    recipientDid: string;
+    recipientDid: Did;
   }): Promise<PushNotification | null> {
     const { notifications, accounts, profiles, posts } = schema;
     const [row] = await ctx.db
@@ -60,7 +61,7 @@ export class PushNotificationQuery implements IPushNotificationQuery {
     accountDid,
   }: {
     ctx: TransactionContext;
-    accountDid: string;
+    accountDid: Did;
   }): Promise<PushSubscription[]> {
     return await ctx.db
       .select({

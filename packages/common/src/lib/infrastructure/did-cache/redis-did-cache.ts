@@ -1,3 +1,4 @@
+import type { Did } from "@atproto/did";
 import type { CacheResult, DidDocument } from "@atproto/identity";
 import type { IDidCache, IMetricReporter } from "@repo/common/interface";
 import { Redis } from "ioredis";
@@ -10,7 +11,7 @@ type CacheVal = {
 const HOUR = 60 * 60 * 1000;
 const DAY = 24 * HOUR;
 
-const cacheKey = (did: string) => `did-cache:${did}`;
+const cacheKey = (did: Did) => `did-cache:${did}`;
 
 export class RedisDidCache implements IDidCache {
   private readonly redis: Redis;
@@ -24,12 +25,12 @@ export class RedisDidCache implements IDidCache {
     this.redis = new Redis(env.REDIS_URL, { lazyConnect: true });
   }
 
-  async cacheDid(did: string, doc: DidDocument): Promise<void> {
+  async cacheDid(did: Did, doc: DidDocument): Promise<void> {
     const val: CacheVal = { doc, updatedAt: Date.now() };
     await this.redis.set(cacheKey(did), JSON.stringify(val), "PX", this.maxTTL);
   }
 
-  async checkCache(did: string): Promise<CacheResult | null> {
+  async checkCache(did: Did): Promise<CacheResult | null> {
     const json = await this.redis.get(cacheKey(did));
     if (!json) {
       this.metricReporter.increment("resolve_did_cache_miss_total");
@@ -51,7 +52,7 @@ export class RedisDidCache implements IDidCache {
   }
 
   async refreshCache(
-    did: string,
+    did: Did,
     getDoc: () => Promise<DidDocument | null>,
   ): Promise<void> {
     const doc = await getDoc();
@@ -60,7 +61,7 @@ export class RedisDidCache implements IDidCache {
     }
   }
 
-  async clearEntry(did: string): Promise<void> {
+  async clearEntry(did: Did): Promise<void> {
     await this.redis.del(cacheKey(did));
   }
 

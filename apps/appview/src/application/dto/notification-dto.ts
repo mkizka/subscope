@@ -1,3 +1,5 @@
+import type { Did } from "@atproto/did";
+
 export const notificationReasons = [
   "like",
   "repost",
@@ -18,7 +20,7 @@ export type NotificationDto = {
   recordUri: string;
   cid: string;
   record: unknown;
-  authorDid: string;
+  authorDid: Did;
   reason: NotificationReason;
   reasonSubject: string | null;
   sortAt: Date;

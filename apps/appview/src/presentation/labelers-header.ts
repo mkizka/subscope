@@ -1,6 +1,6 @@
-import { isValidDid } from "@atproto/syntax";
+import { type Did, isDid } from "@atproto/did";
 
-type Labeler = { did: string; redact: boolean };
+type Labeler = { did: Did; redact: boolean };
 
 export const parseLabelerHeader = (header: string | null) => {
   if (header === null) {
@@ -9,11 +9,13 @@ export const parseLabelerHeader = (header: string | null) => {
   const labelers = header
     .split(",")
     .filter((item) => item.trim())
-    .map((item): Labeler => {
+    .map((item) => {
       const [did = "", ...params] = item.split(";").map((s) => s.trim());
       return { did, redact: params.includes("redact") };
     });
-  return labelers.every(({ did }) => isValidDid(did)) ? labelers : null;
+  return labelers.every((labeler): labeler is Labeler => isDid(labeler.did))
+    ? labelers
+    : null;
 };
 
 export const formatLabelerHeader = (labelers: Labeler[]) =>

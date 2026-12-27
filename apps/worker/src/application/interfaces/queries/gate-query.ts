@@ -1,3 +1,4 @@
+import type { Did } from "@atproto/did";
 import type { AtUri } from "@atproto/syntax";
 import type { TransactionContext } from "@repo/common/interface";
 
@@ -16,10 +17,10 @@ export interface IGateQuery {
   findPost: (ctx: TransactionContext, uri: AtUri) => Promise<Post | null>;
   follows: (
     ctx: TransactionContext,
-    params: { accountDid: string; subjectDid: string },
+    params: { accountDid: Did; subjectDid: Did },
   ) => Promise<boolean>;
   isListed: (
     ctx: TransactionContext,
-    params: { listUris: string[]; subjectDid: string },
+    params: { listUris: string[]; subjectDid: Did },
   ) => Promise<boolean>;
 }

@@ -1,3 +1,4 @@
+import type { Did } from "@atproto/did";
 import type { TransactionContext } from "@repo/common/interface";
 
 import type { PushNotification } from "../../../domain/push-notification.js";
@@ -7,10 +8,10 @@ export interface IPushNotificationQuery {
   find: (params: {
     ctx: TransactionContext;
     recordUri: string;
-    recipientDid: string;
+    recipientDid: Did;
   }) => Promise<PushNotification | null>;
   findSubscriptions: (params: {
     ctx: TransactionContext;
-    accountDid: string;
+    accountDid: Did;
   }) => Promise<PushSubscription[]>;
 }

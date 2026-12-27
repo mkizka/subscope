@@ -1,3 +1,4 @@
+import { asDid } from "@atproto/did";
 import type { TransactionContext } from "@repo/common/interface";
 import { schema } from "@repo/db";
 
@@ -14,7 +15,7 @@ export class NotificationRepository implements INotificationRepository {
     notifications: Notification[];
   }) {
     if (notifications.length === 0) return [];
-    return await ctx.db
+    const rows = await ctx.db
       .insert(schema.notifications)
       .values(
         notifications.map((n) => ({ ...n, sortAt: sanitizeDate(n.sortAt) })),
@@ -24,5 +25,9 @@ export class NotificationRepository implements INotificationRepository {
         recordUri: schema.notifications.recordUri,
         recipientDid: schema.notifications.recipientDid,
       });
+    return rows.map((row) => ({
+      ...row,
+      recipientDid: asDid(row.recipientDid),
+    }));
   }
 }

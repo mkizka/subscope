@@ -1,11 +1,11 @@
-import { asDid, type Did } from "@atproto/did";
+import type { Did } from "@atproto/did";
 import type { Handle } from "@repo/common/utils";
 import { asHandle } from "@repo/common/utils";
 
 export type BackfillStatus = "inProgress" | "completed" | "error";
 
 export type AccountParams = {
-  did: string;
+  did: Did;
   handle: string | null;
   isAdmin: boolean;
   backfillStatus?: BackfillStatus | null;
@@ -20,14 +20,14 @@ export class Account {
   readonly indexedAt: Date;
 
   private constructor(params: AccountParams) {
-    this.did = asDid(params.did);
+    this.did = params.did;
     this.handle = params.handle ? asHandle(params.handle) : null;
     this._isAdmin = params.isAdmin;
     this.backfillStatus = params.backfillStatus ?? null;
     this.indexedAt = params.indexedAt;
   }
 
-  static create(params: { did: string; handle?: string | null }): Account {
+  static create(params: { did: Did; handle?: string | null }): Account {
     return new Account({
       did: params.did,
       handle: params.handle ?? null,

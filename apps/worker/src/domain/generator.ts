@@ -8,7 +8,7 @@ export class Generator {
   readonly uri: string;
   readonly cid: string;
   readonly accountDid: Did;
-  readonly did: string;
+  readonly did: Did;
   readonly displayName: string;
   readonly description: string | undefined;
   readonly avatarCid: string | undefined;
@@ -19,7 +19,7 @@ export class Generator {
     uri: string;
     cid: string;
     accountDid: Did;
-    did: string;
+    did: Did;
     displayName: string;
     description: string | undefined;
     avatarCid: string | undefined;

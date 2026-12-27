@@ -1,4 +1,4 @@
-import { asDid } from "@atproto/did";
+import { asDid, type Did } from "@atproto/did";
 import { asAtUriString } from "@atproto/syntax";
 import type { DatabaseClient } from "@repo/common/interface";
 import { schema } from "@repo/db";
@@ -18,7 +18,7 @@ import type { FeedItemDto } from "../../../application/dto/feed-item-dto.js";
 import type { IAuthorFeedQuery } from "../../../application/interfaces/queries/author-feed-query.js";
 
 type FindParams = {
-  accountDid: string;
+  accountDid: Did;
   cursor?: Date;
   limit: number;
 };

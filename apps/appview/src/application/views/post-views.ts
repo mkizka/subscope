@@ -1,3 +1,4 @@
+import type { Did } from "@atproto/did";
 import type { $Typed } from "@atproto/lex";
 import { asAtUriString, AtUri, toDatetimeString } from "@atproto/syntax";
 import type * as AppBskyFeedDefs from "@repo/client/app/bsky/feed/defs";
@@ -107,7 +108,7 @@ export class PostViews {
     postgate,
     ctx,
   }: {
-    authorDid: string;
+    authorDid: Did;
     postgate: RecordDto;
     ctx: ViewContext;
   }) {

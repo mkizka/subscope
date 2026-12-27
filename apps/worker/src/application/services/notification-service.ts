@@ -1,4 +1,3 @@
-import { asDid } from "@atproto/did";
 import { AtUri } from "@atproto/syntax";
 import type { AfterCommitContext, IJobScheduler } from "@repo/common/interface";
 
@@ -47,7 +46,7 @@ export class NotificationService {
       ctx.afterCommit(() =>
         this.deps.jobScheduler.scheduleSendPushNotification(
           new AtUri(recordUri),
-          { recipientDid: asDid(recipientDid), attempt: 0 },
+          { recipientDid, attempt: 0 },
         ),
       );
     }

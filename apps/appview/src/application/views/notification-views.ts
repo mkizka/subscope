@@ -1,4 +1,4 @@
-import { asDid, type Did } from "@atproto/did";
+import { type Did } from "@atproto/did";
 import {
   asAtUriString,
   AtUri,
@@ -50,9 +50,7 @@ export class NotificationViews {
       Promise.all(
         items
           .slice(0, ITEMS_PER_GROUP)
-          .map((item) =>
-            this.deps.profileViews.basic(asDid(item.authorDid), ctx),
-          ),
+          .map((item) => this.deps.profileViews.basic(item.authorDid, ctx)),
       ).then((views) => views.filter(defined)),
       subjectUri &&
         (isGenerator(subjectUri)

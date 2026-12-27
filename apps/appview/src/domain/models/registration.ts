@@ -1,4 +1,4 @@
-import { asDid, type Did } from "@atproto/did";
+import type { Did } from "@atproto/did";
 
 export class Registration {
   readonly accountDid: Did;
@@ -7,12 +7,12 @@ export class Registration {
   readonly createdAt: Date;
 
   constructor(params: {
-    accountDid: string;
+    accountDid: Did;
     inviteCode?: string | null;
     seenAt?: Date | null;
     createdAt: Date;
   }) {
-    this.accountDid = asDid(params.accountDid);
+    this.accountDid = params.accountDid;
     this.inviteCode = params.inviteCode ?? null;
     this.seenAt = params.seenAt ?? null;
     this.createdAt = params.createdAt;
