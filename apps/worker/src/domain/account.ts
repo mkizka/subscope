@@ -92,6 +92,7 @@ export class Account {
     resolvedDid,
   }: {
     handle: string;
+    // eslint-disable-next-line did/no-string-did -- ハンドルの解決で得た未検証の値なので
     resolvedDid: string | undefined;
   }): void {
     this._handle = asHandle(resolvedDid === this.did ? handle : INVALID_HANDLE);
