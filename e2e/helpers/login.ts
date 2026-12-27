@@ -16,23 +16,9 @@ export const login = async (
 ) => {
   await page.goto("/login");
   if (new URL(page.url()).pathname !== "/login") return;
-  const loginTab = page.getByRole("tab", { name: "ログイン" });
-  const hasTabs = await loginTab.isVisible();
-  if (hasTabs) await loginTab.click();
-  await page.getByLabel("ハンドル").fill(handle);
+  await page.getByLabel("Atmosphereアカウント").fill(handle);
   if (readonly) await page.getByLabel("閲覧のみでログイン").check();
   await page.getByRole("button", { name: "ログイン" }).click();
   await authorize(page);
   await page.waitForURL(url);
-};
-
-export const register = async (
-  page: Page,
-  { handle, code }: { handle: string; code?: string },
-) => {
-  await page.goto("/login");
-  await page.getByLabel("ハンドル").fill(handle);
-  if (code) await page.getByLabel("招待コード").fill(code);
-  await page.getByRole("button", { name: "新規登録" }).click();
-  await authorize(page);
 };

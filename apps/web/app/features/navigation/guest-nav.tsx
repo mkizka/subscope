@@ -5,19 +5,11 @@ import { buttonClass } from "@/app/components/ui/button";
 import { Periscope } from "@/app/components/ui/periscope";
 import { AboutDialog } from "@/app/features/server/about-dialog";
 
-function LoginLinks() {
+function LoginLink() {
   return (
-    <>
-      <Link to="/login" className={buttonClass({ variant: "sky", size: "lg" })}>
-        新規登録
-      </Link>
-      <Link
-        to="/login?tab=login"
-        className={buttonClass({ variant: "frame", size: "lg" })}
-      >
-        ログイン
-      </Link>
-    </>
+    <Link to="/login" className={buttonClass({ variant: "sky", size: "lg" })}>
+      ログイン
+    </Link>
   );
 }
 
@@ -51,8 +43,8 @@ function GuestSide() {
         省ストレージな分散SNS実装
       </p>
       <AboutButton />
-      <nav aria-label="ログイン" className="mt-6 flex gap-3">
-        <LoginLinks />
+      <nav aria-label="ログイン" className="mt-6 flex">
+        <LoginLink />
       </nav>
       <Periscope
         rising
@@ -95,11 +87,11 @@ function GuestBottomBar() {
     <nav
       aria-label="ログイン"
       className="
-        fixed inset-x-0 bottom-0 z-nav grid grid-cols-2 gap-3 bg-frame p-4
+        fixed inset-x-0 bottom-0 z-nav grid bg-frame p-4
         lg:hidden
       "
     >
-      <LoginLinks />
+      <LoginLink />
     </nav>
   );
 }

@@ -22,12 +22,10 @@ export const action = async ({ request }: Route.ActionArgs) => {
   try {
     return redirect(
       await di.oauthClient.authorize(submission.value.identifier, {
-        register: submission.value.register,
-        inviteCode: submission.value.inviteCode,
         readonly: submission.value.readonly,
       }),
     );
   } catch {
-    return redirect(loginFailedPath(submission.value.register));
+    return redirect(loginFailedPath);
   }
 };

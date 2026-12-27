@@ -2,8 +2,6 @@ import type { Client } from "@atproto/lex";
 import type { NodeOAuthClient } from "@atproto/oauth-client-node";
 
 export type OAuthState = {
-  register?: boolean;
-  inviteCode?: string;
   returnTo?: string;
 };
 

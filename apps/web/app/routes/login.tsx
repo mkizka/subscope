@@ -19,22 +19,16 @@ export const loader = async ({ request }: Route.LoaderArgs) => {
     throw redirect("/");
   }
   const { searchParams } = new URL(request.url);
-  const error = searchParams.get("error");
   return data({
     step,
-    tab: searchParams.get("tab") === "login" ? "login" : "register",
     handle:
-      agent && step === "confirm"
+      agent && (step === "inviteCode" || step === "confirm")
         ? await di.oauthClient.getHandle(agent.assertDid)
         : undefined,
     policy: await di.getRegistrationPolicyUseCase(),
     loginError:
-      error === "auth_failed"
+      searchParams.get("error") === "auth_failed"
         ? "ログインできませんでした。ハンドルを確認して、もう一度お試しください"
-        : undefined,
-    inviteCodeError:
-      error === "invalid_invite_code"
-        ? "招待コードが無効または期限切れです"
         : undefined,
   } as const);
 };
@@ -82,9 +76,7 @@ export default function Login({ loaderData }: Route.ComponentProps) {
     <LoginPage
       step={loaderData.step}
       handle={loaderData.handle}
-      defaultTab={loaderData.tab}
       loginError={loaderData.loginError}
-      inviteCodeError={loaderData.inviteCodeError}
       policy={loaderData.policy}
     />
   );

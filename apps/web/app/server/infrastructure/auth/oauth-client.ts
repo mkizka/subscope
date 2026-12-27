@@ -18,8 +18,6 @@ const issuerSchema = z.object({ issuer: z.string() });
 const tokenInfoSchema = z.object({ scope: z.string() });
 
 const stateSchema = z.object({
-  register: z.boolean().optional(),
-  inviteCode: z.string().optional(),
   returnTo: z.string().optional(),
 });
 

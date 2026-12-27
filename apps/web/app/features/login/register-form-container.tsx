@@ -21,10 +21,8 @@ const inviteCodeRequiredSchema = z.object({
 });
 
 export function RegisterFormContainer({
-  error,
   withInviteCode = false,
 }: {
-  error?: string;
   withInviteCode?: boolean;
 }) {
   const schema = withInviteCode ? inviteCodeRequiredSchema : registerSchema;
@@ -48,7 +46,7 @@ export function RegisterFormContainer({
           ? getInputProps(fields.inviteCode, { type: "text" })
           : undefined
       }
-      error={(form.errors ?? fields.inviteCode.errors)?.[0] ?? error}
+      error={(form.errors ?? fields.inviteCode.errors)?.[0]}
       loading={navigation.formAction === "/login"}
     />
   );

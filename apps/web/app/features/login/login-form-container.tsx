@@ -9,54 +9,27 @@ import { useHydrated } from "@/app/lib/use-hydrated";
 
 import { LoginForm } from "./login-form";
 
-const identifierSchema = z
-  .string({
-    message: "ハンドルを入力してください",
-  })
-  .refine(isValidHandle, {
-    message: "有効なハンドルを入力してください",
-  });
-
 export const loginSchema = z.object({
-  identifier: identifierSchema,
-  inviteCode: z.string().optional(),
+  identifier: z
+    .string({
+      message: "ハンドルを入力してください",
+    })
+    .refine(isValidHandle, {
+      message: "有効なハンドルを入力してください",
+    }),
   readonly: z.boolean().optional(),
-  register: z.boolean().optional(),
 });
 
-const inviteCodeRequiredSchema = z.object({
-  identifier: identifierSchema,
-  inviteCode: z.string({
-    message: "招待コードを入力してください",
-  }),
-});
-
-const atPassportHref = (options: { readonly: boolean; register: boolean }) => {
-  const params = new URLSearchParams();
-  if (options.readonly) params.set("readonly", "on");
-  if (options.register) params.set("register", "on");
-  return params.size > 0 ? `/login/atpassport?${params}` : "/login/atpassport";
-};
-
-export const LoginFormContainer = ({
-  error,
-  register = false,
-  withInviteCode = false,
-}: {
-  error?: string;
-  register?: boolean;
-  withInviteCode?: boolean;
-}) => {
-  const schema = withInviteCode ? inviteCodeRequiredSchema : loginSchema;
+export const LoginFormContainer = ({ error }: { error?: string }) => {
   const navigation = useNavigation();
   const hydrated = useHydrated();
   const [readonly, setReadonly] = useState(false);
   const [form, fields] = useForm({
     id: "login-form",
-    constraint: getZodConstraint(schema),
+    constraint: getZodConstraint(loginSchema),
     shouldValidate: "onBlur",
     onValidate({ formData }) {
-      return parseWithZod(formData, { schema });
+      return parseWithZod(formData, { schema: loginSchema });
     },
   });
 
@@ -64,20 +37,15 @@ export const LoginFormContainer = ({
     <LoginForm
       formProps={getFormProps(form)}
       inputProps={getInputProps(fields.identifier, { type: "text" })}
-      inviteCodeInputProps={
-        withInviteCode
-          ? getInputProps(fields.inviteCode, { type: "text" })
-          : undefined
-      }
-      inviteCodeError={fields.inviteCode.errors?.[0]}
       readonlyInputProps={{
         name: "readonly",
         checked: readonly,
         disabled: !hydrated,
         onChange: (e) => setReadonly(e.target.checked),
       }}
-      register={register}
-      atPassportHref={atPassportHref({ readonly, register })}
+      atPassportHref={
+        readonly ? "/login/atpassport?readonly=on" : "/login/atpassport"
+      }
       error={fields.identifier.errors?.[0] ?? error}
       loading={navigation.formAction === "/oauth/login"}
     />
