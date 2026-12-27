@@ -36,7 +36,7 @@ export class GateService {
     if (!threadgate) {
       return false;
     }
-    const ownerDid = rootUri.hostname;
+    const ownerDid = rootUri.did;
     const replierDid = post.accountDid;
     return gatePolicy.violatesThreadgate({
       reply: post,

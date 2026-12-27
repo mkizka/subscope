@@ -1,3 +1,4 @@
+import type { Did } from "@atproto/did";
 import type { $Typed } from "@atproto/lex";
 import {
   asAtUriString,
@@ -185,7 +186,7 @@ export class EmbedViews {
 
   private externalView(
     embed: PostEmbedExternalDto,
-    accountDid: string,
+    accountDid: Did,
   ): $Typed<AppBskyEmbedExternal.View> {
     return {
       $type: "app.bsky.embed.external#view",
@@ -206,7 +207,7 @@ export class EmbedViews {
 
   private videoView(
     embed: PostEmbedVideoDto,
-    accountDid: string,
+    accountDid: Did,
   ): $Typed<AppBskyEmbedVideo.View> {
     return {
       $type: "app.bsky.embed.video#view",
@@ -227,7 +228,7 @@ export class EmbedViews {
 
   private imagesView(
     images: PostEmbedImageDto[],
-    accountDid: string,
+    accountDid: Did,
   ): $Typed<AppBskyEmbedImages.View> {
     return {
       $type: "app.bsky.embed.images#view",
@@ -248,7 +249,7 @@ export class EmbedViews {
 
   private galleryView(
     images: PostEmbedImageDto[],
-    accountDid: string,
+    accountDid: Did,
   ): $Typed<AppBskyEmbedGallery.View> {
     return {
       $type: "app.bsky.embed.gallery#view",

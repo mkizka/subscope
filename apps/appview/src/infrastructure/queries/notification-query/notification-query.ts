@@ -1,4 +1,4 @@
-import type { Did } from "@atproto/did";
+import { asDid, type Did } from "@atproto/did";
 import type { DatabaseClient } from "@repo/common/interface";
 import { schema } from "@repo/db";
 import {
@@ -85,6 +85,7 @@ export class NotificationQuery implements INotificationQuery {
 
     return rows.map(({ seenAt, ...row }) => ({
       ...row,
+      authorDid: asDid(row.authorDid),
       isRead: seenAt !== null && row.sortAt <= seenAt,
     }));
   }

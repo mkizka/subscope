@@ -262,7 +262,7 @@ export class Post {
         ? [
             {
               ...base,
-              recipientDid: quoteUri.hostname,
+              recipientDid: quoteUri.did,
               reason: "quote" as const,
               reasonSubject: quoteUri.toString(),
             },
@@ -270,7 +270,7 @@ export class Post {
         : []),
       ...(this.violatesThreadgate ? [] : replyAncestorUris).map((uri) => ({
         ...base,
-        recipientDid: uri.hostname,
+        recipientDid: uri.did,
         reason: "reply" as const,
         reasonSubject: uri.toString(),
       })),

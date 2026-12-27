@@ -1,3 +1,4 @@
+import type { Did } from "@atproto/did";
 import { AtUri } from "@atproto/syntax";
 import type { TransactionContext } from "@repo/common/interface";
 import { schema } from "@repo/db";
@@ -32,7 +33,7 @@ export class GateQuery implements IGateQuery {
 
   async follows(
     ctx: TransactionContext,
-    { accountDid, subjectDid }: { accountDid: string; subjectDid: string },
+    { accountDid, subjectDid }: { accountDid: Did; subjectDid: Did },
   ) {
     const rows = await ctx.db
       .select({ uri: schema.follows.uri })
@@ -49,7 +50,7 @@ export class GateQuery implements IGateQuery {
 
   async isListed(
     ctx: TransactionContext,
-    { listUris, subjectDid }: { listUris: string[]; subjectDid: string },
+    { listUris, subjectDid }: { listUris: string[]; subjectDid: Did },
   ) {
     const rows = await ctx.db
       .select({ uri: schema.listItems.uri })

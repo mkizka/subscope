@@ -1,12 +1,13 @@
+import type { Did } from "@atproto/did";
 import { describe, expect, test } from "vitest";
 
 import type { Notification } from "../notification.js";
 import { notificationPolicy } from "./notification-policy.js";
 
-const author = "did:plc:author";
-const member = "did:plc:member";
+const author: Did = "did:plc:author";
+const member: Did = "did:plc:member";
 const otherMember = "did:plc:othermember";
-const nonMember = "did:plc:nonmember";
+const nonMember: Did = "did:plc:nonmember";
 const memberDids = [author, member, otherMember];
 
 const receivedAt = new Date("2026-01-10T00:00:00.000Z");

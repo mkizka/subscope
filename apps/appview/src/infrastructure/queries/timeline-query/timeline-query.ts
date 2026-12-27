@@ -174,13 +174,9 @@ export class TimelineQuery implements ITimelineQuery {
   }
 }
 
-const toFeedItemDto = (item: {
-  uri: string;
-  type: FeedItemDto["type"];
-  subjectUri: string | null;
-  accountDid: string;
-  sortAt: Date;
-}): FeedItemDto => ({
+const toFeedItemDto = (
+  item: Omit<typeof schema.feedItems.$inferSelect, "cid">,
+): FeedItemDto => ({
   uri: asAtUriString(item.uri),
   type: item.type,
   subjectUri: item.subjectUri ? asAtUriString(item.subjectUri) : null,

@@ -157,7 +157,7 @@ const compareReplies = ({
   opThread,
 }: {
   sort: Sort;
-  opDid: string;
+  opDid: Did;
   viewerDid: Did | null;
   opThread: string[];
 }) => {

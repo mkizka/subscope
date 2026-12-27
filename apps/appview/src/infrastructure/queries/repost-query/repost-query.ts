@@ -15,13 +15,9 @@ const columns = {
   sortAt: schema.reposts.sortAt,
 };
 
-const toRepostDto = (row: {
-  uri: string;
-  accountDid: string;
-  subjectUri: string;
-  indexedAt: Date;
-  sortAt: Date;
-}): RepostDto => ({
+const toRepostDto = (
+  row: Pick<typeof schema.reposts.$inferSelect, keyof typeof columns>,
+): RepostDto => ({
   uri: asAtUriString(row.uri),
   accountDid: asDid(row.accountDid),
   subjectUri: asAtUriString(row.subjectUri),

@@ -71,7 +71,7 @@ export class Repost {
   get notification(): Notification {
     return {
       recordUri: this.uri,
-      recipientDid: this.subject.host,
+      recipientDid: this.subject.did,
       authorDid: this.accountDid,
       reason: "repost",
       reasonSubject: this.subjectUri,

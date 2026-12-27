@@ -42,7 +42,7 @@ export class RegistrationQuery implements IRegistrationQuery {
     return rows.map(
       (row) =>
         new Registration({
-          accountDid: row.accountDid,
+          accountDid: asDid(row.accountDid),
           inviteCode: row.inviteCode,
           seenAt: row.seenAt,
           createdAt: row.createdAt,

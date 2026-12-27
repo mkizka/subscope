@@ -51,7 +51,7 @@ export class Like {
   }
 
   get subjectAuthorDid() {
-    return this.subject.host;
+    return this.subject.did;
   }
 
   readonly reachesFollowers = false;

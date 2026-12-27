@@ -1,4 +1,4 @@
-import { asDid, type Did } from "@atproto/did";
+import { type Did } from "@atproto/did";
 import { asAtUriString, toDatetimeString } from "@atproto/syntax";
 import type * as AppBskyNotificationListNotifications from "@repo/client/app/bsky/notification/listNotifications";
 
@@ -47,7 +47,7 @@ export class ListNotificationsUseCase {
     const [authors, registration] = await Promise.all([
       Promise.all(
         page.items.map((item) =>
-          this.deps.profileViews.view(asDid(item.authorDid), ctx),
+          this.deps.profileViews.view(item.authorDid, ctx),
         ),
       ),
       this.deps.registrationRepository.find(params.viewerDid),

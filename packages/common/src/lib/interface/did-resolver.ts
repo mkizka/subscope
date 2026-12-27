@@ -11,14 +11,14 @@ export interface IDidResolver {
 }
 
 export class DidResolutionError extends Error {
-  constructor(did: string) {
+  constructor(did: Did) {
     super(`Failed to resolve DID: ${did} `);
     this.name = "DidResolutionError";
   }
 }
 
 export class DidNotFoundError extends DidResolutionError {
-  constructor(did: string) {
+  constructor(did: Did) {
     super(did);
     this.name = "DidNotFoundError";
   }

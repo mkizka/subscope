@@ -1,4 +1,3 @@
-import { asDid } from "@atproto/did";
 import type * as MeSubscoServerGetServerMembers from "@repo/client/me/subsco/server/getServerMembers";
 
 import type { IAccountRepository } from "../../../application/interfaces/account-repository.js";
@@ -38,7 +37,7 @@ export class GetServerMembersUseCase {
         q: params.q,
       }),
     );
-    const dids = page.items.map((sub) => asDid(sub.accountDid));
+    const dids = page.items.map((sub) => sub.accountDid);
     const ctx = this.deps.viewContextFactory.create();
     const [profiles, accounts] = await Promise.all([
       Promise.all(dids.map((did) => this.deps.profileViews.view(did, ctx))),

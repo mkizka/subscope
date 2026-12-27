@@ -1,4 +1,4 @@
-import type { Did } from "@atproto/did";
+import { asDid, type Did } from "@atproto/did";
 import {
   type DatabaseClient,
   type TransactionContext,
@@ -24,7 +24,7 @@ export class RegistrationRepository implements IRegistrationRepository {
     }
 
     return new Registration({
-      accountDid: row.accountDid,
+      accountDid: asDid(row.accountDid),
       inviteCode: row.inviteCode,
       seenAt: row.seenAt,
       createdAt: row.createdAt,

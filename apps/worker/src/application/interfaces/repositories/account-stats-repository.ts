@@ -1,14 +1,15 @@
+import type { Did } from "@atproto/did";
 import type { TransactionContext } from "@repo/common/interface";
 
 export interface AccountStats {
-  accountDid: string;
+  accountDid: Did;
   followsCount: number;
   followersCount: number;
   postsCount: number;
 }
 
 export interface AccountStatsDelta {
-  accountDid: string;
+  accountDid: Did;
   field: "followsCount" | "followersCount" | "postsCount";
   delta: 1 | -1;
 }

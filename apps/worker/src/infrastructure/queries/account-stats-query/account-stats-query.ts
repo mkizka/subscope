@@ -1,3 +1,4 @@
+import { asDid } from "@atproto/did";
 import type { TransactionContext } from "@repo/common/interface";
 import { schema } from "@repo/db";
 import { eq } from "drizzle-orm";
@@ -7,7 +8,7 @@ import type { IAccountStatsQuery } from "../../../application/interfaces/queries
 export class AccountStatsQuery implements IAccountStatsQuery {
   async countMemberStats(ctx: TransactionContext) {
     const member = schema.registrations.accountDid;
-    return await ctx.db
+    const rows = await ctx.db
       .select({
         accountDid: member,
         followsCount: ctx.db.$count(
@@ -24,5 +25,6 @@ export class AccountStatsQuery implements IAccountStatsQuery {
         ),
       })
       .from(schema.registrations);
+    return rows.map((row) => ({ ...row, accountDid: asDid(row.accountDid) }));
   }
 }

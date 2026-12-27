@@ -1,4 +1,3 @@
-import { asDid } from "@atproto/did";
 import { toDatetimeString } from "@atproto/syntax";
 import type * as MeSubscoAdminListServerMembers from "@repo/client/me/subsco/admin/listServerMembers";
 
@@ -43,7 +42,7 @@ export class ListServerMembersUseCase {
     const ctx = this.deps.viewContextFactory.create({ includeTakedowns: true });
     const serverMembers = await Promise.all(
       paginationResult.items.map(async (sub) => {
-        const did = asDid(sub.accountDid);
+        const did = sub.accountDid;
         const [profile, account] = await Promise.all([
           this.deps.profileViews.view(did, ctx),
           this.deps.accountRepository.find(did),

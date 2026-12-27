@@ -1,4 +1,4 @@
-import { asDid, type Did } from "@atproto/did";
+import type { Did } from "@atproto/did";
 import { asHandle, type Handle, INVALID_HANDLE } from "@repo/common/domain";
 
 const ACCOUNT_STATUSES = [
@@ -19,7 +19,7 @@ export type BackfillStatus = "inProgress" | "completed" | "error";
 const IN_PROGRESS_TAP_STATES = ["pending", "desynchronized", "resyncing"];
 
 export type AccountParams = {
-  did: string;
+  did: Did;
   handle: string | null;
   status?: AccountStatus;
   backfillStatus?: BackfillStatus | null;
@@ -34,14 +34,14 @@ export class Account {
   readonly indexedAt: Date;
 
   private constructor(params: AccountParams) {
-    this.did = asDid(params.did);
+    this.did = params.did;
     this._handle = params.handle ? asHandle(params.handle) : null;
     this._status = params.status ?? "active";
     this._backfillStatus = params.backfillStatus ?? null;
     this.indexedAt = params.indexedAt;
   }
 
-  static create(params: { did: string; handle?: string | null }): Account {
+  static create(params: { did: Did; handle?: string | null }): Account {
     return new Account({
       did: params.did,
       handle: params.handle ?? null,

@@ -1,3 +1,4 @@
+import type { Did } from "@atproto/did";
 import type { DidCache, DidResolverOpts } from "@atproto/identity";
 import {
   DidNotFoundError as AtprotoDidNotFoundError,
@@ -21,7 +22,7 @@ class Resolver extends AtprotoDidResolver {
     super(options);
   }
 
-  async resolveNoCheck(did: string): Promise<unknown> {
+  async resolveNoCheck(did: Did): Promise<unknown> {
     this.metricReporter.increment("resolve_did_request_total");
     return await super.resolveNoCheck(did);
   }
@@ -51,7 +52,7 @@ export class DidResolver implements IDidResolver {
     this.logger = loggerManager.createLogger("DidResolver");
   }
 
-  async resolve(did: string) {
+  async resolve(did: Did) {
     try {
       const data = await this.resolver.resolveAtprotoData(did);
       return {
