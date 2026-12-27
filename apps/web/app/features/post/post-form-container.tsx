@@ -6,14 +6,8 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 import { PenSquareIcon } from "lucide-react";
-import { type ReactNode, useEffect, useEffectEvent, useState } from "react";
-import {
-  Link,
-  useBlocker,
-  useFetcher,
-  useNavigate,
-  useSearchParams,
-} from "react-router";
+import { type ReactNode, useEffect, useState } from "react";
+import { Link, useBlocker, useNavigate, useSearchParams } from "react-router";
 import { z } from "zodV4";
 
 import {
@@ -27,7 +21,6 @@ import type { TimelinePost } from "@/app/features/timeline/timeline-feed";
 import { compressImage } from "@/app/lib/compress-image";
 import { fetchJson } from "@/app/lib/fetch-json";
 import type { loader as threadLoader } from "@/app/routes/api.thread";
-import type { action } from "@/app/routes/compose";
 import type { AccountDto } from "@/app/server/application/dto/account";
 import type { LinkCardDto } from "@/app/server/application/post/get-link-card-use-case";
 
@@ -113,9 +106,6 @@ function PostFormContainer({
   const me = useMe();
   const goBack = useGoBack();
   const queryClient = useQueryClient();
-  const fetcher = useFetcher<typeof action>();
-  const uri =
-    fetcher.data && "uri" in fetcher.data ? fetcher.data.uri : undefined;
   const submitter = useMutation({
     mutationFn: async ({
       formData,
@@ -127,14 +117,19 @@ function PostFormContainer({
       for (const image of images) {
         formData.append("image", await compressImage(image, 2_000_000));
       }
-      await fetcher.submit(formData, {
-        method: "POST",
-        action: "/compose",
-        encType: "multipart/form-data",
-      });
+      await fetchJson("/api/posts", { method: "POST", body: formData });
+    },
+    onSuccess: () => {
+      if (target?.type === "reply") {
+        queryClient.setQueryData(
+          minReplyCountKey(target.post.uri),
+          (target.post.replyCount ?? 0) + 1,
+        );
+      }
+      void queryClient.invalidateQueries();
+      void goBack();
     },
   });
-  const isSubmitting = submitter.isPending || fetcher.state !== "idle";
   const [imageCount, setImageCount] = useState(0);
   const [text, setText] = useState("");
   const [link, setLink] = useState<string>();
@@ -177,25 +172,11 @@ function PostFormContainer({
   const blocker = useBlocker(
     ({ currentLocation, nextLocation }) =>
       isDirty &&
-      !isSubmitting &&
-      !uri &&
+      !submitter.isPending &&
+      !submitter.isSuccess &&
       currentLocation.pathname + currentLocation.search !==
         nextLocation.pathname + nextLocation.search,
   );
-
-  const onPosted = useEffectEvent(() => {
-    if (target?.type === "reply") {
-      queryClient.setQueryData(
-        minReplyCountKey(target.post.uri),
-        (target.post.replyCount ?? 0) + 1,
-      );
-    }
-    void goBack();
-  });
-
-  useEffect(() => {
-    if (uri) onPosted();
-  }, [uri]);
 
   return (
     <>
@@ -208,12 +189,12 @@ function PostFormContainer({
         onTextChange={setText}
         onImageCountChange={setImageCount}
         onRemoveLinkCard={() => setRemovedLink(link)}
-        isSubmitting={isSubmitting}
+        isSubmitting={submitter.isPending}
         error={
-          submitter.isError
+          submitter.error instanceof DOMException
             ? "読み込めない画像があります"
-            : fetcher.data && "error" in fetcher.data
-              ? fetcher.data.error
+            : submitter.error
+              ? "投稿に失敗しました"
               : undefined
         }
         onSubmit={(formData, images) => {

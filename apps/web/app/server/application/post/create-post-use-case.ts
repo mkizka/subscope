@@ -11,13 +11,12 @@ export const createPostUseCaseFactory = ({
   postWriter: IPostWriter;
   postFetcher: IPostFetcher;
 }) => ({
-  async execute(did: string, post: NewPost): Promise<string> {
+  async execute(did: string, post: NewPost): Promise<void> {
     const uri = await postWriter.create(did, post);
     for (let i = 0; i < 5; i++) {
       if (i > 0) await setTimeout(1000);
       const exists = await postFetcher.exists(did, uri);
       if (exists) break;
     }
-    return uri;
   },
 });

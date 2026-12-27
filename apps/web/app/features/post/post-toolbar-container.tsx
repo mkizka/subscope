@@ -87,7 +87,7 @@ export function PostToolbarContainer(props: Props) {
     mutationKey: deletePostKey,
     mutationFn: (uri: string) =>
       fetchJson("/api/posts", {
-        method: "POST",
+        method: "DELETE",
         body: new URLSearchParams({ uri }),
       }),
     onSuccess: () => queryClient.invalidateQueries(),
