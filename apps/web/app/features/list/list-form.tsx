@@ -1,6 +1,5 @@
-import { type RefObject, useEffect, useId, useRef, useState } from "react";
-import { Form, useNavigation } from "react-router";
-import { z } from "zodV4";
+import { type RefObject, useId, useState } from "react";
+import { Form } from "react-router";
 
 import { Button } from "@/app/components/ui/button";
 import { Dialog } from "@/app/components/ui/dialog";
@@ -8,17 +7,8 @@ import { Input } from "@/app/components/ui/input";
 
 const MAX_NAME_BYTES = 64;
 
-const isNameTooLong = (name: string) =>
+export const isNameTooLong = (name: string) =>
   new TextEncoder().encode(name).length > MAX_NAME_BYTES;
-
-export const listSchema = z.object({
-  name: z
-    .string()
-    .trim()
-    .min(1)
-    .refine((name) => !isNameTooLong(name)),
-  description: z.string().max(300).optional(),
-});
 
 type Props = {
   ref: RefObject<HTMLDialogElement | null>;
@@ -26,6 +16,10 @@ type Props = {
   submitLabel: string;
   name?: string;
   description?: string;
+  loading?: boolean;
+  error?: string;
+  onSubmit: (formData: FormData) => void;
+  onClose?: () => void;
 };
 
 export function ListForm({
@@ -34,27 +28,25 @@ export function ListForm({
   submitLabel,
   name,
   description,
+  loading,
+  error,
+  onSubmit,
+  onClose,
 }: Props) {
   const formId = useId();
-  const navigation = useNavigation();
-  const submitting = navigation.formData?.has("name") ?? false;
-  const wasSubmittingRef = useRef(false);
   const [nameTooLong, setNameTooLong] = useState(false);
-
-  useEffect(() => {
-    if (wasSubmittingRef.current && !submitting) ref.current?.close();
-    wasSubmittingRef.current = submitting;
-  }, [submitting, ref]);
 
   return (
     <Dialog
       ref={ref}
       title={title}
+      onClose={onClose}
       actions={
         <>
           <Button
             type="button"
             variant="secondary"
+            disabled={loading}
             onClick={() => ref.current?.close()}
           >
             キャンセル
@@ -62,7 +54,7 @@ export function ListForm({
           <Button
             type="submit"
             form={formId}
-            loading={submitting}
+            loading={loading}
             disabled={nameTooLong}
           >
             {submitLabel}
@@ -70,7 +62,19 @@ export function ListForm({
         </>
       }
     >
-      <Form id={formId} method="post" className="flex flex-col gap-3">
+      <Form
+        id={formId}
+        className="flex flex-col gap-3"
+        onSubmit={(e) => {
+          e.preventDefault();
+          onSubmit(new FormData(e.currentTarget));
+        }}
+      >
+        {error && (
+          <p role="alert" className="text-label text-danger">
+            {error}
+          </p>
+        )}
         <Input
           label="名前"
           name="name"

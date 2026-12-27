@@ -181,6 +181,56 @@ test.describe("リスト", () => {
     }).toPass();
   });
 
+  test("list-e19: リストの作成・編集に失敗すると、入力した内容を残したままエラーを表示する", async ({
+    page,
+  }) => {
+    await page.goto("/lists");
+    await page.route(/\/api\/my-lists/, (route) =>
+      route.fulfill({ status: 500 }),
+    );
+    await page
+      .getByRole("main")
+      .getByRole("button", { name: "新しいリスト" })
+      .click();
+    const dialog = page.getByRole("dialog");
+    await dialog.getByLabel("名前").fill("list-e19の名前");
+    await dialog.getByRole("button", { name: "作成する" }).click();
+
+    await expect(dialog.getByRole("alert")).toHaveText(
+      "リストを保存できませんでした",
+    );
+    await expect(dialog.getByLabel("名前")).toHaveValue("list-e19の名前");
+  });
+
+  test("list-e20: リストの削除に失敗すると、押す前の表示に戻す", async ({
+    page,
+  }) => {
+    const name = `list-e20のリスト ${Date.now()}`;
+    const rkey = await createList(name);
+    await page.goto(`/alice.test/lists/${rkey}`);
+    const main = page.getByRole("main");
+    const menu = main.getByRole("button", { name: "操作" });
+    await expect(async () => {
+      await page.reload();
+      await expect(menu).toBeVisible({ timeout: 1000 });
+    }).toPass();
+
+    await page.route(/\/api\/my-lists/, (route) =>
+      route.fulfill({ status: 500 }),
+    );
+    await menu.click();
+    await page.getByRole("button", { name: "削除する" }).click(menuItemClick);
+    const failed = page.waitForResponse(/\/api\/my-lists/);
+    await page
+      .getByRole("dialog")
+      .getByRole("button", { name: "削除する" })
+      .click();
+    await failed;
+
+    await expect(menu).toBeEnabled();
+    await expect(main.getByRole("heading", { name })).toBeVisible();
+  });
+
   test("list-e6: 自分のリスト詳細の「…」メニューから、確認のうえリストとメンバーを削除し、プロフィールに戻る", async ({
     page,
   }) => {

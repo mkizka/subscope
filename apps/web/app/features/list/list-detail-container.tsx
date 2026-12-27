@@ -1,6 +1,11 @@
-import { useInfiniteQuery } from "@tanstack/react-query";
+import {
+  useInfiniteQuery,
+  useMutation,
+  useQueryClient,
+} from "@tanstack/react-query";
 import { useState } from "react";
-import { useNavigation, useSubmit } from "react-router";
+import { useNavigate } from "react-router";
+import { z } from "zodV4";
 
 import { LoadMore } from "@/app/components/load-more";
 import { PostsSkeleton } from "@/app/components/posts-skeleton";
@@ -9,6 +14,8 @@ import { fetchJson, isLoadError } from "@/app/lib/fetch-json";
 import type { loader } from "@/app/routes/api.list.$handle.$rkey";
 
 import { ListDetail } from "./list-detail";
+
+export const deleteListSchema = z.object({ rkey: z.string() });
 
 type ListResponse = Awaited<ReturnType<typeof loader>>["data"];
 
@@ -19,8 +26,19 @@ type Props = {
 
 export function ListDetailContainer({ handle, rkey }: Props) {
   const [tab, setTab] = useState<"posts" | "members">("posts");
-  const submit = useSubmit();
-  const navigation = useNavigation();
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  const deletion = useMutation({
+    mutationFn: () =>
+      fetchJson<null>("/api/my-lists", {
+        method: "DELETE",
+        body: new URLSearchParams({ rkey }),
+      }),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ refetchType: "none" });
+      await navigate(`/${handle}`, { replace: true });
+    },
+  });
   const query = useInfiniteQuery({
     queryKey: ["list", handle, rkey, tab],
     queryFn: ({ pageParam }) =>
@@ -50,8 +68,8 @@ export function ListDetailContainer({ handle, rkey }: Props) {
         posts={query.data.pages.flatMap((page) => page.posts)}
         members={query.data.pages.flatMap((page) => page.members)}
         isSelf={isSelf}
-        deleting={navigation.formData?.get("intent") === "delete"}
-        onDelete={() => submit({ intent: "delete" }, { method: "post" })}
+        deleting={deletion.isPending}
+        onDelete={() => deletion.mutate()}
       />
       <LoadMore query={query} />
     </>

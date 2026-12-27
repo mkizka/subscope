@@ -1,3 +1,4 @@
+import { AtUri } from "@atproto/syntax";
 import { EllipsisIcon, PencilIcon, TrashIcon } from "lucide-react";
 import { useRef } from "react";
 
@@ -11,7 +12,7 @@ import {
   type TimelinePost,
 } from "@/app/features/timeline/timeline-feed";
 
-import { ListForm } from "./list-form";
+import { ListFormContainer } from "./list-form-container";
 import { AddListMemberForm, RemoveListMemberButton } from "./list-member-forms";
 
 type Props = {
@@ -101,7 +102,8 @@ export function ListDetail({
         </p>
       )}
       {isSelf && (
-        <ListForm
+        <ListFormContainer
+          rkey={new AtUri(uri).rkey}
           ref={editRef}
           title="リストを編集"
           submitLabel="保存する"
