@@ -423,22 +423,20 @@ test.describe("ローカルタイムライン（未ログイン）", () => {
     await expect(page.getByRole("tab")).toHaveCount(0);
   });
 
-  test("localTimeline-e6: ログインしていないときは、メニューの代わりに「ログインまたは新規登録」のボタンを出す", async ({
+  test("localTimeline-e6: ログインしていないときは、メニューの代わりに「ログイン」のボタンを出す", async ({
     page,
   }) => {
     await page.goto("/");
 
-    await expect(
-      page.getByRole("link", { name: "ログインまたは新規登録" }),
-    ).toBeVisible();
+    await expect(page.getByRole("link", { name: "ログイン" })).toBeVisible();
     await expect(page.getByRole("link", { name: "通知" })).toBeHidden();
   });
 
-  test("localTimeline-e14: 「ログインまたは新規登録」のボタンを押すと、ログイン画面を開く", async ({
+  test("localTimeline-e14: 「ログイン」のボタンを押すと、ログイン画面を開く", async ({
     page,
   }) => {
     await page.goto("/");
-    await page.getByRole("link", { name: "ログインまたは新規登録" }).click();
+    await page.getByRole("link", { name: "ログイン" }).click();
 
     await expect(page).toHaveURL("/login");
   });

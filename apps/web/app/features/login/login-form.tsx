@@ -55,9 +55,7 @@ export function LoginForm({
         {...inputProps}
       />
       <Button type="submit" loading={loading}>
-        {readonly
-          ? "ログインまたは新規登録（閲覧のみ）"
-          : "ログインまたは新規登録"}
+        {readonly ? "ログイン（閲覧のみ）" : "ログイン"}
       </Button>
       <p
         className="
@@ -66,7 +64,7 @@ export function LoginForm({
           after:h-px after:flex-1 after:bg-line
         "
       >
-        または
+        {readonly ? "または以下でログイン（閲覧のみ）" : "または以下でログイン"}
       </p>
       <div className="grid grid-cols-2 gap-2">
         <a href={blueskyHref} className={buttonClass({ variant: "secondary" })}>
