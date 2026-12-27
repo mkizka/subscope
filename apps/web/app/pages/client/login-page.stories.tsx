@@ -100,10 +100,9 @@ export const InviteCodeSteps: Story = {
 };
 
 export const ServiceButtons: Story = {
-  name: "login-s10: ログインのボタンの下に「または以下でログイン」と出し、Blueskyと@passportのアイコン付きのボタンを並べる",
+  name: "login-s10: ログインのボタンの下に、Blueskyと@passportのアイコン付きのボタンを並べる",
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getByText("または以下でログイン")).toBeVisible();
     const bluesky = canvas.getByRole("link", { name: "Bluesky" });
     await expect(bluesky).toHaveAttribute("href", "/login/bluesky");
     await expect(bluesky.querySelector("svg")).toBeInTheDocument();
@@ -194,15 +193,14 @@ export const InviteCodeLogout: Story = {
 };
 
 export const ReadonlyButtons: Story = {
-  name: "login-s21: 「閲覧のみで使う」を選ぶと、ログインのボタンと「または以下でログイン」の文字を閲覧のみと分かるものに変える",
+  name: "login-s21: 「閲覧のみで使う」を選ぶと、ログインのボタンの文字を閲覧のみと分かるものに変える",
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByLabelText(/閲覧のみで使う/));
     await expect(
-      canvas.getByRole("button", { name: "ログイン（閲覧のみ）" }),
-    ).toBeVisible();
-    await expect(
-      canvas.getByText("または以下でログイン（閲覧のみ）"),
+      canvas.getByRole("button", {
+        name: "ログインまたは新規登録（閲覧のみ）",
+      }),
     ).toBeVisible();
   },
 };
