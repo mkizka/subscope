@@ -6,7 +6,7 @@ import { Button } from "@/app/components/ui/button";
 import { DrawerContainer } from "@/app/features/navigation/drawer-container";
 import { useMe } from "@/app/features/navigation/side-nav-container";
 
-import { ListForm } from "./list-form";
+import { ListFormContainer } from "./list-form-container";
 import { ListsContainer } from "./lists-container";
 
 export function MyListsContainer() {
@@ -22,7 +22,11 @@ export function MyListsContainer() {
           新しいリスト
         </Button>
       </PageHeader>
-      <ListForm ref={ref} title="新しいリスト" submitLabel="作成する" />
+      <ListFormContainer
+        ref={ref}
+        title="新しいリスト"
+        submitLabel="作成する"
+      />
       {me?.profileId ? (
         <ListsContainer handle={me.profileId} />
       ) : (
