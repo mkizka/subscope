@@ -1,4 +1,7 @@
+import { AtUri } from "@atproto/syntax";
 import { expect, test } from "@playwright/test";
+
+import { createRecord } from "../../helpers/pds";
 
 test.describe("エラー", () => {
   test("error-e1: 存在しないページでは「ページが見つかりません」と404を表示する", async ({
@@ -56,5 +59,45 @@ test.describe("エラー", () => {
       page.getByRole("heading", { name: "ページが見つかりません" }),
     ).toBeVisible();
     await expect(page.getByText("404", { exact: true })).toBeVisible();
+  });
+
+  test("error-e5: 表示したあとの読み込み直しに失敗しても、表示していた内容を残す", async ({
+    page,
+  }) => {
+    const text = `error-e5: ${Date.now()}`;
+    const { uri } = await createRecord("alice.test", {
+      $type: "app.bsky.feed.post",
+      text,
+      createdAt: new Date().toISOString(),
+    });
+    await page.clock.install();
+
+    for (const { path, api } of [
+      { path: "/", api: "**/api/timeline*" },
+      {
+        path: `/alice.test/post/${new AtUri(uri).rkey}`,
+        api: "**/api/thread?*",
+      },
+    ]) {
+      await expect(async () => {
+        await page.goto(path);
+        await expect(page.getByText(text)).toBeVisible({ timeout: 1000 });
+      }).toPass();
+      let failures = 0;
+      await page.route(api, async (route) => {
+        failures++;
+        await route.fulfill({ status: 500 });
+      });
+
+      await expect(async () => {
+        await page.clock.fastForward(30_000);
+        await page.evaluate(() =>
+          window.dispatchEvent(new Event("visibilitychange")),
+        );
+        expect(failures).toBeGreaterThan(4);
+      }).toPass({ timeout: 20_000 });
+
+      await expect(page.getByText(text)).toBeVisible();
+    }
   });
 });

@@ -5,7 +5,7 @@ import { useNavigation, useSubmit } from "react-router";
 import { LoadMore } from "@/app/components/load-more";
 import { PostsSkeleton } from "@/app/components/posts-skeleton";
 import { AccountsSkeleton } from "@/app/components/rows-skeleton";
-import { fetchJson } from "@/app/lib/fetch-json";
+import { fetchJson, isLoadError } from "@/app/lib/fetch-json";
 import type { loader } from "@/app/routes/api.list.$handle.$rkey";
 
 import { ListDetail } from "./list-detail";
@@ -30,7 +30,7 @@ export function ListDetailContainer({ handle, rkey }: Props) {
     // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
     initialPageParam: undefined as string | undefined,
     getNextPageParam: (lastPage) => lastPage.cursor,
-    throwOnError: true,
+    throwOnError: isLoadError,
   });
   const page = query.data?.pages[0];
 

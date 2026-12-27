@@ -4,7 +4,7 @@ import { LoadMore } from "@/app/components/load-more";
 import { BackLink, PageHeader } from "@/app/components/page-header";
 import { AccountsSkeleton } from "@/app/components/rows-skeleton";
 import { AccountList } from "@/app/features/account/account-list";
-import { fetchJson } from "@/app/lib/fetch-json";
+import { fetchJson, isLoadError } from "@/app/lib/fetch-json";
 import type { loader } from "@/app/routes/api.reactors.$kind";
 
 type ReactorsResponse = Awaited<ReturnType<typeof loader>>["data"];
@@ -31,7 +31,7 @@ export function ReactorsContainer({ handle, rkey, kind }: Props) {
     // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
     initialPageParam: undefined as string | undefined,
     getNextPageParam: (lastPage) => lastPage.cursor,
-    throwOnError: true,
+    throwOnError: isLoadError,
   });
   const { data } = query;
 

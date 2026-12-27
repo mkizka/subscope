@@ -6,7 +6,7 @@ import { AccountsSkeleton } from "@/app/components/rows-skeleton";
 import { Input } from "@/app/components/ui/input";
 import { StickyTabs } from "@/app/components/ui/tabs";
 import { type Account, AccountList } from "@/app/features/account/account-list";
-import { fetchJson } from "@/app/lib/fetch-json";
+import { fetchJson, isLoadError } from "@/app/lib/fetch-json";
 import type { loader as followedLoader } from "@/app/routes/api.followed-accounts";
 import type { loader as serverMembersLoader } from "@/app/routes/api.server-members";
 
@@ -28,7 +28,7 @@ export function AccountsContainer() {
         `/api/server-members?${new URLSearchParams({ q })}`,
       ),
     placeholderData: keepPreviousData,
-    throwOnError: true,
+    throwOnError: isLoadError,
   });
   const followedQuery = useQuery({
     queryKey: ["followedAccounts", q],
@@ -37,7 +37,7 @@ export function AccountsContainer() {
         `/api/followed-accounts?${new URLSearchParams({ q })}`,
       ),
     placeholderData: keepPreviousData,
-    throwOnError: true,
+    throwOnError: isLoadError,
   });
   const serverMembers = serverMembersQuery.data;
   const followedData = followedQuery.data;
