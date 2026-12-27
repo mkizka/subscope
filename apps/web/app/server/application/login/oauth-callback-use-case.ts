@@ -6,7 +6,7 @@ import type { ISubscopeWriter } from "@/app/server/application/interfaces/subsco
 
 type OAuthCallbackResult =
   | { did: string; invalidInviteCode: boolean; returnTo?: string }
-  | { did: null; register?: boolean };
+  | { did: null; register?: boolean; returnTo?: string };
 
 export const oauthCallbackUseCaseFactory = ({
   oauthClient,
@@ -24,7 +24,7 @@ export const oauthCallbackUseCaseFactory = ({
     async execute(params: URLSearchParams): Promise<OAuthCallbackResult> {
       const { client, state } = await oauthClient.callback(params);
       const { register, inviteCode, returnTo } = state;
-      const failed = { did: null, register };
+      const failed = { did: null, register, returnTo };
       if (!client) return failed;
       const did = client.assertDid;
 
