@@ -115,18 +115,6 @@ export function LoginPage({
                   招待コード
                 </li>
               </ol>
-              <p>登録すると、次のようになります</p>
-              <ul className="list-disc space-y-1 pl-5 text-label">
-                <li>
-                  投稿・いいね・フォローなどの公開データを、過去の分も含めてこのサーバーに保存します
-                </li>
-                <li>
-                  投稿とリポストが、このサーバーのローカルタイムラインに表示されます
-                </li>
-                <li>
-                  登録は設定からいつでも解除できます。保存したデータは解除しても残ります
-                </li>
-              </ul>
               <RegisterFormContainer />
             </>
           )}

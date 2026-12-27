@@ -178,25 +178,6 @@ export const FullNotice: Story = {
   },
 };
 
-export const RegisterDescription: Story = {
-  name: "login-s21: 招待コードの入力を求めるときは、登録するとデータを保存すること、投稿を公開すること、登録を解除できることを出す",
-  args: {
-    step: "inviteCode",
-  },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(
-      canvas.getByText(/過去の分も含めてこのサーバーに保存します/),
-    ).toBeVisible();
-    await expect(
-      canvas.getByText(/ローカルタイムラインに表示されます/),
-    ).toBeVisible();
-    await expect(
-      canvas.getByText(/登録は設定からいつでも解除できます/),
-    ).toBeVisible();
-  },
-};
-
 export const InviteCodeLogout: Story = {
   name: "login-s19: 招待コードの入力を求めるときは、ログアウトのボタンを出す",
   args: {
@@ -210,7 +191,7 @@ export const InviteCodeLogout: Story = {
 };
 
 export const ReadonlyButtons: Story = {
-  name: "login-s22: 「閲覧のみで使う」を選ぶと、ログインのボタンの文字を閲覧のみと分かるものに変える",
+  name: "login-s21: 「閲覧のみで使う」を選ぶと、ログインのボタンの文字を閲覧のみと分かるものに変える",
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByLabelText(/閲覧のみで使う/));
