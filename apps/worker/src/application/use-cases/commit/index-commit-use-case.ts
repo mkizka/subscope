@@ -3,14 +3,14 @@ import type {
   ILoggerManager,
   ITransactionManager,
 } from "@repo/common/interface";
-import {
-  isSupportedCollection,
-  RecordValidationError,
-} from "@repo/common/utils";
+import { isSupportedCollection } from "@repo/common/utils";
 
 import { Origin } from "../../../domain/origin.js";
 import type { IRepoRevRepository } from "../../interfaces/repositories/repo-rev-repository.js";
-import type { RecordIndexer } from "../../services/indexer/record-indexer.js";
+import {
+  isUnsavableRecordError,
+  type RecordIndexer,
+} from "../../services/indexer/record-indexer.js";
 import type { IndexCommitCommand } from "./index-commit-command.js";
 
 export class IndexCommitUseCase {
@@ -29,13 +29,23 @@ export class IndexCommitUseCase {
 
   async execute(command: IndexCommitCommand) {
     const { uri, rev } = command.commit;
-    return await this.deps.transactionManager.transaction(async (ctx) => {
-      const indexed = await this.indexCommit(ctx, command);
+    const saveRev = async (ctx: AfterCommitContext) => {
       if (rev) {
         await this.deps.repoRevRepository.save({ ctx, did: uri.did, rev });
       }
-      return indexed;
-    });
+    };
+    try {
+      return await this.deps.transactionManager.transaction(async (ctx) => {
+        const indexed = await this.indexCommit(ctx, command);
+        await saveRev(ctx);
+        return indexed;
+      });
+    } catch (error) {
+      if (!isUnsavableRecordError(error)) throw error;
+      this.logger.warn({ uri: uri.toString() }, error.message);
+      await this.deps.transactionManager.transaction(saveRev);
+      return false;
+    }
   }
 
   private async indexCommit(
@@ -54,16 +64,10 @@ export class IndexCommitUseCase {
       );
       return false;
     }
-    try {
-      return await this.deps.recordIndexer.index({
-        ctx,
-        record: commit.record,
-        origin: live ? Origin.live(receivedAt) : Origin.backfill(),
-      });
-    } catch (error) {
-      if (!(error instanceof RecordValidationError)) throw error;
-      this.logger.warn({ uri: commit.uri.toString() }, error.message);
-      return false;
-    }
+    return await this.deps.recordIndexer.index({
+      ctx,
+      record: commit.record,
+      origin: live ? Origin.live(receivedAt) : Origin.backfill(),
+    });
   }
 }

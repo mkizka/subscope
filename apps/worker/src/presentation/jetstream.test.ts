@@ -281,7 +281,7 @@ describe("Jetstreamからのイベント受信", () => {
     );
   });
 
-  test("jetstream-8: 保存できなかったイベントは、受け取り直して保存する", async ({
+  test("jetstream-8: DBの障害で保存できなかったイベントは、受け取り直して保存する", async ({
     seed,
     jetstream,
   }) => {
@@ -307,6 +307,70 @@ describe("Jetstreamからのイベント受信", () => {
       expect(await jetstream.findPosts(tracked.did)).toHaveLength(1),
     );
   });
+
+  test.for([
+    {
+      name: "DBに入らない長さの値を含む",
+      record: {
+        embed: {
+          $type: "app.bsky.embed.video",
+          video: {
+            $type: "blob",
+            ref: { $link: cid },
+            mimeType: "video/mp4",
+            size: 1,
+          },
+          presentation: "a".repeat(17),
+        },
+      },
+    },
+    {
+      name: "引用元をハンドルで指す",
+      record: {
+        embed: {
+          $type: "app.bsky.embed.record",
+          record: { uri: "at://alice.test/app.bsky.feed.post/1", cid },
+        },
+      },
+    },
+    {
+      name: "DIDに似た不正な文字列を含む",
+      record: { text: "did:plc:a%zz", createdAt: undefined },
+    },
+  ])(
+    "jetstream-21: 保存できないレコードが届いても、その後のイベントを受け取る ($name)",
+    async ({ record }, { seed, jetstream }) => {
+      // arrange
+      const member = await seed.member("member");
+      const tracked = await seed.account("tracked");
+      await member.follow(tracked);
+      const [socket] = await jetstream.connect();
+
+      // act
+      send(
+        socket,
+        postEvent(tracked.did, {
+          rkey: "unsavable",
+          record: {
+            $type: "app.bsky.feed.post",
+            text: "hello",
+            createdAt: "2026-01-01T00:00:00.000Z",
+            ...record,
+          },
+        }),
+        postEvent(tracked.did, { rkey: "next" }),
+      );
+
+      // assert
+      await vi.waitFor(async () =>
+        expect(await jetstream.findPosts(tracked.did)).toEqual([
+          expect.objectContaining({
+            uri: `at://${tracked.did}/app.bsky.feed.post/next`,
+          }),
+        ]),
+      );
+    },
+  );
 
   test("jetstream-9: メンバーがフォローしたアカウントの、以後の投稿を保存する", async ({
     seed,

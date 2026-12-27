@@ -317,6 +317,47 @@ describe("レコードの保存", () => {
     expect(await db.select().from(schema.records)).toEqual([]);
   });
 
+  test("index-31: DBに入らない長さや大きさの値を含むレコードは保存しない", async ({
+    db,
+    seed,
+  }) => {
+    // arrange
+    const { indexCommit } = await setupJobTest(db);
+    const alice = await seed.member("alice");
+
+    // act
+    await indexCommit(
+      createEvent(alice.did, {
+        $type: "app.bsky.feed.post",
+        text: "長いURIの引用",
+        embed: quote(`${missingPostUri}${"a".repeat(256)}`),
+      }),
+    );
+
+    // assert
+    expect(await db.select().from(schema.records)).toEqual([]);
+  });
+
+  test("index-32: 返信先・引用元・いいねやリポストの対象を、DIDではなくハンドルで指すレコードは保存しない", async ({
+    db,
+    seed,
+  }) => {
+    // arrange
+    const { indexCommit } = await setupJobTest(db);
+    const alice = await seed.member("alice");
+
+    // act
+    await indexCommit(
+      createEvent(alice.did, {
+        $type: "app.bsky.feed.like",
+        subject: { uri: "at://bob.test/app.bsky.feed.post/1", cid },
+      }),
+    );
+
+    // assert
+    expect(await db.select().from(schema.records)).toEqual([]);
+  });
+
   test.for([
     {
       name: "引用",
