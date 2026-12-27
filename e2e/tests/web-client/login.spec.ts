@@ -169,7 +169,7 @@ test.describe("ログイン", () => {
     await page.goto("/login");
     await page.getByLabel("閲覧のみで使う").check();
     const href = await page
-      .getByRole("link", { name: "@passportで閲覧のみログイン" })
+      .getByRole("link", { name: "@passportでログイン（閲覧のみ）" })
       .getAttribute("href");
     const start = await page.request.get(href ?? "", { maxRedirects: 0 });
     const atpstate = new URL(

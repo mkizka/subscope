@@ -196,10 +196,10 @@ export const ReadonlyButtons: Story = {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByLabelText(/閲覧のみで使う/));
     await expect(
-      canvas.getByRole("button", { name: "閲覧のみでログイン" }),
+      canvas.getByRole("button", { name: "ログイン（閲覧のみ）" }),
     ).toBeVisible();
     await expect(
-      canvas.getByRole("link", { name: "@passportで閲覧のみログイン" }),
+      canvas.getByRole("link", { name: "@passportでログイン（閲覧のみ）" }),
     ).toHaveAttribute("href", "/login/atpassport?readonly=on");
   },
 };

@@ -51,14 +51,14 @@ export function LoginForm({
         {...inputProps}
       />
       <Button type="submit" loading={loading}>
-        {readonly ? "閲覧のみでログイン" : "ログイン"}
+        {readonly ? "ログイン（閲覧のみ）" : "ログイン"}
       </Button>
       <a
         href={atPassportHref}
         className={buttonClass({ variant: "secondary" })}
       >
         <AtPassportIcon size={20} />
-        {readonly ? "@passportで閲覧のみログイン" : "@passportでログイン"}
+        {readonly ? "@passportでログイン（閲覧のみ）" : "@passportでログイン"}
       </a>
     </Form>
   );
