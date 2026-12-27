@@ -72,9 +72,9 @@ export function LoginPage({
             <h1 className="text-title">Subscope</h1>
           </div>
           <h2 className="text-heading">
-            最小限のデータで
+            Blueskyとつながる
             <br />
-            Blueskyと連携する分散SNS
+            省ストレージな分散SNS実装
           </h2>
           {notice && <p className="text-label">{notice}</p>}
           <AboutDialog>
