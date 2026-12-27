@@ -93,12 +93,10 @@ export const SetupNotice: Story = {
 };
 
 export const Description: Story = {
-  name: "login-s2: 招待コード制のサーバーのログイン画面には、テスト中であることと招待コードで新規登録できることを出す",
+  name: "login-s2: 招待コード制のサーバーのログイン画面には、招待コードで新規登録できることを出す",
   play: async ({ canvasElement }) => {
     await expect(
-      within(canvasElement).getByText(
-        "ただいまテスト中！招待コードで新規登録してください",
-      ),
+      within(canvasElement).getByText("招待コードで新規登録してください"),
     ).toBeVisible();
   },
 };
@@ -190,12 +188,10 @@ export const PassportButton: Story = {
 };
 
 export const AboutDialog: Story = {
-  name: "login-s11: 説明の下の「Subscopeについて」を押すと、「Subscopeとは」のモーダルを開く",
+  name: "login-s11: 説明の下の「くわしく」を押すと、「Subscopeとは」のモーダルを開く",
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await userEvent.click(
-      canvas.getByRole("button", { name: "Subscopeについて" }),
-    );
+    await userEvent.click(canvas.getByRole("button", { name: "くわしく" }));
     await expect(
       canvas.getByRole("dialog", { name: "Subscopeとは" }),
     ).toBeVisible();
