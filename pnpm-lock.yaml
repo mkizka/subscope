@@ -551,9 +551,6 @@ importers:
       ioredis:
         specifier: 6.2.0
         version: 6.2.0
-      keyv:
-        specifier: 6.2.0
-        version: 6.2.0
       web-push:
         specifier: 4.0.0
         version: 4.0.0
@@ -676,9 +673,6 @@ importers:
       '@atproto/syntax':
         specifier: 0.8.0
         version: 0.8.0
-      '@keyv/redis':
-        specifier: 6.2.0
-        version: 6.2.0(@opentelemetry/api@1.10.0)(keyv@6.2.0)
       '@prometheus-io/client':
         specifier: 0.16.1
         version: 0.16.1
@@ -695,9 +689,6 @@ importers:
         specifier: 0.45.4
         version: 0.45.4(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(better-sqlite3@12.11.1)(kysely@0.29.7)(pg@8.23.1)
       ioredis:
-        specifier: 6.2.0
-        version: 6.2.0
-      keyv:
         specifier: 6.2.0
         version: 6.2.0
       pg:
@@ -2213,12 +2204,6 @@ packages:
     peerDependencies:
       keyv: ^5.6.0
 
-  '@keyv/redis@6.2.0':
-    resolution: {integrity: sha512-BIvpABeo5ixNU2bhlJDQHMNXNt0UcoTUZXcMzDISfcDuLcHvhENNYk+MsGWXtcTd8YkS4fnrWA4pVjMWQ9RvfQ==}
-    engines: {node: '>= 22.19.0'}
-    peerDependencies:
-      keyv: ^6.2.0
-
   '@keyv/serialize@1.1.1':
     resolution: {integrity: sha512-dXn3FZhPv0US+7dtJsIi2R+c7qWYiReoEh5zUntWCf4oSpMNib8FDhSoed6m3QyZdx5hK7iLFkYk3rNxwt8vTA==}
 
@@ -2824,18 +2809,6 @@ packages:
       typescript: ^5.1.0 || ^6.0.0 || ^7.0.0
     peerDependenciesMeta:
       typescript:
-        optional: true
-
-  '@redis/client@6.4.0':
-    resolution: {integrity: sha512-XEFSX0W1BUVFwtWC41vk5P/U5CqvacBWypFbmYHdF1gJeIYWWmEzsM2R5mPb+65SdODFQk7xuuMPFP6s1t9nhw==}
-    engines: {node: '>= 20.0.0'}
-    peerDependencies:
-      '@node-rs/xxhash': ^1.1.0
-      '@opentelemetry/api': '>=1 <2'
-    peerDependenciesMeta:
-      '@node-rs/xxhash':
-        optional: true
-      '@opentelemetry/api':
         optional: true
 
   '@remix-run/node-fetch-server@1.2.0':
@@ -3939,10 +3912,6 @@ packages:
     resolution: {integrity: sha512-eYm0QWBtUrBWZWG0d386OGAw16Z995PiOVo2B7bjWSbHedGl5e0ZWaq65kOGgUSNesEIDkB9ISbTg/JK9dhCZA==}
     engines: {node: '>=6'}
 
-  cluster-key-slot@1.1.2:
-    resolution: {integrity: sha512-RMr0FhtfXemyinomL4hrWcYJxmX6deFdCxpJzhDttxgO1+bcCnkk+9drydLVDmAMG7NE6aN/fl4F7ucU/90gAA==}
-    engines: {node: '>=0.10.0'}
-
   cockatiel@3.2.1:
     resolution: {integrity: sha512-gfrHV6ZPkquExvMh9IOkKsBzNDk6sDuZ6DdBGUBkvFnTCqCxzpuq48RySgP0AnaqQkw2zynOFj9yly6T1Q2G5Q==}
     engines: {node: '>=16'}
@@ -4776,10 +4745,6 @@ packages:
   hookified@2.2.0:
     resolution: {integrity: sha512-p/LgFzRN5FeoD3DLS6bkUapeye6E4SI6yJs6KetENd18S+FBthqYq2amJUWpt5z0EQwwHemidjY5OqJGEKm5uA==}
 
-  hookified@3.3.0:
-    resolution: {integrity: sha512-7itCHBx6OrPuJRWo+0DpqQUg5D065a+njwbfZnjg6+Hkhvrsgbo5B9ZLRVn6EaAIzy94pqPp9YuOPPtfQsBg0Q==}
-    engines: {node: '>=22.18.0'}
-
   html-to-text@7.1.1:
     resolution: {integrity: sha512-c9QWysrfnRZevVpS8MlE7PyOdSuIOjg8Bt8ZE10jMU/BEngA6j3llj4GRfAmtQzcd1FjKE0sWu5IHXRUH9YxIQ==}
     engines: {node: '>=10.23.2'}
@@ -4963,10 +4928,6 @@ packages:
 
   keyv@5.6.0:
     resolution: {integrity: sha512-CYDD3SOtsHtyXeEORYRx2qBtpDJFjRTGXUtmNEMGyzYOKj1TE3tycdlho7kA1Ufx9OYWZzg52QFBGALTirzDSw==}
-
-  keyv@6.2.0:
-    resolution: {integrity: sha512-stcmPgmJT57t6PEYcjgkYsNXz2f46tklCoT/fTTOR8MEEexWTbu836wYFHDXA5QbJPmYhcy8yAcJlbjEbLJkJw==}
-    engines: {node: '>= 22.19.0'}
 
   kysely@0.23.5:
     resolution: {integrity: sha512-TH+b56pVXQq0tsyooYLeNfV11j6ih7D50dyN8tkM0e7ndiUH28Nziojiog3qRFlmEj9XePYdZUrNJ2079Qjdow==}
@@ -8367,16 +8328,6 @@ snapshots:
       hookified: 1.15.1
       keyv: 5.6.0
 
-  '@keyv/redis@6.2.0(@opentelemetry/api@1.10.0)(keyv@6.2.0)':
-    dependencies:
-      '@redis/client': 6.4.0(@opentelemetry/api@1.10.0)
-      cluster-key-slot: 1.1.2
-      hookified: 3.3.0
-      keyv: 6.2.0
-    transitivePeerDependencies:
-      - '@node-rs/xxhash'
-      - '@opentelemetry/api'
-
   '@keyv/serialize@1.1.1': {}
 
   '@kwsites/file-exists@1.1.1':
@@ -8924,10 +8875,6 @@ snapshots:
       react-router: 8.5.5(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
     optionalDependencies:
       typescript: 6.0.3
-
-  '@redis/client@6.4.0(@opentelemetry/api@1.10.0)':
-    optionalDependencies:
-      '@opentelemetry/api': 1.10.0
 
   '@remix-run/node-fetch-server@1.2.0': {}
 
@@ -10004,8 +9951,6 @@ snapshots:
 
   clsx@2.1.1: {}
 
-  cluster-key-slot@1.1.2: {}
-
   cockatiel@3.2.1: {}
 
   code-block-writer@13.0.3: {}
@@ -10933,8 +10878,6 @@ snapshots:
 
   hookified@2.2.0: {}
 
-  hookified@3.3.0: {}
-
   html-to-text@7.1.1:
     dependencies:
       deepmerge: 4.3.1
@@ -11101,10 +11044,6 @@ snapshots:
   keyv@5.6.0:
     dependencies:
       '@keyv/serialize': 1.1.1
-
-  keyv@6.2.0:
-    dependencies:
-      hookified: 3.3.0
 
   kysely@0.23.5: {}
 

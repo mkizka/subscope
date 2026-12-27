@@ -1,8 +1,6 @@
 import type { CacheResult, DidDocument } from "@atproto/identity";
 import type { IDidCache, IMetricReporter } from "@repo/common/interface";
-import Keyv from "keyv";
-
-import { createKeyvRedis } from "../keyv-redis/keyv-redis.js";
+import { Redis } from "ioredis";
 
 type CacheVal = {
   doc: DidDocument;
@@ -12,8 +10,10 @@ type CacheVal = {
 const HOUR = 60 * 60 * 1000;
 const DAY = 24 * HOUR;
 
+const cacheKey = (did: string) => `did-cache:${did}`;
+
 export class RedisDidCache implements IDidCache {
-  private readonly cache: Keyv<CacheVal>;
+  private readonly redis: Redis;
   private readonly maxTTL = DAY;
   private readonly staleTTL = HOUR;
 
@@ -21,26 +21,24 @@ export class RedisDidCache implements IDidCache {
     env: { REDIS_URL: string },
     private readonly metricReporter: IMetricReporter,
   ) {
-    this.cache = new Keyv({
-      namespace: "did-cache",
-      // https://github.com/jaredwray/keyv/issues/1255
-      useKeyPrefix: false,
-      store: createKeyvRedis<CacheVal>(env.REDIS_URL),
-    });
+    this.redis = new Redis(env.REDIS_URL, { lazyConnect: true });
   }
 
   async cacheDid(did: string, doc: DidDocument): Promise<void> {
-    await this.cache.set(did, { doc, updatedAt: Date.now() }, this.maxTTL);
+    const val: CacheVal = { doc, updatedAt: Date.now() };
+    await this.redis.set(cacheKey(did), JSON.stringify(val), "PX", this.maxTTL);
   }
 
   async checkCache(did: string): Promise<CacheResult | null> {
-    const val = await this.cache.get(did);
-    if (!val) {
+    const json = await this.redis.get(cacheKey(did));
+    if (!json) {
       this.metricReporter.increment("resolve_did_cache_miss_total");
       return null;
     }
     this.metricReporter.increment("resolve_did_cache_hit_total");
 
+    // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
+    const val = JSON.parse(json) as CacheVal;
     const stale = Date.now() > val.updatedAt + this.staleTTL;
 
     return {
@@ -63,10 +61,10 @@ export class RedisDidCache implements IDidCache {
   }
 
   async clearEntry(did: string): Promise<void> {
-    await this.cache.delete(did);
+    await this.redis.del(cacheKey(did));
   }
 
-  async clear(): Promise<void> {
-    await this.cache.clear();
+  clear(): Promise<void> {
+    return Promise.reject(new Error("RedisDidCache does not support clear"));
   }
 }
