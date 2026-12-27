@@ -4,6 +4,7 @@ import {
   DidResolver as AtprotoDidResolver,
 } from "@atproto/identity";
 
+import { asHandle } from "../../domain/handle.js";
 import {
   DidNotFoundError,
   DidResolutionError,
@@ -11,7 +12,6 @@ import {
 } from "../../interface/did-resolver.js";
 import type { ILoggerManager, Logger } from "../../interface/logger.js";
 import type { IMetricReporter } from "../../interface/metric.js";
-import { asHandle } from "../../utils/handle.js";
 
 class Resolver extends AtprotoDidResolver {
   constructor(

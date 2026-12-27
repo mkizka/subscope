@@ -1,5 +1,5 @@
 import { asDid, type Did } from "@atproto/did";
-import { isValidHandle } from "@atproto/syntax";
+import { asHandle } from "@repo/common/domain";
 import type { DatabaseClient } from "@repo/common/interface";
 import { schema } from "@repo/db";
 import { desc, eq, ilike, inArray } from "drizzle-orm";
@@ -16,7 +16,7 @@ const toDto = ({
   profile: typeof schema.profiles.$inferSelect | null;
 }): ProfileDto => ({
   accountDid: asDid(account.did),
-  handle: isValidHandle(account.handle) ? account.handle : null,
+  handle: account.handle ? asHandle(account.handle) : null,
   displayName: profile?.displayName ?? null,
   description: profile?.description ?? null,
   avatarCid: profile?.avatarCid ?? null,

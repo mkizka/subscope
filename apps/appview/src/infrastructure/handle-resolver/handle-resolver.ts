@@ -1,7 +1,8 @@
 import type { Did } from "@atproto/did";
 import { asDid } from "@atproto/did";
+import { asHandle, type Handle } from "@repo/common/domain";
 import type { DatabaseClient } from "@repo/common/interface";
-import { asHandle, type Handle, required } from "@repo/common/utils";
+import { required } from "@repo/common/utils";
 import { schema } from "@repo/db";
 import { eq, inArray } from "drizzle-orm";
 

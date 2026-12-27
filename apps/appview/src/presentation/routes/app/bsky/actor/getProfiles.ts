@@ -1,7 +1,7 @@
 import { isDid } from "@atproto/did";
 import type { LexRouter } from "@atproto/lex-server";
 import getProfiles from "@repo/client/app/bsky/actor/getProfiles";
-import { isHandle } from "@repo/common/utils";
+import { isHandle } from "@repo/common/domain";
 
 import type { GetProfilesUseCase } from "../../../../../application/use-cases/actor/get-profiles-use-case.js";
 import type { AuthVerifierMiddleware } from "../../../../../presentation/middleware/auth-verifier-middleware.js";
