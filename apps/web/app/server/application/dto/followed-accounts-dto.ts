@@ -6,6 +6,7 @@ export type FollowedAccountsDto = {
     handle: string;
     displayName?: string;
     avatarUrl?: string;
+    labels?: string[];
     memberFollowersCount: number;
     backfillStatus?: BackfillStatus;
   }[];
