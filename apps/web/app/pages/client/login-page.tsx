@@ -114,6 +114,14 @@ export function LoginPage({
               ]}
             />
           )}
+          {isRegisterTab && !isFull && (
+            <div className="flex flex-col gap-1">
+              <h2 className="text-heading">お持ちのアカウントで登録</h2>
+              <p className="text-label text-muted">
+                BlueskyまたはAtmosphereアカウントをそのまま使います。新しいアカウントは作りません
+              </p>
+            </div>
+          )}
           {step === "login" &&
             tab === "login" &&
             policy.mode === "inviteCode" && (
