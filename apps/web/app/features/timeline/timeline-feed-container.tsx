@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 
 import { LoadMore } from "@/app/components/load-more";
 import { PostsSkeleton } from "@/app/components/posts-skeleton";
-import { fetchJson } from "@/app/lib/fetch-json";
+import { fetchJson, isLoadError } from "@/app/lib/fetch-json";
 import type { loader } from "@/app/routes/api.timeline";
 
 import { TimelineFeed } from "./timeline-feed";
@@ -28,7 +28,7 @@ export function TimelineFeedContainer({
     initialPageParam: undefined as string | undefined,
     getNextPageParam: (lastPage) => lastPage.cursor,
     refetchInterval: 60_000,
-    throwOnError: true,
+    throwOnError: isLoadError,
   });
   const { data, isFetchingNextPage, isRefetching } = query;
 

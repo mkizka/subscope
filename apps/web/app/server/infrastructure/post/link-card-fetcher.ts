@@ -1,4 +1,5 @@
 import { createSafeFetch } from "@atproto-labs/fetch-node";
+import { type CheerioAPI, loadBuffer } from "cheerio";
 
 import type { ILinkCardFetcher } from "@/app/server/application/interfaces/link-card-fetcher";
 import type { Env } from "@/app/server/env";
@@ -6,42 +7,21 @@ import type { Env } from "@/app/server/env";
 const THUMB_MAX_BYTES = 1_000_000;
 const THUMB_TYPES = ["image/jpeg", "image/png", "image/gif", "image/webp"];
 
-const ENTITIES: Record<string, string> = {
-  amp: "&",
-  lt: "<",
-  gt: ">",
-  quot: '"',
-  apos: "'",
-};
-
-const decode = (s: string) =>
-  s.replace(/&(#x[\da-f]+|#\d+|\w+);/gi, (match, e: string) => {
-    if (e.startsWith("#")) {
-      return String.fromCodePoint(Number(e.slice(1).replace(/^x/i, "0x")));
-    }
-    return ENTITIES[e.toLowerCase()] ?? match;
+const parseHtml = (body: ArrayBuffer, contentType: string) => {
+  const charset = /charset\s*=\s*["']?([^"';\s]+)/i.exec(contentType)?.[1];
+  return loadBuffer(Buffer.from(body), {
+    encoding: {
+      transportLayerEncodingLabel: charset,
+      defaultEncoding: "utf-8",
+    },
   });
-
-const attr = (tag: string, name: string) => {
-  const m = new RegExp(`\\s${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)')`, "i").exec(
-    tag,
-  );
-  return m && (m[1] ?? m[2]);
 };
 
-const findMeta = (html: string, key: string) => {
-  for (const [tag] of html.matchAll(/<meta\s[^>]*>/gi)) {
-    const name = attr(tag, "property") ?? attr(tag, "name");
-    const content = attr(tag, "content");
-    if (name?.toLowerCase() === key && content) return decode(content.trim());
-  }
-  return undefined;
-};
-
-const findTitle = (html: string) => {
-  const m = /<title[^>]*>([^<]*)<\/title>/i.exec(html);
-  return m?.[1] && decode(m[1].trim());
-};
+const findMeta = ($: CheerioAPI, key: string) =>
+  $(`meta[property="${key}" i], meta[name="${key}" i]`)
+    .toArray()
+    .map((meta) => $(meta).attr("content")?.trim())
+    .find(Boolean);
 
 export const linkCardFetcherFactory = ({
   env,
@@ -72,20 +52,14 @@ export const linkCardFetcherFactory = ({
     async find(url) {
       try {
         const res = await get(url);
-        if (
-          !res.ok ||
-          !res.headers.get("content-type")?.includes("text/html")
-        ) {
-          return undefined;
-        }
-        const html = await res.text();
-        const image = findMeta(html, "og:image");
+        const contentType = res.headers.get("content-type") ?? "";
+        if (!res.ok || !contentType.includes("text/html")) return undefined;
+        const $ = parseHtml(await res.arrayBuffer(), contentType);
+        const image = findMeta($, "og:image");
         return {
-          title: findMeta(html, "og:title") ?? findTitle(html) ?? "",
+          title: findMeta($, "og:title") ?? $("title").first().text().trim(),
           description:
-            findMeta(html, "og:description") ??
-            findMeta(html, "description") ??
-            "",
+            findMeta($, "og:description") ?? findMeta($, "description") ?? "",
           thumb: image
             ? await fetchThumb(new URL(image, res.url).href).catch(
                 () => undefined,

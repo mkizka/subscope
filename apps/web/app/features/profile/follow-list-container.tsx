@@ -6,7 +6,7 @@ import { BackLink, PageHeader } from "@/app/components/page-header";
 import { AccountsSkeleton } from "@/app/components/rows-skeleton";
 import { StickyTabs } from "@/app/components/ui/tabs";
 import { AccountList } from "@/app/features/account/account-list";
-import { fetchJson } from "@/app/lib/fetch-json";
+import { fetchJson, isLoadError } from "@/app/lib/fetch-json";
 import type { loader } from "@/app/routes/api.profile.$handle.$kind";
 
 type FollowListResponse = Awaited<ReturnType<typeof loader>>["data"];
@@ -43,7 +43,7 @@ export function FollowListContainer({ handle, kind }: Props) {
     // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
     initialPageParam: undefined as string | undefined,
     getNextPageParam: (lastPage) => lastPage.cursor,
-    throwOnError: true,
+    throwOnError: isLoadError,
   });
   const { data: pages } = query;
   const data = pages?.pages[0];

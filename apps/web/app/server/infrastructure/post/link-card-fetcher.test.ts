@@ -15,6 +15,7 @@ import {
 import { linkCardFetcherFactory } from "./link-card-fetcher";
 
 const PUBLIC_IP = "8.8.8.8";
+const SHIFT_JIS_NIHONGO = Buffer.from("93fa967b8cea", "hex");
 
 const html = (head: string) => ({
   status: 200,
@@ -24,7 +25,7 @@ const html = (head: string) => ({
 
 const responses: Record<
   string,
-  { status: number; headers: Record<string, string>; body: string }
+  { status: number; headers: Record<string, string>; body: string | Buffer }
 > = {
   "/page": html("<title>ページ</title>"),
   "/redirect-to-private": {
@@ -38,6 +39,30 @@ const responses: Record<
   "/private-thumb": html(
     `<title>ページ</title><meta property="og:image" content="http://127.0.0.1/thumb.png">`,
   ),
+  "/unusual-html": html(
+    `<!-- <meta property="og:title" content="コメント"> -->
+    <meta property=og:title content="a > b &eacute;">
+    <meta name=description content=説明>`,
+  ),
+  "/utf-8-without-charset": html(`<meta property="og:title" content="日本語">`),
+  "/shift-jis-header": {
+    status: 200,
+    headers: { "content-type": "text/html; charset=Shift_JIS" },
+    body: Buffer.concat([
+      Buffer.from("<title>"),
+      SHIFT_JIS_NIHONGO,
+      Buffer.from("</title>"),
+    ]),
+  },
+  "/shift-jis-meta": {
+    status: 200,
+    headers: { "content-type": "text/html" },
+    body: Buffer.concat([
+      Buffer.from('<meta charset="shift_jis"><title>'),
+      SHIFT_JIS_NIHONGO,
+      Buffer.from("</title>"),
+    ]),
+  },
   "/thumb.png": {
     status: 200,
     headers: { "content-type": "image/png" },
@@ -94,6 +119,26 @@ describe("LinkCardFetcher", () => {
 
     // assert
     expect(card).toMatchObject({ title: "ページ", thumb: expect.any(Blob) });
+  });
+
+  test("引用符なしの属性・属性値の「>」・文字参照・コメント内のmetaを含む場合、HTMLの仕様どおりに読み取る", async () => {
+    // act
+    const card = await linkCardFetcher.find(`http://${PUBLIC_IP}/unusual-html`);
+
+    // assert
+    expect(card).toMatchObject({ title: "a > b é", description: "説明" });
+  });
+
+  test.each([
+    ["文字コードの宣言がないUTF-8の", "/utf-8-without-charset"],
+    ["Content-TypeでShift_JISを宣言している", "/shift-jis-header"],
+    ["metaでShift_JISを宣言している", "/shift-jis-meta"],
+  ])("%s場合、文字化けせずに読み取る", async (_, path) => {
+    // act
+    const card = await linkCardFetcher.find(`http://${PUBLIC_IP}${path}`);
+
+    // assert
+    expect(card).toMatchObject({ title: "日本語" });
   });
 
   test.each([

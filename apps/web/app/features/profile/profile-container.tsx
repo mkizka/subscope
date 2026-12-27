@@ -8,7 +8,7 @@ import { StickyTabs } from "@/app/components/ui/tabs";
 import { FollowButtonContainer } from "@/app/features/account/follow-button-container";
 import { ListsContainer } from "@/app/features/list/lists-container";
 import { TimelineFeed } from "@/app/features/timeline/timeline-feed";
-import { fetchJson } from "@/app/lib/fetch-json";
+import { fetchJson, isLoadError } from "@/app/lib/fetch-json";
 import { hasSensitiveLabel } from "@/app/lib/sensitive-labels";
 import type { loader } from "@/app/routes/api.profile.$handle";
 
@@ -45,7 +45,7 @@ export function ProfileContainer({ handle }: Props) {
     initialPageParam: undefined as string | undefined,
     getNextPageParam: (lastPage) => lastPage.cursor,
     placeholderData: keepPreviousData,
-    throwOnError: true,
+    throwOnError: isLoadError,
   });
   const { data: pages, isPlaceholderData } = query;
 

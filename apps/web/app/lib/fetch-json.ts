@@ -1,4 +1,4 @@
-export class FetchJsonError extends Error {
+class FetchJsonError extends Error {
   constructor(
     url: string,
     readonly status: number,
@@ -6,6 +6,14 @@ export class FetchJsonError extends Error {
     super(`${url}の取得に失敗しました`);
   }
 }
+
+export const isNotFoundError = (error: unknown) =>
+  error instanceof FetchJsonError && error.status === 404;
+
+export const isLoadError = (
+  error: Error,
+  { state }: { state: { data: unknown } },
+) => state.data === undefined || isNotFoundError(error);
 
 export async function fetchJson<T>(
   url: string,

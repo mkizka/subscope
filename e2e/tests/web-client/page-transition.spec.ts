@@ -17,6 +17,9 @@ const openTimeline = async (page: Page, text: string) => {
     await expect(post).toBeVisible({ timeout: 1000 });
   }).toPass();
   await page.waitForFunction(() => "__TANSTACK_QUERY_CLIENT__" in window);
+  await post
+    .getByRole("link", { name: "スレッドを開く" })
+    .click({ trial: true, scroll: "none" });
   return post;
 };
 

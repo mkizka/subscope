@@ -1,5 +1,6 @@
 import getProfiles from "@repo/client/app/bsky/actor/getProfiles";
 import { test } from "@repo/common-dev/db";
+import { schema } from "@repo/db";
 import { describe, expect } from "vitest";
 
 import { setupApiTest } from "../../../../../shared/api-test-utils.js";
@@ -13,16 +14,21 @@ describe("app.bsky.actor.getProfiles", () => {
     const { client } = await setupApiTest(db);
     const bob = await seed.account("bob");
     const alice = await seed.account("alice");
+    const didWeb = "did:web:example.com";
+    await db
+      .insert(schema.accounts)
+      .values({ did: didWeb, handle: "example.com", indexedAt: new Date() });
 
     // act
     const res = await client.call(getProfiles, {
-      actors: [alice.did, bob.handle, "notfound.test"],
+      actors: [alice.did, bob.handle, didWeb, "notfound.test"],
     });
 
     // assert
     expect(res.profiles).toMatchObject([
       { did: alice.did },
       { did: bob.did, handle: bob.handle },
+      { did: didWeb },
     ]);
   });
 

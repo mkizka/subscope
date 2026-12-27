@@ -2,7 +2,7 @@ import { useInfiniteQuery } from "@tanstack/react-query";
 
 import { LoadMore } from "@/app/components/load-more";
 import { ListsSkeleton } from "@/app/components/rows-skeleton";
-import { fetchJson } from "@/app/lib/fetch-json";
+import { fetchJson, isLoadError } from "@/app/lib/fetch-json";
 import type { loader } from "@/app/routes/api.lists.$handle";
 
 import { ListLinks } from "./list-links";
@@ -19,7 +19,7 @@ export function ListsContainer({ handle }: { handle: string }) {
     // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
     initialPageParam: undefined as string | undefined,
     getNextPageParam: (lastPage) => lastPage.cursor,
-    throwOnError: true,
+    throwOnError: isLoadError,
   });
 
   if (!query.data) {

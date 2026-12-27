@@ -1,6 +1,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { BackButton, PageHeader } from "@/app/components/page-header";
+import { isNotFoundError } from "@/app/lib/fetch-json";
 
 import { getPressedPost, threadQueryOptions } from "./thread-query";
 import { ThreadSkeleton } from "./thread-skeleton";
@@ -13,7 +14,7 @@ type Props = {
 
 export function ThreadViewContainer(props: Props) {
   const queryClient = useQueryClient();
-  const { data, isError, isPlaceholderData } = useQuery({
+  const { data, error, isPlaceholderData } = useQuery({
     ...threadQueryOptions(props),
     placeholderData: () => {
       const post = getPressedPost(queryClient, props);
@@ -27,7 +28,7 @@ export function ThreadViewContainer(props: Props) {
         <BackButton />
         <h1 className="text-title">スレッド</h1>
       </PageHeader>
-      {isError ? (
+      {error && (!data || isNotFoundError(error)) ? (
         <p className="py-8 text-center text-label text-muted">
           投稿が見つかりません
         </p>

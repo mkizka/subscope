@@ -12,6 +12,7 @@ import type { IMemberCache } from "@/app/server/application/interfaces/member-ca
 import type { IOAuthClient } from "@/app/server/application/interfaces/oauth-client";
 import type { ISubscopeFetcher } from "@/app/server/application/interfaces/subscope-fetcher";
 import type { Env } from "@/app/server/env";
+import { toAccount } from "@/app/server/infrastructure/account/account-fetcher";
 
 export const subscopeFetcherFactory = ({
   env,
@@ -67,11 +68,7 @@ export const subscopeFetcherFactory = ({
       });
       return {
         serverMembers: serverMembers.map(({ profile, isAdmin }) => ({
-          did: profile.did,
-          handle: profile.handle,
-          displayName: profile.displayName,
-          avatarUrl: profile.avatar,
-          description: profile.description,
+          ...toAccount(profile),
           isAdmin,
         })),
       };
@@ -87,6 +84,7 @@ export const subscopeFetcherFactory = ({
           handle: profile.handle,
           displayName: profile.displayName,
           avatarUrl: profile.avatar,
+          labels: profile.labels?.map(({ val }) => val),
           memberFollowersCount,
         })),
       };

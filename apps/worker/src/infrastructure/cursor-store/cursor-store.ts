@@ -1,25 +1,23 @@
-import { createKeyvRedis } from "@repo/common/infrastructure";
-import Keyv from "keyv";
+import { Redis } from "ioredis";
 
 import type { ICursorStore } from "../../application/interfaces/external/cursor-store.js";
 import type { Env } from "../../shared/env.js";
 
+const cursorKey = (url: string) => `cursor:${url}`;
+
 export class CursorStore implements ICursorStore {
-  private readonly keyv: Keyv<number>;
+  private readonly redis: Redis;
 
   constructor(env: Pick<Env, "REDIS_URL">) {
-    this.keyv = new Keyv({
-      namespace: "cursor",
-      useKeyPrefix: false,
-      store: createKeyvRedis<number>(env.REDIS_URL),
-    });
+    this.redis = new Redis(env.REDIS_URL, { lazyConnect: true });
   }
 
-  getCursor(url: string) {
-    return this.keyv.get(url);
+  async getCursor(url: string) {
+    const cursor = await this.redis.get(cursorKey(url));
+    return cursor === null ? undefined : Number(cursor);
   }
 
   async setCursor(url: string, cursor: number) {
-    await this.keyv.set(url, cursor);
+    await this.redis.set(cursorKey(url), cursor);
   }
 }

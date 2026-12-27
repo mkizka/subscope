@@ -6,6 +6,7 @@ export type MembersDto = {
     handle: string;
     displayName?: string;
     avatarUrl?: string;
+    labels?: string[];
     description?: string;
     isAdmin: boolean;
     backfillStatus?: BackfillStatus;

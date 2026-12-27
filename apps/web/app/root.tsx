@@ -12,7 +12,7 @@ import {
 } from "react-router";
 
 import type { Route } from "./+types/root";
-import { FetchJsonError } from "./lib/fetch-json";
+import { isNotFoundError } from "./lib/fetch-json";
 import { usePostTransition } from "./lib/use-post-transition";
 import { ErrorPage } from "./pages/client/error-page";
 import { di } from "./server/di";
@@ -55,8 +55,7 @@ export default function App() {
         defaultOptions: {
           queries: {
             retry: (failureCount, error) =>
-              !(error instanceof FetchJsonError && error.status === 404) &&
-              failureCount < 3,
+              !isNotFoundError(error) && failureCount < 3,
           },
         },
       }),
