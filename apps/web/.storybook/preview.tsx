@@ -22,6 +22,7 @@ const preview: Preview = {
       handle: alice.handle,
       isAdmin: true,
       canWrite: true,
+      accountUrl: "https://bsky.social/account",
     });
     queryClient.setQueryData<Data<typeof unreadCountLoader>>(
       ["notifications", "unread-count"],

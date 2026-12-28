@@ -12,7 +12,7 @@ type Props = {
   avatarUrl?: string;
   displayName?: string;
   handle?: string;
-  accountUrl: string | null;
+  accountUrl?: string | null;
   serverHost?: string;
   isAdmin: boolean;
   writePermission: ReactNode;

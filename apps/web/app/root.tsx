@@ -8,12 +8,14 @@ import {
   Outlet,
   Scripts,
   ScrollRestoration,
+  type ShouldRevalidateFunctionArgs,
   useNavigation,
 } from "react-router";
 
 import type { Route } from "./+types/root";
-import { useLoaderCache } from "./lib/loader-cache";
+import { useIsGuest } from "./lib/use-is-guest";
 import { usePostTransition } from "./lib/use-post-transition";
+import { getAgent } from "./middlewares/auth";
 import { ErrorPage } from "./pages/client/error-page";
 import { di } from "./server/di";
 
@@ -23,15 +25,21 @@ export const links: Route.LinksFunction = () => [
   { rel: "manifest", href: "/manifest.webmanifest" },
 ];
 
-export const loader = () => ({
+export const loader = async ({ request }: Route.LoaderArgs) => ({
   serverHost: decodeURIComponent(di.env.APPVIEW_DID.replace(/^did:web:/, "")),
+  guest: !(await getAgent(request)),
 });
 
-export const shouldRevalidate = () => false;
+export const shouldRevalidate = ({
+  currentUrl,
+  nextUrl,
+}: ShouldRevalidateFunctionArgs) =>
+  currentUrl.pathname === "/login" || nextUrl.pathname === "/login";
 
 export function Layout({ children }: { children: React.ReactNode }) {
+  const guest = useIsGuest();
   return (
-    <html lang="ja">
+    <html lang="ja" data-guest={guest ? "" : undefined}>
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -57,7 +65,6 @@ export default function App() {
         },
       }),
   );
-  useLoaderCache();
   usePostTransition();
   const navigation = useNavigation();
   const submitting = navigation.state === "submitting";
