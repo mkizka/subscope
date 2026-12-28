@@ -17,7 +17,12 @@ export class GetQuotesUseCase {
   ) {}
 
   async execute(
-    params: Omit<AppBskyFeedGetQuotes.$Params, "uri"> & { uri: ResolvedAtUri },
+    params: {
+      uri: ResolvedAtUri;
+      cid?: string;
+      limit: number;
+      cursor?: string;
+    },
     viewer: Viewer,
   ): Promise<AppBskyFeedGetQuotes.$OutputBody> {
     const paginator = createCursorPaginator<PostDto>({
