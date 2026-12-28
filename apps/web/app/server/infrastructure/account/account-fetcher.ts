@@ -1,7 +1,5 @@
-import { isAtIdentifierString } from "@atproto/syntax";
 import type { ProfileView } from "@repo/client/app/bsky/actor/defs";
 import getProfile from "@repo/client/app/bsky/actor/getProfile";
-import getProfiles from "@repo/client/app/bsky/actor/getProfiles";
 import searchActors from "@repo/client/app/bsky/actor/searchActors";
 import searchActorsTypeahead from "@repo/client/app/bsky/actor/searchActorsTypeahead";
 import type { FeedViewPost } from "@repo/client/app/bsky/feed/defs";
@@ -111,21 +109,6 @@ export const accountFetcherFactory = ({
         accounts: res.followers.map(toAccount),
         cursor: res.cursor,
       };
-    },
-    async findProfiles(did, dids) {
-      const agent = await restore(did);
-      const chunks = Array.from(
-        { length: Math.ceil(dids.length / 25) },
-        (_, i) => dids.slice(i * 25, (i + 1) * 25),
-      );
-      const results = await Promise.all(
-        chunks.map((actors) =>
-          agent.call(getProfiles, {
-            actors: actors.filter(isAtIdentifierString),
-          }),
-        ),
-      );
-      return results.flatMap(({ profiles }) => profiles.map(toAccount));
     },
     async isAdmin(did) {
       const agent = await restore(did);

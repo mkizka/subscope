@@ -3,6 +3,7 @@ import getServerMemberFollowers from "@repo/client/me/subsco/graph/getServerMemb
 
 import type { IFollowFetcher } from "@/app/server/application/interfaces/follow-fetcher";
 import type { Env } from "@/app/server/env";
+import { toAccount } from "@/app/server/infrastructure/account/account-fetcher";
 
 export const followFetcherFactory = ({
   env,
@@ -11,12 +12,13 @@ export const followFetcherFactory = ({
 }): IFollowFetcher => {
   const publicClient = new Client(env.APPVIEW_URL);
   return {
-    async findMemberFollowers(subject) {
-      const { followers } = await publicClient.call(getServerMemberFollowers, {
-        actor: subject,
-        limit: 100,
+    async findMemberFollowers({ account, cursor }) {
+      const res = await publicClient.call(getServerMemberFollowers, {
+        actor: account,
+        limit: 50,
+        cursor,
       });
-      return followers.map((follower) => follower.did);
+      return { accounts: res.followers.map(toAccount), cursor: res.cursor };
     },
   };
 };
