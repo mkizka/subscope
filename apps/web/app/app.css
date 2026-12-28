@@ -19,6 +19,8 @@
   --color-brand: #155e80;
   --color-on-brand: #fff;
   --color-danger: #c62828;
+  --color-warning: #8a5300;
+  --color-warning-surface: #fff3d6;
   --color-repost: #1b7a50;
   --text-hero: 1.75rem;
   --text-hero--line-height: 1.3;
@@ -261,6 +263,8 @@
     --color-brand: #a9d6ee;
     --color-on-brand: #0d3d55;
     --color-danger: #ef6b6b;
+    --color-warning: #f0b95a;
+    --color-warning-surface: #33290f;
     --color-repost: #5fd19b;
   }
 }

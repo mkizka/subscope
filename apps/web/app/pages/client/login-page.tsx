@@ -1,4 +1,4 @@
-import { CheckIcon, ChevronRightIcon } from "lucide-react";
+import { CheckIcon, ChevronRightIcon, ShieldCheckIcon } from "lucide-react";
 import { Form } from "react-router";
 
 import { Button } from "@/app/components/ui/button";
@@ -6,25 +6,13 @@ import { Periscope } from "@/app/components/ui/periscope";
 import type { RegistrationPolicy } from "@/app/features/admin/registration-policy-form";
 import { LoginFormContainer } from "@/app/features/login/login-form-container";
 import { RegisterFormContainer } from "@/app/features/login/register-form-container";
+import { RegistrationNotice } from "@/app/features/login/registration-notice";
 import { AboutDialog } from "@/app/features/server/about-dialog";
 
 type Props = {
   step: "setup" | "login" | "inviteCode" | "full";
   loginError?: string;
   policy?: RegistrationPolicy;
-};
-
-const registrationNotice = (policy: RegistrationPolicy) => {
-  switch (policy.mode) {
-    case "inviteCode":
-      return "このサーバーは招待制です。初めてログインする場合は招待コードが必要です";
-    case "open":
-      return null;
-    case "memberLimit":
-      return policy.availableSlots === 0
-        ? "このサーバーは人数を制限しています。定員に達したため、新規登録は出来ません"
-        : `このサーバーは人数を制限しています。あと${policy.availableSlots}人まで登録できます`;
-  }
 };
 
 function LogoutForm() {
@@ -42,7 +30,6 @@ export function LoginPage({
   loginError,
   policy = { mode: "inviteCode" },
 }: Props) {
-  const notice = registrationNotice(policy);
   return (
     <main className="flex min-h-dvh items-center justify-center p-4">
       <div
@@ -89,11 +76,22 @@ export function LoginPage({
           "
         >
           {step === "setup" && (
-            <p>最初にログインしたアカウントがこのサーバーの管理者になります</p>
+            <div
+              className="
+                -mx-6 -mt-6 flex flex-col gap-1 rounded-t-3xl bg-brand px-6 py-4
+                text-on-brand
+              "
+            >
+              <h3 className="flex items-center gap-2 text-heading">
+                <ShieldCheckIcon className="size-6" />
+                管理者の登録
+              </h3>
+              <p className="text-label">
+                最初にログインしたアカウントがこのサーバーの管理者になります
+              </p>
+            </div>
           )}
-          {step === "login" && notice && (
-            <p className="rounded-xl bg-surface-2 p-3 text-label">{notice}</p>
-          )}
+          {step === "login" && <RegistrationNotice policy={policy} />}
           {(step === "setup" || step === "login") && (
             <LoginFormContainer
               allowReadonly={step === "login"}
