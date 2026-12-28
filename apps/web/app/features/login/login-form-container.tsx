@@ -20,7 +20,12 @@ export const loginSchema = z.object({
   readonly: z.boolean().optional(),
 });
 
-export const LoginFormContainer = ({ error }: { error?: string }) => {
+type Props = {
+  allowReadonly: boolean;
+  error?: string;
+};
+
+export const LoginFormContainer = ({ allowReadonly, error }: Props) => {
   const navigation = useNavigation();
   const hydrated = useHydrated();
   const [readonly, setReadonly] = useState(false);
@@ -38,12 +43,16 @@ export const LoginFormContainer = ({ error }: { error?: string }) => {
     <LoginForm
       formProps={getFormProps(form)}
       inputProps={getInputProps(fields.identifier, { type: "text" })}
-      readonlyInputProps={{
-        name: "readonly",
-        checked: readonly,
-        disabled: !hydrated,
-        onChange: (e) => setReadonly(e.target.checked),
-      }}
+      readonlyInputProps={
+        allowReadonly
+          ? {
+              name: "readonly",
+              checked: readonly,
+              disabled: !hydrated,
+              onChange: (e) => setReadonly(e.target.checked),
+            }
+          : undefined
+      }
       blueskyHref={`/login/bluesky${search}`}
       atPassportHref={`/login/atpassport${search}`}
       error={fields.identifier.errors?.[0] ?? error}

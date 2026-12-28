@@ -95,7 +95,10 @@ export function LoginPage({
             <p className="rounded-xl bg-surface-2 p-3 text-label">{notice}</p>
           )}
           {(step === "setup" || step === "login") && (
-            <LoginFormContainer error={loginError} />
+            <LoginFormContainer
+              allowReadonly={step === "login"}
+              error={loginError}
+            />
           )}
           {step === "inviteCode" && (
             <>
