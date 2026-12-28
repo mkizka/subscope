@@ -1,5 +1,5 @@
 import { AtUri } from "@atproto/syntax";
-import { useInfiniteQuery } from "@tanstack/react-query";
+import { useInfiniteQuery, useMutation } from "@tanstack/react-query";
 import { useEffect, useRef } from "react";
 
 import { fetchJson, isLoadError } from "@/app/lib/fetch-json";
@@ -56,6 +56,13 @@ export function NotificationPanelContainer() {
     getNextPageParam: (lastPage) => lastPage.cursor,
     throwOnError: isLoadError,
   });
+  const { mutate: markSeen } = useMutation({
+    mutationFn: (seenAt: string) =>
+      fetchJson("/api/notifications", {
+        method: "POST",
+        body: JSON.stringify({ seenAt }),
+      }),
+  });
   const ref = useRef<HTMLDivElement>(null);
   const latest = data?.pages[0]?.notifications[0];
 
@@ -64,14 +71,11 @@ export function NotificationPanelContainer() {
     const observer = new IntersectionObserver(([entry]) => {
       if (!entry?.isIntersecting) return;
       observer.disconnect();
-      void fetchJson("/api/notifications", {
-        method: "POST",
-        body: JSON.stringify({ seenAt: latest.indexedAt }),
-      });
+      markSeen(latest.indexedAt);
     });
     observer.observe(ref.current);
     return () => observer.disconnect();
-  }, [latest]);
+  }, [latest, markSeen]);
 
   const notifications = (data?.pages ?? []).flatMap((page) =>
     page.notifications.map((notification) => ({

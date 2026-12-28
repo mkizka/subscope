@@ -122,11 +122,13 @@ test.describe("ログイン", () => {
     context,
   }) => {
     await login(page);
+    await page.goto("/settings");
+    await page.waitForLoadState("networkidle");
     await context.clearCookies();
 
     await page
       .getByRole("navigation")
-      .getByRole("link", { name: "通知" })
+      .getByRole("link", { name: "通知", exact: true })
       .click();
 
     await expect(page).toHaveURL("/login");
