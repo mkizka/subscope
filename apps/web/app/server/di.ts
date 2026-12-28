@@ -9,7 +9,7 @@ import type { IHandleResolver } from "@repo/common/interface";
 import { getFollowListUseCaseFactory } from "./application/accounts/get-follow-list-use-case";
 import { getFollowedAccountsUseCaseFactory } from "./application/accounts/get-followed-accounts-use-case";
 import { getMeUseCaseFactory } from "./application/accounts/get-me-use-case";
-import { getProfilePageUseCaseFactory } from "./application/accounts/get-profile-page-use-case";
+import { getProfilePostsUseCaseFactory } from "./application/accounts/get-profile-posts-use-case";
 import { getProfileUseCaseFactory } from "./application/accounts/get-profile-use-case";
 import { getServerMembersUseCaseFactory } from "./application/accounts/get-server-members-use-case";
 import { addMemberUseCaseFactory } from "./application/admin/add-member-use-case";
@@ -266,16 +266,20 @@ export const di = await createRegistry()
     ["accountFetcher", "oauthClient"],
     getMeUseCaseFactory,
   )
-  .service("getProfileUseCase", ["accountFetcher"], getProfileUseCaseFactory)
   .service(
     "getFollowListUseCase",
     ["accountFetcher", "backfillFetcher", "followFetcher"],
     getFollowListUseCaseFactory,
   )
   .service(
-    "getProfilePageUseCase",
+    "getProfileUseCase",
     ["accountFetcher", "backfillFetcher"],
-    getProfilePageUseCaseFactory,
+    getProfileUseCaseFactory,
+  )
+  .service(
+    "getProfilePostsUseCase",
+    ["accountFetcher"],
+    getProfilePostsUseCaseFactory,
   )
   .service(
     "searchUseCase",
