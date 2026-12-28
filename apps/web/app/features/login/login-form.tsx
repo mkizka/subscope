@@ -10,7 +10,7 @@ import { BlueskyIcon } from "./bluesky-icon";
 type Props = {
   formProps: ComponentProps<typeof Form>;
   inputProps: ComponentProps<"input">;
-  readonlyInputProps: ComponentProps<"input">;
+  readonlyInputProps?: ComponentProps<"input">;
   blueskyHref: string;
   atPassportHref: string;
   error?: string;
@@ -26,7 +26,7 @@ export function LoginForm({
   error,
   loading,
 }: Props) {
-  const readonly = readonlyInputProps.checked;
+  const readonly = readonlyInputProps?.checked;
   return (
     <Form
       action="/oauth/login"
@@ -34,19 +34,21 @@ export function LoginForm({
       className="flex flex-col gap-4"
       {...formProps}
     >
-      <label className="flex items-start gap-3 text-body">
-        <input
-          type="checkbox"
-          className="mt-1 size-5 shrink-0 accent-brand"
-          {...readonlyInputProps}
-        />
-        <span>
-          閲覧のみで使う
-          <span className="block text-label text-muted">
-            書き込みを禁止して安全に試せます。権限は後から許可することもできます
+      {readonlyInputProps && (
+        <label className="flex items-start gap-3 text-body">
+          <input
+            type="checkbox"
+            className="mt-1 size-5 shrink-0 accent-brand"
+            {...readonlyInputProps}
+          />
+          <span>
+            閲覧のみで使う
+            <span className="block text-label text-muted">
+              書き込みを禁止して安全に試せます。権限は後から許可することもできます
+            </span>
           </span>
-        </span>
-      </label>
+        </label>
+      )}
       <Input
         label="Atmosphereアカウント"
         placeholder="example.bsky.social"

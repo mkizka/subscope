@@ -70,6 +70,18 @@ export const SetupNotice: Story = {
   },
 };
 
+export const SetupWithoutReadonly: Story = {
+  name: "login-s22: 管理者がまだいないサーバーでは、「閲覧のみで使う」を出さない",
+  args: {
+    step: "setup",
+  },
+  play: async ({ canvasElement }) => {
+    await expect(
+      within(canvasElement).queryByLabelText(/閲覧のみで使う/),
+    ).toBeNull();
+  },
+};
+
 export const Description: Story = {
   name: "login-s2: 招待コード制のサーバーのログイン画面には、登録していない人はログイン後に招待コードの入力が必要なことを出す",
   play: async ({ canvasElement }) => {
