@@ -1,7 +1,6 @@
 import { clsx } from "clsx";
-import { useState } from "react";
 
-import { ImageViewer } from "@/app/components/ui/image-viewer";
+import { ImageViewer, useImageViewer } from "@/app/components/ui/image-viewer";
 
 export type PostImage = {
   thumb: string;
@@ -11,7 +10,7 @@ export type PostImage = {
 };
 
 export function PostImages({ images }: { images: PostImage[] }) {
-  const [index, setIndex] = useState(-1);
+  const { viewing, openViewer } = useImageViewer();
   const scrollable = images.length >= 5;
   return (
     <>
@@ -30,7 +29,12 @@ export function PostImages({ images }: { images: PostImage[] }) {
               "cursor-zoom-in",
               scrollable && "w-2/5 shrink-0 snap-start",
             )}
-            onClick={() => setIndex(i)}
+            onClick={() =>
+              openViewer(
+                images.map(({ fullsize, alt }) => ({ src: fullsize, alt })),
+                i,
+              )
+            }
           >
             <img
               src={image.thumb}
@@ -50,14 +54,7 @@ export function PostImages({ images }: { images: PostImage[] }) {
           </button>
         ))}
       </div>
-      <ImageViewer
-        images={images.map((image) => ({
-          src: image.fullsize,
-          alt: image.alt,
-        }))}
-        index={index}
-        onIndexChange={setIndex}
-      />
+      {viewing && <ImageViewer {...viewing} />}
     </>
   );
 }

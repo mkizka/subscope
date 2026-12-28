@@ -1,11 +1,11 @@
 import type { ProfileLinkView } from "@repo/client/app/bsky/actor/defs";
 import { Link as LinkIcon } from "lucide-react";
-import { Fragment, type ReactNode, useState } from "react";
+import { Fragment, type ReactNode } from "react";
 import { Link } from "react-router";
 
 import { Avatar } from "@/app/components/ui/avatar";
 import { Badge } from "@/app/components/ui/badge";
-import { ImageViewer } from "@/app/components/ui/image-viewer";
+import { ImageViewer, useImageViewer } from "@/app/components/ui/image-viewer";
 import { Skeleton } from "@/app/components/ui/skeleton";
 import { BackfillStatusBadge } from "@/app/features/account/backfill-status-badge";
 import type { BackfillStatus } from "@/app/lib/backfill-status";
@@ -53,7 +53,7 @@ export function ProfileHeader({
   knownFollowers,
   action,
 }: Props) {
-  const [viewing, setViewing] = useState<string>();
+  const { viewing, openViewer } = useImageViewer();
   if (loading) {
     return (
       <section
@@ -90,7 +90,7 @@ export function ProfileHeader({
           type="button"
           aria-label="バナーを拡大"
           className="block w-full cursor-zoom-in"
-          onClick={() => setViewing(bannerUrl)}
+          onClick={() => openViewer([{ src: bannerUrl, alt: "" }])}
         >
           <img
             src={bannerUrl}
@@ -124,7 +124,9 @@ export function ProfileHeader({
               -mt-12 cursor-zoom-in rounded-avatar bg-surface p-1
               disabled:cursor-default
             "
-            onClick={() => setViewing(avatarUrl)}
+            onClick={() =>
+              avatarUrl && openViewer([{ src: avatarUrl, alt: "" }])
+            }
           >
             <Avatar src={avatarUrl} size="xl" />
           </button>
@@ -217,13 +219,7 @@ export function ProfileHeader({
           </Link>
         )}
       </div>
-      <ImageViewer
-        images={viewing ? [{ src: viewing, alt: "" }] : []}
-        index={viewing ? 0 : -1}
-        onIndexChange={(index) => {
-          if (index < 0) setViewing(undefined);
-        }}
-      />
+      {viewing && <ImageViewer {...viewing} />}
     </section>
   );
 }

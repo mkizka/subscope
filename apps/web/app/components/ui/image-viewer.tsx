@@ -2,7 +2,8 @@ import "yet-another-react-lightbox/styles.css";
 import "yet-another-react-lightbox/plugins/captions.css";
 import "yet-another-react-lightbox/plugins/counter.css";
 
-import { useEffect, useRef } from "react";
+import { useRef, useState } from "react";
+import { useLocation, useNavigate } from "react-router";
 import Lightbox from "yet-another-react-lightbox";
 import Captions from "yet-another-react-lightbox/plugins/captions";
 import Counter from "yet-another-react-lightbox/plugins/counter";
@@ -19,66 +20,50 @@ const labels = {
   "Zoom out": "縮小",
 };
 
-let pendingBack: Promise<void> | null = null;
+type Viewing = { images: ViewerImage[]; index: number };
 
-function backAndWait() {
-  pendingBack = new Promise<void>((resolve) => {
-    window.addEventListener(
-      "popstate",
-      () => {
-        pendingBack = null;
-        resolve();
-      },
-      { once: true },
-    );
-  });
-  history.back();
+export function useImageViewer() {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const [viewing, setViewing] = useState<Viewing & { id: string }>();
+
+  const openViewer = (images: ViewerImage[], index = 0) => {
+    const id = crypto.randomUUID();
+    setViewing({ id, images, index });
+    void navigate(location, {
+      state: { imageViewerId: id },
+      preventScrollReset: true,
+    });
+  };
+
+  return {
+    viewing:
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
+      viewing && location.state?.imageViewerId === viewing.id
+        ? viewing
+        : undefined,
+    openViewer,
+  };
 }
 
-type Props = {
-  images: ViewerImage[];
-  index: number;
-  onIndexChange: (index: number) => void;
-};
-
-export function ImageViewer({ images, index, onIndexChange }: Props) {
+export function ImageViewer({ images, index: initialIndex }: Viewing) {
+  const navigate = useNavigate();
+  const [index, setIndex] = useState(initialIndex);
+  const closingRef = useRef(false);
   const single = images.length === 1;
-  const open = index >= 0;
-  const onIndexChangeRef = useRef(onIndexChange);
-  onIndexChangeRef.current = onIndexChange;
 
-  useEffect(() => {
-    if (!open) return;
-    let started = false;
-    let cancelled = false;
-    let closedByPopState = false;
-    const onPopState = () => {
-      closedByPopState = true;
-      onIndexChangeRef.current(-1);
-    };
-    const start = () => {
-      if (cancelled) return;
-      started = true;
-      history.pushState("imageViewer", "");
-      window.addEventListener("popstate", onPopState);
-    };
-    if (pendingBack) void pendingBack.then(start);
-    else start();
-    return () => {
-      cancelled = true;
-      window.removeEventListener("popstate", onPopState);
-      if (started && !closedByPopState && history.state === "imageViewer") {
-        backAndWait();
-      }
-    };
-  }, [open]);
+  const close = () => {
+    if (closingRef.current) return;
+    closingRef.current = true;
+    void navigate(-1);
+  };
 
   return (
     <Lightbox
-      open={open}
+      open
       index={index}
-      close={() => onIndexChange(-1)}
-      on={{ view: ({ index }) => onIndexChange(index) }}
+      close={close}
+      on={{ view: ({ index }) => setIndex(index) }}
       slides={images.map((image) => ({
         src: image.src,
         alt: image.alt,
