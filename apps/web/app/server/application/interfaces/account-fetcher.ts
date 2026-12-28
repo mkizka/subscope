@@ -29,7 +29,6 @@ export interface IAccountFetcher {
     did: string,
     params: { account: AtIdentifierString; cursor?: string },
   ) => Promise<FollowListDto>;
-  findProfiles: (did: string, dids: string[]) => Promise<AccountDto[]>;
   isAdmin: (did: string) => Promise<boolean>;
   searchActors: (
     did: string,

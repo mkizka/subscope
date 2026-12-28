@@ -33,8 +33,7 @@ export const getFollowListUseCaseFactory = ({
         return accountFetcher.findKnownFollowers(did, { account, cursor });
       }
       if (kind === "followers" && filter === "member") {
-        const dids = await followFetcher.findMemberFollowers(account);
-        return { accounts: await accountFetcher.findProfiles(did, dids) };
+        return followFetcher.findMemberFollowers({ account, cursor });
       }
       return accountFetcher.findFollowList(did, { account, kind, cursor });
     };
