@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, spyOn, userEvent, waitFor, within } from "storybook/test";
 
 import { alice, type Data, queryClient } from "@/.storybook/query-client";
+import type { loader as meLoader } from "@/app/routes/api.me";
 import type { loader as threadLoader } from "@/app/routes/api.thread";
 
 import { ThreadPage } from "./thread-page";
@@ -131,6 +132,29 @@ export const ReactToFocusedPost: Story = {
         within(focused).getByRole("link", { name: "9 いいね" }),
       ).toBeVisible(),
     );
+  },
+};
+
+export const ReplyPromptWithoutWritePermission: Story = {
+  name: "thread-s5: 閲覧のみでログインした人が「返信を書く」を押すと、書き込みの許可を求めるダイアログを出す",
+  beforeEach: () => {
+    queryClient.setQueryData<NonNullable<Data<typeof meLoader>>>(["me"], {
+      did: alice.did,
+      avatarUrl: undefined,
+      handle: alice.handle,
+      isAdmin: false,
+      canWrite: false,
+      accountUrl: null,
+    });
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await userEvent.click(canvas.getByRole("button", { name: "返信を書く" }));
+
+    await expect(
+      canvas.getByRole("dialog", { name: "書き込みの許可が必要です" }),
+    ).toBeVisible();
   },
 };
 
