@@ -12,24 +12,15 @@ export const middleware: Route.MiddlewareFunction[] = [
   memberRequiredMiddleware,
 ];
 
-export const loader = async ({
-  params,
-  request,
-  context,
-}: Route.LoaderArgs) => {
+export const loader = async ({ params, context }: Route.LoaderArgs) => {
   if (!isAtIdentifierString(params.handle)) {
     throw data("リストが見つかりません", { status: 404 });
   }
-  const { searchParams } = new URL(request.url);
-  const tab: "posts" | "members" =
-    searchParams.get("tab") === "members" ? "members" : "posts";
-  const page = await di.getListPageUseCase
+  const list = await di.getListUseCase
     .execute(context.get(didContext), {
       account: params.handle,
       rkey: params.rkey,
-      tab,
-      cursor: searchParams.get("cursor") ?? undefined,
     })
     .catch(rethrowAsNotFound);
-  return data(page);
+  return data(list);
 };

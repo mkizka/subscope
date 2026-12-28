@@ -1,19 +1,13 @@
 import { AtUri } from "@atproto/syntax";
 import { EllipsisIcon, PencilIcon, TrashIcon } from "lucide-react";
-import { useRef } from "react";
+import { type ReactNode, useRef } from "react";
 
 import { ConfirmDialog } from "@/app/components/confirm-dialog";
 import { BackLink, PageHeader } from "@/app/components/page-header";
 import { Menu, menuItemClass } from "@/app/components/ui/menu";
 import { StickyTabs } from "@/app/components/ui/tabs";
-import { type Account, AccountList } from "@/app/features/account/account-list";
-import {
-  TimelineFeed,
-  type TimelinePost,
-} from "@/app/features/timeline/timeline-feed";
 
 import { ListFormContainer } from "./list-form-container";
-import { AddListMemberForm, RemoveListMemberButton } from "./list-member-forms";
 
 type Props = {
   handle: string;
@@ -22,11 +16,10 @@ type Props = {
   description?: string;
   tab: "posts" | "members";
   onTabChange: (tab: "posts" | "members") => void;
-  posts: TimelinePost[];
-  members: (Account & { listItemUri: string })[];
   isSelf: boolean;
   deleting?: boolean;
   onDelete: () => void;
+  children: ReactNode;
 };
 
 export function ListDetail({
@@ -36,11 +29,10 @@ export function ListDetail({
   description,
   tab,
   onTabChange,
-  posts,
-  members,
   isSelf,
   deleting,
   onDelete,
+  children,
 }: Props) {
   const editRef = useRef<HTMLDialogElement>(null);
   return (
@@ -125,23 +117,7 @@ export function ListDetail({
           },
         ]}
       />
-      {tab === "posts" ? (
-        <TimelineFeed posts={posts} />
-      ) : (
-        <>
-          {isSelf && <AddListMemberForm listUri={uri} />}
-          <AccountList
-            accounts={members}
-            renderAction={
-              isSelf
-                ? (member) => (
-                    <RemoveListMemberButton listItemUri={member.listItemUri} />
-                  )
-                : undefined
-            }
-          />
-        </>
-      )}
+      {children}
     </>
   );
 }

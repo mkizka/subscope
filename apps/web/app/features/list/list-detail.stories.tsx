@@ -14,24 +14,7 @@ const meta = {
     onTabChange: fn(),
     isSelf: true,
     onDelete: fn(),
-    posts: [
-      {
-        uri: "at://did:plc:bob/app.bsky.feed.post/1",
-        cid: "bafyreia",
-        authorHandle: "bob.bsky.social",
-        authorDisplayName: "Bob",
-        text: "こんにちは！",
-        createdAt: new Date(Date.now() - 1000 * 60 * 30).toISOString(),
-      },
-    ],
-    members: [
-      {
-        listItemUri: "at://did:plc:alice/app.bsky.graph.listitem/1",
-        did: "did:plc:bob",
-        handle: "bob.bsky.social",
-        displayName: "Bob",
-      },
-    ],
+    children: null,
   },
   parameters: {
     layout: "fullscreen",
@@ -43,7 +26,3 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
-
-export const Members: Story = {
-  args: { tab: "members" },
-};

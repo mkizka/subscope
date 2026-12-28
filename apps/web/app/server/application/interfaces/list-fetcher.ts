@@ -10,8 +10,12 @@ export interface IListFetcher {
   ) => Promise<{ lists: ListDto[]; cursor?: string }>;
   findList: (
     did: string,
-    params: { account: AtIdentifierString; rkey: string; cursor?: string },
-  ) => Promise<{ list: ListDto; members: ListMemberDto[]; cursor?: string }>;
+    params: { account: AtIdentifierString; rkey: string },
+  ) => Promise<ListDto>;
+  findMembers: (
+    did: string,
+    params: { listUri: ListDto["uri"]; cursor?: string },
+  ) => Promise<{ members: ListMemberDto[]; cursor?: string }>;
   findListsWithMembership: (
     did: string,
     params: { subjectDid: DidString; cursor?: string },
