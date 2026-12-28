@@ -17,8 +17,11 @@ export class GetRepostedByUseCase {
   ) {}
 
   async execute(
-    params: Omit<AppBskyFeedGetRepostedBy.$Params, "uri"> & {
+    params: {
       uri: ResolvedAtUri;
+      cid?: string;
+      limit: number;
+      cursor?: string;
     },
     viewer: Viewer,
   ): Promise<AppBskyFeedGetRepostedBy.$OutputBody> {

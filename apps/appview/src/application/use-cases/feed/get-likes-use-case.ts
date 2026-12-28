@@ -18,7 +18,12 @@ export class GetLikesUseCase {
   ) {}
 
   async execute(
-    params: Omit<AppBskyFeedGetLikes.$Params, "uri"> & { uri: ResolvedAtUri },
+    params: {
+      uri: ResolvedAtUri;
+      cid?: string;
+      limit: number;
+      cursor?: string;
+    },
     viewer: Viewer,
   ): Promise<AppBskyFeedGetLikes.$OutputBody> {
     const paginator = createCursorPaginator<SubjectLikeDto>({
