@@ -55,6 +55,8 @@ export const timelineFetcherFactory = ({
 
 ## routes(presentation)
 
-- メンバーだけが使うルートは `memberRequiredMiddleware`/`adminRequiredMiddleware` を `middleware` に並べる
+- メンバーだけが使う画面は、ファイル名を `_member.` で始める。未ログインの人は `_member.tsx` がログイン画面へ送る
+- メンバーだけが使うAPIは `memberRequiredMiddleware`、管理者だけのものは `adminRequiredMiddleware` を `middleware` に並べる
+- メンバーの画面にはloaderを書かない。書くと戻るときにサーバーの応答を待つ。データはwebのAPIからTanStack Queryで取る
 - フォームの入力は必ず conform-to(`parseWithZod`)で検証する。スキーマはフォームのコンポーネント(`features/**/*-container.tsx`)と共有する
 - `app/server` は loader/action/middleware からだけ参照する。コンポーネントから参照するとクライアントバンドルにサーバーの処理が入る

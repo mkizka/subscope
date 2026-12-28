@@ -42,14 +42,14 @@ test.describe("レイアウト", () => {
     await page.waitForFunction(() => "__TANSTACK_QUERY_CLIENT__" in window);
     let release = () => {};
     const released = new Promise<void>((resolve) => (release = resolve));
-    await page.route("**/alice.test.data*", async (route) => {
+    await page.route("**/admin/server-members.data*", async (route) => {
       await released;
       await route.continue();
     });
 
     await page
       .getByRole("navigation")
-      .getByRole("link", { name: "プロフィール" })
+      .getByRole("link", { name: "アカウント管理" })
       .click();
 
     const progress = page.getByRole("progressbar", { name: "読み込み中" });

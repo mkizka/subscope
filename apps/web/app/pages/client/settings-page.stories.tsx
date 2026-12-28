@@ -15,9 +15,6 @@ const pushSetting = (state: PushSettingState) => () => {
 const meta = {
   beforeEach: pushSetting("unavailable"),
   component: SettingsPage,
-  args: {
-    accountUrl: "https://bsky.social/account",
-  },
   parameters: {
     path: "/settings",
     layout: "fullscreen",
@@ -72,6 +69,7 @@ export const Account: Story = {
       handle: alice.handle,
       isAdmin: true,
       canWrite: true,
+      accountUrl: "https://bsky.social/account",
     });
   },
   play: async ({ canvasElement }) => {
@@ -122,6 +120,7 @@ const asMember =
       handle: alice.handle,
       isAdmin: false,
       canWrite,
+      accountUrl: "https://bsky.social/account",
     });
   };
 

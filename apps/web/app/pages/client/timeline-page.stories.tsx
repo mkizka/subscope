@@ -459,6 +459,7 @@ export const WritePermission: Story = {
       handle: alice.handle,
       isAdmin: false,
       canWrite: false,
+      accountUrl: null,
     });
   },
   play: async ({ canvasElement }) => {

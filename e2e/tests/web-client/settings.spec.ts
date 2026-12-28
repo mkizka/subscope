@@ -29,6 +29,27 @@ test.describe("設定", () => {
 
     await expect(page).toHaveURL("/login");
   });
+
+  test("settings-e5: ログアウトしたあとに戻っても、ログイン画面のままにする", async ({
+    page,
+  }) => {
+    await page.goto("/notifications");
+    await page
+      .getByRole("navigation")
+      .getByRole("link", { name: "設定" })
+      .click();
+    await page.getByRole("button", { name: "ログアウト" }).click();
+    await page
+      .getByRole("dialog")
+      .getByRole("button", { name: "ログアウト" })
+      .click();
+    await expect(page).toHaveURL("/login");
+
+    await page.goBack();
+
+    await expect(page.getByRole("heading", { name: "設定" })).toBeHidden();
+    await expect(page).toHaveURL("/login");
+  });
 });
 
 test.describe("設定（管理者でないメンバー）", () => {

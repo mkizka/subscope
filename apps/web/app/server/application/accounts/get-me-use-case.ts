@@ -17,11 +17,13 @@ export const getMeUseCaseFactory = ({
     handle?: string;
     isAdmin: boolean;
     canWrite: boolean;
+    accountUrl: string | null;
   }> {
-    const [profile, isAdmin, canWrite] = await Promise.all([
+    const [profile, isAdmin, canWrite, accountUrl] = await Promise.all([
       accountFetcher.findProfile(did, did).catch(() => undefined),
       accountFetcher.isAdmin(did),
       oauthClient.canWrite(did),
+      oauthClient.getAccountUrl(did),
     ]);
     return {
       did,
@@ -30,6 +32,7 @@ export const getMeUseCaseFactory = ({
       handle: profile?.handle,
       isAdmin,
       canWrite,
+      accountUrl,
     };
   },
 });
