@@ -1,4 +1,4 @@
-import { keepPreviousData, useInfiniteQuery } from "@tanstack/react-query";
+import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 
 import { LoadMore } from "@/app/components/load-more";
@@ -10,14 +10,16 @@ import { ListsContainer } from "@/app/features/list/lists-container";
 import { TimelineFeed } from "@/app/features/timeline/timeline-feed";
 import { fetchJson, isLoadError } from "@/app/lib/fetch-json";
 import { hasSensitiveLabel } from "@/app/lib/sensitive-labels";
-import type { loader } from "@/app/routes/api.profile.$handle";
+import type { loader as profileLoader } from "@/app/routes/api.profile.$handle";
+import type { loader as postsLoader } from "@/app/routes/api.profile.$handle.posts";
 
 import { IncompleteNotice } from "./incomplete-notice";
 import { ProfileEditDialogContainer } from "./profile-edit-dialog-container";
 import { ProfileHeader } from "./profile-header";
 import { ProfileMenuContainer } from "./profile-menu-container";
 
-type ProfileResponse = Awaited<ReturnType<typeof loader>>["data"];
+type ProfileResponse = Awaited<ReturnType<typeof profileLoader>>["data"];
+type PostsResponse = Awaited<ReturnType<typeof postsLoader>>["data"];
 
 const tabs = [
   ["posts", "投稿"],
@@ -35,21 +37,22 @@ type Props = {
 export function ProfileContainer({ handle }: Props) {
   const [tab, setTab] = useState<(typeof tabs)[number][0]>("posts");
   const postsTab = tab === "lists" ? "posts" : tab;
-  const query = useInfiniteQuery({
-    queryKey: ["profile", handle, postsTab],
+  const { data } = useQuery({
+    queryKey: ["profile", handle],
+    queryFn: () => fetchJson<ProfileResponse>(`/api/profile/${handle}`),
+    throwOnError: isLoadError,
+  });
+  const postsQuery = useInfiniteQuery({
+    queryKey: ["profile-posts", handle, postsTab],
     queryFn: ({ pageParam }) =>
-      fetchJson<ProfileResponse>(
-        `/api/profile/${handle}?${new URLSearchParams({ tab: postsTab, ...(pageParam && { cursor: pageParam }) })}`,
+      fetchJson<PostsResponse>(
+        `/api/profile/${handle}/posts?${new URLSearchParams({ tab: postsTab, ...(pageParam && { cursor: pageParam }) })}`,
       ),
     // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
     initialPageParam: undefined as string | undefined,
     getNextPageParam: (lastPage) => lastPage.cursor,
-    placeholderData: keepPreviousData,
     throwOnError: isLoadError,
   });
-  const { data: pages, isPlaceholderData } = query;
-
-  const data = pages?.pages[0];
   const { profile } = data ?? {};
   const sensitive = hasSensitiveLabel(profile?.labels?.map(({ val }) => val));
   return (
@@ -106,11 +109,13 @@ export function ProfileContainer({ handle }: Props) {
       {data && !data.backfillStatus && <IncompleteNotice />}
       {tab === "lists" ? (
         <ListsContainer handle={handle} />
-      ) : pages && data && !isPlaceholderData ? (
+      ) : data && postsQuery.data ? (
         // ponytail: 返信・引用は投稿欄のあるタイムラインでだけ動く。全体ページに投稿欄を置くときにつなぐ
         <>
-          <TimelineFeed posts={pages.pages.flatMap((page) => page.posts)} />
-          <LoadMore query={query} />
+          <TimelineFeed
+            posts={postsQuery.data.pages.flatMap((page) => page.posts)}
+          />
+          <LoadMore query={postsQuery} />
         </>
       ) : (
         <PostsSkeleton />

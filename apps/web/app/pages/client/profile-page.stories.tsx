@@ -20,26 +20,29 @@ import {
 import TimelineFeedStories from "@/app/features/timeline/timeline-feed.stories";
 import type { loader as membershipLoader } from "@/app/routes/api.list-membership.$did";
 import type { loader as profileLoader } from "@/app/routes/api.profile.$handle";
+import type { loader as postsLoader } from "@/app/routes/api.profile.$handle.posts";
 
 import { ProfilePage } from "./profile-page";
 
 type ProfileData = Data<typeof profileLoader>;
 
-const seed = (patch: Partial<ProfileData> = {}, tab = "posts") =>
+const seed = (patch: Partial<ProfileData> = {}) =>
+  queryClient.setQueryData<ProfileData>(["profile", alice.handle], {
+    profile: {
+      ...alice,
+      description: "Blueskyを使っています。",
+      followsCount: 120,
+      followersCount: 345,
+    },
+    isSelf: false,
+    backfillStatus: "completed",
+    ...patch,
+  });
+
+const seedPosts = (posts: Data<typeof postsLoader>["posts"], tab = "posts") =>
   queryClient.setQueryData(
-    ["profile", alice.handle, tab],
-    infinite<typeof profileLoader>({
-      profile: {
-        ...alice,
-        description: "Blueskyを使っています。",
-        followsCount: 120,
-        followersCount: 345,
-      },
-      isSelf: false,
-      backfillStatus: "completed",
-      posts: TimelineFeedStories.args.posts,
-      ...patch,
-    }),
+    ["profile-posts", alice.handle, tab],
+    infinite<typeof postsLoader>({ posts }),
   );
 
 const pending = (key: string[]) =>
@@ -50,6 +53,7 @@ const pending = (key: string[]) =>
 const meta = {
   beforeEach: () => {
     seed();
+    seedPosts(TimelineFeedStories.args.posts);
   },
   component: ProfilePage,
   args: {
@@ -77,8 +81,8 @@ export const NoPosts: Story = {
         followsCount: 0,
         followersCount: 0,
       },
-      posts: [],
     });
+    seedPosts([]);
   },
 };
 
@@ -147,7 +151,9 @@ export const Loading: Story = {
   name: "profile-s4: 開くとすぐ画面を出し、読み込み終えるまでバナー・アイコン・名前・自己紹介・投稿の場所をスケルトンにする",
   beforeEach: () => {
     queryClient.removeQueries({ queryKey: ["profile", alice.handle] });
-    void pending(["profile", alice.handle, "posts"]);
+    queryClient.removeQueries({ queryKey: ["profile-posts", alice.handle] });
+    void pending(["profile", alice.handle]);
+    void pending(["profile-posts", alice.handle, "posts"]);
   },
   play: async ({ canvasElement }) => {
     const page = main(canvasElement);
@@ -163,7 +169,7 @@ export const Loading: Story = {
 export const TabLoading: Story = {
   name: "profile-s5: タブを切り替えると、ヘッダーとタブはそのままで、投稿の場所だけを読み込み終えるまでスケルトンにする",
   beforeEach: () => {
-    void pending(["profile", alice.handle, "media"]);
+    void pending(["profile-posts", alice.handle, "media"]);
   },
   play: async ({ canvasElement }) => {
     const page = main(canvasElement);
@@ -185,7 +191,7 @@ export const TabLoadingFromLists: Story = {
   name: "profile-s6: 「リスト」タブから他のタブに切り替えたときも、投稿の場所だけをスケルトンにする",
   beforeEach: () => {
     void pending(["lists", alice.handle]);
-    void pending(["profile", alice.handle, "media"]);
+    void pending(["profile-posts", alice.handle, "media"]);
   },
   play: async ({ canvasElement }) => {
     const page = main(canvasElement);
@@ -208,7 +214,7 @@ export const TabsOverflow: Story = {
   name: "profile-s21: タブは「投稿」「メディア」「いいね」「リプライ」「動画」「リスト」の順に並べ、幅に収まらない分は「その他」のメニューに入れる",
   globals: mobile,
   beforeEach: () => {
-    seed({ posts: [] });
+    seedPosts([]);
   },
   play: async ({ canvasElement }) => {
     const page = main(canvasElement);
@@ -232,7 +238,7 @@ export const TabsOverflowSelected: Story = {
   name: "profile-s22: 「その他」のメニューから選んだタブは、「その他」の場所に名前を出す",
   globals: mobile,
   beforeEach: () => {
-    void pending(["profile", alice.handle, "video"]);
+    void pending(["profile-posts", alice.handle, "video"]);
   },
   play: async ({ canvasElement }) => {
     const page = main(canvasElement);
@@ -467,7 +473,7 @@ export const IncompleteNotice: Story = {
   name: "profile-s11: メンバーでないときは、全てのタブの下に、表示が不十分な場合があることを出す",
   beforeEach: () => {
     seed({ backfillStatus: undefined });
-    seed({ backfillStatus: undefined }, "likes");
+    seedPosts([], "likes");
   },
   play: async ({ canvasElement }) => {
     const page = main(canvasElement);
@@ -497,21 +503,16 @@ const svg = (color: string): `data:${string}` =>
 export const ImageViewerProfile: Story = {
   name: "imageViewer-s7: プロフィールのアイコンかバナーを選ぶと、拡大して表示する",
   beforeEach: () => {
-    queryClient.setQueryData(
-      ["profile", alice.handle, "posts"],
-      infinite<typeof profileLoader>({
-        profile: {
-          ...alice,
-          avatar: svg("d97750"),
-          banner: svg("d97751"),
-          followsCount: 0,
-          followersCount: 0,
-        },
-        isSelf: false,
-        backfillStatus: "completed",
-        posts: [],
-      }),
-    );
+    seed({
+      profile: {
+        ...alice,
+        avatar: svg("d97750"),
+        banner: svg("d97751"),
+        followsCount: 0,
+        followersCount: 0,
+      },
+    });
+    seedPosts([]);
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -576,7 +577,7 @@ export const TabSwitchShowsStart: Story = {
   name: "layout-s23: 画面の中のタブが上端に固定されているときに切り替えると、選んだタブの内容を先頭から表示する",
   globals: { viewport: { value: "mobile1" } },
   beforeEach: () => {
-    seed({}, "media");
+    seedPosts(TimelineFeedStories.args.posts, "media");
   },
   play: async ({ canvasElement }) => {
     canvasElement
