@@ -23,7 +23,7 @@ export class GetRepostedBy {
           new AtUri(params.uri),
         );
         const result = await this.deps.getRepostedByUseCase.execute(
-          { ...params, uri: uri.toString() },
+          { ...params, uri },
           { viewerDid },
         );
         return { body: result };

@@ -2,6 +2,7 @@ import type * as AppBskyFeedGetQuotes from "@repo/client/app/bsky/feed/getQuotes
 
 import type { PostDto } from "../../dto/post-dto.js";
 import type { IPostQuery } from "../../interfaces/queries/post-query.js";
+import type { ResolvedAtUri } from "../../service/at-uri-service.js";
 import { createCursorPaginator } from "../../utils/pagination.js";
 import type { PostViews } from "../../views/post-views.js";
 import type { ViewContextFactory, Viewer } from "../../views/view-context.js";
@@ -16,7 +17,7 @@ export class GetQuotesUseCase {
   ) {}
 
   async execute(
-    params: AppBskyFeedGetQuotes.$Params,
+    params: Omit<AppBskyFeedGetQuotes.$Params, "uri"> & { uri: ResolvedAtUri },
     viewer: Viewer,
   ): Promise<AppBskyFeedGetQuotes.$OutputBody> {
     const paginator = createCursorPaginator<PostDto>({
@@ -25,7 +26,7 @@ export class GetQuotesUseCase {
     });
     const paginationResult = paginator.extractPage(
       await this.deps.postQuery.findQuotes({
-        uri: params.uri,
+        uri: params.uri.toString(),
         limit: paginator.queryLimit,
         cursor: params.cursor ? new Date(params.cursor) : undefined,
       }),
@@ -39,7 +40,7 @@ export class GetQuotesUseCase {
     );
 
     return {
-      uri: params.uri,
+      uri: params.uri.toString(),
       cid: params.cid,
       cursor: paginationResult.cursor,
       posts: posts.filter((post) => post !== undefined),
