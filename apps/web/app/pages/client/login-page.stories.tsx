@@ -173,10 +173,10 @@ export const AvailableSlots: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(
-      canvas.getByText(
-        "このサーバーは人数を制限しています。あと3人まで登録できます",
-      ),
-    ).toBeVisible();
+      canvas.getByText(/このサーバーは人数を制限しています/),
+    ).toHaveTextContent(
+      "このサーバーは人数を制限しています。あと3人まで登録できます",
+    );
   },
 };
 
