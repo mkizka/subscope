@@ -43,7 +43,7 @@ export function LoginForm({
         <span>
           閲覧のみで使う
           <span className="block text-label text-muted">
-            書き込みを禁止して安全に試せます。後から許可もできます
+            書き込みを禁止して安全に試せます。権限は後から許可することもできます
           </span>
         </span>
       </label>
