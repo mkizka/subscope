@@ -17,13 +17,13 @@ type Props = {
 const registrationNotice = (policy: RegistrationPolicy) => {
   switch (policy.mode) {
     case "inviteCode":
-      return "このサーバーに登録していない方は、ログイン後に招待コードの入力が必要です";
+      return "このサーバーは招待制です。初めてログインする場合は招待コードが必要です";
     case "open":
       return null;
     case "memberLimit":
       return policy.availableSlots === 0
-        ? `定員（${policy.maxMembers}人）に達したため、新規登録を受け付けていません`
-        : `あと${policy.availableSlots}人登録できます（定員${policy.maxMembers}人）`;
+        ? "このサーバーは人数を制限しています。定員に達したため、新規登録は出来ません"
+        : `このサーバーは人数を制限しています。あと${policy.availableSlots}人まで登録できます`;
   }
 };
 
@@ -112,7 +112,7 @@ export function LoginPage({
                   aria-current="step"
                   className="rounded-full bg-groove px-3 py-1 font-bold"
                 >
-                  招待コード
+                  サーバー登録
                 </li>
               </ol>
               <RegisterFormContainer />

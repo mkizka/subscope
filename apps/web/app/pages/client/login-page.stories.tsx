@@ -75,14 +75,14 @@ export const Description: Story = {
   play: async ({ canvasElement }) => {
     await expect(
       within(canvasElement).getByText(
-        "このサーバーに登録していない方は、ログイン後に招待コードの入力が必要です",
+        "このサーバーは招待制です。初めてログインする場合は招待コードが必要です",
       ),
     ).toBeVisible();
   },
 };
 
 export const InviteCodeSteps: Story = {
-  name: "login-s3: 招待コードの入力を求めるときは「ログイン」「招待コード」の2段階の手順を出し、今が「招待コード」の段階であることを示す",
+  name: "login-s3: 招待コードの入力を求めるときは「ログイン」「サーバー登録」の2段階の手順を出し、今が「サーバー登録」の段階であることを示す",
   args: {
     step: "inviteCode",
   },
@@ -91,11 +91,11 @@ export const InviteCodeSteps: Story = {
     const items = within(steps).getAllByRole("listitem");
     await expect(items.map((item) => item.textContent)).toEqual([
       "ログイン",
-      "招待コード",
+      "サーバー登録",
     ]);
     await expect(
       steps.querySelector('[aria-current="step"]'),
-    ).toHaveTextContent("招待コード");
+    ).toHaveTextContent("サーバー登録");
   },
 };
 
@@ -161,7 +161,9 @@ export const AvailableSlots: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(
-      canvas.getByText("あと3人登録できます（定員10人）"),
+      canvas.getByText(
+        "このサーバーは人数を制限しています。あと3人まで登録できます",
+      ),
     ).toBeVisible();
   },
 };
@@ -175,7 +177,7 @@ export const FullNotice: Story = {
     const canvas = within(canvasElement);
     await expect(
       canvas.getByText(
-        "定員（10人）に達したため、新規登録を受け付けていません",
+        "このサーバーは人数を制限しています。定員に達したため、新規登録は出来ません",
       ),
     ).toBeVisible();
   },
