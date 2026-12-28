@@ -147,7 +147,6 @@ function PostFormContainer({
         `/api/link-card?${new URLSearchParams({ url: link ?? "" })}`,
       ),
     enabled: link !== undefined,
-    retry: false,
     staleTime: Infinity,
   });
 
@@ -230,7 +229,6 @@ function TargetedPostFormContainer({
   const { data: post, isError } = useQuery({
     queryKey: composeTargetKey(uri),
     queryFn: () => fetchTarget(uri),
-    retry: false,
     staleTime: Infinity,
   });
   if (post) return <PostFormContainer target={{ type, post }} />;

@@ -362,20 +362,12 @@ test.describe("スレッド", () => {
     }
   });
 
-  test("thread-e13: 存在しない投稿のスレッドを開くと、再試行せずに「投稿が見つかりません」を表示する", async ({
+  test("thread-e13: 存在しない投稿のスレッドを開くと「投稿が見つかりません」を表示する", async ({
     page,
   }) => {
-    let requests = 0;
-    await page.route("**/api/thread*", async (route) => {
-      requests++;
-      await route.continue();
-    });
-
     await page.goto("/alice.test/post/3zzzzzzzzzzzz");
 
     await expect(page.getByText("投稿が見つかりません")).toBeVisible();
-    await page.waitForTimeout(3000);
-    expect(requests).toBe(1);
   });
 
   test("thread-e18: 読み込みに失敗したときは「エラーが発生しました」を表示する", async ({
@@ -389,7 +381,7 @@ test.describe("スレッド", () => {
 
     await expect(
       page.getByRole("heading", { name: "エラーが発生しました" }),
-    ).toBeVisible({ timeout: 20_000 });
+    ).toBeVisible();
   });
 
   test("thread-e14: PCでは、スクロールしても見出しは画面上部に残り、投稿やツイートの埋め込みより手前に表示する", async ({

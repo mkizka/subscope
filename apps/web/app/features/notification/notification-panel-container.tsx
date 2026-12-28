@@ -41,15 +41,21 @@ const notificationPath = ({
 };
 
 export function NotificationPanelContainer() {
-  const { data, fetchNextPage, hasNextPage, isFetchingNextPage, isLoading } =
-    useInfiniteQuery({
-      queryKey: ["notifications"],
-      queryFn: ({ pageParam }) => fetchNotifications(pageParam),
-      // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
-      initialPageParam: undefined as string | undefined,
-      getNextPageParam: (lastPage) => lastPage.cursor,
-      throwOnError: isLoadError,
-    });
+  const {
+    data,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+    isFetchNextPageError,
+    isLoading,
+  } = useInfiniteQuery({
+    queryKey: ["notifications"],
+    queryFn: ({ pageParam }) => fetchNotifications(pageParam),
+    // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
+    initialPageParam: undefined as string | undefined,
+    getNextPageParam: (lastPage) => lastPage.cursor,
+    throwOnError: isLoadError,
+  });
   const ref = useRef<HTMLDivElement>(null);
   const latest = data?.pages[0]?.notifications[0];
 
@@ -93,6 +99,7 @@ export function NotificationPanelContainer() {
         notifications={notifications}
         onLoadMore={() => void fetchNextPage({ cancelRefetch: false })}
         hasNextPage={hasNextPage && !isFetchingNextPage}
+        loadMoreFailed={isFetchNextPageError && !isFetchingNextPage}
         isLoading={isLoading}
       />
     </div>
