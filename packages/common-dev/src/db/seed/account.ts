@@ -11,7 +11,7 @@ export const account = async (
 ) => {
   const actor = {
     did: `did:plc:${name}`,
-    handle: `${name}.test`,
+    handle: `${name.toLowerCase()}.test`,
   } as const;
   await ctx.db
     .insert(schema.accounts)

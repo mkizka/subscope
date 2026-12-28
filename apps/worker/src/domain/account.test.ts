@@ -28,6 +28,12 @@ describe("Account", () => {
         expected: { changed: false, handle: alice, status: "active" },
       },
       {
+        name: "大文字・小文字だけが違うハンドルを渡した場合、ハンドルを変えずにfalseを返す",
+        current: alice,
+        params: { handle: "Alice.Test" as const },
+        expected: { changed: false, handle: alice, status: "active" },
+      },
+      {
         name: "ハンドルがないアカウントに何も渡さない場合、ハンドルなしのままfalseを返す",
         current: null,
         params: {},

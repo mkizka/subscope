@@ -267,4 +267,19 @@ describe("app.bsky.actor.getProfile", () => {
     // assert
     expect(res.avatar).toContain(`/img/avatar/plain/${alice.did}/${avatarCid}`);
   });
+
+  test("getProfile-11: ハンドルは、大文字・小文字を区別せずに指定できる", async ({
+    db,
+    seed,
+  }) => {
+    // arrange
+    const { client } = await setupApiTest(db);
+    const alice = await seed.account("alice");
+
+    // act
+    const res = await client.call(getProfile, { actor: "Alice.test" });
+
+    // assert
+    expect(res).toMatchObject({ did: alice.did, handle: "alice.test" });
+  });
 });

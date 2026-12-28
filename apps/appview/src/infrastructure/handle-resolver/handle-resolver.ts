@@ -2,7 +2,6 @@ import type { Did } from "@atproto/did";
 import { asDid } from "@atproto/did";
 import { asHandle, type Handle } from "@repo/common/domain";
 import type { DatabaseClient } from "@repo/common/interface";
-import { required } from "@repo/common/utils";
 import { schema } from "@repo/db";
 import { eq, inArray } from "drizzle-orm";
 
@@ -20,7 +19,7 @@ export class HandleResolver implements IHandleResolver {
         did: schema.accounts.did,
       })
       .from(schema.accounts)
-      .where(eq(schema.accounts.handle, handle))
+      .where(eq(schema.accounts.handle, asHandle(handle)))
       .limit(1);
     if (!account) {
       throw new HandleResolutionError(handle);
@@ -35,10 +34,13 @@ export class HandleResolver implements IHandleResolver {
         handle: schema.accounts.handle,
       })
       .from(schema.accounts)
-      .where(inArray(schema.accounts.handle, handles));
-    return accounts.reduce<Record<Handle, Did>>((acc, account) => {
-      // ハンドルで検索したのでハンドルは持っているはず
-      acc[asHandle(required(account.handle))] = asDid(account.did);
+      .where(inArray(schema.accounts.handle, handles.map(asHandle)));
+    const didByHandle = new Map(
+      accounts.map((account) => [account.handle, asDid(account.did)]),
+    );
+    return handles.reduce<Record<Handle, Did>>((acc, handle) => {
+      const did = didByHandle.get(asHandle(handle));
+      if (did) acc[handle] = did;
       return acc;
     }, {});
   }

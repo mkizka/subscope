@@ -43,6 +43,23 @@ describe("アカウントの更新の受信", () => {
     ]);
   });
 
+  test("account-3: ハンドルは小文字にそろえて保存する", async ({
+    db,
+    seed,
+  }) => {
+    // arrange
+    const { upsertIdentity } = await setupJobTest(db);
+    const alice = await seed.account("alice");
+
+    // act
+    await upsertIdentity({ did: alice.did, handle: "Renamed.Test" });
+
+    // assert
+    expect(await db.select().from(schema.accounts)).toMatchObject([
+      { did: alice.did, handle: "renamed.test" },
+    ]);
+  });
+
   test("ハンドルが変わった場合、新しいハンドルを保存する", async ({
     db,
     seed,

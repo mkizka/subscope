@@ -2,12 +2,13 @@
 
 ## アカウント状態の保存
 
-TapとJetstreamから受け取った、メンバーと追跡アカウントの状態(active、deactivated、deleted、suspended、takendown)を保存する。
+TapとJetstreamから受け取った、メンバーと追跡アカウントの状態(active、deactivated、deleted、suspended、takendown)とハンドルを保存する。
 
 | ID        | 仕様                                                |
 | --------- | --------------------------------------------------- |
 | account-1 | アカウントの状態を保存する                          |
 | account-2 | 状態が deleted のアカウントは、アカウントを削除する |
+| account-3 | ハンドルは小文字にそろえて保存する                  |
 
 deleted は取り消せないので、レコードや登録も一緒に削除する。それ以外の状態は元に戻りうるので、データを残してappviewで隠す。
 

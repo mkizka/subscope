@@ -295,6 +295,13 @@
       "when": 1797316171286,
       "tag": "0041_search-trgm-indexes",
       "breakpoints": true
+    },
+    {
+      "idx": 42,
+      "version": "7",
+      "when": 1798418856581,
+      "tag": "0042_lowercase-accounts-handle",
+      "breakpoints": true
     }
   ]
 }
