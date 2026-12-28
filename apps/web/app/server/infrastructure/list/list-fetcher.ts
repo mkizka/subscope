@@ -42,18 +42,21 @@ export const listFetcherFactory = ({
       });
       return { lists: lists.map(toList), cursor: next };
     },
-    async findList(did, { account, rkey, cursor }) {
+    async findList(did, { account, rkey }) {
       const agent = await restore(did);
-      const {
-        list,
-        items,
-        cursor: next,
-      } = await agent.call(getList, {
+      const { list } = await agent.call(getList, {
         list: AtUri.make(account, "app.bsky.graph.list", rkey).toString(),
+        limit: 1,
+      });
+      return toList(list);
+    },
+    async findMembers(did, { listUri, cursor }) {
+      const agent = await restore(did);
+      const { items, cursor: next } = await agent.call(getList, {
+        list: listUri,
         cursor,
       });
       return {
-        list: toList(list),
         members: items.map(({ uri, subject }) => ({
           listItemUri: uri,
           did: subject.did,

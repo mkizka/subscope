@@ -293,8 +293,10 @@ test.describe("リスト", () => {
     }).toPass();
 
     await main.getByLabel("ハンドル").fill("bob.test");
-    const submitted = page.waitForResponse((res) =>
-      res.url().includes("/api/list-members"),
+    const submitted = page.waitForResponse(
+      (res) =>
+        res.url().includes("/api/list-members") &&
+        res.request().method() === "POST",
     );
     await main.getByRole("button", { name: "追加する" }).click();
     await submitted;
