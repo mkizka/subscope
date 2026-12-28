@@ -19,11 +19,14 @@ sinceを無視し、startCursorを返さない。公式アプリはstartCursor�
 
 指定したリストのメンバーの投稿とリポストを新しい順に返す。認証は任意。
 
-| ID            | 仕様                                           |
-| ------------- | ---------------------------------------------- |
-| getListFeed-1 | リストのメンバーの投稿だけをfeedViewPostで返す |
+| ID            | 仕様                                             |
+| ------------- | ------------------------------------------------ |
+| getListFeed-1 | リストのメンバーの投稿だけをfeedViewPostで返す   |
+| getListFeed-2 | URIのDIDの代わりにハンドルでもリストを指定できる |
 
 getTimelineと同じく、sinceを無視し、startCursorを返さない。
+
+公式AppViewはハンドルを受け付けない。URIを受け取るほかのAPIと指定のしかたをそろえるため受け付ける。
 
 ## app.bsky.feed.getActorLikes
 
@@ -79,9 +82,12 @@ sort=topを指定しても新しい順で返す。なくても引用は見られ
 
 指定したフィードジェネレーターの情報を返す。認証は任意。
 
-| ID                  | 仕様                                                |
-| ------------------- | --------------------------------------------------- |
-| getFeedGenerators-1 | 指定したフィードジェネレーターをgeneratorViewで返す |
+| ID                  | 仕様                                                             |
+| ------------------- | ---------------------------------------------------------------- |
+| getFeedGenerators-1 | 指定したフィードジェネレーターをgeneratorViewで返す              |
+| getFeedGenerators-2 | URIのDIDの代わりにハンドルでもフィードジェネレーターを指定できる |
+
+公式AppViewはハンドルを受け付けない。URIを受け取るほかのAPIと指定のしかたをそろえるため受け付ける。
 
 ## app.bsky.feed.searchPosts
 
@@ -146,6 +152,10 @@ hashtagsなどの4つは、公式AppViewに内蔵の検索も無視している�
 | getPosts-3 | 閲覧者がいいね・リポストした投稿は、そのURIをviewer.likeとviewer.repostに含める |
 | getPosts-4 | 閲覧者のプロフィールにピン留めされた投稿は、viewer.pinnedをtrueにする           |
 | getPosts-5 | 投稿のいいね・リポスト・リプライ・引用の数を含める                              |
+| getPosts-6 | URIのDIDの代わりにハンドルでも投稿を指定できる                                  |
+| getPosts-7 | ハンドルを解決できないURIは、存在しない投稿として扱う                           |
+
+公式AppViewはハンドルを受け付けない。URIを受け取るほかのAPIと指定のしかたをそろえるため受け付ける。
 
 ## app.bsky.feed.getPostThread
 

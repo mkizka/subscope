@@ -32,4 +32,24 @@ describe("app.bsky.feed.getFeedGenerators", () => {
       },
     ]);
   });
+
+  test("getFeedGenerators-2: URIのDIDの代わりにハンドルでもフィードジェネレーターを指定できる", async ({
+    db,
+    seed,
+  }) => {
+    // arrange
+    const { client } = await setupApiTest(db);
+    const creator = await seed.account("creator");
+    const generator = await creator.generator("フィード");
+
+    // act
+    const res = await client.call(getFeedGenerators, {
+      feeds: [
+        asAtUriString(generator.uri.replace(creator.did, creator.handle)),
+      ],
+    });
+
+    // assert
+    expect(res.feeds).toMatchObject([{ uri: generator.uri }]);
+  });
 });

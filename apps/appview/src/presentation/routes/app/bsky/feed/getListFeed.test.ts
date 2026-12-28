@@ -30,4 +30,25 @@ describe("app.bsky.feed.getListFeed", () => {
       { post: { uri: post.uri, author: { did: listed.did } } },
     ]);
   });
+
+  test("getListFeed-2: URIのDIDの代わりにハンドルでもリストを指定できる", async ({
+    db,
+    seed,
+  }) => {
+    // arrange
+    const { client } = await setupApiTest(db);
+    const owner = await seed.account("owner");
+    const listed = await seed.account("listed");
+    const list = await owner.list("リスト");
+    await owner.listItem(list, listed);
+    const post = await listed.post("リストのメンバーの投稿");
+
+    // act
+    const res = await client.call(getListFeed, {
+      list: asAtUriString(list.uri.replace(owner.did, owner.handle)),
+    });
+
+    // assert
+    expect(res.feed).toMatchObject([{ post: { uri: post.uri } }]);
+  });
 });

@@ -1,6 +1,8 @@
 import type { LexRouter } from "@atproto/lex-server";
+import { AtUri } from "@atproto/syntax";
 import getListFeed from "@repo/client/app/bsky/feed/getListFeed";
 
+import type { AtUriService } from "../../../../../application/service/at-uri-service.js";
 import type { GetListFeedUseCase } from "../../../../../application/use-cases/feed/get-list-feed-use-case.js";
 import type { AuthVerifierMiddleware } from "../../../../../presentation/middleware/auth-verifier-middleware.js";
 import type { RepoRevMiddleware } from "../../../../../presentation/middleware/repo-rev-middleware.js";
@@ -8,8 +10,9 @@ import type { RepoRevMiddleware } from "../../../../../presentation/middleware/r
 export class GetListFeed {
   constructor(
     private readonly deps: {
-      authVerifierMiddleware: AuthVerifierMiddleware;
       getListFeedUseCase: GetListFeedUseCase;
+      atUriService: AtUriService;
+      authVerifierMiddleware: AuthVerifierMiddleware;
       repoRevMiddleware: RepoRevMiddleware;
     },
   ) {}
@@ -18,8 +21,11 @@ export class GetListFeed {
     router.add(getListFeed, {
       auth: (ctx) => this.deps.authVerifierMiddleware.optionalAuth(ctx),
       handler: async ({ params, credentials: viewerDid }) => {
+        const listUri = await this.deps.atUriService.resolveHostname(
+          new AtUri(params.list),
+        );
         const body = await this.deps.getListFeedUseCase.execute({
-          listUri: params.list,
+          listUri,
           limit: params.limit,
           cursor: params.cursor,
           viewerDid,

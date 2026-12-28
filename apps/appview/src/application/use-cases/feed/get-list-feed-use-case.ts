@@ -4,6 +4,7 @@ import type * as AppBskyFeedGetListFeed from "@repo/client/app/bsky/feed/getList
 import type { FeedItemDto } from "../../../application/dto/feed-item-dto.js";
 import { createCursorPaginator } from "../../../application/utils/pagination.js";
 import type { ITimelineQuery } from "../../interfaces/queries/timeline-query.js";
+import type { ResolvedAtUri } from "../../service/at-uri-service.js";
 import type { FeedViews } from "../../views/feed-views.js";
 import type { ViewContextFactory } from "../../views/view-context.js";
 
@@ -17,7 +18,7 @@ export class GetListFeedUseCase {
   ) {}
 
   async execute(params: {
-    listUri: string;
+    listUri: ResolvedAtUri;
     limit: number;
     cursor?: string;
     viewerDid: Did | null;
@@ -28,7 +29,7 @@ export class GetListFeedUseCase {
     });
 
     const feedItems = await this.deps.timelineQuery.findListFeedItems({
-      listUri: params.listUri,
+      listUri: params.listUri.toString(),
       limit: paginator.queryLimit,
       cursor: params.cursor ? new Date(params.cursor) : undefined,
     });
