@@ -105,10 +105,10 @@ export class Account {
     handle?: Handle;
     status?: AccountStatus;
   }): boolean {
+    const newHandle = handle ? asHandle(handle) : this._handle;
     const changed =
-      (!!handle && handle !== this._handle) ||
-      (!!status && status !== this._status);
-    this._handle = handle ?? this._handle;
+      newHandle !== this._handle || (!!status && status !== this._status);
+    this._handle = newHandle;
     this._status = status ?? this._status;
     return changed;
   }

@@ -9,5 +9,6 @@ export function isHandle(handle: string): handle is Handle {
 }
 
 export function asHandle(handle: string): Handle {
-  return isHandle(handle) ? handle : INVALID_HANDLE;
+  const normalized = handle.toLowerCase();
+  return isHandle(normalized) ? normalized : INVALID_HANDLE;
 }

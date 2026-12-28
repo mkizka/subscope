@@ -54,4 +54,21 @@ describe("app.bsky.actor.getProfiles", () => {
       followers: [{ did: known.did }],
     });
   });
+
+  test("getProfiles-3: ハンドルは、大文字・小文字を区別せずに指定できる", async ({
+    db,
+    seed,
+  }) => {
+    // arrange
+    const { client } = await setupApiTest(db);
+    const alice = await seed.account("alice");
+
+    // act
+    const res = await client.call(getProfiles, { actors: ["Alice.test"] });
+
+    // assert
+    expect(res.profiles).toMatchObject([
+      { did: alice.did, handle: "alice.test" },
+    ]);
+  });
 });

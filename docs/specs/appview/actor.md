@@ -16,6 +16,7 @@
 | getProfile-8  | 閲覧者がフォローしているフォロワーを、閲覧者がフォローした新しい順に最大5件、総数とともにviewer.knownFollowersで返す |
 | getProfile-9  | 該当するフォロワーがいない場合、未ログインの場合、閲覧者自身の場合は、viewer.knownFollowersを含めない                |
 | getProfile-10 | プロフィールのpinnedPostを返す                                                                                       |
+| getProfile-11 | ハンドルは、大文字・小文字を区別せずに指定できる                                                                     |
 
 ## app.bsky.actor.getProfiles
 
@@ -25,6 +26,7 @@
 | ------------- | ----------------------------------------------------------------------------- |
 | getProfiles-1 | DIDとハンドルのどちらでも指定でき、見つかったアカウントだけを指定した順に返す |
 | getProfiles-2 | getProfileと同じくviewer.knownFollowersを含める                               |
+| getProfiles-3 | ハンドルは、大文字・小文字を区別せずに指定できる                              |
 
 ## app.bsky.actor.searchActors
 
