@@ -1,3 +1,4 @@
+import { cachedClientLoader } from "@/app/lib/loader-cache";
 import { memberRequiredMiddleware } from "@/app/middlewares/auth";
 import { NotificationsPage } from "@/app/pages/client/notifications-page";
 
@@ -8,6 +9,8 @@ export const middleware: Route.MiddlewareFunction[] = [
 ];
 
 export const loader = () => null;
+
+export const clientLoader = cachedClientLoader<typeof loader>();
 
 export const shouldRevalidate = () => false;
 

@@ -1,5 +1,6 @@
 import { data } from "react-router";
 
+import { cachedClientLoader } from "@/app/lib/loader-cache";
 import { memberRequiredMiddleware } from "@/app/middlewares/auth";
 import { FollowListPage } from "@/app/pages/client/follow-list-page";
 
@@ -15,6 +16,8 @@ export function loader({ params: { kind } }: Route.LoaderArgs) {
   }
   return { kind } as const;
 }
+
+export const clientLoader = cachedClientLoader<typeof loader>();
 
 export const shouldRevalidate = () => false;
 

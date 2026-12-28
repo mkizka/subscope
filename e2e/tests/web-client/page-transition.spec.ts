@@ -118,4 +118,55 @@ test.describe("画面の切り替え", () => {
       expect.arrayContaining([expect.stringMatching(/^(grow|shrink)$/)]),
     );
   });
+
+  test("pageTransition-e4: 端からのスワイプで一度表示した画面に戻ると、動かさずにすぐ切り替える", async ({
+    page,
+  }) => {
+    await page.addInitScript(() => {
+      Object.defineProperty(PopStateEvent.prototype, "hasUAVisualTransition", {
+        get: () => true,
+      });
+    });
+    const post = await openTimeline(page, `pageTransition-e4: ${Date.now()}`);
+    await post.getByRole("link", { name: "スレッドを開く" }).click();
+    await expect(page.getByLabel("選んだ投稿")).toContainText(
+      "pageTransition-e4:",
+    );
+    await page.waitForFunction(
+      () =>
+        !document
+          .getAnimations()
+          .some(
+            ({ effect }) =>
+              effect instanceof KeyframeEffect &&
+              effect.pseudoElement?.startsWith("::view-transition"),
+          ),
+    );
+    await page.route("**/*.data*", () => {});
+
+    const nextFrame = await page.evaluate(
+      () =>
+        new Promise((resolve) => {
+          const startViewTransition =
+            document.startViewTransition.bind(document);
+          let transitioned = false;
+          document.startViewTransition = (...args) => {
+            transitioned = true;
+            return startViewTransition(...args);
+          };
+          window.addEventListener("popstate", () => {
+            requestAnimationFrame(() =>
+              resolve({
+                thread: !!document.querySelector("[data-focused-post-uri]"),
+                transitioned,
+              }),
+            );
+          });
+          history.back();
+        }),
+    );
+
+    expect(nextFrame).toEqual({ thread: false, transitioned: false });
+    await expect(post).toBeInViewport();
+  });
 });

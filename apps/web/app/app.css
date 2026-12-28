@@ -370,14 +370,6 @@
   }
 }
 
-[data-move="none"] {
-  &::view-transition-group(*),
-  &::view-transition-old(*),
-  &::view-transition-new(*) {
-    animation: none !important;
-  }
-}
-
 @layer base {
   html {
     scrollbar-gutter: stable;

@@ -1,12 +1,29 @@
-import { useEffect, useLayoutEffect } from "react";
+import { useLayoutEffect, useSyncExternalStore } from "react";
 import { useLocation } from "react-router";
 
 type Snapshot = { uri: string; post: DOMRect; page: DOMRect };
 
-type Leaving = { move: "none" } | ({ move: "open" | "close" } & Snapshot);
+type Leaving = { move: "open" | "close" } & Snapshot;
 
 let leaving: Leaving | undefined;
 let shownPathname: string | undefined;
+let swiping = false;
+const swipingListeners = new Set<() => void>();
+
+function setSwiping(value: boolean) {
+  swiping = value;
+  for (const listener of swipingListeners) listener();
+}
+
+export const useIsSwiping = () =>
+  useSyncExternalStore(
+    (listener) => {
+      swipingListeners.add(listener);
+      return () => swipingListeners.delete(listener);
+    },
+    () => swiping,
+    () => false,
+  );
 
 function snapshot(element: HTMLElement, uri = ""): Snapshot | undefined {
   const page = element.closest("[data-page]");
@@ -56,8 +73,8 @@ const inset = (page: DOMRect, area: DOMRect) =>
 
 function startMove(from?: Leaving) {
   const root = document.documentElement;
-  root.dataset.move = from?.move === "none" ? "none" : "";
-  if (!from || from.move === "none") return;
+  root.dataset.move = "";
+  if (!from) return;
   const to =
     from.move === "open" ? snapshotFocused() : snapshotVisibleRow(from.uri);
   if (to?.uri !== from.uri) return;
@@ -69,29 +86,27 @@ function startMove(from?: Leaving) {
   root.dataset.move = from.move;
 }
 
+export function listenPopState() {
+  window.addEventListener("popstate", (e) => {
+    const focused = snapshotFocused();
+    if (e.hasUAVisualTransition) {
+      setSwiping(true);
+    } else if (focused) {
+      leaving = { move: "close", ...focused };
+    }
+  });
+}
+
 export const useIsPageShown = () => useLocation().pathname === shownPathname;
 
 export function usePostTransition() {
   const location = useLocation();
 
-  useEffect(() => {
-    const onPopState = (e: PopStateEvent) => {
-      const focused = snapshotFocused();
-      if (e.hasUAVisualTransition) {
-        leaving = { move: "none" };
-      } else if (focused) {
-        leaving = { move: "close", ...focused };
-      }
-    };
-    window.addEventListener("popstate", onPopState, { capture: true });
-    return () =>
-      window.removeEventListener("popstate", onPopState, { capture: true });
-  }, []);
-
   useLayoutEffect(() => {
     const from = leaving;
     leaving = undefined;
     shownPathname = location.pathname;
+    setSwiping(false);
     queueMicrotask(() => startMove(from));
   }, [location]);
 }

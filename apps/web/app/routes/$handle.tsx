@@ -1,5 +1,6 @@
 import { data } from "react-router";
 
+import { cachedClientLoader } from "@/app/lib/loader-cache";
 import { memberRequiredMiddleware } from "@/app/middlewares/auth";
 import { ProfilePage } from "@/app/pages/client/profile-page";
 
@@ -15,6 +16,8 @@ export function loader({ params }: Route.LoaderArgs) {
   }
   return null;
 }
+
+export const clientLoader = cachedClientLoader<typeof loader>();
 
 export function meta({ params }: Route.MetaArgs) {
   return [{ title: `@${params.handle} - Subscope` }];
