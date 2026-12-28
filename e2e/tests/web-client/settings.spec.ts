@@ -38,6 +38,7 @@ test.describe("設定", () => {
       .getByRole("navigation")
       .getByRole("link", { name: "設定" })
       .click();
+    await page.route("**/api/**", (route) => route.abort());
     await page.getByRole("button", { name: "ログアウト" }).click();
     await page
       .getByRole("dialog")
