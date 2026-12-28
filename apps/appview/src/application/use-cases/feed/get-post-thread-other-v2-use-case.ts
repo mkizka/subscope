@@ -1,8 +1,8 @@
 import type { Did } from "@atproto/did";
-import type { AtUri } from "@atproto/syntax";
 import { threadViewPost } from "@repo/client/app/bsky/feed/defs";
 import type * as AppBskyUnspeccedGetPostThreadOtherV2 from "@repo/client/app/bsky/unspecced/getPostThreadOtherV2";
 
+import type { ResolvedAtUri } from "../../service/at-uri-service.js";
 import {
   PostNotFoundError,
   type PostThreadService,
@@ -12,7 +12,7 @@ export class GetPostThreadOtherV2UseCase {
   constructor(private readonly postThreadService: PostThreadService) {}
 
   async execute(params: {
-    uri: AtUri;
+    uri: ResolvedAtUri;
     viewerDid: Did | null;
   }): Promise<AppBskyUnspeccedGetPostThreadOtherV2.$OutputBody> {
     const anchor = await this.postThreadService

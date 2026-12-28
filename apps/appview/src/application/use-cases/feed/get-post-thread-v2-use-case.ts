@@ -7,6 +7,7 @@ import {
 import postRecord from "@repo/client/app/bsky/feed/post";
 import type * as AppBskyUnspeccedGetPostThreadV2 from "@repo/client/app/bsky/unspecced/getPostThreadV2";
 
+import type { ResolvedAtUri } from "../../service/at-uri-service.js";
 import {
   PostNotFoundError,
   type PostThreadService,
@@ -21,7 +22,7 @@ export class GetPostThreadV2UseCase {
   constructor(private readonly postThreadService: PostThreadService) {}
 
   async execute(params: {
-    uri: AtUri;
+    uri: ResolvedAtUri;
     above: boolean;
     below: number;
     branchingFactor: number;

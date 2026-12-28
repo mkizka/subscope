@@ -1,10 +1,10 @@
 import type { Did } from "@atproto/did";
-import type { AtUri } from "@atproto/syntax";
 import type { $OutputBody } from "@repo/client/app/bsky/graph/getList";
 
 import type { ListItemDto } from "../../../application/dto/list-dto.js";
 import { createCursorPaginator } from "../../../application/utils/pagination.js";
 import type { IListQuery } from "../../interfaces/queries/list-query.js";
+import type { ResolvedAtUri } from "../../service/at-uri-service.js";
 import type { ListViews } from "../../views/list-views.js";
 import type { ProfileViews } from "../../views/profile-views.js";
 import type { ViewContextFactory } from "../../views/view-context.js";
@@ -20,7 +20,7 @@ export class GetListUseCase {
   ) {}
 
   async execute(params: {
-    listUri: AtUri;
+    listUri: ResolvedAtUri;
     viewerDid: Did | null;
     limit: number;
     cursor?: string;

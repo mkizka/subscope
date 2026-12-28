@@ -4,6 +4,7 @@ import type * as AppBskyFeedGetLikes from "@repo/client/app/bsky/feed/getLikes";
 import type { SubjectLikeDto } from "../../../application/dto/like-dto.js";
 import { createCursorPaginator } from "../../../application/utils/pagination.js";
 import type { ILikeQuery } from "../../interfaces/queries/like-query.js";
+import type { ResolvedAtUri } from "../../service/at-uri-service.js";
 import type { ProfileViews } from "../../views/profile-views.js";
 import type { ViewContextFactory, Viewer } from "../../views/view-context.js";
 
@@ -17,7 +18,7 @@ export class GetLikesUseCase {
   ) {}
 
   async execute(
-    params: AppBskyFeedGetLikes.$Params,
+    params: Omit<AppBskyFeedGetLikes.$Params, "uri"> & { uri: ResolvedAtUri },
     viewer: Viewer,
   ): Promise<AppBskyFeedGetLikes.$OutputBody> {
     const paginator = createCursorPaginator<SubjectLikeDto>({
@@ -26,7 +27,7 @@ export class GetLikesUseCase {
     });
     const page = paginator.extractPage(
       await this.deps.likeQuery.findSubjectLikes({
-        subjectUri: params.uri,
+        subjectUri: params.uri.toString(),
         limit: paginator.queryLimit,
         cursor: params.cursor ? new Date(params.cursor) : undefined,
       }),
@@ -53,7 +54,7 @@ export class GetLikesUseCase {
     );
 
     return {
-      uri: params.uri,
+      uri: params.uri.toString(),
       cid: params.cid,
       cursor: page.cursor,
       likes: likes.filter((like) => like !== undefined),

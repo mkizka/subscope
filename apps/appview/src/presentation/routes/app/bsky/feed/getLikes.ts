@@ -23,7 +23,7 @@ export class GetLikes {
           new AtUri(params.uri),
         );
         const result = await this.deps.getLikesUseCase.execute(
-          { ...params, uri: uri.toString() },
+          { ...params, uri },
           { viewerDid },
         );
         return { body: result };

@@ -3,6 +3,7 @@ import type * as AppBskyFeedGetRepostedBy from "@repo/client/app/bsky/feed/getRe
 import type { RepostDto } from "../../../application/dto/repost-dto.js";
 import { createCursorPaginator } from "../../../application/utils/pagination.js";
 import type { IRepostQuery } from "../../interfaces/queries/repost-query.js";
+import type { ResolvedAtUri } from "../../service/at-uri-service.js";
 import type { ProfileViews } from "../../views/profile-views.js";
 import type { ViewContextFactory, Viewer } from "../../views/view-context.js";
 
@@ -16,7 +17,9 @@ export class GetRepostedByUseCase {
   ) {}
 
   async execute(
-    params: AppBskyFeedGetRepostedBy.$Params,
+    params: Omit<AppBskyFeedGetRepostedBy.$Params, "uri"> & {
+      uri: ResolvedAtUri;
+    },
     viewer: Viewer,
   ): Promise<AppBskyFeedGetRepostedBy.$OutputBody> {
     const paginator = createCursorPaginator<RepostDto>({
@@ -25,7 +28,7 @@ export class GetRepostedByUseCase {
     });
     const paginationResult = paginator.extractPage(
       await this.deps.repostQuery.findBySubject({
-        subjectUri: params.uri,
+        subjectUri: params.uri.toString(),
         limit: paginator.queryLimit,
         cursor: params.cursor ? new Date(params.cursor) : undefined,
       }),
@@ -39,7 +42,7 @@ export class GetRepostedByUseCase {
     );
 
     return {
-      uri: params.uri,
+      uri: params.uri.toString(),
       cid: params.cid,
       cursor: paginationResult.cursor,
       repostedBy: repostedBy.filter((profile) => profile !== undefined),
