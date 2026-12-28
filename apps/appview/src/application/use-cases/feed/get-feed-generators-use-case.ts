@@ -1,7 +1,7 @@
 import type { $Typed } from "@atproto/lex";
-import type { AtUri } from "@atproto/syntax";
 import type * as AppBskyFeedDefs from "@repo/client/app/bsky/feed/defs";
 
+import type { ResolvedAtUri } from "../../service/at-uri-service.js";
 import type { GeneratorViews } from "../../views/generator-views.js";
 import type { ViewContextFactory, Viewer } from "../../views/view-context.js";
 
@@ -12,7 +12,7 @@ export class GetFeedGeneratorsUseCase {
   ) {}
 
   async execute(
-    uris: AtUri[],
+    uris: ResolvedAtUri[],
     viewer: Viewer,
   ): Promise<$Typed<AppBskyFeedDefs.GeneratorView>[]> {
     const ctx = this.viewContextFactory.create(viewer);

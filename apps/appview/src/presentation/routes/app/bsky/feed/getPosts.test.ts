@@ -114,6 +114,52 @@ describe("app.bsky.feed.getPosts", () => {
     ]);
   });
 
+  test("getPosts-6: URIのDIDの代わりにハンドルでも投稿を指定できる", async ({
+    db,
+    seed,
+  }) => {
+    // arrange
+    const { client } = await setupApiTest(db);
+    const alice = await seed.account("alice");
+    const bob = await seed.account("bob");
+    const alicePost = await alice.post("aliceの投稿");
+    const bobPost = await bob.post("bobの投稿");
+
+    // act
+    const res = await client.call(
+      getPosts,
+      uris(
+        { uri: bobPost.uri.replace(bob.did, bob.handle) },
+        { uri: alicePost.uri.replace(alice.did, alice.handle) },
+      ),
+    );
+
+    // assert
+    expect(res.posts.map((post) => post.uri)).toEqual([
+      bobPost.uri,
+      alicePost.uri,
+    ]);
+  });
+
+  test("getPosts-7: ハンドルを解決できないURIは、存在しない投稿として扱う", async ({
+    db,
+    seed,
+  }) => {
+    // arrange
+    const { client } = await setupApiTest(db);
+    const alice = await seed.account("alice");
+    const post = await alice.post("投稿");
+
+    // act
+    const res = await client.call(
+      getPosts,
+      uris({ uri: "at://notfound.example/app.bsky.feed.post/notfound" }, post),
+    );
+
+    // assert
+    expect(res.posts.map((post) => post.uri)).toEqual([post.uri]);
+  });
+
   test("投稿の件数が増えても、DBへのクエリの数は増えない", async ({
     pool,
     db,
@@ -124,7 +170,8 @@ describe("app.bsky.feed.getPosts", () => {
     const posts = [];
     for (const name of ["alice", "bob", "carol"]) {
       const account = await seed.account(name);
-      posts.push(await account.post("投稿"));
+      const post = await account.post("投稿");
+      posts.push({ uri: post.uri.replace(account.did, account.handle) });
     }
     const query = vi.spyOn(pool, "query");
     onTestFinished(() => query.mockRestore());

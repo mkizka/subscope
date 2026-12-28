@@ -14,10 +14,21 @@ export class AtUriService {
   constructor(private readonly handleResolver: IHandleResolver) {}
 
   async resolveHostname(uri: AtUri): Promise<ResolvedAtUri> {
-    if (!isHandle(uri.hostname)) return markResolved(uri);
-    const { [uri.hostname]: did } = await this.handleResolver.resolveMany([
-      uri.hostname,
+    const [resolvedUri = markResolved(uri)] = await this.resolveHostnames([
+      uri,
     ]);
-    return markResolved(did ? AtUri.make(did, uri.collection, uri.rkey) : uri);
+    return resolvedUri;
+  }
+
+  async resolveHostnames(uris: AtUri[]): Promise<ResolvedAtUri[]> {
+    const handles = uris.map((uri) => uri.hostname).filter(isHandle);
+    if (handles.length === 0) return uris.map(markResolved);
+    const dids = await this.handleResolver.resolveMany(handles);
+    return uris.map((uri) => {
+      const did = isHandle(uri.hostname) && dids[uri.hostname];
+      return markResolved(
+        did ? AtUri.make(did, uri.collection, uri.rkey) : uri,
+      );
+    });
   }
 }
