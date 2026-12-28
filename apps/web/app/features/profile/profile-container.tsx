@@ -105,7 +105,6 @@ export function ProfileContainer({ handle }: Props) {
       {tab === "lists" ? (
         <ListsContainer handle={handle} />
       ) : data && postsQuery.data ? (
-        // ponytail: 返信・引用は投稿欄のあるタイムラインでだけ動く。全体ページに投稿欄を置くときにつなぐ
         <>
           <TimelineFeed
             posts={postsQuery.data.pages.flatMap((page) => page.posts)}

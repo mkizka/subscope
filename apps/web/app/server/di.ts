@@ -301,11 +301,7 @@ export const di = await createRegistry()
   .service("listFetcher", ["oauthClient"], listFetcherFactory)
   .service("listWriter", ["oauthClient"], listWriterFactory)
   .service("profileWriter", ["oauthClient"], profileWriterFactory)
-  .service(
-    "getListsPageUseCase",
-    ["listFetcher", "accountFetcher"],
-    getListsPageUseCaseFactory,
-  )
+  .service("getListsPageUseCase", ["listFetcher"], getListsPageUseCaseFactory)
   .service("getListUseCase", ["listFetcher"], getListUseCaseFactory)
   .service("getListPostsUseCase", ["listFetcher"], getListPostsUseCaseFactory)
   .service(

@@ -1,6 +1,6 @@
 import { AtUri } from "@atproto/syntax";
 import { useInfiniteQuery, useMutation } from "@tanstack/react-query";
-import { useEffect, useRef } from "react";
+import { useEffect } from "react";
 
 import { fetchJson, isLoadError } from "@/app/lib/fetch-json";
 import { hasSensitiveLabel } from "@/app/lib/sensitive-labels";
@@ -63,18 +63,11 @@ export function NotificationPanelContainer() {
         body: JSON.stringify({ seenAt }),
       }),
   });
-  const ref = useRef<HTMLDivElement>(null);
   const latest = data?.pages[0]?.notifications[0];
 
   useEffect(() => {
-    if (!latest || latest.isRead || !ref.current) return;
-    const observer = new IntersectionObserver(([entry]) => {
-      if (!entry?.isIntersecting) return;
-      observer.disconnect();
-      markSeen(latest.indexedAt);
-    });
-    observer.observe(ref.current);
-    return () => observer.disconnect();
+    if (!latest || latest.isRead) return;
+    markSeen(latest.indexedAt);
   }, [latest, markSeen]);
 
   const notifications = (data?.pages ?? []).flatMap((page) =>
@@ -97,15 +90,13 @@ export function NotificationPanelContainer() {
   );
 
   return (
-    <div ref={ref}>
-      <NotificationPanel
-        pushPrompt={<PushPromptContainer />}
-        notifications={notifications}
-        onLoadMore={() => void fetchNextPage({ cancelRefetch: false })}
-        hasNextPage={hasNextPage && !isFetchingNextPage}
-        loadMoreFailed={isFetchNextPageError && !isFetchingNextPage}
-        isLoading={isLoading}
-      />
-    </div>
+    <NotificationPanel
+      pushPrompt={<PushPromptContainer />}
+      notifications={notifications}
+      onLoadMore={() => void fetchNextPage({ cancelRefetch: false })}
+      hasNextPage={hasNextPage && !isFetchingNextPage}
+      loadMoreFailed={isFetchNextPageError && !isFetchingNextPage}
+      isLoading={isLoading}
+    />
   );
 }
