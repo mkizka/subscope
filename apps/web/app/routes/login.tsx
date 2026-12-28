@@ -2,6 +2,7 @@ import { parseWithZod } from "@conform-to/zod/v4";
 import { data, redirect } from "react-router";
 
 import { registerSchema } from "@/app/features/login/register-form-container";
+import { clearLoaderCache } from "@/app/lib/loader-cache";
 import { getAgent } from "@/app/middlewares/auth";
 import { LoginPage } from "@/app/pages/client/login-page";
 import { di } from "@/app/server/di";
@@ -27,6 +28,11 @@ export const loader = async ({ request }: Route.LoaderArgs) => {
         ? "ログインできませんでした。ハンドルを確認して、もう一度お試しください"
         : undefined,
   } as const);
+};
+
+export const clientLoader = ({ serverLoader }: Route.ClientLoaderArgs) => {
+  clearLoaderCache();
+  return serverLoader();
 };
 
 export const action = async ({ request }: Route.ActionArgs) => {

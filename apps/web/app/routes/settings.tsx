@@ -1,6 +1,7 @@
 import { redirect } from "react-router";
 
 import { didContext } from "@/app/context/did";
+import { cachedClientLoader } from "@/app/lib/loader-cache";
 import { memberRequiredMiddleware } from "@/app/middlewares/auth";
 import { SettingsPage } from "@/app/pages/client/settings-page";
 import { di } from "@/app/server/di";
@@ -16,6 +17,8 @@ export const loader = async ({ context }: Route.LoaderArgs) => {
     accountUrl: await di.oauthClient.getAccountUrl(context.get(didContext)),
   };
 };
+
+export const clientLoader = cachedClientLoader<typeof loader>();
 
 export const action = async ({ request, context }: Route.ActionArgs) => {
   await di.leaveMemberUseCase(context.get(didContext));

@@ -12,6 +12,7 @@ import {
 } from "react-router";
 
 import type { Route } from "./+types/root";
+import { useLoaderCache } from "./lib/loader-cache";
 import { usePostTransition } from "./lib/use-post-transition";
 import { ErrorPage } from "./pages/client/error-page";
 import { di } from "./server/di";
@@ -56,6 +57,7 @@ export default function App() {
         },
       }),
   );
+  useLoaderCache();
   usePostTransition();
   const navigation = useNavigation();
   const submitting = navigation.state === "submitting";

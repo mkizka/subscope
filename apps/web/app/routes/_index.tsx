@@ -1,5 +1,6 @@
 import { redirect } from "react-router";
 
+import { cachedClientLoader } from "@/app/lib/loader-cache";
 import { getAgent, memberRequiredMiddleware } from "@/app/middlewares/auth";
 import { TimelinePage } from "@/app/pages/client/timeline-page";
 import { di } from "@/app/server/di";
@@ -34,6 +35,8 @@ export const middleware: Route.MiddlewareFunction[] = [
 export const loader = async ({ request }: Route.LoaderArgs) => ({
   guest: !(await getAgent(request)),
 });
+
+export const clientLoader = cachedClientLoader<typeof loader>();
 
 export default function Home({ loaderData }: Route.ComponentProps) {
   return <TimelinePage guest={loaderData.guest} />;
