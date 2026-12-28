@@ -168,6 +168,7 @@ function ReplyPrompt({ post }: { post: TimelinePost }) {
       <Avatar src={me?.avatarUrl} />
       <button
         type="button"
+        data-write
         className="
           h-11 flex-1 rounded-full bg-groove px-5 text-left text-body text-muted
           hover:bg-line
