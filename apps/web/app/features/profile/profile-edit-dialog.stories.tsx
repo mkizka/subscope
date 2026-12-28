@@ -18,6 +18,7 @@ function OpenProfileEditDialog(args: ComponentProps<typeof ProfileEditDialog>) {
 const meta = {
   component: ProfileEditDialog,
   args: {
+    ref: { current: null },
     displayName: "Alice",
     description: "Blueskyを使っています。",
     onSubmit: () => {},

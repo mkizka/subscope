@@ -1,4 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useRef } from "react";
 
 import { compressImage } from "@/app/lib/compress-image";
 import { fetchJson } from "@/app/lib/fetch-json";
@@ -11,6 +12,7 @@ type Props = {
 };
 
 export function ProfileEditDialogContainer(props: Props) {
+  const ref = useRef<HTMLDialogElement>(null);
   const queryClient = useQueryClient();
   const submitter = useMutation({
     mutationFn: async (formData: FormData) => {
@@ -22,12 +24,16 @@ export function ProfileEditDialogContainer(props: Props) {
       }
       await fetchJson("/api/my-profile", { method: "POST", body: formData });
     },
-    onSuccess: () => void queryClient.invalidateQueries(),
+    onSuccess: () => {
+      ref.current?.close();
+      void queryClient.invalidateQueries();
+    },
   });
 
   return (
     <ProfileEditDialog
       {...props}
+      ref={ref}
       loading={submitter.isPending}
       error={
         submitter.error instanceof DOMException

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { type RefObject, useState } from "react";
 import { Form } from "react-router";
 import { z } from "zodV4";
 
@@ -19,6 +19,7 @@ export const profileSchema = z.object({
 });
 
 type Props = {
+  ref: RefObject<HTMLDialogElement | null>;
   displayName?: string;
   description?: string;
   loading?: boolean;
@@ -28,6 +29,7 @@ type Props = {
 };
 
 export function ProfileEditDialog({
+  ref,
   displayName,
   description,
   loading,
@@ -35,14 +37,7 @@ export function ProfileEditDialog({
   onSubmit,
   onClose,
 }: Props) {
-  const ref = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState(false);
-  const wasLoadingRef = useRef(false);
-
-  useEffect(() => {
-    if (wasLoadingRef.current && !loading && !error) ref.current?.close();
-    wasLoadingRef.current = !!loading;
-  }, [loading, error]);
 
   return (
     <>
