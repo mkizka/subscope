@@ -1,4 +1,4 @@
-import { AtUri } from "@atproto/syntax";
+import { AtUri, isAtIdentifierString, isValidRecordKey } from "@atproto/syntax";
 import { data } from "react-router";
 
 import { didContext } from "@/app/context/did";
@@ -13,20 +13,14 @@ export const middleware: Route.MiddlewareFunction[] = [
 
 export const loader = async ({ request, context }: Route.LoaderArgs) => {
   const params = new URL(request.url).searchParams;
-  const quotes = await Promise.resolve()
-    .then(() =>
-      di.getQuotesUseCase.execute(context.get(didContext), {
-        uri: AtUri.make(
-          params.get("handle") ?? "",
-          "app.bsky.feed.post",
-          params.get("rkey") ?? "",
-        ).toString(),
-        cursor: params.get("cursor") ?? undefined,
-      }),
-    )
-    .catch(() => null);
-  if (!quotes) {
-    throw data("引用の取得に失敗しました", { status: 500 });
+  const handle = params.get("handle");
+  const rkey = params.get("rkey");
+  if (!isAtIdentifierString(handle) || !isValidRecordKey(rkey)) {
+    throw data("ページが見つかりません", { status: 404 });
   }
+  const quotes = await di.getQuotesUseCase.execute(context.get(didContext), {
+    uri: AtUri.make(handle, "app.bsky.feed.post", rkey).toString(),
+    cursor: params.get("cursor") ?? undefined,
+  });
   return data(quotes);
 };

@@ -61,6 +61,19 @@ test.describe("エラー", () => {
     await expect(page.getByText("404", { exact: true })).toBeVisible();
   });
 
+  test("error-e7: URLが正しくない引用・リポスト・いいね一覧では「ページが見つかりません」と404を表示する", async ({
+    page,
+  }) => {
+    for (const path of ["quotes", "reposted-by", "liked-by"]) {
+      await page.goto(`/alice.test/post/not!found/${path}`);
+
+      await expect(
+        page.getByRole("heading", { name: "ページが見つかりません" }),
+      ).toBeVisible();
+      await expect(page.getByText("404", { exact: true })).toBeVisible();
+    }
+  });
+
   test("error-e5: 表示したあとの読み込み直しに失敗しても、表示していた内容を残す", async ({
     page,
   }) => {

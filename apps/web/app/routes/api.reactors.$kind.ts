@@ -1,4 +1,4 @@
-import { AtUri } from "@atproto/syntax";
+import { AtUri, isAtIdentifierString, isValidRecordKey } from "@atproto/syntax";
 import { data } from "react-router";
 
 import { didContext } from "@/app/context/did";
@@ -17,25 +17,23 @@ export const loader = async ({
   context,
 }: Route.LoaderArgs) => {
   const { kind } = params;
-  if (kind !== "liked-by" && kind !== "reposted-by") {
+  const searchParams = new URL(request.url).searchParams;
+  const handle = searchParams.get("handle");
+  const rkey = searchParams.get("rkey");
+  if (
+    (kind !== "liked-by" && kind !== "reposted-by") ||
+    !isAtIdentifierString(handle) ||
+    !isValidRecordKey(rkey)
+  ) {
     throw data("ページが見つかりません", { status: 404 });
   }
-  const searchParams = new URL(request.url).searchParams;
-  const accounts = await Promise.resolve()
-    .then(() =>
-      di.getReactorsUseCase.execute(context.get(didContext), {
-        uri: AtUri.make(
-          searchParams.get("handle") ?? "",
-          "app.bsky.feed.post",
-          searchParams.get("rkey") ?? "",
-        ).toString(),
-        kind,
-        cursor: searchParams.get("cursor") ?? undefined,
-      }),
-    )
-    .catch(() => null);
-  if (!accounts) {
-    throw data("一覧の取得に失敗しました", { status: 500 });
-  }
+  const accounts = await di.getReactorsUseCase.execute(
+    context.get(didContext),
+    {
+      uri: AtUri.make(handle, "app.bsky.feed.post", rkey).toString(),
+      kind,
+      cursor: searchParams.get("cursor") ?? undefined,
+    },
+  );
   return data(accounts);
 };
