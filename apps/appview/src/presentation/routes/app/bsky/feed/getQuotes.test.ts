@@ -60,4 +60,27 @@ describe("app.bsky.feed.getQuotes", () => {
     ]);
     expect(secondPage.posts.map((p) => p.uri)).toEqual([oldQuote.uri]);
   });
+
+  test("getQuotes-3: URIのDIDの代わりにハンドルでも投稿を指定できる", async ({
+    db,
+    seed,
+  }) => {
+    // arrange
+    const { client } = await setupApiTest(db);
+    const alice = await seed.account("alice");
+    const bob = await seed.account("bob");
+    const post = await alice.post("本文");
+    const quote = await bob.quote(post, "引用");
+
+    // act
+    const res = await client.call(getQuotes, {
+      uri: asAtUriString(post.uri.replace(alice.did, alice.handle)),
+    });
+
+    // assert
+    expect(res).toMatchObject({
+      uri: post.uri,
+      posts: [{ uri: quote.uri }],
+    });
+  });
 });

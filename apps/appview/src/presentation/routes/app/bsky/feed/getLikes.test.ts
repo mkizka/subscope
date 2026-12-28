@@ -63,4 +63,27 @@ describe("app.bsky.feed.getLikes", () => {
     ]);
     expect(secondPage.likes.map((like) => like.actor.did)).toEqual([alice.did]);
   });
+
+  test("getLikes-3: URIのDIDの代わりにハンドルでも投稿を指定できる", async ({
+    db,
+    seed,
+  }) => {
+    // arrange
+    const { client } = await setupApiTest(db);
+    const alice = await seed.account("alice");
+    const bob = await seed.account("bob");
+    const post = await alice.post("本文");
+    await bob.like(post);
+
+    // act
+    const res = await client.call(getLikes, {
+      uri: asAtUriString(post.uri.replace(alice.did, alice.handle)),
+    });
+
+    // assert
+    expect(res).toMatchObject({
+      uri: post.uri,
+      likes: [{ actor: { did: bob.did } }],
+    });
+  });
 });

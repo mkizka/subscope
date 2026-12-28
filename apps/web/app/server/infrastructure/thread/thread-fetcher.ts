@@ -1,4 +1,3 @@
-import type { AtUriString } from "@atproto/syntax";
 import {
   type ThreadViewPost,
   threadViewPost,
@@ -19,36 +18,28 @@ export const threadFetcherFactory = ({
 }: {
   oauthClient: IOAuthClient;
 }): IThreadFetcher => {
-  const restorePost = async (did: string, uri: AtUriString) => {
+  const restore = async (did: string) => {
     const agent = await oauthClient.restore(did);
     if (!agent) throw new Error("OAuth session not found");
-    const { thread } = await agent.call(getPostThread, {
-      uri,
-      depth: 0,
-      parentHeight: 0,
-    });
-    if (!threadViewPost.matches(thread)) {
-      throw new Error("Post not found");
-    }
-    return { agent, uri: thread.post.uri };
+    return agent;
   };
   return {
     async findReactors(did, { uri, kind, cursor }) {
-      const { agent, uri: postUri } = await restorePost(did, uri);
+      const agent = await restore(did);
       if (kind === "liked-by") {
-        const res = await agent.call(getLikes, { uri: postUri, cursor });
+        const res = await agent.call(getLikes, { uri, cursor });
         return {
           accounts: res.likes.map(({ actor }) => toAccount(actor)),
           cursor: res.cursor,
         };
       }
-      const res = await agent.call(getRepostedBy, { uri: postUri, cursor });
+      const res = await agent.call(getRepostedBy, { uri, cursor });
       return { accounts: res.repostedBy.map(toAccount), cursor: res.cursor };
     },
     async findQuotes(did, { uri, cursor }) {
-      const { agent, uri: postUri } = await restorePost(did, uri);
+      const agent = await restore(did);
       const { posts, cursor: next } = await agent.call(getQuotes, {
-        uri: postUri,
+        uri,
         cursor,
       });
       return {
@@ -57,8 +48,7 @@ export const threadFetcherFactory = ({
       };
     },
     async findThread(did, uri) {
-      const agent = await oauthClient.restore(did);
-      if (!agent) throw new Error("OAuth session not found");
+      const agent = await restore(did);
       const { thread } = await agent.call(getPostThread, { uri });
       if (!threadViewPost.matches(thread)) {
         return null;
