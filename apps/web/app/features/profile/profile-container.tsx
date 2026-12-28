@@ -1,4 +1,4 @@
-import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
+import { useInfiniteQuery } from "@tanstack/react-query";
 import { useState } from "react";
 
 import { LoadMore } from "@/app/components/load-more";
@@ -10,16 +10,15 @@ import { ListsContainer } from "@/app/features/list/lists-container";
 import { TimelineFeed } from "@/app/features/timeline/timeline-feed";
 import { fetchJson, isLoadError } from "@/app/lib/fetch-json";
 import { hasSensitiveLabel } from "@/app/lib/sensitive-labels";
-import type { loader as profileLoader } from "@/app/routes/api.profile.$handle";
-import type { loader as postsLoader } from "@/app/routes/api.profile.$handle.posts";
+import type { loader } from "@/app/routes/api.profile.$handle.posts";
 
 import { IncompleteNotice } from "./incomplete-notice";
 import { ProfileEditDialogContainer } from "./profile-edit-dialog-container";
 import { ProfileHeader } from "./profile-header";
 import { ProfileMenuContainer } from "./profile-menu-container";
+import { useProfile } from "./use-profile";
 
-type ProfileResponse = Awaited<ReturnType<typeof profileLoader>>["data"];
-type PostsResponse = Awaited<ReturnType<typeof postsLoader>>["data"];
+type PostsResponse = Awaited<ReturnType<typeof loader>>["data"];
 
 const tabs = [
   ["posts", "投稿"],
@@ -37,11 +36,7 @@ type Props = {
 export function ProfileContainer({ handle }: Props) {
   const [tab, setTab] = useState<(typeof tabs)[number][0]>("posts");
   const postsTab = tab === "lists" ? "posts" : tab;
-  const { data } = useQuery({
-    queryKey: ["profile", handle],
-    queryFn: () => fetchJson<ProfileResponse>(`/api/profile/${handle}`),
-    throwOnError: isLoadError,
-  });
+  const data = useProfile(handle);
   const postsQuery = useInfiniteQuery({
     queryKey: ["profile-posts", handle, postsTab],
     queryFn: ({ pageParam }) =>

@@ -28,17 +28,17 @@ export const getFollowListUseCaseFactory = ({
       cursor?: string;
     },
   ): Promise<FollowListDto> {
-    let list =
-      kind === "followers" && filter === "known"
-        ? await accountFetcher.findKnownFollowers(did, { account, cursor })
-        : await accountFetcher.findFollowList(did, { account, kind, cursor });
-    if (kind === "followers" && filter === "member") {
-      const dids = await followFetcher.findMemberFollowers(account);
-      list = {
-        subject: list.subject,
-        accounts: await accountFetcher.findProfiles(did, dids),
-      };
-    }
+    const findList = async (): Promise<FollowListDto> => {
+      if (kind === "followers" && filter === "known") {
+        return accountFetcher.findKnownFollowers(did, { account, cursor });
+      }
+      if (kind === "followers" && filter === "member") {
+        const dids = await followFetcher.findMemberFollowers(account);
+        return { accounts: await accountFetcher.findProfiles(did, dids) };
+      }
+      return accountFetcher.findFollowList(did, { account, kind, cursor });
+    };
+    const list = await findList();
     const statuses = await backfillFetcher.findMemberStatuses(
       list.accounts.map((item) => item.did),
     );

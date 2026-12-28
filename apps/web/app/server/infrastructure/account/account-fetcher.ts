@@ -96,7 +96,6 @@ export const accountFetcherFactory = ({
           : await agent.call(getFollowers, params);
       const accounts = "follows" in res ? res.follows : res.followers;
       return {
-        subject: toAccount(res.subject),
         accounts: accounts.map(toAccount),
         cursor: res.cursor,
       };
@@ -109,7 +108,6 @@ export const accountFetcherFactory = ({
         cursor,
       });
       return {
-        subject: toAccount(res.subject),
         accounts: res.followers.map(toAccount),
         cursor: res.cursor,
       };
