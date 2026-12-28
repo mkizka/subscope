@@ -6,6 +6,9 @@
       "type": "permission-set",
       "title": "Subscope",
       "detail": "Use Subscope on your behalf.",
+      "detail:lang": {
+        "ja": "あなたのアカウントでSubscopeを利用します。"
+      },
       "permissions": [
         {
           "type": "permission",
