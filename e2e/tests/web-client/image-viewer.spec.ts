@@ -39,4 +39,18 @@ test.describe("画像の拡大表示", () => {
     await expect(viewer).toBeHidden();
     await expect(page).toHaveURL(/\/$/);
   });
+
+  test("imageViewer-e2: 閉じたあとブラウザの進むを選ぶと、もう一度表示する", async ({
+    page,
+  }) => {
+    const viewer = await openViewer(page, {
+      text: "imageViewer-e2: 投稿",
+      alt: "imageViewer-e2: 画像",
+    });
+    await viewer.getByRole("button", { name: "画像を閉じる" }).click();
+    await expect(viewer).toBeHidden();
+
+    await page.goForward();
+    await expect(viewer).toBeVisible();
+  });
 });
