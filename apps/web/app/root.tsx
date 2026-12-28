@@ -13,7 +13,6 @@ import {
 } from "react-router";
 
 import type { Route } from "./+types/root";
-import { useIsGuest } from "./lib/use-is-guest";
 import { usePostTransition } from "./lib/use-post-transition";
 import { getAgent } from "./middlewares/auth";
 import { ErrorPage } from "./pages/client/error-page";
@@ -37,9 +36,8 @@ export const shouldRevalidate = ({
   currentUrl.pathname === "/login" || nextUrl.pathname === "/login";
 
 export function Layout({ children }: { children: React.ReactNode }) {
-  const guest = useIsGuest();
   return (
-    <html lang="ja" data-guest={guest ? "" : undefined}>
+    <html lang="ja">
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
