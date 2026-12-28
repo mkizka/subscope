@@ -117,6 +117,23 @@ test.describe("ログイン", () => {
     await expect(page).toHaveURL("/login");
   });
 
+  test("login-e23: 画面を開いている間にログインが切れると、次に別の画面を開いたときにログイン画面に移動する", async ({
+    page,
+    context,
+  }) => {
+    await login(page);
+    await page.goto("/settings");
+    await page.waitForLoadState("networkidle");
+    await context.clearCookies();
+
+    await page
+      .getByRole("navigation")
+      .getByRole("link", { name: "通知", exact: true })
+      .click();
+
+    await expect(page).toHaveURL("/login");
+  });
+
   test("login-e9: @passportから戻ってきたハンドルでOAuthログインを始める", async ({
     page,
   }) => {

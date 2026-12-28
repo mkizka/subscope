@@ -13,13 +13,8 @@ const findSubscription = async () => {
   return (await registration?.pushManager.getSubscription()) ?? null;
 };
 
-const request = async (method: string, body: unknown) => {
-  const response = await fetch(ENDPOINT, {
-    method,
-    body: JSON.stringify(body),
-  });
-  if (!response.ok) throw new Error(`${method} ${ENDPOINT} failed`);
-};
+const request = (method: string, body: unknown) =>
+  fetchJson(ENDPOINT, { method, body: JSON.stringify(body) });
 
 export const fetchPushSettingState = async (): Promise<PushSettingState> => {
   const publicKey = await fetchPublicKey();
