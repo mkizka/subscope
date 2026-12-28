@@ -9,6 +9,8 @@ import { AccountList } from "@/app/features/account/account-list";
 import { fetchJson, isLoadError } from "@/app/lib/fetch-json";
 import type { loader } from "@/app/routes/api.profile.$handle.$kind";
 
+import { useProfile } from "./use-profile";
+
 type FollowListResponse = Awaited<ReturnType<typeof loader>>["data"];
 
 const titles = { follows: "フォロー", followers: "フォロワー" };
@@ -29,6 +31,7 @@ export function FollowListContainer({ handle, kind }: Props) {
     kind === "followers"
       ? filters.find((value) => value === filterParam)
       : undefined;
+  const profile = useProfile(handle)?.profile;
   const query = useInfiniteQuery({
     queryKey: ["follow-list", handle, kind, filter ?? "all"],
     queryFn: ({ pageParam }) => {
@@ -45,17 +48,13 @@ export function FollowListContainer({ handle, kind }: Props) {
     getNextPageParam: (lastPage) => lastPage.cursor,
     throwOnError: isLoadError,
   });
-  const { data: pages } = query;
-  const data = pages?.pages[0];
-  const accounts = pages?.pages.flatMap((page) => page.accounts);
-
-  const subject = data?.subject;
+  const accounts = query.data?.pages.flatMap((page) => page.accounts);
   return (
     <>
       <PageHeader>
         <BackLink to={`/${handle}`} />
         <h1 className="truncate text-title">
-          {subject ? `${subject.displayName || subject.handle}の` : ""}
+          {profile ? `${profile.displayName || profile.handle}の` : ""}
           {titles[kind]}
         </h1>
       </PageHeader>

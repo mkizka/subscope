@@ -1,17 +1,35 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, within } from "storybook/test";
+import { expect, userEvent, within } from "storybook/test";
 
-import { alice, bob, infinite, queryClient } from "@/.storybook/query-client";
+import {
+  alice,
+  bob,
+  type Data,
+  infinite,
+  queryClient,
+} from "@/.storybook/query-client";
+import type { loader as profileLoader } from "@/app/routes/api.profile.$handle";
 import type { loader as followListLoader } from "@/app/routes/api.profile.$handle.$kind";
 
 import { FollowListPage } from "./follow-list-page";
 
+const dave = {
+  did: "did:plc:dave",
+  handle: "dave.bsky.social",
+  displayName: "Dave",
+} as const;
+
 const meta = {
   beforeEach: () => {
+    for (const profile of [alice, dave]) {
+      queryClient.setQueryData<Data<typeof profileLoader>>(
+        ["profile", profile.handle],
+        { profile, isSelf: false },
+      );
+    }
     queryClient.setQueryData(
       ["follow-list", alice.handle, "follows", "all"],
       infinite<typeof followListLoader>({
-        subject: alice,
         accounts: [
           { ...bob, description: "Bobの自己紹介" },
           { did: "did:plc:carol", handle: "handle.invalid" },
@@ -45,21 +63,22 @@ const emptyData = ({
   queryClient.setQueryData(
     ["follow-list", handle, kind, filter],
     infinite<typeof followListLoader>({
-      subject: { did: "did:plc:dave", handle, displayName: "Dave" },
       accounts: [],
     }),
   );
 };
 
+const pending = (queryKey: string[]) => {
+  queryClient.removeQueries({ queryKey });
+  queryClient
+    .query({ queryKey, queryFn: () => new Promise<never>(() => {}) })
+    .catch(() => {});
+};
+
 export const Loading: Story = {
   beforeEach: () => {
-    queryClient.removeQueries({ queryKey: ["follow-list", alice.handle] });
-    queryClient
-      .query({
-        queryKey: ["follow-list", alice.handle, "follows", "all"],
-        queryFn: () => new Promise<never>(() => {}),
-      })
-      .catch(() => {});
+    pending(["profile", alice.handle]);
+    pending(["follow-list", alice.handle, "follows", "all"]);
   },
 };
 
@@ -71,7 +90,6 @@ export const FollowersTabs: Story = {
     queryClient.setQueryData(
       ["follow-list", alice.handle, "followers", "all"],
       infinite<typeof followListLoader>({
-        subject: alice,
         accounts: [bob],
       }),
     );
@@ -81,6 +99,35 @@ export const FollowersTabs: Story = {
     await expect(canvas.getByRole("tab", { name: "すべて" })).toBeVisible();
     await expect(canvas.getByRole("tab", { name: "知り合い" })).toBeVisible();
     await expect(canvas.getByRole("tab", { name: "メンバー" })).toBeVisible();
+  },
+};
+
+export const TabLoading: Story = {
+  name: "followList-s8: タブを切り替えると、見出しとタブはそのままで、一覧の場所だけを読み込み終えるまでスケルトンにする",
+  args: { kind: "followers" },
+  parameters: { path: "/alice.bsky.social/followers" },
+  beforeEach: () => {
+    queryClient.setQueryData(
+      ["follow-list", alice.handle, "followers", "all"],
+      infinite<typeof followListLoader>({ accounts: [bob] }),
+    );
+    pending(["follow-list", alice.handle, "followers", "known"]);
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await userEvent.click(canvas.getByRole("tab", { name: "知り合い" }));
+
+    await expect(
+      await canvas.findByRole("status", { name: "読み込み中" }),
+    ).toBeVisible();
+    await expect(
+      canvas.getByRole("heading", { name: "Aliceのフォロワー" }),
+    ).toBeVisible();
+    await expect(canvas.getByRole("tab", { name: "知り合い" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
   },
 };
 
@@ -116,7 +163,6 @@ export const KnownFollowers: Story = {
     queryClient.setQueryData(
       ["follow-list", alice.handle, "followers", "known"],
       infinite<typeof followListLoader>({
-        subject: alice,
         accounts: [{ ...bob, description: "Bobの自己紹介" }],
       }),
     );
@@ -148,7 +194,6 @@ export const SensitiveAvatar: Story = {
     queryClient.setQueryData(
       ["follow-list", alice.handle, "follows", "all"],
       infinite<typeof followListLoader>({
-        subject: alice,
         accounts: [
           {
             ...bob,
