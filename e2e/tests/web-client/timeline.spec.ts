@@ -5,8 +5,13 @@ import {
   test,
 } from "@playwright/test";
 
-import { menuItemClick } from "../../helpers/menu";
-import { createRecord, follow, PDS_URL, putRecord } from "../../helpers/pds";
+import {
+  createRecord,
+  follow,
+  PDS_URL,
+  putRecord,
+  uploadImage,
+} from "../../helpers/pds";
 
 const createPosts = async (request: APIRequestContext, texts: string[]) => {
   const session = await request.post(
@@ -454,38 +459,49 @@ test.describe("ローカルタイムライン（未ログイン）", () => {
     return article;
   };
 
-  test("localTimeline-e8: ログインしていないときに投稿を押すと、ログイン画面に移る", async ({
+  test("localTimeline-e8: ログインしていないときに投稿のどこを押しても、ログイン画面に移る", async ({
     page,
-    request,
   }) => {
-    const article = await openGuestPost(
-      { page, request },
-      "localTimeline-e8: 投稿",
-    );
-    await article.getByRole("link", { name: "スレッドを開く" }).click();
-
-    await expect(page).toHaveURL("/login");
-  });
-
-  test("localTimeline-e9: ログインしていないときに、返信・リポスト・引用・いいねを押すと、ログイン画面に移る", async ({
-    page,
-    request,
-  }) => {
-    const article = await openGuestPost(
-      { page, request },
-      "localTimeline-e9: 投稿",
-    );
-    for (const name of ["返信", "リポスト", "引用", "いいね"]) {
+    const text = "localTimeline-e8: 投稿";
+    await createRecord("alice.test", {
+      $type: "app.bsky.feed.post",
+      text,
+      facets: [
+        {
+          index: { byteStart: 0, byteEnd: "localTimeline-e8".length },
+          features: [
+            {
+              $type: "app.bsky.richtext.facet#link",
+              uri: "https://example.com/",
+            },
+          ],
+        },
+      ],
+      embed: {
+        $type: "app.bsky.embed.images",
+        images: [{ image: await uploadImage("alice.test"), alt: "画像" }],
+      },
+      createdAt: new Date().toISOString(),
+    });
+    const article = page.getByRole("article").filter({ hasText: text });
+    await expect(async () => {
       await page.goto("/");
-      if (name === "リポスト" || name === "引用") {
-        await article.locator("button[aria-pressed]").first().click();
-        await article
-          .locator("[popover]")
-          .getByRole("button", { name, exact: true })
-          .click(menuItemClick);
-      } else {
-        await article.getByRole("button", { name }).click();
-      }
+      await expect(article).toBeVisible({ timeout: 1000 });
+    }).toPass();
+
+    await article.click({ position: { x: 1, y: 1 } });
+    await expect(page).toHaveURL("/login");
+
+    for (const target of [
+      article.getByRole("link", { name: "localTimeline-e8" }),
+      article.getByRole("button", { name: "画像" }),
+      article.getByRole("button", { name: "返信" }),
+      article.getByRole("button", { name: "リポスト" }),
+      article.getByRole("button", { name: "いいね" }),
+      article.getByRole("button", { name: "投稿のメニュー" }),
+    ]) {
+      await page.goto("/");
+      await target.click();
 
       await expect(page).toHaveURL("/login");
     }

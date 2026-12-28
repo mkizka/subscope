@@ -1,6 +1,6 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
-import { useLocation } from "react-router";
+import { type MouseEvent, useEffect, useState } from "react";
+import { useLocation, useNavigate } from "react-router";
 
 import { AppLayout } from "@/app/components/app-layout";
 import { PageHeader } from "@/app/components/page-header";
@@ -19,6 +19,7 @@ export function TimelinePage({
   guest?: boolean;
 }) {
   const { key } = useLocation();
+  const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [localTab, setLocalTab] = useState(
     () => defaultLocal || !!queryClient.getQueryData(["local-tab", key]),
@@ -38,6 +39,11 @@ export function TimelinePage({
     }
     window.scrollTo({ top: 0 });
     setLocalTab(value);
+  };
+  const openLogin = (e: MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    void navigate("/login");
   };
   return (
     <AppLayout guest={guest}>
@@ -62,14 +68,16 @@ export function TimelinePage({
         </PageHeader>
       )}
       {!local && <BackfillBannerContainer />}
-      <TimelineFeedContainer
-        local={local}
-        empty={
-          local ? undefined : (
-            <FollowingEmpty onShowLocal={() => setLocalTab(true)} />
-          )
-        }
-      />
+      <div onClickCapture={guest ? openLogin : undefined}>
+        <TimelineFeedContainer
+          local={local}
+          empty={
+            local ? undefined : (
+              <FollowingEmpty onShowLocal={() => setLocalTab(true)} />
+            )
+          }
+        />
+      </div>
     </AppLayout>
   );
 }
