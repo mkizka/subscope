@@ -13,15 +13,11 @@ export function SettingsContainer() {
   const serverHost = useServerHost();
   const submit = useSubmit();
 
-  const logout = async () => {
+  const endSession = async (action: string) => {
     // ログアウトした人の通知がこの端末に届き続けないよう、ログアウトの前に購読を解除する
     await disablePush().catch(() => {});
-    await submit(null, { method: "post", action: "/oauth/logout" });
-  };
-
-  const leave = async () => {
-    await disablePush().catch(() => {});
-    await submit(null, { method: "post", action: "/settings" });
+    window.addEventListener("pageshow", () => window.location.reload());
+    await submit(null, { method: "post", action });
   };
 
   return (
@@ -34,8 +30,8 @@ export function SettingsContainer() {
       isAdmin={me?.isAdmin !== false}
       writePermission={<WritePermissionContainer />}
       pushSetting={<PushSettingContainer />}
-      onLogout={() => void logout()}
-      onLeave={() => void leave()}
+      onLogout={() => void endSession("/oauth/logout")}
+      onLeave={() => void endSession("/settings")}
     />
   );
 }

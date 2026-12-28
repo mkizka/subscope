@@ -1,7 +1,7 @@
 import "./app.css";
 
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Links,
   Meta,
@@ -67,15 +67,6 @@ export default function App() {
   );
   usePostTransition();
   const navigation = useNavigation();
-  const submitting = navigation.state === "submitting";
-  const wasSubmitting = useRef(false);
-
-  useEffect(() => {
-    if (wasSubmitting.current && !submitting) {
-      void queryClient.invalidateQueries();
-    }
-    wasSubmitting.current = submitting;
-  }, [submitting, queryClient]);
 
   useEffect(() => {
     // @ts-expect-error

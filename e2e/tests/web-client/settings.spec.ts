@@ -3,6 +3,11 @@ import { expect, test } from "@playwright/test";
 import { login } from "../../helpers/login";
 import { registerAccount } from "../../helpers/pds";
 
+test.use({
+  channel: "chromium",
+  launchOptions: { ignoreDefaultArgs: ["--disable-back-forward-cache"] },
+});
+
 test.describe("設定", () => {
   test("settings-e2: 「アカウント設定」はログインに使った認可サーバーの `/account` を新しいタブで開くリンクにする", async ({
     page,

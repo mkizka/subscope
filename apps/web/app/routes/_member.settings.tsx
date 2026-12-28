@@ -1,4 +1,4 @@
-import { redirect } from "react-router";
+import { redirectDocument } from "react-router";
 
 import { didContext } from "@/app/context/did";
 import { SettingsPage } from "@/app/pages/client/settings-page";
@@ -8,7 +8,7 @@ import type { Route } from "./+types/_member.settings";
 
 export const action = async ({ request, context }: Route.ActionArgs) => {
   await di.leaveMemberUseCase(context.get(didContext));
-  return redirect("/login", {
+  return redirectDocument("/login", {
     headers: {
       "Set-Cookie": await di.cookieSessionStorage.destroy(
         request.headers.get("Cookie"),

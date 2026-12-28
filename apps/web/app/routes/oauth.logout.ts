@@ -1,4 +1,4 @@
-import { redirect } from "react-router";
+import { redirectDocument } from "react-router";
 
 import { di } from "@/app/server/di";
 
@@ -9,7 +9,7 @@ export const loader = () => {
 };
 
 export const action = async ({ request }: Route.ActionArgs) => {
-  return redirect("/login", {
+  return redirectDocument("/login", {
     headers: {
       "Set-Cookie": await di.cookieSessionStorage.destroy(
         request.headers.get("Cookie"),
