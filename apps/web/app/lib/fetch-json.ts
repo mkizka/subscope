@@ -20,8 +20,8 @@ export async function fetchJson<T>(
   init?: RequestInit,
 ): Promise<T> {
   const response = await fetch(url, init);
-  if (response.redirected) {
-    window.location.assign(response.url);
+  if (response.status === 401) {
+    window.location.assign("/login");
     return new Promise<T>(() => {});
   }
   if (!response.ok) {

@@ -64,7 +64,7 @@ export function NotificationPanelContainer() {
     const observer = new IntersectionObserver(([entry]) => {
       if (!entry?.isIntersecting) return;
       observer.disconnect();
-      void fetch("/api/notifications", {
+      void fetchJson("/api/notifications", {
         method: "POST",
         body: JSON.stringify({ seenAt: latest.indexedAt }),
       });

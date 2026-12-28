@@ -20,15 +20,12 @@ function fetchServerMembers(cursor?: string) {
   );
 }
 
-async function updateServerMember(method: "POST" | "DELETE", did: string) {
-  const response = await fetch("/admin/api/server-members", {
+function updateServerMember(method: "POST" | "DELETE", did: string) {
+  return fetchJson("/admin/api/server-members", {
     method,
     headers: { "content-type": "application/json" },
     body: JSON.stringify({ did }),
   });
-  if (!response.ok) {
-    throw new Error("メンバーの更新に失敗しました");
-  }
 }
 
 export function ServerMemberListContainer() {
