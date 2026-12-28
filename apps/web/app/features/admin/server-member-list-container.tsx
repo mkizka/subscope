@@ -60,8 +60,13 @@ export function ServerMemberListContainer() {
     }),
   });
 
-  const { fetchNextPage, hasNextPage, isFetchingNextPage, isLoading } =
-    serverMembersQuery;
+  const {
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+    isFetchNextPageError,
+    isLoading,
+  } = serverMembersQuery;
 
   return (
     <ServerMemberList
@@ -70,6 +75,7 @@ export function ServerMemberListContainer() {
       isFetchingNextPage={isFetchingNextPage}
       onLoadMore={() => void fetchNextPage({ cancelRefetch: false })}
       hasNextPage={hasNextPage}
+      loadMoreFailed={isFetchNextPageError && !isFetchingNextPage}
       onGrantAdmin={grantAdminMutation.mutate}
       grantingDid={
         grantAdminMutation.isPending ? grantAdminMutation.variables : null

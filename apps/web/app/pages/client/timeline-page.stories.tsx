@@ -667,6 +667,41 @@ export const ReactToSamePosts: Story = {
   },
 };
 
+export const LoadMoreFailed: Story = {
+  name: "error-s2: 続きの読み込みに失敗したときは、再試行せずに「続きを読み込む」ボタンを表示する",
+  beforeEach: () => {
+    queryClient.setQueryData(
+      ["timeline"],
+      infinite<typeof timelineLoader>({
+        posts: TimelineFeedStories.args.posts,
+        cursor: "next",
+      }),
+    );
+    let failed = false;
+    const spy = spyOn(window, "fetch").mockImplementation((url) => {
+      if (url !== "/api/timeline?cursor=next") return new Promise(() => {});
+      if (failed) return Promise.resolve(Response.json({ posts: [] }));
+      failed = true;
+      return Promise.resolve(new Response(null, { status: 500 }));
+    });
+    return () => spy.mockRestore();
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    canvas.getAllByRole("article").at(-1)?.scrollIntoView();
+
+    const button = await canvas.findByRole("button", {
+      name: "続きを読み込む",
+    });
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    await expect(button).toBeVisible();
+
+    await userEvent.click(button);
+
+    await waitFor(() => expect(button).not.toBeInTheDocument());
+  },
+};
+
 const setBackfillStatus = (
   status: Data<typeof backfillStatusLoader>["status"],
 ) => {

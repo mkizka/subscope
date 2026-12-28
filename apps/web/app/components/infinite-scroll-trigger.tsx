@@ -1,11 +1,18 @@
 import { useCallback, useEffect, useRef } from "react";
 
+import { Button } from "./ui/button";
+
 type Props = {
   onIntersect: () => void;
   enabled?: boolean;
+  failed?: boolean;
 };
 
-export function InfiniteScrollTrigger({ onIntersect, enabled = true }: Props) {
+export function InfiniteScrollTrigger({
+  onIntersect,
+  enabled = true,
+  failed = false,
+}: Props) {
   const ref = useRef<HTMLDivElement>(null);
 
   const handleIntersect = useCallback(
@@ -25,7 +32,17 @@ export function InfiniteScrollTrigger({ onIntersect, enabled = true }: Props) {
     });
     observer.observe(el);
     return () => observer.disconnect();
-  }, [handleIntersect]);
+  }, [handleIntersect, failed]);
+
+  if (failed) {
+    return (
+      <div className="flex justify-center py-6">
+        <Button variant="secondary" onClick={onIntersect}>
+          続きを読み込む
+        </Button>
+      </div>
+    );
+  }
 
   return <div ref={ref} />;
 }

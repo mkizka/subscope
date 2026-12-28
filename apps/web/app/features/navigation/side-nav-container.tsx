@@ -13,7 +13,6 @@ const fetchMe = () => fetchJson<MeResponse>("/api/me");
 export const meQueryOptions = {
   queryKey: ["me"],
   queryFn: fetchMe,
-  retry: false,
 };
 
 export function useMe() {

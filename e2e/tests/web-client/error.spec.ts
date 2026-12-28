@@ -94,27 +94,32 @@ test.describe("エラー", () => {
         await page.evaluate(() =>
           window.dispatchEvent(new Event("visibilitychange")),
         );
-        expect(failures).toBeGreaterThan(4);
+        expect(failures).toBeGreaterThan(1);
       }).toPass({ timeout: 20_000 });
 
       await expect(page.getByText(text)).toBeVisible();
     }
   });
 
-  test("error-e6: 最初の読み込みに失敗したときは、空の一覧ではなく「エラーが発生しました」を表示する", async ({
+  test("error-e6: 最初の読み込みに失敗したときは、再試行せずに「エラーが発生しました」を表示する", async ({
     page,
   }) => {
     for (const { path, api } of [
       { path: "/notifications", api: "**/api/notifications?*" },
       { path: "/admin/server-members", api: "**/admin/api/server-members?*" },
     ]) {
-      await page.route(api, (route) => route.fulfill({ status: 500 }));
+      let requests = 0;
+      await page.route(api, async (route) => {
+        requests++;
+        await route.fulfill({ status: 500 });
+      });
 
       await page.goto(path);
 
       await expect(
         page.getByRole("heading", { name: "エラーが発生しました" }),
-      ).toBeVisible({ timeout: 20_000 });
+      ).toBeVisible();
+      expect(requests).toBe(1);
     }
   });
 });

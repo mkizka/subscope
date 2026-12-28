@@ -36,6 +36,7 @@ type Props = {
   notifications: Notification[];
   onLoadMore: () => void;
   hasNextPage: boolean;
+  loadMoreFailed?: boolean;
   isLoading?: boolean;
 };
 
@@ -81,6 +82,7 @@ export function NotificationPanel({
   notifications,
   onLoadMore,
   hasNextPage,
+  loadMoreFailed,
   isLoading,
 }: Props) {
   return (
@@ -189,7 +191,11 @@ export function NotificationPanel({
           })}
         </ul>
       )}
-      <InfiniteScrollTrigger onIntersect={onLoadMore} enabled={hasNextPage} />
+      <InfiniteScrollTrigger
+        onIntersect={onLoadMore}
+        enabled={hasNextPage}
+        failed={loadMoreFailed}
+      />
     </section>
   );
 }

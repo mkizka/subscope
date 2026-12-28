@@ -69,6 +69,7 @@ type Props = {
   isFetchingNextPage?: boolean;
   onLoadMore?: () => void;
   hasNextPage?: boolean;
+  loadMoreFailed?: boolean;
   onGrantAdmin?: (did: string) => void;
   grantingDid?: string | null;
   onRemove?: (did: string) => void;
@@ -82,6 +83,7 @@ export function ServerMemberList({
   isFetchingNextPage,
   onLoadMore,
   hasNextPage,
+  loadMoreFailed,
   onGrantAdmin,
   grantingDid,
   onRemove,
@@ -166,6 +168,7 @@ export function ServerMemberList({
         <InfiniteScrollTrigger
           onIntersect={onLoadMore}
           enabled={hasNextPage && !isFetchingNextPage}
+          failed={loadMoreFailed}
         />
       )}
     </>
