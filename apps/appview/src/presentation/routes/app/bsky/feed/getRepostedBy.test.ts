@@ -65,4 +65,27 @@ describe("app.bsky.feed.getRepostedBy", () => {
       alice.did,
     ]);
   });
+
+  test("getRepostedBy-3: URIのDIDの代わりにハンドルでも投稿を指定できる", async ({
+    db,
+    seed,
+  }) => {
+    // arrange
+    const { client } = await setupApiTest(db);
+    const alice = await seed.account("alice");
+    const bob = await seed.account("bob");
+    const post = await alice.post("本文");
+    await bob.repost(post);
+
+    // act
+    const res = await client.call(getRepostedBy, {
+      uri: asAtUriString(post.uri.replace(alice.did, alice.handle)),
+    });
+
+    // assert
+    expect(res).toMatchObject({
+      uri: post.uri,
+      repostedBy: [{ did: bob.did }],
+    });
+  });
 });
