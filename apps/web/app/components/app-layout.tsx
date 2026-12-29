@@ -31,17 +31,23 @@ export const AppLayout = ({ children, guest, hideTabs }: Props) => {
             lg:grid lg:justify-center lg:px-4
           `,
           guest
-            ? "lg:grid-cols-[minmax(0,27rem)_40rem] lg:gap-16"
+            ? `
+              bg-frame
+              lg:grid-cols-[minmax(0,27rem)_40rem] lg:gap-16
+            `
             : "lg:grid-cols-[15rem_minmax(0,var(--container-main))] lg:gap-8",
         )}
       >
         <WriteGateContainer>
           {!guest && <SplashContainer />}
           <aside
-            className="
-              hidden text-on-frame [view-transition-name:nav]
-              lg:sticky lg:top-0 lg:block lg:h-dvh
-            "
+            className={clsx(
+              `
+                hidden text-on-frame
+                lg:sticky lg:top-0 lg:block lg:h-dvh
+              `,
+              !guest && "[view-transition-name:nav]",
+            )}
           >
             {guest ? <GuestNav placement="side" /> : <SideNavContainer />}
           </aside>
