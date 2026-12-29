@@ -180,7 +180,7 @@ test.describe("メンバー", () => {
     await registerAccount("dave.test", await createInviteCode());
   });
 
-  test("adminAccounts-e9: メンバーから外したアカウントは、ログインしたままでも次に画面を開くとログイン画面に移動する", async ({
+  test("adminAccounts-e9: メンバーから外したアカウントは、すべての端末でログアウトする", async ({
     page,
     browser,
   }) => {
@@ -213,6 +213,7 @@ test.describe("メンバー", () => {
     await memberPage.goto("/notifications");
 
     await expect(memberPage).toHaveURL("/login");
+    await expect(memberPage.getByLabel("Atmosphereアカウント")).toBeVisible();
     await context.close();
   });
 

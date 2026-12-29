@@ -142,6 +142,14 @@ export const oauthClientFactory = async ({
         return null;
       }
     },
+    async revoke(did) {
+      try {
+        await client.revoke(did);
+      } catch (e) {
+        logger.warn(e, "Failed to revoke OAuth session");
+        await oauthSessionStore.del(did);
+      }
+    },
     async canWrite(did) {
       const session = await client.restore(did);
       const { scope } = tokenInfoSchema.parse(await session.getTokenInfo());

@@ -86,6 +86,39 @@ test.describe("設定（管理者でないメンバー）", () => {
     await login(page, { handle: "heidi.test", url: "/login" });
     await expect(page.getByLabel("招待コード")).toBeVisible();
   });
+
+  test("settings-e6: サーバー登録を解除すると、ほかの端末でもログアウトする", async ({
+    page,
+    browser,
+  }) => {
+    const adminPage = await browser.newPage({
+      storageState: ".auth/alice.json",
+    });
+    const response = await adminPage.request.post("/admin/api/invite-codes");
+    // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
+    const { code } = (await response.json()) as { code: string };
+    await adminPage.close();
+    await registerAccount("heidi.test", code);
+    const otherContext = await browser.newContext({
+      storageState: { cookies: [], origins: [] },
+    });
+    const otherPage = await otherContext.newPage();
+    await login(otherPage, { handle: "heidi.test" });
+    await login(page, { handle: "heidi.test" });
+
+    await page.goto("/settings");
+    await page.getByRole("button", { name: "登録を解除" }).click();
+    await page
+      .getByRole("dialog")
+      .getByRole("button", { name: "サーバー登録を解除" })
+      .click();
+    await expect(page).toHaveURL("/login");
+    await otherPage.goto("/settings");
+
+    await expect(otherPage).toHaveURL("/login");
+    await expect(otherPage.getByLabel("Atmosphereアカウント")).toBeVisible();
+    await otherContext.close();
+  });
 });
 
 test.describe("設定（未ログイン）", () => {

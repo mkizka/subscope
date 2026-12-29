@@ -1,6 +1,13 @@
 import { expect, test as base } from "@playwright/test";
 
-import { createRecord, follow, putRecord } from "../../helpers/pds";
+import { login } from "../../helpers/login";
+import {
+  createRecord,
+  follow,
+  putRecord,
+  registerAccount,
+  resolveHandle,
+} from "../../helpers/pds";
 import { openDevice } from "../../helpers/push";
 
 type Device = Awaited<ReturnType<typeof openDevice>>;
@@ -32,9 +39,9 @@ const turnOn = async ({ page }: Device) => {
   ).toBeChecked();
 };
 
-const likeAlicePost = async (text: string) => {
+const likePost = async (handle: string, text: string) => {
   const createdAt = new Date().toISOString();
-  const post = await createRecord("alice.test", {
+  const post = await createRecord(handle, {
     $type: "app.bsky.feed.post",
     text,
     createdAt,
@@ -52,12 +59,26 @@ const likeAlicePost = async (text: string) => {
       displayName: "Bob",
     },
   });
-  await follow("alice.test", "bob.test");
+  await follow(handle, "bob.test");
   await createRecord("bob.test", {
     $type: "app.bsky.feed.like",
     subject: { uri: post.uri, cid: post.cid },
     createdAt,
   });
+};
+
+const registerHeidi = async (adminDevice: Device) => {
+  const response = await adminDevice.page.request.post(
+    "/admin/api/invite-codes",
+  );
+  // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
+  const { code } = (await response.json()) as { code: string };
+  await registerAccount("heidi.test", code);
+};
+
+const loginAsHeidi = async ({ context, page }: Device) => {
+  await context.clearCookies();
+  await login(page, { handle: "heidi.test" });
 };
 
 test.describe("プッシュ通知", () => {
@@ -68,7 +89,7 @@ test.describe("プッシュ通知", () => {
     await turnOn(device);
     const text = `pushSetting-e1: ${new Date().toISOString()}`;
 
-    await likeAlicePost(text);
+    await likePost("alice.test", text);
 
     await expect
       .poll(() => device.receiver.requests.map((push) => push.json()), {
@@ -89,7 +110,7 @@ test.describe("プッシュ通知", () => {
       turnedOff.page.getByRole("switch", { name: "プッシュ通知" }),
     ).not.toBeChecked();
 
-    await likeAlicePost(`pushSetting-e2: ${new Date().toISOString()}`);
+    await likePost("alice.test", `pushSetting-e2: ${new Date().toISOString()}`);
 
     await expect
       .poll(() => other.receiver.requests.length, { timeout: 30_000 })
@@ -112,7 +133,7 @@ test.describe("プッシュ通知", () => {
       .click();
     await expect(loggedOut.page).toHaveURL("/login");
 
-    await likeAlicePost(`pushSetting-e3: ${new Date().toISOString()}`);
+    await likePost("alice.test", `pushSetting-e3: ${new Date().toISOString()}`);
 
     await expect
       .poll(() => other.receiver.requests.length, { timeout: 30_000 })
@@ -150,5 +171,63 @@ test.describe("プッシュ通知", () => {
     await expect(
       page.getByRole("switch", { name: "プッシュ通知" }),
     ).toBeChecked();
+  });
+
+  test("pushSetting-e6: サーバー登録を解除すると、登録し直しても、以前オンにした端末へプッシュ通知を送らない", async ({
+    newDevice,
+  }) => {
+    const admin = await newDevice();
+    const before = await newDevice();
+    const after = await newDevice();
+    await registerHeidi(admin);
+    await loginAsHeidi(before);
+    await turnOn(before);
+    const leaving = await newDevice();
+    await loginAsHeidi(leaving);
+    await leaving.page.goto("/settings");
+    await leaving.page.getByRole("button", { name: "登録を解除" }).click();
+    await leaving.page
+      .getByRole("dialog")
+      .getByRole("button", { name: "サーバー登録を解除" })
+      .click();
+    await expect(leaving.page).toHaveURL("/login");
+
+    await registerHeidi(admin);
+    await loginAsHeidi(after);
+    await turnOn(after);
+
+    await likePost("heidi.test", `pushSetting-e6: ${new Date().toISOString()}`);
+
+    await expect
+      .poll(() => after.receiver.requests.length, { timeout: 30_000 })
+      .toBeGreaterThan(0);
+    expect(before.receiver.requests).toEqual([]);
+  });
+
+  test("pushSetting-e7: 管理者がメンバーから外したアカウントには、登録し直しても、以前オンにした端末へプッシュ通知を送らない", async ({
+    newDevice,
+  }) => {
+    const admin = await newDevice();
+    const before = await newDevice();
+    const after = await newDevice();
+    await registerHeidi(admin);
+    await loginAsHeidi(before);
+    await turnOn(before);
+    const response = await admin.page.request.delete(
+      "/admin/api/server-members",
+      { data: { did: await resolveHandle("heidi.test") } },
+    );
+    expect(response.ok()).toBe(true);
+
+    await registerHeidi(admin);
+    await loginAsHeidi(after);
+    await turnOn(after);
+
+    await likePost("heidi.test", `pushSetting-e7: ${new Date().toISOString()}`);
+
+    await expect
+      .poll(() => after.receiver.requests.length, { timeout: 30_000 })
+      .toBeGreaterThan(0);
+    expect(before.receiver.requests).toEqual([]);
   });
 });
