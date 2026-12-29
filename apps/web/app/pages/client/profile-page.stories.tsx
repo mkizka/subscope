@@ -92,6 +92,20 @@ export const NonMember: Story = {
   },
 };
 
+export const NonMemberFollowedBy: Story = {
+  beforeEach: () => {
+    seed({
+      profile: {
+        ...alice,
+        followsCount: 1,
+        followersCount: 0,
+        viewer: { followedBy: "at://did:plc:alice/app.bsky.graph.follow/1" },
+      },
+      backfillStatus: undefined,
+    });
+  },
+};
+
 export const NonMemberBadgeHelp: Story = {
   beforeEach: NonMember.beforeEach,
   decorators: [

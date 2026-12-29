@@ -134,7 +134,7 @@ export function ProfileHeader({
         </div>
         <div className="min-w-0">
           <h2 className="truncate text-display">{displayName || handle}</h2>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
             {displayName && (
               <p className="truncate text-label text-muted">@{handle}</p>
             )}
