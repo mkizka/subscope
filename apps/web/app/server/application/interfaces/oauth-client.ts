@@ -18,6 +18,7 @@ export interface IOAuthClient {
     params: URLSearchParams,
   ) => Promise<{ client: Client | null; state: OAuthState }>;
   restore: (did: string) => Promise<Client | null>;
+  revoke: (did: string) => Promise<void>;
   canWrite: (did: string) => Promise<boolean>;
   getAccountUrl: (did: string) => Promise<string | null>;
   scope: string;

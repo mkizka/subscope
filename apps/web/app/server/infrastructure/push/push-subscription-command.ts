@@ -28,4 +28,9 @@ export const pushSubscriptionCommandFactory = ({
         ),
       );
   },
+  async deleteAll(did) {
+    await db
+      .delete(schema.pushSubscriptions)
+      .where(eq(schema.pushSubscriptions.accountDid, did));
+  },
 });

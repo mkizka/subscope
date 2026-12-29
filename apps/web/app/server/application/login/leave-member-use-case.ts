@@ -1,15 +1,16 @@
-import type { IMemberCache } from "@/app/server/application/interfaces/member-cache";
 import type { ISubscopeWriter } from "@/app/server/application/interfaces/subscope-writer";
+
+import type { clearMemberDataFactory } from "./clear-member-data";
 
 export const leaveMemberUseCaseFactory =
   ({
     subscopeWriter,
-    memberCache,
+    clearMemberData,
   }: {
     subscopeWriter: ISubscopeWriter;
-    memberCache: IMemberCache;
+    clearMemberData: ReturnType<typeof clearMemberDataFactory>;
   }) =>
   async (did: string) => {
     await subscopeWriter.unsubscribe(did);
-    await memberCache.delete(did);
+    await clearMemberData(did);
   };

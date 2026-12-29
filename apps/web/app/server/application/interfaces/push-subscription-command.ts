@@ -7,4 +7,5 @@ export type PushSubscriptionDto = {
 export interface IPushSubscriptionCommand {
   upsert: (did: string, subscription: PushSubscriptionDto) => Promise<void>;
   delete: (did: string, endpoint: string) => Promise<void>;
+  deleteAll: (did: string) => Promise<void>;
 }
