@@ -24,7 +24,7 @@ import type { IAssetUrlBuilder } from "../interfaces/asset-url-builder.js";
 import { gateUri } from "../utils/gate-uri.js";
 import { asLexMap } from "../utils/lex.js";
 import type { GeneratorViews } from "./generator-views.js";
-import { toLabelViews } from "./label-views.js";
+import { toLabelViews, toSelfLabelViews } from "./label-views.js";
 import type { ProfileViews } from "./profile-views.js";
 import type { ViewContext } from "./view-context.js";
 
@@ -179,7 +179,7 @@ export class EmbedViews {
       likeCount: stats?.likeCount ?? 0,
       quoteCount: stats?.quoteCount ?? 0,
       embeds: embed ? [embed] : [],
-      labels: toLabelViews(labels),
+      labels: [...toLabelViews(labels), ...toSelfLabelViews(record)],
       indexedAt: toDatetimeString(post.indexedAt),
     };
   }
