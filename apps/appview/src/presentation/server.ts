@@ -1,6 +1,6 @@
 import type { ILoggerManager, Logger } from "@repo/common/interface";
 import { loggingMiddleware } from "@repo/common/utils";
-import type { RequestHandler, Router } from "express";
+import type { Router } from "express";
 import express from "express";
 import promBundle from "express-prom-bundle";
 
@@ -20,7 +20,7 @@ export class AppViewServer {
     env,
   }: {
     loggerManager: ILoggerManager;
-    lexRouter: RequestHandler;
+    lexRouter: Router;
     healthRouter: Router;
     wellKnownRouter: Router;
     env: Pick<Env, "NODE_ENV" | "PORT">;

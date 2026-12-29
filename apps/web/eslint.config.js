@@ -55,20 +55,6 @@ export default defineConfig(
       ],
     },
   },
-  {
-    files: ["app/server/**/*.ts"],
-    rules: {
-      "no-restricted-syntax": [
-        "error",
-        {
-          selector:
-            "VariableDeclarator[id.name=/Factory$/] > ArrowFunctionExpression > :function, VariableDeclarator[id.name=/Factory$/] > ArrowFunctionExpression > BlockStatement > ReturnStatement > :function",
-          message:
-            "ファクトリは関数ではなく、メソッドを持つオブジェクトを返してください。",
-        },
-      ],
-    },
-  },
   storybook.configs["flat/recommended"],
   {
     files: ["app/**/*.stories.tsx"],
