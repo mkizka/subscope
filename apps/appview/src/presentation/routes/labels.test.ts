@@ -168,4 +168,35 @@ describe("ラベル", () => {
       },
     });
   });
+
+  test("labels-7: 引用された投稿のlabelsにも、その投稿のセルフラベルを含める", async ({
+    db,
+    seed,
+  }) => {
+    // arrange
+    const { client } = await setupApiTest(db);
+    const alice = await seed.account("alice");
+    const quoted = await alice.post("引用元", { labels: ["porn"] });
+    const post = await alice.quote(quoted, "引用");
+
+    // act
+    const res = await client.call(getPosts, {
+      uris: [asAtUriString(post.uri)],
+    });
+
+    // assert
+    expect(res.posts[0]?.embed).toMatchObject({
+      record: {
+        labels: [
+          {
+            src: alice.did,
+            uri: quoted.uri,
+            cid: quoted.cid,
+            val: "porn",
+            cts: quoted.createdAt.toISOString(),
+          },
+        ],
+      },
+    });
+  });
 });
