@@ -21,7 +21,7 @@ export const loader = async ({ request }: Route.LoaderArgs) => {
   const { searchParams } = new URL(request.url);
   return data({
     step,
-    policy: await di.getRegistrationPolicyUseCase(),
+    policy: await di.getRegistrationPolicyUseCase.execute(),
     loginError:
       searchParams.get("error") === "auth_failed"
         ? "ログインできませんでした。ハンドルを確認して、もう一度お試しください"

@@ -9,7 +9,7 @@ import { di } from "@/app/server/di";
 import type { Route } from "./+types/admin.settings";
 
 export const loader = async () => {
-  return data({ policy: await di.getRegistrationPolicyUseCase() });
+  return data({ policy: await di.getRegistrationPolicyUseCase.execute() });
 };
 
 export const action = async ({ request, context }: Route.ActionArgs) => {
@@ -19,7 +19,7 @@ export const action = async ({ request, context }: Route.ActionArgs) => {
   if (submission.status !== "success") {
     return data(submission.reply(), { status: 400 });
   }
-  await di.updateRegistrationPolicyUseCase(
+  await di.updateRegistrationPolicyUseCase.execute(
     context.get(didContext),
     submission.value,
   );
