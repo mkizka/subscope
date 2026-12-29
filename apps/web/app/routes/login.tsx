@@ -26,6 +26,7 @@ export const loader = async ({ request }: Route.LoaderArgs) => {
       searchParams.get("error") === "auth_failed"
         ? "ログインできませんでした。ハンドルを確認して、もう一度お試しください"
         : undefined,
+    termsUrl: di.env.TERMS_URL,
   } as const);
 };
 
@@ -73,6 +74,7 @@ export default function Login({ loaderData }: Route.ComponentProps) {
       step={loaderData.step}
       loginError={loaderData.loginError}
       policy={loaderData.policy}
+      termsUrl={loaderData.termsUrl}
     />
   );
 }

@@ -14,6 +14,7 @@ type Props = {
   step: "setup" | "login" | "inviteCode" | "full";
   loginError?: string;
   policy?: RegistrationPolicy;
+  termsUrl?: string;
 };
 
 function LogoutForm() {
@@ -30,6 +31,7 @@ export function LoginPage({
   step,
   loginError,
   policy = { mode: "inviteCode" },
+  termsUrl,
 }: Props) {
   return (
     <ViewTransition default="none" enter="page-enter" exit="page-exit">
@@ -125,6 +127,19 @@ export function LoginPage({
               <p>定員に達したため、このサーバーには登録できません</p>
             )}
             {(step === "inviteCode" || step === "full") && <LogoutForm />}
+            {termsUrl && (
+              <a
+                href={termsUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="
+                  self-center text-label text-brand
+                  hover:underline
+                "
+              >
+                利用規約・プライバシーポリシー
+              </a>
+            )}
           </div>
         </div>
       </main>
