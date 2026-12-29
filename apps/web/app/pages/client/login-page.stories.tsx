@@ -44,6 +44,12 @@ export const Full: Story = {
   },
 };
 
+export const Terms: Story = {
+  args: {
+    termsUrl: "https://example.com/terms",
+  },
+};
+
 export const FullLogout: Story = {
   name: "login-s12: 定員に達して登録できないときは、ログアウトのボタンを出す",
   args: {
@@ -218,5 +224,19 @@ export const ReadonlyButtons: Story = {
     await expect(
       canvas.getByText("または以下でログイン（閲覧のみ）"),
     ).toBeVisible();
+  },
+};
+
+export const TermsLink: Story = {
+  name: "login-s23: 規約のURLを設定したサーバーのログイン画面には、利用規約・プライバシーポリシーを新しいタブで開くリンクを出す",
+  args: {
+    termsUrl: "https://example.com/terms",
+  },
+  play: async ({ canvasElement }) => {
+    const link = within(canvasElement).getByRole("link", {
+      name: "利用規約・プライバシーポリシー",
+    });
+    await expect(link).toHaveAttribute("href", "https://example.com/terms");
+    await expect(link).toHaveAttribute("target", "_blank");
   },
 };

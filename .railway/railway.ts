@@ -102,6 +102,8 @@ export default defineRailway(() => {
       PRIVATE_KEY_ES256_B64: preserve(),
       ADMIN_API_TOKEN: preserve(),
       VAPID_PUBLIC_KEY: "${{Worker.VAPID_PUBLIC_KEY}}",
+      TERMS_URL:
+        "https://gist.github.com/mkizka/086797c7d65af82950eee120d4601f37",
     },
   });
 

@@ -58,6 +58,7 @@ const schema = z
       prod: z.string().optional(),
       dev: z.string().default(DEVELOPMENT_VAPID_PUBLIC_KEY),
     }),
+    TERMS_URL: z.url().optional(),
     ATPROTO_PLC_URL: z.string().default("https://plc.directory"),
     ATPROTO_HANDLE_RESOLVER_URL: z.url().optional(),
     BLUESKY_PDS_URL: z.url().default("https://bsky.social"),
