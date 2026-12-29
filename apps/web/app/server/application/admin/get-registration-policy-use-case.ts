@@ -1,6 +1,11 @@
 import type { ISubscopeFetcher } from "@/app/server/application/interfaces/subscope-fetcher";
 
-export const getRegistrationPolicyUseCaseFactory =
-  ({ subscopeFetcher }: { subscopeFetcher: ISubscopeFetcher }) =>
-  () =>
-    subscopeFetcher.getRegistrationPolicy();
+export const getRegistrationPolicyUseCaseFactory = ({
+  subscopeFetcher,
+}: {
+  subscopeFetcher: ISubscopeFetcher;
+}) => ({
+  execute() {
+    return subscopeFetcher.getRegistrationPolicy();
+  },
+});

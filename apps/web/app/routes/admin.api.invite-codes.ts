@@ -12,7 +12,7 @@ export const loader = async ({ request, context }: Route.LoaderArgs) => {
   const cursor = new URL(request.url).searchParams.get("cursor") ?? undefined;
 
   try {
-    return data(await di.getInviteCodesUseCase(did, cursor));
+    return data(await di.getInviteCodesUseCase.execute(did, cursor));
   } catch (e) {
     if (
       e instanceof XrpcResponseError &&
@@ -32,10 +32,10 @@ export const action = async ({ request, context }: Route.ActionArgs) => {
       const { code } = z
         .object({ code: z.string() })
         .parse(await request.json());
-      await di.deleteInviteCodeUseCase(did, code);
+      await di.deleteInviteCodeUseCase.execute(did, code);
       return data({ success: true });
     }
-    return data(await di.createInviteCodeUseCase(did));
+    return data(await di.createInviteCodeUseCase.execute(did));
   } catch (e) {
     if (
       e instanceof XrpcResponseError &&

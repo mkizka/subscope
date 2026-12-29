@@ -16,7 +16,7 @@ export const loader = async ({ request, context }: Route.LoaderArgs) => {
   try {
     const url = new URL(request.url);
     const cursor = url.searchParams.get("cursor") ?? undefined;
-    return data(await di.listServerMembersUseCase(did, cursor));
+    return data(await di.listServerMembersUseCase.execute(did, cursor));
   } catch (e) {
     if (
       e instanceof XrpcResponseError &&
@@ -44,7 +44,10 @@ export const action = async ({ request, context }: Route.ActionArgs) => {
       if (submission.status !== "success") {
         return data(submission.reply());
       }
-      const result = await di.addMemberUseCase(did, submission.value.actor);
+      const result = await di.addMemberUseCase.execute(
+        did,
+        submission.value.actor,
+      );
       if (result === "added") {
         return data(submission.reply());
       }
