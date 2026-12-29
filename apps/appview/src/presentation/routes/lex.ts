@@ -1,6 +1,6 @@
 import { LexRouter } from "@atproto/lex-server";
 import { toRequestListener } from "@atproto/lex-server/nodejs";
-import type { RequestHandler } from "express";
+import { Router } from "express";
 
 import type { GetPreferences } from "./app/bsky/actor/getPreferences.js";
 import type { GetProfile } from "./app/bsky/actor/getProfile.js";
@@ -106,15 +106,17 @@ export const lexRouterFactory = (handlers: {
   getPostThreadV2: GetPostThreadV2;
   getPostThreadOtherV2: GetPostThreadOtherV2;
   searchPostsV2: SearchPostsV2;
-}): RequestHandler => {
-  const router = new LexRouter();
+}): Router => {
+  const lexRouter = new LexRouter();
   for (const handler of Object.values(handlers)) {
-    handler.handle(router);
+    handler.handle(lexRouter);
   }
-  const listener = toRequestListener(router.fetch);
-  return (req, ...rest) => {
+  const listener = toRequestListener(lexRouter.fetch);
+  const router = Router();
+  router.use((req, ...rest) => {
     delete req.headers.referer;
     delete req.headers.referrer;
     listener(req, ...rest);
-  };
+  });
+  return router;
 };

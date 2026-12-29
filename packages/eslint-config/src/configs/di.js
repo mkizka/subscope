@@ -3,7 +3,10 @@ import plugin from "../plugins/di.js";
 export const di = [
   {
     plugins: { di: plugin },
-    rules: { "di/no-arrow-function": "error" },
+    rules: {
+      "di/no-arrow-function": "error",
+      "di/no-function-returning-factory": "error",
+    },
   },
   {
     files: ["**/shared/registry.ts"],
