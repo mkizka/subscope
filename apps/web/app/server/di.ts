@@ -33,9 +33,9 @@ import { getListsPageUseCaseFactory } from "./application/list/get-lists-page-us
 import { removeListMemberUseCaseFactory } from "./application/list/remove-list-member-use-case";
 import { updateListUseCaseFactory } from "./application/list/update-list-use-case";
 import { checkMemberUseCaseFactory } from "./application/login/check-member-use-case";
-import { clearMemberDataFactory } from "./application/login/clear-member-data";
 import { getLoginStepUseCaseFactory } from "./application/login/get-login-step-use-case";
 import { leaveMemberUseCaseFactory } from "./application/login/leave-member-use-case";
+import { memberDataServiceFactory } from "./application/login/member-data-service";
 import { oauthCallbackUseCaseFactory } from "./application/login/oauth-callback-use-case";
 import { registerAccountUseCaseFactory } from "./application/login/register-account-use-case";
 import { countUnreadNotificationsUseCaseFactory } from "./application/notification/count-unread-notifications-use-case";
@@ -134,13 +134,13 @@ export const di = await createRegistry()
   )
   .service("pushSubscriptionCommand", ["db"], pushSubscriptionCommandFactory)
   .service(
-    "clearMemberData",
+    "memberDataService",
     ["memberCache", "pushSubscriptionCommand", "oauthClient"],
-    clearMemberDataFactory,
+    memberDataServiceFactory,
   )
   .service(
     "leaveMemberUseCase",
-    ["subscopeWriter", "clearMemberData"],
+    ["subscopeWriter", "memberDataService"],
     leaveMemberUseCaseFactory,
   )
   .service(
@@ -236,7 +236,7 @@ export const di = await createRegistry()
   .service("addMemberUseCase", ["adminWriter"], addMemberUseCaseFactory)
   .service(
     "removeMemberUseCase",
-    ["adminWriter", "clearMemberData"],
+    ["adminWriter", "memberDataService"],
     removeMemberUseCaseFactory,
   )
   .service("grantAdminUseCase", ["adminWriter"], grantAdminUseCaseFactory)

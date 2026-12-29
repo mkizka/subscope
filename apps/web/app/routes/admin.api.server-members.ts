@@ -59,7 +59,7 @@ export const action = async ({ request, context }: Route.ActionArgs) => {
       request.method === "DELETE"
         ? di.removeMemberUseCase
         : di.grantAdminUseCase;
-    await useCase(did, target);
+    await useCase.execute(did, target);
     return data({ success: true });
   } catch (e) {
     if (
