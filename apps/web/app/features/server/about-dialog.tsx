@@ -108,7 +108,7 @@ export function AboutDialog({ children }: Props) {
             </li>
             <li id="about-note-2">
               2.
-              今はリレー、plc.directory、モデレーションでBlueskyのものを使っています。詳しい人なら自前のものに置き換えられるはずです。動画の配信もBlueskyのものを使っています。
+              今は動画、リレー、plc.directory、モデレーションでBlueskyのものを使っています。
             </li>
           </ol>
         </div>
