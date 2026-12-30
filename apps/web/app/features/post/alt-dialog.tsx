@@ -52,7 +52,7 @@ export function AltDialog({ imageUrl, defaultValue, onSave, onClose }: Props) {
         rows={4}
         autoFocus
         className="
-          resize-none rounded-xl border border-line px-3 py-2 text-body
+          resize-none rounded-xl border border-line px-3 py-2 text-input
         "
         value={alt}
         onChange={(e) => setAlt(e.target.value)}

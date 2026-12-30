@@ -87,7 +87,7 @@ export const FocusedPost: Story = {
     });
 
     await expect(within(focused).getByText("選んだ投稿です")).toHaveStyle({
-      fontSize: "20px",
+      fontSize: "19px",
     });
     await expect(focused.querySelector("time")).toHaveTextContent(
       /\d{4}\/\d{2}\/\d{2} \d{1,2}:\d{2}/,

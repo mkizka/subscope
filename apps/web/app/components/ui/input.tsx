@@ -12,7 +12,7 @@ export function Input({ label, error, ...props }: Props) {
       {label && <span className="text-label">{label}</span>}
       <input
         className={clsx(
-          "h-10 rounded-full border bg-surface px-4 text-body",
+          "h-10 rounded-full border bg-surface px-4 text-input",
           error ? "border-danger" : "border-line",
         )}
         aria-invalid={!!error}

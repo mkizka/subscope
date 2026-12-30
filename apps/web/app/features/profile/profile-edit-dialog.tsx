@@ -111,7 +111,7 @@ export function ProfileEditDialog({
                 rows={4}
                 maxLength={256}
                 className="
-                  resize-none rounded-xl border border-line px-3 py-2 text-body
+                  resize-none rounded-xl border border-line px-3 py-2 text-input
                 "
                 defaultValue={description}
               />

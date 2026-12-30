@@ -186,7 +186,7 @@ export function PostForm({
               autoFocus
               className="
                 field-sizing-content min-h-[4lh] resize-none bg-transparent
-                text-body outline-none
+                text-input outline-none
               "
               value={text}
               onChange={(e) => changeText(e.target.value)}

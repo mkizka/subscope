@@ -25,42 +25,47 @@ colors:
 typography:
   hero:
     fontFamily: Noto Sans JP
-    fontSize: 28px
+    fontSize: 26px
     fontWeight: 700
     lineHeight: 1.3
   display:
     fontFamily: Noto Sans JP
-    fontSize: 24px
+    fontSize: 22px
     fontWeight: 700
     lineHeight: 1.3
   title:
     fontFamily: Noto Sans JP
-    fontSize: 20px
+    fontSize: 19px
     fontWeight: 700
     lineHeight: 1.4
   heading:
     fontFamily: Noto Sans JP
-    fontSize: 18px
+    fontSize: 17px
     fontWeight: 700
     lineHeight: 1.4
   body-lg:
     fontFamily: Noto Sans JP
-    fontSize: 18px
+    fontSize: 17px
     fontWeight: 400
     lineHeight: 1.7
   body:
+    fontFamily: Noto Sans JP
+    fontSize: 15px
+    fontWeight: 400
+    lineHeight: 1.7
+  input:
     fontFamily: Noto Sans JP
     fontSize: 16px
     fontWeight: 400
     lineHeight: 1.7
   label:
     fontFamily: Noto Sans JP
-    fontSize: 14px
+    fontSize: 13px
     fontWeight: 400
     lineHeight: 1.4
   caption:
     fontFamily: Noto Sans JP
-    fontSize: 12px
+    fontSize: 11px
     fontWeight: 400
     lineHeight: 1.4
 rounded:
@@ -113,7 +118,7 @@ components:
   input:
     backgroundColor: "{colors.surface}"
     textColor: "{colors.ink}"
-    typography: "{typography.body}"
+    typography: "{typography.input}"
     rounded: "{rounded.full}"
     height: 40px
     padding: 16px
@@ -219,18 +224,19 @@ Blueskyが使えなくなったときに、同じ会話をそのまま続けら�
 
 ## Typography
 
-フォントはNoto Sans JPだけを使い(`@fontsource/noto-sans-jp` をunicode-rangeの分割済みで配信し、使う文字のぶんだけ読み込む)、太さは400と700の2つだけにする。文字の大きさは下の8段階を `text-{名前}` のクラスで指定する。大きさ・行の高さ・太さが一度に決まるので、`font-bold` や `leading-*` を重ねない。
+フォントはNoto Sans JPだけを使い(`@fontsource/noto-sans-jp` をunicode-rangeの分割済みで配信し、使う文字のぶんだけ読み込む)、太さは400と700の2つだけにする。文字の大きさは下の9種類を `text-{名前}` のクラスで指定する。大きさ・行の高さ・太さが一度に決まるので、`font-bold` や `leading-*` を重ねない。
 
 | 名前      | 大きさ           | 太さ | 行の高さ | 使う場所                                                                       |
 | --------- | ---------------- | ---- | -------- | ------------------------------------------------------------------------------ |
-| `hero`    | 28px（PCは40px） | 700  | 1.3      | 未ログインのトップのサービス名                                                 |
-| `display` | 24px（PCは28px） | 700  | 1.3      | プロフィールの表示名                                                           |
-| `title`   | 20px             | 700  | 1.4      | ページの見出し                                                                 |
-| `heading` | 18px             | 700  | 1.4      | セクション・ダイアログの見出し                                                 |
-| `body-lg` | 18px（PCは20px） | 400  | 1.7      | スレッドで選んだ投稿の本文                                                     |
-| `body`    | 16px             | 400  | 1.7      | 投稿本文、自己紹介、人やリストの名前、入力欄、ナビ、スマホのメニュー           |
-| `label`   | 14px             | 400  | 1.4      | ハンドル・日時・件数、一覧の説明文、埋め込みの中身、ボタン、タブ、PCのメニュー |
-| `caption` | 12px             | 400  | 1.4      | バッジ、「○○さんがリポスト」などの注記、動画の再生時間                         |
+| `hero`    | 26px（PCは38px） | 700  | 1.3      | 未ログインのトップのサービス名                                                 |
+| `display` | 22px（PCは26px） | 700  | 1.3      | プロフィールの表示名                                                           |
+| `title`   | 19px             | 700  | 1.4      | ページの見出し                                                                 |
+| `heading` | 17px             | 700  | 1.4      | セクション・ダイアログの見出し                                                 |
+| `body-lg` | 17px（PCは19px） | 400  | 1.7      | スレッドで選んだ投稿の本文                                                     |
+| `body`    | 15px             | 400  | 1.7      | 投稿本文、自己紹介、人やリストの名前、ナビ、スマホのメニュー                   |
+| `input`   | 16px             | 400  | 1.7      | 入力欄                                                                         |
+| `label`   | 13px             | 400  | 1.4      | ハンドル・日時・件数、一覧の説明文、埋め込みの中身、ボタン、タブ、PCのメニュー |
+| `caption` | 11px             | 400  | 1.4      | バッジ、「○○さんがリポスト」などの注記、動画の再生時間                         |
 
 役割ごとの使い分け
 
@@ -244,7 +250,7 @@ Blueskyが使えなくなったときに、同じ会話をそのまま続けら�
 - 例外として、名前、主ボタン、選択中のタブとナビだけは `font-bold` を足してよい
 - モバイルとPCで大きさを変えるのは `hero`・`display`・`body-lg` だけ
 - 文字を持つ要素には必ず上のどれかを付ける（親から何も継がないとブラウザ標準の16px・行間1.5になる）
-- 入力欄はiOSで拡大されないよう `body` 以上にする
+- 入力欄はiOSで拡大されないよう `input` にする
 - 長いURLや英単語で崩れないよう、投稿本文には `wrap-break-word whitespace-pre-wrap` を付ける
 
 ## Layout
