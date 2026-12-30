@@ -353,7 +353,12 @@ export function PostCard({
       )}
       {threadLink}
       {reasonPin && (
-        <div className="mb-1 flex items-center gap-2 text-caption text-muted">
+        <div
+          className="
+            mb-0.5 flex items-center gap-1 pl-8 text-caption text-muted
+            lg:pl-11
+          "
+        >
           <PinIcon className="size-4 shrink-0" />
           <span>ピン留め</span>
         </div>
