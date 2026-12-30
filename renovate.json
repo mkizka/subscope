@@ -6,7 +6,7 @@
       "customType": "regex",
       "managerFilePatterns": ["/\\.m?ts$/"],
       "matchStrings": [
-        "(?:Generic|PostgreSql)Container\\(\\s*\"(?<depName>[^\":]+):(?<currentValue>[^\"]+)\""
+        "(?:(?:Generic|PostgreSql)Container\\(|image\\(|image:)\\s*\"(?<depName>[^\":]+):(?<currentValue>[^\"]+)\""
       ],
       "datasourceTemplate": "docker"
     }
@@ -14,7 +14,10 @@
   "packageRules": [
     {
       "matchDatasources": ["docker"],
-      "matchPackageNames": ["postgres"],
+      "matchPackageNames": [
+        "postgres",
+        "ghcr.io/railwayapp-templates/postgres-ssl"
+      ],
       "matchUpdateTypes": ["major"],
       "enabled": false
     }
