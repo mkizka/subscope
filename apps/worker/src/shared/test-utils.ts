@@ -2,7 +2,7 @@ import type { Env } from "./env.js";
 
 export const testEnv = {
   NODE_ENV: "test",
-  LOG_LEVEL: "error",
+  LOG_LEVEL: "silent",
   PORT: 3003,
   PLC_URL: "https://plc.directory",
   DATABASE_URL: "postgresql://postgres:password@localhost:5432/postgres",

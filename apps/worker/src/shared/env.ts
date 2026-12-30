@@ -8,7 +8,7 @@ const match = <Prod, Default>({ prod, dev }: { prod: Prod; dev: Default }) => {
 const schema = z.object({
   NODE_ENV: z.enum(["development", "production", "test"]),
   LOG_LEVEL: z
-    .enum(["debug", "info", "warn", "error"])
+    .enum(["debug", "info", "warn", "error", "silent"])
     .default(match({ prod: "info", dev: "debug" })),
   PORT: z.coerce.number().default(3003),
   PLC_URL: z.url().default("https://plc.directory"),

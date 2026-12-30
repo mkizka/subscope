@@ -28,7 +28,6 @@ export default defineConfig({
     cwd: "..",
     url: "http://127.0.0.1:3000/health",
     timeout: 300_000,
-    stdout: "pipe",
     gracefulShutdown: { signal: "SIGTERM", timeout: 30_000 },
   },
 });

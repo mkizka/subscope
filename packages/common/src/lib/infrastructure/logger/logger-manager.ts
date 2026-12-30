@@ -5,7 +5,7 @@ import type { ILoggerManager, LogLevel } from "../../interface/logger.js";
 export class LoggerManager implements ILoggerManager {
   private readonly rootLogger;
 
-  constructor(env: { LOG_LEVEL: LogLevel }) {
+  constructor(env: { LOG_LEVEL: LogLevel | "silent" }) {
     this.rootLogger = pino({
       customLevels: {
         error: 50,
