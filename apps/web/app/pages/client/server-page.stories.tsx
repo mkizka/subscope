@@ -91,6 +91,10 @@ export const NoSearchResult: Story = {
       ["clientServerMembers", "zzzzzz"],
       { serverMembers: [] },
     );
+    queryClient.setQueryData<Data<typeof followedLoader>>(
+      ["followedAccounts", "zzzzzz"],
+      { accounts: [] },
+    );
   },
   play: async ({ canvasElement }) => {
     await expect(
