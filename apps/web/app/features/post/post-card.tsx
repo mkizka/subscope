@@ -359,7 +359,12 @@ export function PostCard({
         </div>
       )}
       {reasonRepost && (
-        <div className="mb-1 flex items-center gap-2 text-caption text-muted">
+        <div
+          className="
+            mb-0.5 flex items-center gap-1 pl-8 text-caption text-muted
+            lg:pl-11
+          "
+        >
           <RepeatIcon className="size-4 shrink-0" />
           <ProfileLink
             handle={reasonRepost.byHandle}
