@@ -103,24 +103,30 @@
 
 @utility frame-corners {
   &::after {
+    --frame-corner: 1rem;
+
+    @media (width >= theme(--breakpoint-lg)) {
+      --frame-corner: 1.5rem;
+    }
+
     content: "";
     position: absolute;
     inset: 100% 0 auto;
-    height: 1.5rem;
+    height: var(--frame-corner);
     pointer-events: none;
     background:
       radial-gradient(
           circle at 100% 100%,
-          transparent calc(1.5rem - 0.5px),
-          var(--color-frame) 1.5rem
+          transparent calc(var(--frame-corner) - 0.5px),
+          var(--color-frame) var(--frame-corner)
         )
-        left / 1.5rem no-repeat,
+        left / var(--frame-corner) no-repeat,
       radial-gradient(
           circle at 0 100%,
-          transparent calc(1.5rem - 0.5px),
-          var(--color-frame) 1.5rem
+          transparent calc(var(--frame-corner) - 0.5px),
+          var(--color-frame) var(--frame-corner)
         )
-        right / 1.5rem no-repeat;
+        right / var(--frame-corner) no-repeat;
   }
 }
 
