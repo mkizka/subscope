@@ -134,7 +134,10 @@ export const WithImages: Story = {
     authorDisplayName: "Grace",
     text: "写真を載せました。",
     createdAt: new Date(Date.now() - 1000 * 60 * 10).toISOString(),
-    images: [sampleImage, sampleImage],
+    images: [
+      sampleImage,
+      { ...sampleImage, thumb: sampleImage.thumb.replace("d97757", "6a9bcc") },
+    ],
   },
 };
 
