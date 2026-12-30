@@ -34,7 +34,7 @@ services:
       test: pg_isready -U postgres
       interval: 5s
   redis:
-    image: redis:8.12
+    image: redis:8.12-alpine
     restart: unless-stopped
     command: redis-server --appendonly yes
     volumes:

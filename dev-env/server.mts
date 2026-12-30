@@ -29,7 +29,7 @@ process.env.TMPDIR = tmp;
 
 const [postgres, redis] = await Promise.all([
   new PostgreSqlContainer("postgres:18-alpine").start(),
-  new GenericContainer("redis:8.12").withExposedPorts(6379).start(),
+  new GenericContainer("redis:8.12-alpine").withExposedPorts(6379).start(),
 ]);
 const DATABASE_URL = postgres.getConnectionUri();
 const REDIS_URL = `redis://${redis.getHost()}:${redis.getMappedPort(6379)}`;

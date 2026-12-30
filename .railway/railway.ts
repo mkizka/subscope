@@ -44,7 +44,7 @@ export default defineRailway(() => {
     limitOverride: { containers: { memoryBytes: 512_000_000 } },
   };
   const dbData = volume("postgres-volume", { region, sizeMB: 100_000 });
-  const cache = redis("Redis", { region, image: "redis:8.12" });
+  const cache = redis("Redis", { region, image: "redis:8.12-alpine" });
 
   const tapData = volume("tap-data", { region, sizeMB: 5000 });
   const tap = service("Tap", {
