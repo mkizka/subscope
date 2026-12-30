@@ -29,7 +29,7 @@ process.env.TMPDIR = tmp;
 
 const [postgres, redis] = await Promise.all([
   new PostgreSqlContainer("postgres:18-alpine").start(),
-  new GenericContainer("redis:8").withExposedPorts(6379).start(),
+  new GenericContainer("redis:8.12-alpine").withExposedPorts(6379).start(),
 ]);
 const DATABASE_URL = postgres.getConnectionUri();
 const REDIS_URL = `redis://${redis.getHost()}:${redis.getMappedPort(6379)}`;
@@ -162,7 +162,7 @@ const jetstream = await new GenericContainer(
   .withWaitStrategy(Wait.forLogMessage(/steady-state consumer running/))
   .start();
 
-const atblob = await new GenericContainer("ghcr.io/mkizka/atblob:0")
+const atblob = await new GenericContainer("ghcr.io/mkizka/atblob:0.6")
   .withNetworkMode("host")
   .withEnvironment({
     PORT: String(PORTS.blobProxy),

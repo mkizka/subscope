@@ -34,7 +34,7 @@ services:
       test: pg_isready -U postgres
       interval: 5s
   redis:
-    image: redis:8
+    image: redis:8.12-alpine
     restart: unless-stopped
     command: redis-server --appendonly yes
     volumes:
@@ -50,7 +50,7 @@ services:
     volumes:
       - tap_data:/data
   atblob:
-    image: ghcr.io/mkizka/atblob:latest
+    image: ghcr.io/mkizka/atblob:0.6
     restart: unless-stopped
     environment:
       PORT: 8080

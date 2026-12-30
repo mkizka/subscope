@@ -44,7 +44,7 @@ export default defineRailway(() => {
     limitOverride: { containers: { memoryBytes: 512_000_000 } },
   };
   const dbData = volume("postgres-volume", { region, sizeMB: 100_000 });
-  const cache = redis("Redis", { region });
+  const cache = redis("Redis", { region, image: "redis:8.12-alpine" });
 
   const tapData = volume("tap-data", { region, sizeMB: 5000 });
   const tap = service("Tap", {
@@ -61,7 +61,7 @@ export default defineRailway(() => {
   });
 
   const atblob = service("ATBlob", {
-    source: image("ghcr.io/mkizka/atblob:latest"),
+    source: image("ghcr.io/mkizka/atblob:0.6"),
     replicas: { [region]: 1 },
     domains: ["cdn.subsco.me"],
     env: {
