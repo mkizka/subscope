@@ -25,7 +25,7 @@ export const links: Route.LinksFunction = () => [
 ];
 
 export const loader = async ({ request }: Route.LoaderArgs) => ({
-  serverHost: decodeURIComponent(di.env.APPVIEW_DID.replace(/^did:web:/, "")),
+  serverDid: di.env.APPVIEW_DID,
   guest: !(await getAgent(request)),
 });
 

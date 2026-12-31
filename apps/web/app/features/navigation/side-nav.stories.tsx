@@ -5,7 +5,7 @@ import { SideNav } from "./side-nav";
 const meta = {
   component: SideNav,
   args: {
-    serverHost: "subsco.me",
+    serverDid: "did:web:subsco.me",
     profileId: "alice.bsky.social",
     handle: "alice.bsky.social",
   },

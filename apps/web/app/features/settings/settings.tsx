@@ -13,7 +13,7 @@ type Props = {
   displayName?: string;
   handle?: string;
   accountUrl?: string | null;
-  serverHost?: string;
+  serverDid?: string;
   isAdmin: boolean;
   writePermission: ReactNode;
   pushSetting: ReactNode;
@@ -26,7 +26,7 @@ export function Settings({
   displayName,
   handle,
   accountUrl,
-  serverHost,
+  serverDid,
   isAdmin,
   writePermission,
   pushSetting,
@@ -95,7 +95,7 @@ export function Settings({
         <h2 className="text-label font-bold">サーバー</h2>
         <div className="flex items-center justify-between gap-3 px-3">
           <div className="min-w-0">
-            <div className="truncate text-body">{serverHost} に登録中</div>
+            <div className="text-body wrap-anywhere">{serverDid} に登録中</div>
             {isAdmin && (
               <div className="text-caption text-muted">
                 管理者は登録を解除できません

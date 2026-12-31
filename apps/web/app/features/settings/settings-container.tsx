@@ -2,7 +2,7 @@ import { useSubmit } from "react-router";
 
 import { useMe } from "@/app/features/navigation/side-nav-container";
 import { disablePush } from "@/app/lib/push-setting";
-import { useServerHost } from "@/app/lib/use-server-host";
+import { useServerDid } from "@/app/lib/use-server-did";
 
 import { PushSettingContainer } from "./push-setting-container";
 import { Settings } from "./settings";
@@ -10,7 +10,7 @@ import { WritePermissionContainer } from "./write-permission-container";
 
 export function SettingsContainer() {
   const me = useMe();
-  const serverHost = useServerHost();
+  const serverDid = useServerDid();
   const submit = useSubmit();
 
   const endSession = async (action: string) => {
@@ -26,7 +26,7 @@ export function SettingsContainer() {
       displayName={me?.displayName}
       handle={me?.handle}
       accountUrl={me?.accountUrl}
-      serverHost={serverHost}
+      serverDid={serverDid}
       isAdmin={me?.isAdmin !== false}
       writePermission={<WritePermissionContainer />}
       pushSetting={<PushSettingContainer />}
