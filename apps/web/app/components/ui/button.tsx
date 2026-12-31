@@ -12,7 +12,17 @@ const VARIANTS = {
     "bg-sky font-bold text-on-sky hover:opacity-90 lg:bg-brand lg:text-on-brand",
 };
 
-const SIZES = { sm: "h-8", md: "h-10", lg: "h-12" };
+const SIZES = {
+  sm: "h-8",
+  md: "h-10",
+  lg: "h-12",
+  header: `
+    relative h-8
+    before:absolute before:inset-x-0 before:-inset-y-2
+    lg:h-10
+    lg:before:hidden
+  `,
+};
 
 type Options = {
   variant?: keyof typeof VARIANTS;

@@ -29,12 +29,12 @@ export function Drawer({
         type="button"
         aria-label="メニューを開く"
         className="
-          flex size-11 shrink-0 items-center justify-center
+          -mx-2 flex size-12 shrink-0 items-center justify-center
           lg:hidden
         "
         onClick={() => ref.current?.showModal()}
       >
-        <Avatar src={avatarUrl} />
+        <Avatar src={avatarUrl} size="sm" />
       </button>
       <dialog
         ref={ref}
