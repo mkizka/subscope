@@ -1,4 +1,3 @@
-import type { ProfileLinkView } from "@repo/client/app/bsky/actor/defs";
 import { Link as LinkIcon } from "lucide-react";
 import { Fragment, type ReactNode } from "react";
 import { Link } from "react-router";
@@ -19,7 +18,7 @@ type Props = {
   avatarUrl?: string;
   bannerUrl?: string;
   description?: string;
-  links?: ProfileLinkView[];
+  links?: { uri: string; url: string; title?: string; iconUrl?: string }[];
   followsCount?: number;
   followersCount?: number;
   backfillStatus?: BackfillStatus;
@@ -31,7 +30,7 @@ type Props = {
       did: string;
       displayName?: string;
       handle: string;
-      avatar?: string;
+      avatarUrl?: string;
     }[];
   };
   action?: ReactNode;
@@ -162,8 +161,12 @@ export function ProfileHeader({
                     hover:bg-surface-2
                   "
                 >
-                  {link.icon ? (
-                    <img src={link.icon} alt="" className="size-4 rounded-xs" />
+                  {link.iconUrl ? (
+                    <img
+                      src={link.iconUrl}
+                      alt=""
+                      className="size-4 rounded-xs"
+                    />
                   ) : (
                     <LinkIcon className="size-4 shrink-0" />
                   )}
@@ -200,7 +203,7 @@ export function ProfileHeader({
                     first:ml-0
                   "
                 >
-                  <Avatar src={follower.avatar} size="xs" />
+                  <Avatar src={follower.avatarUrl} size="xs" />
                 </span>
               ))}
             </span>

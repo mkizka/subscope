@@ -1,9 +1,9 @@
 import type { AtIdentifierString } from "@atproto/syntax";
-import type { ProfileViewDetailed } from "@repo/client/app/bsky/actor/defs";
 
 import type {
   AccountDto,
   FollowListDto,
+  ProfileDto,
   ProfileTab,
 } from "@/app/server/application/dto/account";
 import type { TimelinePostDto } from "@/app/server/application/dto/timeline-post-dto";
@@ -12,7 +12,7 @@ export interface IAccountFetcher {
   findProfile: (
     did: string,
     account: AtIdentifierString,
-  ) => Promise<ProfileViewDetailed>;
+  ) => Promise<ProfileDto>;
   findPosts: (
     did: string,
     params: { account: AtIdentifierString; tab: ProfileTab; cursor?: string },

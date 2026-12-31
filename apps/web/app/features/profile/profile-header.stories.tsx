@@ -51,18 +51,15 @@ export const WithLinks: Story = {
     links: [
       {
         uri: "at://a/app.bsky.actor.link/1",
-        cid: "a",
         url: "https://example.com/blog",
         title: "ブログ",
       },
       {
         uri: "at://a/app.bsky.actor.link/2",
-        cid: "b",
         url: "https://github.com/alice",
       },
       {
         uri: "at://a/app.bsky.actor.link/3",
-        cid: "c",
         url: "https://example.com/long",
         title:
           "とても長いタイトルのリンクがここに入った場合の表示を確認するためのリンク",

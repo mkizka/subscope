@@ -24,7 +24,10 @@ const meta = {
     for (const profile of [alice, dave]) {
       queryClient.setQueryData<Data<typeof profileLoader>>(
         ["profile", profile.handle],
-        { profile, isSelf: false },
+        {
+          profile: { ...profile, followsCount: 0, followersCount: 0 },
+          isSelf: false,
+        },
       );
     }
     queryClient.setQueryData(

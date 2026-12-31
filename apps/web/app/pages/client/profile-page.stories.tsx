@@ -13,7 +13,6 @@ import {
   alice,
   bob,
   type Data,
-  indexedAt,
   infinite,
   queryClient,
 } from "@/.storybook/query-client";
@@ -99,7 +98,7 @@ export const NonMemberFollowedBy: Story = {
         ...alice,
         followsCount: 1,
         followersCount: 0,
-        viewer: { followedBy: "at://did:plc:alice/app.bsky.graph.follow/1" },
+        viewerFollowedBy: true,
       },
       backfillStatus: undefined,
     });
@@ -144,7 +143,7 @@ export const FollowSubmitting: Story = {
         ...alice,
         followsCount: 0,
         followersCount: 0,
-        viewer: { following: "at://did:plc:alice/app.bsky.graph.follow/1" },
+        viewerFollowing: "at://did:plc:alice/app.bsky.graph.follow/1",
       },
     });
     const spy = spyOn(window, "fetch").mockReturnValue(new Promise(() => {}));
@@ -279,13 +278,11 @@ export const Links: Story = {
         links: [
           {
             uri: "at://a/app.bsky.actor.link/1",
-            cid: "a",
             url: "https://example.com/blog",
             title: "ブログ",
           },
           {
             uri: "at://a/app.bsky.actor.link/2",
-            cid: "b",
             url: "https://example.org/",
           },
         ],
@@ -338,16 +335,11 @@ export const SensitiveProfileMedia: Story = {
     seed({
       profile: {
         ...alice,
-        avatar: "https://cdn.example.com/img/avatar/plain/alice.jpg",
-        banner: "https://cdn.example.com/img/banner/plain/alice.jpg",
-        labels: [
-          {
-            src: alice.did,
-            uri: `at://${alice.did}/app.bsky.actor.profile/self`,
-            val: "porn",
-            cts: indexedAt,
-          },
-        ],
+        avatarUrl: "https://cdn.example.com/img/avatar/plain/alice.jpg",
+        bannerUrl: "https://cdn.example.com/img/banner/plain/alice.jpg",
+        followsCount: 0,
+        followersCount: 0,
+        labels: ["porn"],
       },
     });
   },
@@ -372,7 +364,7 @@ export const FollowedBy: Story = {
         ...alice,
         followsCount: 0,
         followersCount: 0,
-        viewer: { followedBy: "at://did:plc:alice/app.bsky.graph.follow/1" },
+        viewerFollowedBy: true,
       },
     });
   },
@@ -404,7 +396,7 @@ export const KnownFollowers: Story = {
         ...alice,
         followsCount: 120,
         followersCount: 345,
-        viewer: { knownFollowers },
+        knownFollowers,
       },
     });
   },
@@ -520,8 +512,8 @@ export const ImageViewerProfile: Story = {
     seed({
       profile: {
         ...alice,
-        avatar: svg("d97750"),
-        banner: svg("d97751"),
+        avatarUrl: svg("d97750"),
+        bannerUrl: svg("d97751"),
         followsCount: 0,
         followersCount: 0,
       },
