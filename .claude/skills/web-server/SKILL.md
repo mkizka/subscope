@@ -17,7 +17,7 @@ routes の loader/action はできるだけ薄くし、処理は `apps/web/app/s
 | DI             | `app/server/di.ts`                  | 依存の組み立て                                                                                |
 | 環境変数       | `app/server/env.ts`                 |                                                                                               |
 
-- 依存の向きは presentation → application → infrastructure とする。application は infrastructure を、infrastructure のファイルが export する interface 経由でだけ使う
+- 依存の向きは presentation → application ← infrastructure とする。infrastructure の interface は `app/server/application/interfaces/` に置き、application は interface だけを import する
 - web は状態を持たない BFF なので、ドメインモデルとリポジトリは置かない。PDS・appview とのやりとりは次の2種類に分ける
   - 読み込みは `{関心}-fetcher.ts` の `I{関心}Fetcher` にし、server で定義した DTO を返す。`app/features` の型は使わない
   - 書き込み(レコードの作成・削除、procedure の呼び出し)は `{関心}-writer.ts` の `I{関心}Writer` にする
@@ -30,10 +30,12 @@ routes の loader/action はできるだけ薄くし、処理は `apps/web/app/s
 クラスは使わず、依存をオブジェクトで受け取って interface を返すファクトリ関数で書く。
 
 ```ts
+// app/server/application/interfaces/timeline-fetcher.ts
 export interface ITimelineFetcher {
   findPosts: (did: string, cursor?: string) => Promise<TimelinePostDto[]>;
 }
 
+// app/server/infrastructure/timeline/timeline-fetcher.ts
 export const timelineFetcherFactory = ({
   oauthClient,
 }: {
@@ -43,7 +45,7 @@ export const timelineFetcherFactory = ({
 });
 ```
 
-- 名前は `{名前}Factory`、戻り値の interface は `I{名前}` とし、同じファイルから export する
+- 名前は `{名前}Factory`、戻り値の interface は `I{名前}` とする。interface のファイル名は実装と同じにする
 - ユースケースは差し替えないので interface を作らず、引数の型は `execute` に書く
 - 環境変数は `di.ts` で `.value("env", env)` の1つのvalueとして載せ、factoryは `{ env }: { env: Pick<Env, "XXX"> }` で必要なキーだけ受け取る
 - ライブラリのクラスは関数内に閉じ込め、interface に出さない(例: `oauthClientFactory` は `NodeOAuthClient` を内部に持つ)
