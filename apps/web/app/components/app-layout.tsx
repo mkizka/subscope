@@ -53,7 +53,7 @@ export const AppLayout = ({ children, guest, hideTabs }: Props) => {
           </aside>
           <main
             className="
-              min-h-dvh bg-surface pb-28 [--header-bottom:3.25rem]
+              min-h-dvh bg-surface pb-28 [--header-bottom:3.5rem]
               max-lg:has-[header[data-visible=false]]:[--header-bottom:0px]
               lg:pb-0 lg:[--header-bottom:6rem]
               lg:has-[header[data-mobile-only]]:[--header-bottom:1.5rem]

@@ -29,7 +29,7 @@ export function Drawer({
         type="button"
         aria-label="メニューを開く"
         className="
-          flex size-11 shrink-0 items-center justify-center
+          flex size-10 shrink-0 items-center justify-center
           lg:hidden
         "
         onClick={() => ref.current?.showModal()}
