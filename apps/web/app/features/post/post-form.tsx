@@ -136,7 +136,6 @@ export function PostForm({
             type="submit"
             form={form.id}
             variant="header"
-            size="header"
             loading={isSubmitting}
             disabled={
               (text.trim() === "" && images.length === 0) ||

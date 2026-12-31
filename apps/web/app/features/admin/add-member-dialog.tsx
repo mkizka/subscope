@@ -25,11 +25,7 @@ export function AddMemberDialog({
 }: Props) {
   return (
     <>
-      <Button
-        type="button"
-        size="header"
-        onClick={() => ref.current?.showModal()}
-      >
+      <Button type="button" onClick={() => ref.current?.showModal()}>
         <UserPlusIcon className="size-4" />
         メンバーを追加
       </Button>

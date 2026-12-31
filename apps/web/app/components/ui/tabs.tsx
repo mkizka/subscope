@@ -53,7 +53,7 @@ export function Tabs({ tabs, onFrame, collapsible }: Props) {
       !collapsible && "px-4",
       onFrame
         ? `
-          h-7
+          h-9
           before:absolute before:inset-x-0 before:-inset-y-2.5
           lg:h-10
           lg:before:hidden
@@ -187,7 +187,7 @@ export function StickyTabs({
       <div
         ref={startRef}
         className="
-          scroll-mt-12
+          scroll-mt-14
           lg:scroll-mt-(--header-bottom)
         "
       />

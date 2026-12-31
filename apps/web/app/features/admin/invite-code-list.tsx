@@ -145,12 +145,7 @@ export function InviteCodeList({
       <PageHeader>
         <DrawerContainer />
         <h1 className="flex-1 text-title">招待コード</h1>
-        <Button
-          type="button"
-          size="header"
-          onClick={onCreateCode}
-          loading={isCreating}
-        >
+        <Button type="button" onClick={onCreateCode} loading={isCreating}>
           新規作成
         </Button>
       </PageHeader>
