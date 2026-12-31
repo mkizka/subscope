@@ -74,7 +74,7 @@ const preview: Preview = {
           <Stub
             initialEntries={[parameters.path ?? "/"]}
             hydrationData={{
-              loaderData: { root: { serverHost: "subsco.me" } },
+              loaderData: { root: { serverDid: "did:web:subsco.me" } },
             }}
           />
         </QueryClientProvider>

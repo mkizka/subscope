@@ -9,7 +9,7 @@ import { Brand } from "./brand";
 import { AdminNavMenu, navItemClass, NavMenu } from "./nav-menu";
 
 type Props = {
-  serverHost?: string;
+  serverDid?: string;
   profileId?: string;
   avatarUrl?: string;
   handle?: string;
@@ -17,7 +17,7 @@ type Props = {
 };
 
 export function SideNav({
-  serverHost,
+  serverDid,
   profileId,
   avatarUrl,
   handle,
@@ -26,7 +26,7 @@ export function SideNav({
   return (
     <nav className="flex h-full flex-col gap-4 py-6">
       <div className="px-4">
-        <Brand serverHost={serverHost} />
+        <Brand serverDid={serverDid} />
       </div>
       <div
         className="

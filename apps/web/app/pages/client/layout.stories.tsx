@@ -70,11 +70,13 @@ export const SideNavAccount: Story = {
   },
 };
 
-export const SideNavHost: Story = {
-  name: "layout-s21: 左カラムのロゴの下に、サーバーのホスト名を表示する",
+export const SideNavDid: Story = {
+  name: "layout-s21: 左カラムのロゴの下に、サーバーのDIDを表示する",
   globals: desktop,
   play: async ({ canvasElement }) => {
-    await expect(sideNav(canvasElement).getByText("subsco.me")).toBeVisible();
+    await expect(
+      sideNav(canvasElement).getByText("did:web:subsco.me"),
+    ).toBeVisible();
   },
 };
 

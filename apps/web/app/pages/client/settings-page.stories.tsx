@@ -193,12 +193,12 @@ export const WritePermissionGranted: Story = {
   },
 };
 
-export const ServerHost: Story = {
-  name: "settings-s6: 「サーバー」の欄に「{このサーバーのホスト名} に登録中」と表示する",
+export const ServerDid: Story = {
+  name: "settings-s6: 「サーバー」の欄に「{このサーバーのDID} に登録中」と表示する",
   play: async ({ canvasElement }) => {
     const main = within(await within(canvasElement).findByRole("main"));
 
-    await expect(main.getByText("subsco.me に登録中")).toBeVisible();
+    await expect(main.getByText("did:web:subsco.me に登録中")).toBeVisible();
   },
 };
 
