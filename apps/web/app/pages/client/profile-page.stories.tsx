@@ -578,11 +578,11 @@ export const TabsPinnedOnScroll: Story = {
     const header = canvasElement.querySelector("header");
     window.scrollTo(0, 1000);
     await waitFor(() => expect(header?.dataset.visible).toBe("false"));
-    await waitFor(() => expect(tab.getBoundingClientRect().y).toBeLessThan(64));
+    await waitFor(() => expect(tab.getBoundingClientRect().y).toBeLessThan(52));
     await expect(tab.getBoundingClientRect().bottom).toBeGreaterThan(0);
     window.scrollTo(0, 900);
     await waitFor(() =>
-      expect(tab.getBoundingClientRect().y).toBeGreaterThanOrEqual(64),
+      expect(tab.getBoundingClientRect().y).toBeGreaterThanOrEqual(52),
     );
   },
 };
@@ -607,7 +607,7 @@ export const TabSwitchShowsStart: Story = {
 
     await waitFor(async () => {
       await expect(header?.dataset.visible).toBe("true");
-      await expect(tabs?.getBoundingClientRect().top).toBeCloseTo(64, 0);
+      await expect(tabs?.getBoundingClientRect().top).toBeCloseTo(52, 0);
       await expect(
         tabs?.nextElementSibling?.getBoundingClientRect().top,
       ).toBeCloseTo(tabs?.getBoundingClientRect().bottom ?? 0, 0);

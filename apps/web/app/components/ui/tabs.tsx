@@ -69,13 +69,13 @@ export function Tabs({ tabs, onFrame, collapsible }: Props) {
     <div
       ref={ref}
       className={clsx(
-        "w-full scrollbar-none overflow-x-auto rounded-full p-1",
+        "w-full scrollbar-none overflow-x-auto rounded-full",
         onFrame
           ? `
-            bg-frame-2
-            lg:bg-groove
+            bg-frame-2 p-0.5
+            lg:bg-groove lg:p-1
           `
-          : "bg-groove",
+          : "bg-groove p-1",
       )}
     >
       <div className="relative w-max min-w-full">
@@ -179,7 +179,7 @@ export function StickyTabs({
       <div
         ref={startRef}
         className="
-          scroll-mt-16
+          scroll-mt-13
           lg:scroll-mt-(--header-bottom)
         "
       />
