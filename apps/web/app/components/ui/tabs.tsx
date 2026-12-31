@@ -47,18 +47,12 @@ export function Tabs({ tabs, onFrame, collapsible }: Props) {
   const tabClass = (selected: boolean) =>
     clsx(
       `
-        relative flex items-center justify-center rounded-full text-label
+        relative flex h-9 items-center justify-center rounded-full text-label
         font-bold
+        before:absolute before:inset-x-0 before:-inset-y-0.5
+        lg:h-10
       `,
       !collapsible && "px-4",
-      onFrame
-        ? `
-          h-9
-          before:absolute before:inset-x-0 before:-inset-y-2.5
-          lg:h-10
-          lg:before:hidden
-        `
-        : "h-10",
       onFrame
         ? selected
           ? `
@@ -77,13 +71,16 @@ export function Tabs({ tabs, onFrame, collapsible }: Props) {
     <div
       ref={ref}
       className={clsx(
-        "w-full rounded-full",
+        `
+          w-full scrollbar-none overflow-x-auto rounded-full p-0.5
+          lg:p-1
+        `,
         onFrame
           ? `
-            bg-frame-2 p-0.5
-            lg:bg-groove lg:p-1
+            bg-frame-2
+            lg:bg-groove
           `
-          : "scrollbar-none overflow-x-auto bg-groove p-1",
+          : "bg-groove",
       )}
     >
       <div className="relative w-max min-w-full">
@@ -195,8 +192,8 @@ export function StickyTabs({
         ref={barRef}
         className="
           sticky top-(--header-bottom) z-raised border-b border-line bg-surface
-          px-4 py-3 transition-[top]
-          lg:px-6
+          px-4 py-2 transition-[top]
+          lg:px-6 lg:py-3
         "
       >
         <Tabs
