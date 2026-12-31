@@ -49,7 +49,7 @@ export function ProfileContainer({ handle }: Props) {
     throwOnError: isLoadError,
   });
   const { profile } = data ?? {};
-  const sensitive = hasSensitiveLabel(profile?.labels?.map(({ val }) => val));
+  const sensitive = hasSensitiveLabel(profile?.labels);
   return (
     <>
       <PageHeader mobileOnly>
@@ -62,16 +62,16 @@ export function ProfileContainer({ handle }: Props) {
         loading={!data}
         displayName={profile?.displayName}
         handle={profile?.handle ?? handle}
-        avatarUrl={sensitive ? undefined : profile?.avatar}
-        bannerUrl={sensitive ? undefined : profile?.banner}
+        avatarUrl={sensitive ? undefined : profile?.avatarUrl}
+        bannerUrl={sensitive ? undefined : profile?.bannerUrl}
         description={profile?.description}
         links={profile?.links}
-        followsCount={profile && (profile.followsCount ?? 0)}
-        followersCount={profile && (profile.followersCount ?? 0)}
+        followsCount={profile?.followsCount}
+        followersCount={profile?.followersCount}
         backfillStatus={data?.backfillStatus}
         untracked={!!data && !data.backfillStatus}
-        followedBy={!!profile?.viewer?.followedBy}
-        knownFollowers={profile?.viewer?.knownFollowers}
+        followedBy={profile?.viewerFollowedBy}
+        knownFollowers={profile?.knownFollowers}
         action={
           profile && (
             <div className="flex items-center gap-2">
@@ -83,7 +83,7 @@ export function ProfileContainer({ handle }: Props) {
               ) : (
                 <FollowButtonContainer
                   did={profile.did}
-                  viewerFollowing={profile.viewer?.following}
+                  viewerFollowing={profile.viewerFollowing}
                 />
               )}
               <ProfileMenuContainer did={profile.did} handle={profile.handle} />

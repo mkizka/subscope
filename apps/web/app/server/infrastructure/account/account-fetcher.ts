@@ -1,4 +1,7 @@
-import type { ProfileView } from "@repo/client/app/bsky/actor/defs";
+import type {
+  ProfileView,
+  ProfileViewDetailed,
+} from "@repo/client/app/bsky/actor/defs";
 import getProfile from "@repo/client/app/bsky/actor/getProfile";
 import searchActors from "@repo/client/app/bsky/actor/searchActors";
 import searchActorsTypeahead from "@repo/client/app/bsky/actor/searchActorsTypeahead";
@@ -10,7 +13,10 @@ import getFollows from "@repo/client/app/bsky/graph/getFollows";
 import getKnownFollowers from "@repo/client/app/bsky/graph/getKnownFollowers";
 import verifyAccess from "@repo/client/me/subsco/admin/verifyAccess";
 
-import type { AccountDto } from "@/app/server/application/dto/account";
+import type {
+  AccountDto,
+  ProfileDto,
+} from "@/app/server/application/dto/account";
 import type { IAccountFetcher } from "@/app/server/application/interfaces/account-fetcher";
 import type { IOAuthClient } from "@/app/server/application/interfaces/oauth-client";
 import { toTimelinePost } from "@/app/server/infrastructure/timeline/timeline-fetcher";
@@ -48,6 +54,26 @@ export const toAccount = (
   description: profile.description,
 });
 
+const toProfile = (profile: ProfileViewDetailed): ProfileDto => ({
+  ...toAccount(profile),
+  did: profile.did,
+  bannerUrl: profile.banner,
+  links: profile.links?.map(({ uri, url, title, icon }) => ({
+    uri,
+    url,
+    title,
+    iconUrl: icon,
+  })),
+  followsCount: profile.followsCount ?? 0,
+  followersCount: profile.followersCount ?? 0,
+  viewerFollowing: profile.viewer?.following,
+  viewerFollowedBy: !!profile.viewer?.followedBy,
+  knownFollowers: profile.viewer?.knownFollowers && {
+    count: profile.viewer.knownFollowers.count,
+    followers: profile.viewer.knownFollowers.followers.map(toAccount),
+  },
+});
+
 export const accountFetcherFactory = ({
   oauthClient,
 }: {
@@ -61,7 +87,7 @@ export const accountFetcherFactory = ({
   return {
     async findProfile(did, account) {
       const agent = await restore(did);
-      return agent.call(getProfile, { actor: account });
+      return toProfile(await agent.call(getProfile, { actor: account }));
     },
     async findPosts(did, { account, tab, cursor }) {
       const agent = await restore(did);

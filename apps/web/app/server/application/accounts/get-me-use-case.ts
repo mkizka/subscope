@@ -27,7 +27,7 @@ export const getMeUseCaseFactory = ({
     ]);
     return {
       did,
-      avatarUrl: profile?.avatar,
+      avatarUrl: profile?.avatarUrl,
       displayName: profile?.displayName,
       handle: profile?.handle,
       isAdmin,
