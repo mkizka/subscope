@@ -356,8 +356,8 @@ importers:
         specifier: 1.22.0
         version: 1.22.0(zod@4.6.7)
       '@fontsource/noto-sans-jp':
-        specifier: 5.3.2
-        version: 5.3.2
+        specifier: 6.0.1
+        version: 6.0.1
       '@gyaku/di':
         specifier: 5.0.0
         version: 5.0.0
@@ -1981,8 +1981,8 @@ packages:
     resolution: {integrity: sha512-vBZP4NlzfOlerQTnba4aqZoMhE/a9HY7HRqoOPaETQcSQuWEIyZMHGfVu6w9wGtGK5fED5qRs2DteVCjOH60sA==}
     engines: {node: '>=14'}
 
-  '@fontsource/noto-sans-jp@5.3.2':
-    resolution: {integrity: sha512-u0L7ctzYPVNcNXSgnclPMaf/VTTmT5bE4FucRZFpQKnezCx9Q2HNFBgMGy6U6FfYkxdymu5WWstp3dxicyRsnA==}
+  '@fontsource/noto-sans-jp@6.0.1':
+    resolution: {integrity: sha512-2Kf8V/t6+38eTzrQL01DO+uYaflpK9EDHuXtMEywiZDXJLqSwI/MXvpBqY9zs/g0fvgF1iakOdz60CGbXPfi0w==}
 
   '@graphql-typed-document-node/core@3.2.0':
     resolution: {integrity: sha512-mB9oAsNCm9aM3/SOv4YtBMqZbYj10R7dkq8byBqxGY/ncFwhf2oQzMV+LCRlWoDSEBJ3COiR1yeDvMtsoOsuFQ==}
@@ -8141,7 +8141,7 @@ snapshots:
 
   '@fastify/busboy@2.1.1': {}
 
-  '@fontsource/noto-sans-jp@5.3.2': {}
+  '@fontsource/noto-sans-jp@6.0.1': {}
 
   '@graphql-typed-document-node/core@3.2.0(graphql@16.14.2)':
     dependencies:
