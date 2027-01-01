@@ -73,7 +73,7 @@ export function NotificationPanelContainer() {
   const notifications = (data?.pages ?? []).flatMap((page) =>
     page.notifications.map((notification) => ({
       uri: notification.uri,
-      authorName: notification.author.displayName ?? notification.author.handle,
+      authorName: notification.author.displayName || notification.author.handle,
       authorHandle: notification.author.handle,
       avatarUrl: hasSensitiveLabel(
         notification.author.labels?.map(({ val }) => val),

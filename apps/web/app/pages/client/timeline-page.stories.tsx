@@ -1358,16 +1358,21 @@ export const AuthorHandle: Story = {
 };
 
 export const AuthorWithoutDisplayName: Story = {
-  name: "timeline-s16: 表示名のないアカウントの投稿には、名前の代わりにハンドルを1回だけ表示する",
+  name: "timeline-s16: 表示名がないか空のアカウントの投稿には、名前の代わりにハンドルを1回だけ表示する",
   beforeEach: () => {
-    setPosts([post("no-name", { authorDisplayName: undefined })]);
+    setPosts([
+      post("no-name", { authorDisplayName: undefined }),
+      post("empty-name", { authorDisplayName: "" }),
+    ]);
   },
   play: async ({ canvasElement }) => {
-    await expect(
-      within(within(canvasElement).getByRole("article")).getAllByText(
-        /alice\.bsky\.social/,
-      ),
-    ).toHaveLength(1);
+    const articles = within(canvasElement).getAllByRole("article");
+    await expect(articles).toHaveLength(2);
+    for (const article of articles) {
+      await expect(
+        within(article).getAllByText(/alice\.bsky\.social/),
+      ).toHaveLength(1);
+    }
   },
 };
 

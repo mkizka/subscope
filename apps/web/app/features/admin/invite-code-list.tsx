@@ -89,7 +89,7 @@ export function InviteCodeItems({
         {code.usedBy && (
           <div className="flex items-center gap-2 py-1 text-label">
             <Avatar src={code.usedBy.avatar} size="sm" />
-            {code.usedBy.displayName ?? code.usedBy.handle} が使用
+            {code.usedBy.displayName || code.usedBy.handle} が使用
           </div>
         )}
         <div className="text-label text-muted">

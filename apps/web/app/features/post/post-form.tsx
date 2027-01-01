@@ -52,7 +52,7 @@ function Author({
   const hydrated = useHydrated();
   return (
     <div className="flex items-baseline gap-2 text-label">
-      <span className="truncate font-bold">{displayName ?? handle}</span>
+      <span className="truncate font-bold">{displayName || handle}</span>
       <span className="truncate text-muted">@{handle}</span>
       {createdAt && hydrated && (
         <span className="shrink-0 text-muted">

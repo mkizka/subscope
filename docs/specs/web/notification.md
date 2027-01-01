@@ -18,7 +18,7 @@
 | notification-s5 | 通知を押すと、対象の投稿（フォローの通知は相手のプロフィール）を開く          |
 | notification-s6 | 通知の相手のアバターと名前を押すと、相手のプロフィールを開く                  |
 | notification-s7 | porn・sexual・nudity・graphic-mediaのラベルが付いた相手は、アバターを出さない |
-| notification-s8 | 表示名のない相手の通知には、ハンドルを1回だけ表示する                         |
+| notification-s8 | 表示名がないか空の相手の通知には、ハンドルを1回だけ表示する                   |
 
 ## プッシュ通知
 

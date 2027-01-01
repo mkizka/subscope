@@ -144,7 +144,7 @@ export function QuotedPost({
           size="xs"
         />
         <span className="truncate font-bold">
-          {quote.authorDisplayName ?? quote.authorHandle}
+          {quote.authorDisplayName || quote.authorHandle}
         </span>
         {quote.authorDisplayName && (
           <span className="truncate text-muted">@{quote.authorHandle}</span>
@@ -378,7 +378,7 @@ export function PostCard({
               hover:underline
             "
           >
-            {reasonRepost.byDisplayName ?? reasonRepost.byHandle}がリポスト
+            {reasonRepost.byDisplayName || reasonRepost.byHandle}がリポスト
           </ProfileLink>
         </div>
       )}
@@ -390,7 +390,7 @@ export function PostCard({
       >
         <ProfileLink
           handle={authorHandle}
-          aria-label={authorDisplayName ?? authorHandle}
+          aria-label={authorDisplayName || authorHandle}
           className="relative shrink-0 self-start"
         >
           <Avatar
@@ -407,7 +407,7 @@ export function PostCard({
                 hover:underline
               "
             >
-              {authorDisplayName ?? authorHandle}
+              {authorDisplayName || authorHandle}
             </ProfileLink>
             {authorDisplayName && (
               <span className="min-w-0 truncate text-label text-muted">
