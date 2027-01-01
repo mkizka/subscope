@@ -30,7 +30,7 @@
     "@bull-board/ui": "9.15.1",
     "@conform-to/react": "1.22.0",
     "@conform-to/zod": "1.22.0",
-    "@fontsource/noto-sans-jp": "5.3.2",
+    "@fontsource/noto-sans-jp": "6.0.1",
     "@gyaku/di": "5.0.0",
     "@react-router/express": "8.5.5",
     "@react-router/fs-routes": "8.5.5",
