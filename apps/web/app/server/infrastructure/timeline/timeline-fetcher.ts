@@ -132,6 +132,27 @@ function toImages(media: unknown) {
       : undefined;
 }
 
+function toQuotedLink(quoted: unknown) {
+  if (!viewNotFound.matches(quoted)) return undefined;
+  const { host, collection, rkey } = new AtUri(quoted.uri);
+  const description = "Blueskyで見る";
+  if (collection === "app.bsky.graph.list") {
+    return {
+      uri: `https://bsky.app/profile/${host}/lists/${rkey}`,
+      title: "リスト",
+      description,
+    };
+  }
+  if (collection === "app.bsky.graph.starterpack") {
+    return {
+      uri: `https://bsky.app/starter-pack/${host}/${rkey}`,
+      title: "スターターパック",
+      description,
+    };
+  }
+  return undefined;
+}
+
 export function toTimelinePost({
   post,
   reason,
@@ -145,6 +166,7 @@ export function toTimelinePost({
   const quotedMedia = viewRecord.matches(quoted)
     ? mediaOf(quoted.embeds?.[0])
     : undefined;
+  const quotedLink = toQuotedLink(quoted);
   return {
     uri: post.uri,
     cid: post.cid,
@@ -170,7 +192,7 @@ export function toTimelinePost({
     images: toImages(media),
     video: toVideo(media),
     labels: post.labels?.map(({ val }) => val),
-    external: externalView.matches(media) ? media.external : undefined,
+    external: externalView.matches(media) ? media.external : quotedLink,
     quote: viewRecord.matches(quoted)
       ? {
           authorAvatar: quoted.author.avatar,
@@ -188,13 +210,15 @@ export function toTimelinePost({
           threadPath: `/${quoted.author.handle}/post/${new AtUri(quoted.uri).rkey}`,
         }
       : undefined,
-    quoteUnavailable: viewNotFound.matches(quoted)
-      ? "notFound"
-      : viewBlocked.matches(quoted)
-        ? "blocked"
-        : viewDetached.matches(quoted)
-          ? "detached"
-          : undefined,
+    quoteUnavailable: quotedLink
+      ? undefined
+      : viewNotFound.matches(quoted)
+        ? "notFound"
+        : viewBlocked.matches(quoted)
+          ? "blocked"
+          : viewDetached.matches(quoted)
+            ? "detached"
+            : undefined,
     quotedFeed: generatorView.matches(quoted)
       ? {
           avatar: quoted.avatar,
