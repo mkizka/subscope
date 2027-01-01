@@ -28,7 +28,7 @@
         "PLC_URL",
         "ATPROTO_PLC_URL",
         "ATPROTO_HANDLE_RESOLVER_URL",
-        "BLUESKY_PDS_URL",
+        "BLUESKY_ENTRYWAY_URL",
         "JETSTREAM_URL"
       ]
     }

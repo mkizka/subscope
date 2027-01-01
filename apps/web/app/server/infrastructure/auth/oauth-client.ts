@@ -41,7 +41,7 @@ export const oauthClientFactory = async ({
     | "PRIVATE_KEY_ES256_B64"
     | "ATPROTO_PLC_URL"
     | "ATPROTO_HANDLE_RESOLVER_URL"
-    | "BLUESKY_PDS_URL"
+    | "BLUESKY_ENTRYWAY_URL"
   >;
 }): Promise<IOAuthClient> => {
   const appviewAud = encodeURIComponent(`${env.APPVIEW_DID}#bsky_appview`);
@@ -123,7 +123,8 @@ export const oauthClientFactory = async ({
 
   return {
     authorize,
-    authorizeWithBluesky: (options) => authorize(env.BLUESKY_PDS_URL, options),
+    authorizeWithBluesky: (options) =>
+      authorize(env.BLUESKY_ENTRYWAY_URL, options),
     async callback(params) {
       try {
         const { session, state } = await client.callback(params);
