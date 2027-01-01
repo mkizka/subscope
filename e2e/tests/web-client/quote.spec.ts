@@ -41,26 +41,31 @@ test.describe("引用投稿", () => {
   test("quote-e2: リストやスターターパックの引用は、Blueskyのページを新しいタブで開くカードで表示する", async ({
     page,
   }) => {
-    const did = await resolveHandle("bob.test");
-    const { cid } = await createRecord("alice.test", {
-      $type: "app.bsky.feed.post",
-      text: "quote-e2: 投稿",
+    const bob = await resolveHandle("bob.test");
+    const list = await createRecord("alice.test", {
+      $type: "app.bsky.graph.list",
+      name: "quote-e2のリスト",
+      purpose: "app.bsky.graph.defs#curatelist",
       createdAt: new Date().toISOString(),
     });
-    for (const collection of ["list", "starterpack"]) {
+    const quotes = [
+      { text: "quote-e2: 保存済みリストの引用", uri: list.uri },
+      {
+        text: "quote-e2: 未保存リストの引用",
+        uri: AtUri.make(bob, "app.bsky.graph.list", "abc").toString(),
+      },
+      {
+        text: "quote-e2: スターターパックの引用",
+        uri: AtUri.make(bob, "app.bsky.graph.starterpack", "abc").toString(),
+      },
+    ];
+    for (const { text, uri } of quotes) {
       await createRecord("alice.test", {
         $type: "app.bsky.feed.post",
-        text: `quote-e2: ${collection}の引用`,
+        text,
         embed: {
           $type: "app.bsky.embed.record",
-          record: {
-            uri: AtUri.make(
-              did,
-              `app.bsky.graph.${collection}`,
-              "abc",
-            ).toString(),
-            cid,
-          },
+          record: { uri, cid: list.cid },
         },
         createdAt: new Date().toISOString(),
       });
@@ -72,24 +77,34 @@ test.describe("引用投稿", () => {
         .getByRole("article")
         .filter({ hasText: text })
         .getByRole("link", { name });
-    const list = cardOf("quote-e2: listの引用", /リスト/);
+    const savedList = cardOf(
+      "quote-e2: 保存済みリストの引用",
+      /リスト「quote-e2のリスト」/,
+    );
+    const unsavedList = cardOf("quote-e2: 未保存リストの引用", /リスト/);
     const starterPack = cardOf(
-      "quote-e2: starterpackの引用",
+      "quote-e2: スターターパックの引用",
       /スターターパック/,
     );
     await expect(async () => {
       await page.reload();
+      await expect(savedList).toBeVisible({ timeout: 1000 });
       await expect(starterPack).toBeVisible({ timeout: 1000 });
     }).toPass();
 
-    await expect(list).toHaveAttribute(
+    const { host, rkey } = new AtUri(list.uri);
+    await expect(savedList).toHaveAttribute(
       "href",
-      `https://bsky.app/profile/${did}/lists/abc`,
+      `https://bsky.app/profile/${host}/lists/${rkey}`,
     );
-    await expect(list).toHaveAttribute("target", "_blank");
+    await expect(savedList).toHaveAttribute("target", "_blank");
+    await expect(unsavedList).toHaveAttribute(
+      "href",
+      `https://bsky.app/profile/${bob}/lists/abc`,
+    );
     await expect(starterPack).toHaveAttribute(
       "href",
-      `https://bsky.app/starter-pack/${did}/abc`,
+      `https://bsky.app/starter-pack/${bob}/abc`,
     );
     await expect(starterPack).toHaveAttribute("target", "_blank");
   });
