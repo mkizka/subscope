@@ -74,6 +74,21 @@ test.describe("エラー", () => {
     }
   });
 
+  test("error-e8: 存在しない投稿への返信・引用では「ページが見つかりません」と404を表示する", async ({
+    page,
+  }) => {
+    for (const type of ["reply", "quote"]) {
+      await page.goto(
+        `/compose?${type}=at://alice.test/app.bsky.feed.post/3zzzzzzzzzzzz`,
+      );
+
+      await expect(
+        page.getByRole("heading", { name: "ページが見つかりません" }),
+      ).toBeVisible();
+      await expect(page.getByText("404", { exact: true })).toBeVisible();
+    }
+  });
+
   test("error-e5: 表示したあとの読み込み直しに失敗しても、表示していた内容を残す", async ({
     page,
   }) => {
@@ -120,6 +135,10 @@ test.describe("エラー", () => {
     for (const { path, api } of [
       { path: "/notifications", api: "**/api/notifications?*" },
       { path: "/admin/server-members", api: "**/admin/api/server-members?*" },
+      {
+        path: "/compose?reply=at://alice.test/app.bsky.feed.post/3zzzzzzzzzzzz",
+        api: "**/api/thread?*",
+      },
     ]) {
       let requests = 0;
       await page.route(api, async (route) => {

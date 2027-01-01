@@ -55,17 +55,6 @@ export const TargetLoading: Story = {
   },
 };
 
-export const TargetNotFound: Story = {
-  parameters: { path: replyPath },
-  beforeEach: () => {
-    queryClient.removeQueries({ queryKey: ["compose-target"] });
-    const spy = spyOn(window, "fetch").mockResolvedValue(
-      new Response(null, { status: 404 }),
-    );
-    return () => spy.mockRestore();
-  },
-};
-
 const main = (canvasElement: HTMLElement) =>
   within(within(canvasElement).getByRole("main"));
 
