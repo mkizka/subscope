@@ -25,8 +25,8 @@ export const middleware: Route.MiddlewareFunction[] = [
       await memberRequiredMiddleware(args);
       return;
     }
-    const step = await di.getLoginStepUseCase.execute(null);
-    if (step === "setup") {
+    const initialized = await di.checkInitializedUseCase.execute();
+    if (!initialized) {
       throw redirect("/login");
     }
   },

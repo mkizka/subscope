@@ -41,29 +41,29 @@ test.describe("ログイン", () => {
     ).toBeVisible();
   });
 
-  test("login-e3: メンバーでないアカウントでログインすると、ログイン画面で招待コードの入力を求める", async ({
+  test("login-e3: メンバーでないアカウントでログインすると、サーバー登録画面で招待コードの入力を求める", async ({
     page,
   }) => {
-    await login(page, { handle: "bob.test", url: "/login" });
+    await login(page, { handle: "bob.test", url: "/register" });
 
     await expect(page.getByLabel("招待コード")).toBeVisible();
   });
 
-  test("login-e12: メンバーでないアカウントでログインしたまま他の画面を開くと、ログイン画面に移動して招待コードの入力を求める", async ({
+  test("login-e12: メンバーでないアカウントでログインしたまま他の画面を開くと、サーバー登録画面に移動して招待コードの入力を求める", async ({
     page,
   }) => {
-    await login(page, { handle: "bob.test", url: "/login" });
+    await login(page, { handle: "bob.test", url: "/register" });
 
     await page.goto("/notifications");
 
-    await expect(page).toHaveURL("/login");
+    await expect(page).toHaveURL("/register");
     await expect(page.getByLabel("招待コード")).toBeVisible();
   });
 
   test("login-e4: 無効な招待コードを入力すると「招待コードが無効または期限切れです」と出す", async ({
     page,
   }) => {
-    await login(page, { handle: "bob.test", url: "/login" });
+    await login(page, { handle: "bob.test", url: "/register" });
 
     await page.getByLabel("招待コード").fill("invalid-code");
     await page.getByRole("button", { name: "登録する" }).click();
@@ -78,13 +78,31 @@ test.describe("ログイン", () => {
     browser,
   }) => {
     const code = await createInviteCode(browser);
-    await login(page, { handle: "bob.test", url: "/login" });
+    await login(page, { handle: "bob.test", url: "/register" });
 
     await page.getByLabel("招待コード").fill(code);
     await page.getByRole("button", { name: "登録する" }).click();
 
     await page.waitForURL("/");
     await expect(page.getByRole("navigation")).toBeVisible();
+  });
+
+  test("login-e24: ログインしていないときにサーバー登録画面を開くと、ログイン画面に移動する", async ({
+    page,
+  }) => {
+    await page.goto("/register");
+
+    await expect(page).toHaveURL("/login");
+  });
+
+  test("login-e25: メンバーがサーバー登録画面を開くと、タイムラインに移動する", async ({
+    page,
+  }) => {
+    await login(page);
+
+    await page.goto("/register");
+
+    await expect(page).toHaveURL("/");
   });
 
   test("login-e8: ログイン後にOAuthで要求する権限が変わった場合、ログイン画面に移動する", async ({
@@ -168,7 +186,11 @@ test.describe("ログイン", () => {
     browser,
   }) => {
     const code = await createInviteCode(browser);
-    await login(page, { handle: "carol.test", url: "/login", readonly: true });
+    await login(page, {
+      handle: "carol.test",
+      url: "/register",
+      readonly: true,
+    });
     await page.getByLabel("招待コード").fill(code);
     await page.getByRole("button", { name: "登録する" }).click();
     await page.waitForURL("/");
@@ -328,7 +350,7 @@ test.describe("招待コード制でないときのログイン", () => {
     });
     await adminPage.close();
 
-    await login(page, { handle: "erin.test", url: "/login" });
+    await login(page, { handle: "erin.test", url: "/register" });
 
     await expect(
       page.getByText("定員に達したため、このサーバーには登録できません"),
