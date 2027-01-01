@@ -68,7 +68,6 @@ import { DeleteInviteCodeUseCase } from "../application/use-cases/admin/delete-i
 import { GetInviteCodesUseCase } from "../application/use-cases/admin/get-invite-codes-use-case.js";
 import { GrantAdminUseCase } from "../application/use-cases/admin/grant-admin-use-case.js";
 import { ListServerMembersUseCase } from "../application/use-cases/admin/list-server-members-use-case.js";
-import { RegisterAdminUseCase } from "../application/use-cases/admin/register-admin-use-case.js";
 import { RemoveMemberUseCase } from "../application/use-cases/admin/remove-member-use-case.js";
 import { RevokeAdminUseCase } from "../application/use-cases/admin/revoke-admin-use-case.js";
 import { UpdateRegistrationPolicyUseCase } from "../application/use-cases/admin/update-registration-policy-use-case.js";
@@ -183,7 +182,6 @@ import { DeleteInviteCode } from "../presentation/routes/me/subsco/admin/deleteI
 import { GetInviteCodes } from "../presentation/routes/me/subsco/admin/getInviteCodes.js";
 import { GrantAdmin } from "../presentation/routes/me/subsco/admin/grantAdmin.js";
 import { ListServerMembers } from "../presentation/routes/me/subsco/admin/listServerMembers.js";
-import { RegisterAdmin } from "../presentation/routes/me/subsco/admin/registerAdmin.js";
 import { RemoveMember } from "../presentation/routes/me/subsco/admin/removeMember.js";
 import { RevokeAdmin } from "../presentation/routes/me/subsco/admin/revokeAdmin.js";
 import { UpdateRegistrationPolicy } from "../presentation/routes/me/subsco/admin/updateRegistrationPolicy.js";
@@ -297,7 +295,6 @@ export const createAppRegistry = (env: Env) =>
     .service("listServerMembersUseCase", ["viewContextFactory", "profileViews", "accountRepository", "registrationQuery"], asClass(ListServerMembersUseCase))
     .service("grantAdminUseCase", ["transactionManager", "accountRepository", "registrationRepository"], asClass(GrantAdminUseCase))
     .service("revokeAdminUseCase", ["transactionManager", "accountRepository"], asClassArgs(RevokeAdminUseCase))
-    .service("registerAdminUseCase", ["transactionManager", "accountQuery", "createAdminService", "createRegistrationService"], asClass(RegisterAdminUseCase))
     .service("verifyAccessUseCase", ["accountRepository"], asClassArgs(VerifyAccessUseCase))
     .service("updateRegistrationPolicyUseCase", ["transactionManager", "registrationPolicyRepository"], asClassArgs(UpdateRegistrationPolicyUseCase))
     .service("getRegistrationPolicyUseCase", ["registrationPolicyQuery", "registrationQuery"], asClass(GetRegistrationPolicyUseCase))
@@ -308,7 +305,7 @@ export const createAppRegistry = (env: Env) =>
     .service("getFollowedAccountsUseCase", ["registrationQuery", "viewContextFactory", "profileViews"], asClass(GetFollowedAccountsUseCase))
     .service("getBackfillStatusesUseCase", ["backfillStatusQuery"], asClassArgs(GetBackfillStatusesUseCase))
     .service("getRegistrationStatusUseCase", ["registrationRepository"], asClassArgs(GetRegistrationStatusUseCase))
-    .service("registerAccountUseCase", ["transactionManager", "accountRepository", "inviteCodeRepository", "registrationPolicyRepository", "registrationQuery", "validateRegistrationService", "createRegistrationService"], asClass(RegisterAccountUseCase))
+    .service("registerAccountUseCase", ["transactionManager", "accountQuery", "accountRepository", "inviteCodeRepository", "registrationPolicyRepository", "registrationQuery", "validateRegistrationService", "createAdminService", "createRegistrationService"], asClass(RegisterAccountUseCase))
     .service("addMemberUseCase", ["atprotoHandleResolver", "didResolver", "transactionManager", "accountRepository", "validateRegistrationService", "createRegistrationService"], asClass(AddMemberUseCase))
     .service("unregisterAccountUseCase", ["transactionManager", "unregisterAccountService"], asClassArgs(UnregisterAccountUseCase))
     .service("removeMemberUseCase", ["transactionManager", "accountRepository", "unregisterAccountService"], asClass(RemoveMemberUseCase))
@@ -351,7 +348,6 @@ export const createAppRegistry = (env: Env) =>
     .service("grantAdmin", ["grantAdminUseCase", "adminMiddleware"], asClassArgs(GrantAdmin))
     .service("addMember", ["addMemberUseCase", "adminMiddleware"], asClassArgs(AddMember))
     .service("revokeAdmin", ["revokeAdminUseCase", "adminMiddleware"], asClassArgs(RevokeAdmin))
-    .service("registerAdmin", ["registerAdminUseCase", "authVerifierMiddleware"], asClassArgs(RegisterAdmin))
     .service("verifyAccess", ["verifyAccessUseCase", "authVerifierMiddleware"], asClassArgs(VerifyAccess))
     .service("updateRegistrationPolicy", ["updateRegistrationPolicyUseCase", "adminMiddleware"], asClassArgs(UpdateRegistrationPolicy))
     .service("getRegistrationPolicy", ["getRegistrationPolicyUseCase"], asClassArgs(GetRegistrationPolicy))
@@ -367,7 +363,7 @@ export const createAppRegistry = (env: Env) =>
     .service("unregisterAccount", ["unregisterAccountUseCase", "authVerifierMiddleware"], asClassArgs(UnregisterAccount))
     .service("removeMember", ["removeMemberUseCase", "adminMiddleware"], asClassArgs(RemoveMember))
     .service("updateSeen", ["updateSeenUseCase", "authVerifierMiddleware"], asClassArgs(UpdateSeen))
-    .service("lexRouter", ["getPostThread", "searchPosts", "getActorLikes", "getAuthorFeed", "getTimeline", "getListFeed", "getFollows", "getFollowers", "getKnownFollowers", "getList", "getLists", "getListsWithMembership", "getUnreadCount", "listNotifications", "getGroupedNotifications", "updateSeen", "getRegistrationStatus", "getBackfillStatuses", "registerAccount", "unregisterAccount", "removeMember", "createInviteCode", "deleteInviteCode", "getInviteCodes", "grantAdmin", "addMember", "revokeAdmin", "registerAdmin", "verifyAccess", "updateRegistrationPolicy", "getLocalTimeline", "getServerMembers", "getSetupStatus", "getRegistrationPolicy", "getOperator", "getFollowedAccounts", "getServerMemberFollowers", "getPreferences", "getProfile", "getProfiles", "searchActors", "searchActorsTypeahead", "listServerMembers", "getLikes", "getRepostedBy", "getQuotes", "getFeedGenerators", "getPosts", "getPostThreadV2", "getPostThreadOtherV2", "searchPostsV2"], lexRouterFactory)
+    .service("lexRouter", ["getPostThread", "searchPosts", "getActorLikes", "getAuthorFeed", "getTimeline", "getListFeed", "getFollows", "getFollowers", "getKnownFollowers", "getList", "getLists", "getListsWithMembership", "getUnreadCount", "listNotifications", "getGroupedNotifications", "updateSeen", "getRegistrationStatus", "getBackfillStatuses", "registerAccount", "unregisterAccount", "removeMember", "createInviteCode", "deleteInviteCode", "getInviteCodes", "grantAdmin", "addMember", "revokeAdmin", "verifyAccess", "updateRegistrationPolicy", "getLocalTimeline", "getServerMembers", "getSetupStatus", "getRegistrationPolicy", "getOperator", "getFollowedAccounts", "getServerMemberFollowers", "getPreferences", "getProfile", "getProfiles", "searchActors", "searchActorsTypeahead", "listServerMembers", "getLikes", "getRepostedBy", "getQuotes", "getFeedGenerators", "getPosts", "getPostThreadV2", "getPostThreadOtherV2", "searchPostsV2"], lexRouterFactory)
     .service("healthRouter", ["env"], healthRouterFactory)
     .service("wellKnownRouter", ["env"], wellKnownRouterFactory)
     // bootstrap

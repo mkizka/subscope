@@ -92,7 +92,6 @@
     "me.subsco.admin.getInviteCodes",
     "me.subsco.admin.grantAdmin",
     "me.subsco.admin.listServerMembers",
-    "me.subsco.admin.registerAdmin",
     "me.subsco.admin.removeMember",
     "me.subsco.admin.revokeAdmin",
     "me.subsco.admin.updateRegistrationPolicy",
@@ -415,10 +414,6 @@
       "uri": "file://./lexicons/me/subsco/admin/listServerMembers.json",
       "cid": "bafyreic4rxabg5miwtcdl473rtvplcf7ri6avkd42q37kvuzljtzqugwue"
     },
-    "me.subsco.admin.registerAdmin": {
-      "uri": "file://./lexicons/me/subsco/admin/registerAdmin.json",
-      "cid": "bafyreidh653anvtfbwrnl3frr2vcs6ycc4p2dj4ii23rp4ahcdjpruh4a4"
-    },
     "me.subsco.admin.removeMember": {
       "uri": "file://./lexicons/me/subsco/admin/removeMember.json",
       "cid": "bafyreih26ewfxuuyp776oj25sgaepz4ymjxlrnsucueftt5gwx3hvnauna"
@@ -437,7 +432,7 @@
     },
     "me.subsco.authFull": {
       "uri": "file://./lexicons/me/subsco/authFull.json",
-      "cid": "bafyreihsr2yhzxag2764p5kr6vuqpardkcyihhbjoyd55srsrw5gygxj4e"
+      "cid": "bafyreifxiswjft4no6bc7pcut6u7r3onat2a73ogxkcitjra74tbvukoze"
     },
     "me.subsco.graph.getServerMemberFollowers": {
       "uri": "file://./lexicons/me/subsco/graph/getServerMemberFollowers.json",

@@ -1,5 +1,4 @@
 import { XrpcResponseError } from "@atproto/lex";
-import registerAdmin from "@repo/client/me/subsco/admin/registerAdmin";
 import registerAccount from "@repo/client/me/subsco/sync/registerAccount";
 import unregisterAccount from "@repo/client/me/subsco/sync/unregisterAccount";
 
@@ -20,9 +19,6 @@ export const subscopeWriterFactory = ({
   };
 
   return {
-    async registerAdmin(did) {
-      await (await restore(did)).call(registerAdmin);
-    },
     async subscribe(did, inviteCode) {
       try {
         await (await restore(did)).call(registerAccount, { inviteCode });

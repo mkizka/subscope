@@ -37,7 +37,6 @@ import type { DeleteInviteCode } from "./me/subsco/admin/deleteInviteCode.js";
 import type { GetInviteCodes } from "./me/subsco/admin/getInviteCodes.js";
 import type { GrantAdmin } from "./me/subsco/admin/grantAdmin.js";
 import type { ListServerMembers } from "./me/subsco/admin/listServerMembers.js";
-import type { RegisterAdmin } from "./me/subsco/admin/registerAdmin.js";
 import type { RemoveMember } from "./me/subsco/admin/removeMember.js";
 import type { RevokeAdmin } from "./me/subsco/admin/revokeAdmin.js";
 import type { UpdateRegistrationPolicy } from "./me/subsco/admin/updateRegistrationPolicy.js";
@@ -82,7 +81,6 @@ export const lexRouterFactory = (handlers: {
   grantAdmin: GrantAdmin;
   addMember: AddMember;
   revokeAdmin: RevokeAdmin;
-  registerAdmin: RegisterAdmin;
   verifyAccess: VerifyAccess;
   updateRegistrationPolicy: UpdateRegistrationPolicy;
   getLocalTimeline: GetLocalTimeline;

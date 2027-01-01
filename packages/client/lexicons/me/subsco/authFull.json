@@ -21,7 +21,6 @@
             "me.subsco.admin.getInviteCodes",
             "me.subsco.admin.grantAdmin",
             "me.subsco.admin.listServerMembers",
-            "me.subsco.admin.registerAdmin",
             "me.subsco.admin.removeMember",
             "me.subsco.admin.updateRegistrationPolicy",
             "me.subsco.admin.verifyAccess",

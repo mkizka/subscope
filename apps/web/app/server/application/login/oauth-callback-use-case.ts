@@ -1,7 +1,6 @@
 import type { ILoggerManager } from "@repo/common/interface";
 
 import type { IOAuthClient } from "@/app/server/application/interfaces/oauth-client";
-import type { ISubscopeFetcher } from "@/app/server/application/interfaces/subscope-fetcher";
 import type { ISubscopeWriter } from "@/app/server/application/interfaces/subscope-writer";
 
 type OAuthCallbackResult =
@@ -9,12 +8,10 @@ type OAuthCallbackResult =
 
 export const oauthCallbackUseCaseFactory = ({
   oauthClient,
-  subscopeFetcher,
   subscopeWriter,
   loggerManager,
 }: {
   oauthClient: IOAuthClient;
-  subscopeFetcher: ISubscopeFetcher;
   subscopeWriter: ISubscopeWriter;
   loggerManager: ILoggerManager;
 }) => {
@@ -27,32 +24,9 @@ export const oauthCallbackUseCaseFactory = ({
       if (!client) return failed;
       const did = client.assertDid;
 
-      let initialized;
-      try {
-        initialized = await subscopeFetcher.isInitialized();
-      } catch (e) {
-        logger.error(e, "Failed to check server setup status");
-        return failed;
-      }
-
-      try {
-        if (!initialized) {
-          await subscopeWriter.registerAdmin(did);
-        }
-      } catch (e) {
-        logger.error(e, "Admin registration failed");
-        return failed;
-      }
-
-      try {
-        const { mode } = await subscopeFetcher.getRegistrationPolicy();
-        const isMember = await subscopeFetcher.isMember(did);
-        if (mode !== "inviteCode" && !isMember) {
-          const result = await subscopeWriter.subscribe(did);
-          if (result === "failed") return failed;
-        }
-      } catch (e) {
-        logger.error(e, "Account registration failed");
+      const result = await subscopeWriter.subscribe(did);
+      if (result === "failed") {
+        logger.error({ did }, "Account registration failed");
         return failed;
       }
 

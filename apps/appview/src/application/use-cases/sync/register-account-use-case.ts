@@ -7,8 +7,10 @@ import {
 import { Account } from "../../../domain/models/account.js";
 import type { IAccountRepository } from "../../interfaces/account-repository.js";
 import type { IInviteCodeRepository } from "../../interfaces/invite-code-repository.js";
+import type { IAccountQuery } from "../../interfaces/queries/account-query.js";
 import type { IRegistrationQuery } from "../../interfaces/queries/registration-query.js";
 import type { IRegistrationPolicyRepository } from "../../interfaces/registration-policy-repository.js";
+import type { CreateAdminService } from "../../service/admin/create-admin-service.js";
 import type { CreateRegistrationService } from "../../service/sync/create-registration-service.js";
 import type { ValidateRegistrationService } from "../../service/sync/validate-registration-service.js";
 
@@ -30,11 +32,13 @@ export class RegisterAccountUseCase {
   constructor(
     private readonly deps: {
       transactionManager: ITransactionManager;
+      accountQuery: IAccountQuery;
       accountRepository: IAccountRepository;
       inviteCodeRepository: IInviteCodeRepository;
       registrationPolicyRepository: IRegistrationPolicyRepository;
       registrationQuery: IRegistrationQuery;
       validateRegistrationService: ValidateRegistrationService;
+      createAdminService: CreateAdminService;
       createRegistrationService: CreateRegistrationService;
     },
   ) {}
@@ -77,6 +81,13 @@ export class RegisterAccountUseCase {
     await this.deps.inviteCodeRepository.save({ inviteCode, ctx });
   }
 
+  private async registerFirstAdmin(accountDid: Did): Promise<void> {
+    await this.deps.transactionManager.transaction(async (ctx) => {
+      await this.deps.createAdminService.create({ ctx, did: accountDid });
+      await this.deps.createRegistrationService.create({ ctx, accountDid });
+    });
+  }
+
   async execute({
     accountDid,
     code,
@@ -84,6 +95,12 @@ export class RegisterAccountUseCase {
     accountDid: Did;
     code?: string;
   }): Promise<void> {
+    const hasAnyAdmin = await this.deps.accountQuery.hasAnyAdmin();
+    if (!hasAnyAdmin) {
+      await this.registerFirstAdmin(accountDid);
+      return;
+    }
+
     const existingAccount =
       await this.deps.validateRegistrationService.validate(accountDid);
 
