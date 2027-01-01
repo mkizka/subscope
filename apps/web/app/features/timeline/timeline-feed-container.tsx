@@ -37,7 +37,7 @@ export function TimelineFeedContainer({
     // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
     initialPageParam: undefined as string | undefined,
     getNextPageParam: (lastPage) => lastPage.cursor,
-    staleTime: ({ state }) => (isEmpty(state.data) ? 0 : Infinity),
+    staleTime: Infinity,
     refetchInterval: ({ state }) =>
       isEmpty(state.data) ? CHECK_INTERVAL : false,
     refetchOnWindowFocus: false,
