@@ -19,7 +19,7 @@ import { PostsSkeleton } from "@/app/components/posts-skeleton";
 import { useMe } from "@/app/features/navigation/side-nav-container";
 import type { TimelinePost } from "@/app/features/timeline/timeline-feed";
 import { compressImage } from "@/app/lib/compress-image";
-import { fetchJson } from "@/app/lib/fetch-json";
+import { fetchJson, isLoadError } from "@/app/lib/fetch-json";
 import type { loader as threadLoader } from "@/app/routes/api.thread";
 import type { AccountDto } from "@/app/server/application/dto/account";
 import type { LinkCardDto } from "@/app/server/application/post/get-link-card-use-case";
@@ -226,10 +226,11 @@ function TargetedPostFormContainer({
   type: ComposeType;
   uri: string;
 }) {
-  const { data: post, isError } = useQuery({
+  const { data: post } = useQuery({
     queryKey: composeTargetKey(uri),
     queryFn: () => fetchTarget(uri),
     staleTime: Infinity,
+    throwOnError: isLoadError,
   });
   if (post) return <PostFormContainer target={{ type, post }} />;
   return (
@@ -238,13 +239,7 @@ function TargetedPostFormContainer({
         <BackButton />
         <h1 className="text-title">{COMPOSE_TITLES[type]}</h1>
       </PageHeader>
-      {isError ? (
-        <p className="py-8 text-center text-label text-muted">
-          投稿が見つかりません
-        </p>
-      ) : (
-        <PostsSkeleton count={1} />
-      )}
+      <PostsSkeleton count={1} />
     </>
   );
 }
