@@ -24,7 +24,7 @@ export type TimelinePostDto = {
   repostCount?: number;
   likeCount?: number;
   quoteCount?: number;
-  createdAt?: string;
+  indexedAt: string;
   images?: {
     thumb: string;
     fullsize: string;

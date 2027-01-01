@@ -16,7 +16,7 @@ const post = ({
   authorHandle: handle,
   authorDisplayName: handle === "alice.bsky.social" ? "Alice" : "Bob",
   text,
-  createdAt: new Date(Date.now() - 1000 * 60 * 60).toISOString(),
+  indexedAt: new Date(Date.now() - 1000 * 60 * 60).toISOString(),
 });
 
 const meta = {

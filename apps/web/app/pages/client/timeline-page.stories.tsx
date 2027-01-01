@@ -59,7 +59,7 @@ const setPost = (external: NonNullable<TimelinePost["external"]>) =>
           replyCount: 0,
           repostCount: 0,
           likeCount: 0,
-          createdAt: new Date().toISOString(),
+          indexedAt: new Date().toISOString(),
           external,
         },
       ],
@@ -209,7 +209,7 @@ export const LongText: Story = {
             replyCount: 0,
             repostCount: 0,
             likeCount: 0,
-            createdAt: new Date().toISOString(),
+            indexedAt: new Date().toISOString(),
           },
         ],
       }),
@@ -229,7 +229,7 @@ const viewerPost = (alts: string[]) => ({
   replyCount: 0,
   repostCount: 0,
   likeCount: 0,
-  createdAt: new Date().toISOString(),
+  indexedAt: new Date().toISOString(),
   images: alts.map((alt, i) => ({
     thumb: svg(`d9775${i}`),
     fullsize: svg(`d9775${i}`),
@@ -415,7 +415,7 @@ const toolbarPosts = [
     repostCount: 0,
     likeCount: 1,
     viewerLike: `at://${alice.did}/app.bsky.feed.like/1`,
-    createdAt: new Date().toISOString(),
+    indexedAt: new Date().toISOString(),
   },
   {
     uri: `at://${bob.did}/app.bsky.feed.post/1`,
@@ -425,7 +425,7 @@ const toolbarPosts = [
     replyCount: 0,
     repostCount: 0,
     likeCount: 0,
-    createdAt: new Date().toISOString(),
+    indexedAt: new Date().toISOString(),
   },
 ];
 
@@ -651,6 +651,7 @@ export const ReactToSamePosts: Story = {
       cid: "bafybob",
       authorHandle: bob.handle,
       text: "他人の投稿",
+      indexedAt: new Date().toISOString(),
     };
     queryClient.setQueryData(
       ["timeline"],
@@ -770,7 +771,7 @@ const imagePost = (images: number) => ({
   replyCount: 0,
   repostCount: 0,
   likeCount: 0,
-  createdAt: new Date().toISOString(),
+  indexedAt: new Date().toISOString(),
   images: Array.from({ length: images }, (_, i) => ({
     thumb: `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1'%3E%3Crect width='1' height='1' fill='%23d97757'/%3E%3C/svg%3E#${i}`,
     fullsize: "",
@@ -830,7 +831,7 @@ const videoPost = {
   authorHandle: "alice.bsky.social",
   authorDisplayName: "Alice",
   text: "動画つきの投稿",
-  createdAt: new Date().toISOString(),
+  indexedAt: new Date().toISOString(),
 };
 
 const withVideoPosts = (post: object) => () => {
@@ -1010,7 +1011,7 @@ const quoting = (post: Partial<TimelinePost>): Story => ({
             cid: "bafyquote",
             authorHandle: "erin.bsky.social",
             text: "引用した投稿",
-            createdAt: new Date().toISOString(),
+            indexedAt: new Date().toISOString(),
             ...post,
           },
         ],
@@ -1176,7 +1177,7 @@ const post = (id: string, overrides: Partial<Post> = {}): Post => ({
   replyCount: 0,
   repostCount: 0,
   likeCount: 0,
-  createdAt: new Date().toISOString(),
+  indexedAt: new Date().toISOString(),
   ...overrides,
 });
 

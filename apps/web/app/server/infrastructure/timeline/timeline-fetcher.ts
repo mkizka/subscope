@@ -228,7 +228,7 @@ export function toTimelinePost({
           url: `https://bsky.app/profile/${quoted.creator.did}/feed/${new AtUri(quoted.uri).rkey}`,
         }
       : undefined,
-    createdAt: maybeString(post.record.createdAt),
+    indexedAt: post.indexedAt,
     reasonRepost:
       reason && "by" in reason
         ? { byDisplayName: reason.by.displayName, byHandle: reason.by.handle }

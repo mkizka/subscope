@@ -18,7 +18,7 @@ const post = {
   authorDisplayName: "山田花子",
   authorHandle: "hanako.bsky.social",
   text: "今日の勉強会のスライドを公開しました！ATプロトコルのリポジトリ構造とFirehoseの話がメインです。質問があればリプライでどうぞ。後半のデモで使ったコードもGitHubに置いてあります。",
-  createdAt: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString(),
+  indexedAt: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString(),
 };
 
 export const Default: Story = {};

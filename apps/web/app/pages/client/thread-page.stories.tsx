@@ -15,7 +15,7 @@ const meta = {
       authorDisplayName: "Alice",
       authorHandle: alice.handle,
       text,
-      createdAt: new Date().toISOString(),
+      indexedAt: new Date().toISOString(),
     });
     queryClient.setQueryData<Data<typeof threadLoader>>(
       ["thread", alice.handle, "selected"],
@@ -68,7 +68,7 @@ export const NoReplies: Story = {
           authorDisplayName: alice.displayName,
           authorHandle: alice.handle,
           text: "選んだ投稿です",
-          createdAt: new Date().toISOString(),
+          indexedAt: new Date().toISOString(),
           replyCount: 0,
           repostCount: 0,
           likeCount: 0,
@@ -219,7 +219,7 @@ export const QuotedFeed: Story = {
           authorDisplayName: alice.displayName,
           authorHandle: alice.handle,
           text: "選んだ投稿です",
-          createdAt: new Date().toISOString(),
+          indexedAt: new Date().toISOString(),
           quotedFeed: {
             displayName: "フィード名",
             creatorHandle: alice.handle,

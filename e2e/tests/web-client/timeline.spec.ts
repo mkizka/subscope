@@ -317,6 +317,26 @@ test.describe("タイムライン", () => {
     expect(errors.filter((e) => /hydrat/i.test(e))).toEqual([]);
   });
 
+  test("timeline-e14: 未来の日時が付いた投稿の時刻は、サーバーに届いた時点からの経過時間で表示する", async ({
+    page,
+  }) => {
+    const text = "timeline-e14: 投稿";
+    await createRecord("alice.test", {
+      $type: "app.bsky.feed.post",
+      text,
+      createdAt: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
+    });
+    await page.clock.setFixedTime(Date.now() + 3.5 * 60 * 60 * 1000);
+
+    const article = page.getByRole("article").filter({ hasText: text });
+    await expect(async () => {
+      await page.goto("/");
+      await expect(article).toBeVisible({ timeout: 1000 });
+    }).toPass();
+
+    await expect(article.getByText("3時間")).toBeVisible();
+  });
+
   test("timeline-e2: 返信先かスレッドの起点が他人の投稿であるリプライは含めず、親投稿に返信の件数を表示する", async ({
     page,
   }) => {
