@@ -5,8 +5,10 @@ export const getLocalTimelineUseCaseFactory = ({
 }: {
   timelineFetcher: ITimelineFetcher;
 }) => ({
-  execute: (did: string | null, cursor?: string) =>
-    timelineFetcher.findLocalPosts(did, cursor),
+  execute: (
+    did: string | null,
+    { cursor, latest }: { cursor?: string; latest: boolean },
+  ) => timelineFetcher.findLocalPosts(did, { cursor, limit: latest ? 1 : 50 }),
 });
 
 export const getTimelineUseCaseFactory = ({
@@ -14,6 +16,8 @@ export const getTimelineUseCaseFactory = ({
 }: {
   timelineFetcher: ITimelineFetcher;
 }) => ({
-  execute: (did: string, cursor?: string) =>
-    timelineFetcher.findPosts(did, cursor),
+  execute: (
+    did: string,
+    { cursor, latest }: { cursor?: string; latest: boolean },
+  ) => timelineFetcher.findPosts(did, { cursor, limit: latest ? 1 : 50 }),
 });

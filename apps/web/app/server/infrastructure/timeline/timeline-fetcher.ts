@@ -47,10 +47,10 @@ export const timelineFetcherFactory = ({
     return agent;
   };
   return {
-    async findPosts(did, cursor) {
+    async findPosts(did, { cursor, limit }) {
       const agent = await restore(did);
       const { feed, cursor: next } = await agent.call(getTimeline, {
-        limit: 50,
+        limit,
         cursor,
       });
       return {
@@ -58,10 +58,10 @@ export const timelineFetcherFactory = ({
         cursor: next,
       };
     },
-    async findLocalPosts(did, cursor) {
+    async findLocalPosts(did, { cursor, limit }) {
       const agent = did ? await restore(did) : publicClient;
       const { feed, cursor: next } = await agent.call(getLocalTimeline, {
-        limit: 50,
+        limit,
         cursor,
       });
       return { posts: feed.map(toTimelinePost), cursor: next };
