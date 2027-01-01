@@ -100,7 +100,7 @@ function FocusedPost({
         />
         <div className="min-w-0">
           <div className="truncate text-body font-bold">
-            {authorDisplayName ?? authorHandle}
+            {authorDisplayName || authorHandle}
           </div>
           {authorDisplayName && (
             <div className="truncate text-label text-muted">

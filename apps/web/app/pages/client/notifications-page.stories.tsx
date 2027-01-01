@@ -104,33 +104,35 @@ const avatarUrl =
   "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'/%3E";
 
 export const WithoutDisplayName: Story = {
-  name: "notification-s8: 表示名のない相手の通知には、ハンドルを1回だけ表示する",
+  name: "notification-s8: 表示名がないか空の相手の通知には、ハンドルを1回だけ表示する",
   beforeEach: () => {
     queryClient.setQueryData(
       ["notifications"],
       infinite<typeof notificationsLoader>({
-        notifications: [
-          {
-            uri: "at://did:plc:bob/app.bsky.graph.follow/1",
-            cid: "bafyfollow",
-            author: { did: bob.did, handle: bob.handle },
-            reason: "follow",
-            record: {},
-            isRead: true,
-            indexedAt: nowIndexedAt,
-          },
-        ],
+        notifications: [undefined, ""].map((displayName, i) => ({
+          uri: `at://did:plc:bob/app.bsky.graph.follow/${i}`,
+          cid: "bafyfollow",
+          author: { did: bob.did, handle: bob.handle, displayName },
+          reason: "follow",
+          record: {},
+          isRead: true,
+          indexedAt: nowIndexedAt,
+        })),
         cursor: undefined,
         subjectTexts: {},
       }),
     );
   },
   play: async ({ canvasElement }) => {
-    await expect(
-      within(
-        within(canvasElement).getByRole("region", { name: "通知" }),
-      ).getAllByText(/bob\.bsky\.social/),
-    ).toHaveLength(1);
+    const items = within(
+      within(canvasElement).getByRole("region", { name: "通知" }),
+    ).getAllByRole("listitem");
+    await expect(items).toHaveLength(2);
+    for (const item of items) {
+      await expect(
+        within(item).getByText(/bob\.bsky\.social/),
+      ).toHaveTextContent(/^bob\.bsky\.social$/);
+    }
   },
 };
 
