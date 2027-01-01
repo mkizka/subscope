@@ -83,7 +83,7 @@ test.describe("設定（管理者でないメンバー）", () => {
       .click();
 
     await expect(page).toHaveURL("/login");
-    await login(page, { handle: "heidi.test", url: "/login" });
+    await login(page, { handle: "heidi.test", url: "/register" });
     await expect(page.getByLabel("招待コード")).toBeVisible();
   });
 

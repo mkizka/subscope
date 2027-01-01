@@ -29,10 +29,10 @@ export const getAgent = async (request: Request) => {
   return did ? di.oauthClient.restore(did) : null;
 };
 
-const loginRequiredResponse = (request: Request) =>
+const deniedResponse = (request: Request, redirectTo: string) =>
   /^\/(admin\/)?api\//.test(new URL(request.url).pathname)
     ? new Response(null, { status: 401 })
-    : redirect("/login");
+    : redirect(redirectTo);
 
 export const memberRequiredMiddleware = async ({
   request,
@@ -43,11 +43,11 @@ export const memberRequiredMiddleware = async ({
 }) => {
   const agent = await getAgent(request);
   if (!agent) {
-    throw loginRequiredResponse(request);
+    throw deniedResponse(request, "/login");
   }
   const isMember = await di.checkMemberUseCase.execute(agent.assertDid);
   if (!isMember) {
-    throw loginRequiredResponse(request);
+    throw deniedResponse(request, "/register");
   }
   context.set(didContext, agent.assertDid);
 };
@@ -64,7 +64,7 @@ export const adminRequiredMiddleware = async ({
   }
   const agent = await getAgent(request);
   if (!agent) {
-    throw loginRequiredResponse(request);
+    throw deniedResponse(request, "/login");
   }
   const response = await agent.call(verifyAccess);
   if (response.status !== "authorized") {

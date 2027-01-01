@@ -16,25 +16,34 @@ export const registerSchema = z.object({
   }),
 });
 
-export function RegisterFormContainer() {
+export function RegisterFormContainer({
+  requiresInviteCode,
+}: {
+  requiresInviteCode: boolean;
+}) {
+  const schema = requiresInviteCode ? registerSchema : registerSchema.partial();
   const lastResult = useActionData<SubmissionResult>();
   const navigation = useNavigation();
   const [form, fields] = useForm({
     id: "register-form",
     lastResult,
-    constraint: getZodConstraint(registerSchema),
+    constraint: getZodConstraint(schema),
     shouldValidate: "onBlur",
     onValidate({ formData }) {
-      return parseWithZod(formData, { schema: registerSchema });
+      return parseWithZod(formData, { schema });
     },
   });
 
   return (
     <RegisterForm
       formProps={getFormProps(form)}
-      inviteCodeInputProps={getInputProps(fields.inviteCode, { type: "text" })}
+      inviteCodeInputProps={
+        requiresInviteCode
+          ? getInputProps(fields.inviteCode, { type: "text" })
+          : undefined
+      }
       error={(form.errors ?? fields.inviteCode.errors)?.[0]}
-      loading={navigation.formAction === "/login"}
+      loading={navigation.formAction === "/register"}
     />
   );
 }

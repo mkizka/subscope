@@ -32,8 +32,8 @@ import { getListUseCaseFactory } from "./application/list/get-list-use-case";
 import { getListsPageUseCaseFactory } from "./application/list/get-lists-page-use-case";
 import { removeListMemberUseCaseFactory } from "./application/list/remove-list-member-use-case";
 import { updateListUseCaseFactory } from "./application/list/update-list-use-case";
+import { checkInitializedUseCaseFactory } from "./application/login/check-initialized-use-case";
 import { checkMemberUseCaseFactory } from "./application/login/check-member-use-case";
-import { getLoginStepUseCaseFactory } from "./application/login/get-login-step-use-case";
 import { leaveMemberUseCaseFactory } from "./application/login/leave-member-use-case";
 import { memberDataServiceFactory } from "./application/login/member-data-service";
 import { oauthCallbackUseCaseFactory } from "./application/login/oauth-callback-use-case";
@@ -122,9 +122,9 @@ export const di = await createRegistry()
   )
   .service("subscopeWriter", ["oauthClient"], subscopeWriterFactory)
   .service(
-    "getLoginStepUseCase",
+    "checkInitializedUseCase",
     ["subscopeFetcher"],
-    getLoginStepUseCaseFactory,
+    checkInitializedUseCaseFactory,
   )
   .service("checkMemberUseCase", ["subscopeFetcher"], checkMemberUseCaseFactory)
   .service(

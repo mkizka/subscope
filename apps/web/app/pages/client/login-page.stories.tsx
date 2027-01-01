@@ -9,7 +9,8 @@ const meta = {
     layout: "fullscreen",
   },
   args: {
-    step: "login",
+    initialized: true,
+    policy: { mode: "inviteCode" },
   },
 } satisfies Meta<typeof LoginPage>;
 
@@ -21,7 +22,7 @@ export const Default: Story = {};
 
 export const Setup: Story = {
   args: {
-    step: "setup",
+    initialized: false,
   },
 };
 
@@ -32,40 +33,16 @@ export const LoginFailed: Story = {
   },
 };
 
-export const InviteCode: Story = {
-  args: {
-    step: "inviteCode",
-  },
-};
-
-export const Full: Story = {
-  args: {
-    step: "full",
-  },
-};
-
 export const Terms: Story = {
   args: {
     termsUrl: "https://example.com/terms",
   },
 };
 
-export const FullLogout: Story = {
-  name: "login-s12: 定員に達して登録できないときは、ログアウトのボタンを出す",
-  args: {
-    step: "full",
-  },
-  play: async ({ canvasElement }) => {
-    await expect(
-      within(canvasElement).getByRole("button", { name: "ログアウト" }),
-    ).toBeVisible();
-  },
-};
-
 export const SetupNotice: Story = {
   name: "login-s1: 管理者がまだいないサーバーでは、最初にログインしたアカウントが管理者になることをログイン画面に出す",
   args: {
-    step: "setup",
+    initialized: false,
   },
   play: async ({ canvasElement }) => {
     await expect(
@@ -79,7 +56,7 @@ export const SetupNotice: Story = {
 export const SetupWithoutReadonly: Story = {
   name: "login-s22: 管理者がまだいないサーバーでは、「閲覧のみで使う」を出さない",
   args: {
-    step: "setup",
+    initialized: false,
   },
   play: async ({ canvasElement }) => {
     await expect(
@@ -96,24 +73,6 @@ export const Description: Story = {
         "このサーバーは招待制です。初めてログインする場合は招待コードが必要です",
       ),
     ).toBeVisible();
-  },
-};
-
-export const InviteCodeSteps: Story = {
-  name: "login-s3: 招待コードの入力を求めるときは「ログイン」「サーバー登録」の2段階の手順を出し、今が「サーバー登録」の段階であることを示す",
-  args: {
-    step: "inviteCode",
-  },
-  play: async ({ canvasElement }) => {
-    const steps = within(canvasElement).getByRole("list", { name: "手順" });
-    const items = within(steps).getAllByRole("listitem");
-    await expect(items.map((item) => item.textContent)).toEqual([
-      "ログイン",
-      "サーバー登録",
-    ]);
-    await expect(
-      steps.querySelector('[aria-current="step"]'),
-    ).toHaveTextContent("サーバー登録");
   },
 };
 
@@ -197,18 +156,6 @@ export const FullNotice: Story = {
       canvas.getByText(
         "このサーバーは人数を制限しています。定員に達したため、新規登録は出来ません",
       ),
-    ).toBeVisible();
-  },
-};
-
-export const InviteCodeLogout: Story = {
-  name: "login-s19: 招待コードの入力を求めるときは、ログアウトのボタンを出す",
-  args: {
-    step: "inviteCode",
-  },
-  play: async ({ canvasElement }) => {
-    await expect(
-      within(canvasElement).getByRole("button", { name: "ログアウト" }),
     ).toBeVisible();
   },
 };

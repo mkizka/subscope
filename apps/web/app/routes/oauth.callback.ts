@@ -12,7 +12,7 @@ export const loader = async ({ request }: Route.LoaderArgs) => {
   if (result.did === null) {
     return redirect(result.returnTo ?? loginFailedPath);
   }
-  return redirect(result.returnTo ?? "/login", {
+  return redirect(result.returnTo ?? "/", {
     headers: {
       "Set-Cookie": await di.cookieSessionStorage.commit(
         request.headers.get("Cookie"),
