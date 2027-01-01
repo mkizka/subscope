@@ -12,7 +12,7 @@ const quote = (id: number, text: string) => ({
   authorDisplayName: bob.displayName,
   authorHandle: bob.handle,
   text,
-  createdAt: new Date().toISOString(),
+  indexedAt: new Date().toISOString(),
 });
 
 const setQuotes = (posts: ReturnType<typeof quote>[]) => {

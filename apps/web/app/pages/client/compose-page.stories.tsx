@@ -12,7 +12,7 @@ const target: TimelinePost = {
   authorDisplayName: "Alice",
   authorHandle: "alice.bsky.social",
   text: "こんにちは！今日はいい天気ですね。",
-  createdAt: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString(),
+  indexedAt: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString(),
 };
 
 const replyPath = `/compose?${new URLSearchParams({ reply: target.uri })}`;

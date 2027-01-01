@@ -49,7 +49,7 @@ function FocusedPost({
   quote,
   quoteUnavailable,
   quotedFeed,
-  createdAt,
+  indexedAt,
   replyCount,
   quoteCount,
   toolbar,
@@ -57,23 +57,27 @@ function FocusedPost({
   ...post
 }: TimelinePost & { toolbar: ReactNode; ref: Ref<HTMLElement> }) {
   const hydrated = useHydrated();
-  const { like, repost } = usePostReactions({ authorHandle, ...post });
+  const { like, repost } = usePostReactions({
+    authorHandle,
+    indexedAt,
+    ...post,
+  });
   const counts = [
     { count: replyCount, label: "返信" },
     {
       count: repost.count,
       label: "リポスト",
-      to: `${threadPath({ authorHandle, ...post })}/reposted-by`,
+      to: `${threadPath({ authorHandle, indexedAt, ...post })}/reposted-by`,
     },
     {
       count: quoteCount,
       label: "引用",
-      to: `${threadPath({ authorHandle, ...post })}/quotes`,
+      to: `${threadPath({ authorHandle, indexedAt, ...post })}/quotes`,
     },
     {
       count: like.count,
       label: "いいね",
-      to: `${threadPath({ authorHandle, ...post })}/liked-by`,
+      to: `${threadPath({ authorHandle, indexedAt, ...post })}/liked-by`,
     },
   ].filter(({ count }) => !!count);
   return (
@@ -118,20 +122,18 @@ function FocusedPost({
       {quote && <QuotedPost quote={quote} />}
       {quoteUnavailable && <UnavailableQuote reason={quoteUnavailable} />}
       {quotedFeed && <QuotedFeed feed={quotedFeed} />}
-      {createdAt && (
-        <time
-          dateTime={createdAt}
-          className="
-            mt-2 block border-b border-line pt-1 pb-3 text-label text-muted
-          "
-        >
-          {hydrated &&
-            new Date(createdAt).toLocaleString("ja-JP", {
-              dateStyle: "medium",
-              timeStyle: "short",
-            })}
-        </time>
-      )}
+      <time
+        dateTime={indexedAt}
+        className="
+          mt-2 block border-b border-line pt-1 pb-3 text-label text-muted
+        "
+      >
+        {hydrated &&
+          new Date(indexedAt).toLocaleString("ja-JP", {
+            dateStyle: "medium",
+            timeStyle: "short",
+          })}
+      </time>
       {counts.length > 0 && (
         <div className="flex gap-4 border-b border-line py-3 text-label text-muted">
           {counts.map(({ count, label, to }) => {

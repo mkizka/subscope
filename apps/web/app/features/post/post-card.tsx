@@ -33,7 +33,7 @@ export type PostCardProps = {
   repostCount?: number;
   likeCount?: number;
   quoteCount?: number;
-  createdAt?: string;
+  indexedAt: string;
   images?: PostImage[];
   video?: PostVideoData;
   labels?: string[];
@@ -302,7 +302,7 @@ export function PostCard({
   replyCount,
   repostCount,
   likeCount,
-  createdAt,
+  indexedAt,
   images,
   video,
   labels,
@@ -415,9 +415,7 @@ export function PostCard({
               </span>
             )}
             <span className="ml-auto shrink-0 text-label text-muted">
-              {createdAt
-                ? hydrated && formatRelativeTime(createdAt)
-                : "日時不明"}
+              {hydrated && formatRelativeTime(indexedAt)}
             </span>
           </div>
           <p className="text-body wrap-break-word whitespace-pre-wrap">

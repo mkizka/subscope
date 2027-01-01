@@ -15,7 +15,7 @@ const meta = {
         replyCount: 3,
         repostCount: 5,
         likeCount: 12,
-        createdAt: new Date(Date.now() - 1000 * 60 * 5).toISOString(),
+        indexedAt: new Date(Date.now() - 1000 * 60 * 5).toISOString(),
       },
       {
         uri: "at://did:plc:example2/app.bsky.feed.post/2",
@@ -26,7 +26,7 @@ const meta = {
         replyCount: 1,
         repostCount: 10,
         likeCount: 25,
-        createdAt: new Date(Date.now() - 1000 * 60 * 30).toISOString(),
+        indexedAt: new Date(Date.now() - 1000 * 60 * 30).toISOString(),
         reasonRepost: {
           byDisplayName: "Charlie",
           byHandle: "charlie.bsky.social",
@@ -40,7 +40,7 @@ const meta = {
         replyCount: 0,
         repostCount: 0,
         likeCount: 1,
-        createdAt: new Date(Date.now() - 1000 * 60 * 60 * 2).toISOString(),
+        indexedAt: new Date(Date.now() - 1000 * 60 * 60 * 2).toISOString(),
       },
     ],
   },
@@ -66,7 +66,7 @@ const threadPost = (n: number, parent?: number) => ({
   replyCount: 0,
   repostCount: 0,
   likeCount: 0,
-  createdAt: new Date(Date.now() - 1000 * 60 * (10 - n)).toISOString(),
+  indexedAt: new Date(Date.now() - 1000 * 60 * (10 - n)).toISOString(),
   replyParentUri:
     parent === undefined
       ? undefined

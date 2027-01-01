@@ -48,7 +48,7 @@ const meta = {
             authorHandle: bob.handle,
             authorDisplayName: bob.displayName,
             text: "こんにちは！",
-            createdAt: new Date(Date.now() - 1000 * 60 * 30).toISOString(),
+            indexedAt: new Date(Date.now() - 1000 * 60 * 30).toISOString(),
           },
         ],
       }),

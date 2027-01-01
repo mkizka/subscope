@@ -35,7 +35,7 @@ export type ReplyRule = (typeof REPLY_RULES)[number]["rule"];
 
 export type ComposePost = Pick<
   PostCardProps,
-  "authorAvatar" | "authorDisplayName" | "authorHandle" | "text" | "createdAt"
+  "authorAvatar" | "authorDisplayName" | "authorHandle" | "text" | "indexedAt"
 >;
 
 export const COMPOSE_TITLES = { reply: "返信", quote: "引用" };
@@ -43,20 +43,20 @@ export const COMPOSE_TITLES = { reply: "返信", quote: "引用" };
 function Author({
   displayName,
   handle,
-  createdAt,
+  indexedAt,
 }: {
   displayName?: string;
   handle?: string;
-  createdAt?: string;
+  indexedAt?: string;
 }) {
   const hydrated = useHydrated();
   return (
     <div className="flex items-baseline gap-2 text-label">
       <span className="truncate font-bold">{displayName || handle}</span>
       <span className="truncate text-muted">@{handle}</span>
-      {createdAt && hydrated && (
+      {indexedAt && hydrated && (
         <span className="shrink-0 text-muted">
-          {formatRelativeTime(createdAt)}
+          {formatRelativeTime(indexedAt)}
         </span>
       )}
     </div>
@@ -163,7 +163,7 @@ export function PostForm({
               <Author
                 displayName={target.post.authorDisplayName}
                 handle={target.post.authorHandle}
-                createdAt={target.post.createdAt}
+                indexedAt={target.post.indexedAt}
               />
               <p className="line-clamp-3 wrap-break-word whitespace-pre-wrap">
                 {target.post.text}

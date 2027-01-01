@@ -26,7 +26,7 @@ const meta = {
         authorHandle: "bob.bsky.social",
         authorDisplayName: "Bob",
         text: "こんにちは！",
-        createdAt: new Date(Date.now() - 1000 * 60 * 30).toISOString(),
+        indexedAt: new Date(Date.now() - 1000 * 60 * 30).toISOString(),
       },
     ],
   },

@@ -17,7 +17,7 @@ export const Default: Story = {
     replyCount: 3,
     repostCount: 5,
     likeCount: 12,
-    createdAt: new Date(Date.now() - 1000 * 60 * 30).toISOString(),
+    indexedAt: new Date(Date.now() - 1000 * 60 * 30).toISOString(),
   },
 };
 
@@ -29,7 +29,7 @@ export const WithRepost: Story = {
     replyCount: 1,
     repostCount: 10,
     likeCount: 25,
-    createdAt: new Date(Date.now() - 1000 * 60 * 60 * 2).toISOString(),
+    indexedAt: new Date(Date.now() - 1000 * 60 * 60 * 2).toISOString(),
     reasonRepost: {
       byDisplayName: "Alice",
       byHandle: "alice.bsky.social",
@@ -45,7 +45,7 @@ export const Pinned: Story = {
     replyCount: 0,
     repostCount: 0,
     likeCount: 0,
-    createdAt: new Date(Date.now() - 1000 * 60 * 60 * 2).toISOString(),
+    indexedAt: new Date(Date.now() - 1000 * 60 * 60 * 2).toISOString(),
     reasonPin: true,
   },
 };
@@ -57,7 +57,7 @@ export const NoDisplayName: Story = {
     replyCount: 0,
     repostCount: 0,
     likeCount: 1,
-    createdAt: new Date(Date.now() - 1000 * 60 * 60 * 24).toISOString(),
+    indexedAt: new Date(Date.now() - 1000 * 60 * 60 * 24).toISOString(),
   },
 };
 
@@ -69,7 +69,7 @@ export const LongText: Story = {
     replyCount: 7,
     repostCount: 15,
     likeCount: 42,
-    createdAt: new Date(Date.now() - 1000 * 60 * 5).toISOString(),
+    indexedAt: new Date(Date.now() - 1000 * 60 * 5).toISOString(),
   },
 };
 
@@ -78,7 +78,7 @@ export const WithQuote: Story = {
     authorHandle: "erin.bsky.social",
     authorDisplayName: "Erin",
     text: "この投稿に同意です。",
-    createdAt: new Date(Date.now() - 1000 * 60 * 10).toISOString(),
+    indexedAt: new Date(Date.now() - 1000 * 60 * 10).toISOString(),
     quote: {
       authorAvatar:
         "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1'%3E%3Crect width='1' height='1' fill='%23d97757'/%3E%3C/svg%3E",
@@ -94,7 +94,7 @@ export const WithUnavailableQuote: Story = {
     authorHandle: "erin.bsky.social",
     authorDisplayName: "Erin",
     text: "この投稿に同意です。",
-    createdAt: new Date(Date.now() - 1000 * 60 * 10).toISOString(),
+    indexedAt: new Date(Date.now() - 1000 * 60 * 10).toISOString(),
     quoteUnavailable: "notFound",
   },
 };
@@ -104,7 +104,7 @@ export const WithExternal: Story = {
     authorHandle: "frank.bsky.social",
     authorDisplayName: "Frank",
     text: "Subscopeのリポジトリです。",
-    createdAt: new Date(Date.now() - 1000 * 60 * 10).toISOString(),
+    indexedAt: new Date(Date.now() - 1000 * 60 * 10).toISOString(),
     external: {
       uri: "https://github.com/mkizka/subscope",
       title: "mkizka/subscope",
@@ -133,7 +133,7 @@ export const WithImages: Story = {
     authorHandle: "grace.bsky.social",
     authorDisplayName: "Grace",
     text: "写真を載せました。",
-    createdAt: new Date(Date.now() - 1000 * 60 * 10).toISOString(),
+    indexedAt: new Date(Date.now() - 1000 * 60 * 10).toISOString(),
     images: [
       sampleImage,
       { ...sampleImage, thumb: sampleImage.thumb.replace("d97757", "6a9bcc") },
@@ -146,7 +146,7 @@ export const WithExternalThumb: Story = {
     authorHandle: "frank.bsky.social",
     authorDisplayName: "Frank",
     text: "Subscopeのリポジトリです。",
-    createdAt: new Date(Date.now() - 1000 * 60 * 10).toISOString(),
+    indexedAt: new Date(Date.now() - 1000 * 60 * 10).toISOString(),
     external: externalWithThumb,
   },
 };
@@ -156,7 +156,7 @@ export const WithQuoteImagesAndExternal: Story = {
     authorHandle: "erin.bsky.social",
     authorDisplayName: "Erin",
     text: "この投稿に同意です。",
-    createdAt: new Date(Date.now() - 1000 * 60 * 10).toISOString(),
+    indexedAt: new Date(Date.now() - 1000 * 60 * 10).toISOString(),
     quote: {
       authorHandle: "alice.bsky.social",
       authorDisplayName: "Alice",
@@ -172,7 +172,7 @@ export const WithTweet: Story = {
     authorHandle: "frank.bsky.social",
     authorDisplayName: "Frank",
     text: "最初のツイートです。",
-    createdAt: new Date(Date.now() - 1000 * 60 * 10).toISOString(),
+    indexedAt: new Date(Date.now() - 1000 * 60 * 10).toISOString(),
     external: {
       uri: "https://x.com/jack/status/20",
       title: "just setting up my twttr",
