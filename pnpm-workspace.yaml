@@ -17,5 +17,5 @@ allowBuilds:
 patchedDependencies:
   "@atproto/oauth-scopes": patches/@atproto__oauth-scopes.patch
 overrides:
-  "bull-board-react-router>@bull-board/api": 9.15.0
-  "bull-board-react-router>@bull-board/ui": 9.15.0
+  "bull-board-react-router>@bull-board/api": 9.15.1
+  "bull-board-react-router>@bull-board/ui": 9.15.1

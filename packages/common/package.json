@@ -24,7 +24,7 @@
     "@prometheus-io/client": "0.16.1",
     "@repo/client": "workspace:*",
     "@repo/db": "workspace:*",
-    "bullmq": "6.9.0",
+    "bullmq": "6.9.7",
     "drizzle-orm": "0.45.4",
     "ioredis": "6.2.0",
     "pg": "8.23.1",
