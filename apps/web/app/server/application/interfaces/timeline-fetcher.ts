@@ -3,11 +3,11 @@ import type { TimelinePostDto } from "@/app/server/application/dto/timeline-post
 export interface ITimelineFetcher {
   findPosts: (
     did: string,
-    cursor?: string,
+    params: { cursor?: string; limit: number },
   ) => Promise<{ posts: TimelinePostDto[]; cursor?: string }>;
   findLocalPosts: (
     did: string | null,
-    cursor?: string,
+    params: { cursor?: string; limit: number },
   ) => Promise<{ posts: TimelinePostDto[]; cursor?: string }>;
   searchPosts: (
     did: string,

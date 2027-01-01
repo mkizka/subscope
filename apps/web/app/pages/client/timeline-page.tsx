@@ -68,16 +68,15 @@ export function TimelinePage({
         </PageHeader>
       )}
       {!local && <BackfillBannerContainer />}
-      <div onClickCapture={guest ? openLogin : undefined}>
-        <TimelineFeedContainer
-          local={local}
-          empty={
-            local ? undefined : (
-              <FollowingEmpty onShowLocal={() => setLocalTab(true)} />
-            )
-          }
-        />
-      </div>
+      <TimelineFeedContainer
+        local={local}
+        empty={
+          local ? undefined : (
+            <FollowingEmpty onShowLocal={() => setLocalTab(true)} />
+          )
+        }
+        onClickCapture={guest ? openLogin : undefined}
+      />
     </AppLayout>
   );
 }

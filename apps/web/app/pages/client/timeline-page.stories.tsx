@@ -17,6 +17,7 @@ import {
   queryClient,
 } from "@/.storybook/query-client";
 import type { TextLink } from "@/app/features/post/rich-text";
+import { postKey } from "@/app/features/timeline/timeline-feed";
 import TimelineFeedStories from "@/app/features/timeline/timeline-feed.stories";
 import type { loader as backfillStatusLoader } from "@/app/routes/api.backfill-status";
 import type { loader as meLoader } from "@/app/routes/api.me";
@@ -132,6 +133,18 @@ export const TweetEmbedClick: Story = {
 };
 
 export const Default: Story = {};
+
+export const NewPosts: Story = {
+  beforeEach: () => {
+    const [first] = TimelineFeedStories.args.posts;
+    if (!first) throw new Error("post not found");
+    queryClient.setQueryData(["timeline-latest", postKey(first)], {
+      posts: [
+        { ...first, uri: "at://did:plc:example1/app.bsky.feed.post/new" },
+      ],
+    });
+  },
+};
 
 export const Empty: Story = {
   beforeEach: () => {

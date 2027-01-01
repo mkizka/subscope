@@ -1,4 +1,3 @@
-import { LoaderCircle } from "lucide-react";
 import { Fragment, type ReactNode } from "react";
 import { Link } from "react-router";
 
@@ -22,11 +21,10 @@ export type TimelinePost = Omit<PostCardProps, "toolbar"> & {
 
 type Props = {
   posts: TimelinePost[];
-  refreshing?: boolean;
   empty?: ReactNode;
 };
 
-const postKey = (post: TimelinePost) =>
+export const postKey = (post: TimelinePost) =>
   `${post.uri}-${post.reasonRepost?.byHandle ?? ""}`;
 
 function uniquePosts(posts: TimelinePost[]) {
@@ -92,7 +90,6 @@ function OmittedPosts({ count, to }: { count: number; to: string }) {
 
 export function TimelineFeed({
   posts,
-  refreshing = false,
   empty = (
     <p className="py-8 text-center text-label text-muted">
       タイムラインに投稿がありません
@@ -105,27 +102,6 @@ export function TimelineFeed({
   );
   return (
     <section>
-      {refreshing && (
-        <div className="sticky top-(--header-bottom) z-raised h-0 transition-[top]">
-          <div
-            className="
-              pointer-events-none absolute inset-x-0 top-2 flex justify-center
-            "
-          >
-            <div
-              role="status"
-              aria-label="タイムラインを更新中"
-              className="
-                flex h-10 items-center gap-2 rounded-full border border-line
-                bg-surface px-4 text-label shadow-lg
-              "
-            >
-              <LoaderCircle className="size-4 animate-spin" />
-              更新中
-            </div>
-          </div>
-        </div>
-      )}
       {visiblePosts.length === 0 && empty}
       {groupThreads(visiblePosts).map(({ key, posts: group }) => {
         const omitted = Math.max(group.length - 3, 0);

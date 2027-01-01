@@ -107,7 +107,16 @@ test.describe("タイムライン", () => {
     }).toPass();
   });
 
-  test("timeline-e8: 表示中は60秒ごとに投稿を自動で読み込み直す", async ({
+  const waitForNewPostsButton = async (page: Page) => {
+    const button = page.getByRole("button", { name: "新しい投稿" });
+    await expect(async () => {
+      await page.clock.fastForward(60_000);
+      await expect(button).toBeVisible({ timeout: 1000 });
+    }).toPass();
+    return button;
+  };
+
+  test("timeline-e8: 表示中は新しい投稿を60秒ごとに確かめ、あれば一覧を変えずに「新しい投稿」ボタンを上部のタブのすぐ下に出す", async ({
     page,
     request,
   }) => {
@@ -121,10 +130,68 @@ test.describe("タイムライン", () => {
     }).toPass();
     const newText = `timeline-e8-new: ${Date.now()}`;
     await createPosts(request, [newText]);
+
+    const button = await waitForNewPostsButton(page);
+
+    await expect(page.getByText(newText)).toBeHidden();
+    const tablist = await page.getByRole("tablist").boundingBox();
+    const box = await button.boundingBox();
+    expect(box?.y).toBeGreaterThan((tablist?.y ?? 0) + (tablist?.height ?? 0));
+    expect(box?.y).toBeLessThan((tablist?.y ?? 0) + 100);
+  });
+
+  test("timeline-e12: 「新しい投稿」ボタンを押すと、先頭へスクロールして最新の50件を読み込み直し、ボタンを消す", async ({
+    page,
+    request,
+  }) => {
+    const texts = await createNumberedPosts(request, "timeline-e12");
+    const posts = page.getByText(/^timeline-e12: /);
+    await page.clock.install();
+    await expect(async () => {
+      await page.goto("/");
+      await expect(posts).toHaveText(texts.slice(0, 50), { timeout: 1000 });
+    }).toPass();
+    await page.evaluate(() =>
+      window.scrollTo(0, document.body.scrollHeight - window.innerHeight * 2.5),
+    );
+    await expect(posts).toHaveText(texts);
+    const newText = "timeline-e12: 新しい投稿";
+    await createPosts(request, [newText]);
+    await expect(async () => {
+      const response = await request.get("/api/local-timeline?latest");
+      expect(await response.text()).toContain(newText);
+    }).toPass();
+    const button = await waitForNewPostsButton(page);
+
+    await button.click();
+
+    await expect(posts).toHaveText([newText, ...texts.slice(0, 49)]);
+    expect(await page.evaluate(() => window.scrollY)).toBe(0);
+    await expect(button).toBeHidden();
+  });
+
+  test("timeline-e13: 投稿が無いときは、「新しい投稿」ボタンを出さずに60秒ごとに読み込み直す", async ({
+    page,
+    request,
+  }) => {
+    const text = `timeline-e13: ${Date.now()}`;
+    await createPosts(request, [text]);
+    await page.clock.install();
+    await page.route("**/api/timeline*", (route) =>
+      route.fulfill({ json: { posts: [] } }),
+    );
+    await page.goto("/");
+    await expect(
+      page.getByRole("button", { name: "ローカルを見る" }),
+    ).toBeVisible();
+    await page.unroute("**/api/timeline*");
+
     await expect(async () => {
       await page.clock.fastForward(60_000);
-      await expect(page.getByText(newText)).toBeVisible({ timeout: 1000 });
+      await expect(page.getByText(text)).toBeVisible({ timeout: 1000 });
     }).toPass();
+
+    await expect(page.getByRole("button", { name: "新しい投稿" })).toBeHidden();
   });
 
   const openRefreshing = async (
@@ -132,7 +199,6 @@ test.describe("タイムライン", () => {
     label: string,
   ) => {
     await createPosts(request, [`${label}: ${Date.now()}`]);
-    await page.clock.install();
     await expect(async () => {
       await page.goto("/");
       await expect(page.getByText(`${label}:`)).toBeVisible({ timeout: 1000 });
@@ -145,12 +211,12 @@ test.describe("タイムライン", () => {
       await gate;
       await route.continue();
     });
-    await page.clock.fastForward(60_000);
+    await page.getByRole("tab", { name: "フォロー中" }).click();
     await expect(spinner).toBeVisible();
     return { spinner, release: () => release(undefined) };
   };
 
-  test("timeline-e10: 自動更新の読み込み中は、スピナー付きの「更新中」の表示を、上部のタブのすぐ下に投稿へ重ねて浮かせる", async ({
+  test("timeline-e10: 読み込み直している間は、スピナー付きの「更新中」の表示を、上部のタブのすぐ下に投稿へ重ねて浮かせる", async ({
     page,
     request,
   }) => {

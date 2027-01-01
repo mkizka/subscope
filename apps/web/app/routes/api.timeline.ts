@@ -11,9 +11,11 @@ export const middleware: Route.MiddlewareFunction[] = [
 ];
 
 export const loader = async ({ request, context }: Route.LoaderArgs) => {
-  const cursor = new URL(request.url).searchParams.get("cursor") ?? undefined;
+  const { searchParams } = new URL(request.url);
+  const cursor = searchParams.get("cursor") ?? undefined;
+  const latest = searchParams.has("latest");
   const timeline = await di.getTimelineUseCase
-    .execute(context.get(didContext), cursor)
+    .execute(context.get(didContext), { cursor, latest })
     .catch((e: unknown) => {
       di.loggerManager
         .createLogger("api.timeline")

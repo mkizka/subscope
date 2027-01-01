@@ -57,12 +57,6 @@ export const Empty: Story = {
   },
 };
 
-export const Refreshing: Story = {
-  args: {
-    refreshing: true,
-  },
-};
-
 const threadPost = (n: number, parent?: number) => ({
   uri: `at://did:plc:example1/app.bsky.feed.post/t${n}`,
   cid: `bafythread${n}`,
