@@ -30,7 +30,7 @@ export function SettingsContainer() {
       isAdmin={me?.isAdmin !== false}
       writePermission={<WritePermissionContainer />}
       pushSetting={<PushSettingContainer />}
-      onLogout={() => void endSession("/oauth/logout")}
+      onLogout={() => void endSession("/logout")}
       onLeave={() => void endSession("/settings")}
     />
   );

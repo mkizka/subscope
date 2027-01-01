@@ -5,7 +5,7 @@ import { loginSchema } from "@/app/features/login/login-form-container";
 import { loginFailedPath } from "@/app/lib/login-failed-path";
 import { di } from "@/app/server/di";
 
-import type { Route } from "./+types/oauth.login";
+import type { Route } from "./+types/login.handle";
 
 export const loader = () => {
   throw new Response(null, { status: 405 });

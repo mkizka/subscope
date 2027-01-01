@@ -2,7 +2,7 @@ import { redirectDocument } from "react-router";
 
 import { di } from "@/app/server/di";
 
-import type { Route } from "./+types/oauth.logout";
+import type { Route } from "./+types/logout";
 
 export const loader = () => {
   throw new Response(null, { status: 405 });
