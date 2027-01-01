@@ -25,6 +25,7 @@ import { gateUri } from "../utils/gate-uri.js";
 import { asLexMap } from "../utils/lex.js";
 import type { GeneratorViews } from "./generator-views.js";
 import { toLabelViews, toSelfLabelViews } from "./label-views.js";
+import type { ListViews } from "./list-views.js";
 import type { ProfileViews } from "./profile-views.js";
 import type { ViewContext } from "./view-context.js";
 
@@ -49,6 +50,7 @@ export class EmbedViews {
     private readonly deps: {
       profileViews: ProfileViews;
       generatorViews: GeneratorViews;
+      listViews: ListViews;
       assetUrlBuilder: IAssetUrlBuilder;
     },
   ) {}
@@ -125,6 +127,12 @@ export class EmbedViews {
   }: EmbeddedRecordParams) {
     if (uri.collection === "app.bsky.feed.generator") {
       return await this.deps.generatorViews.generatorView(uri.toString(), ctx);
+    }
+    if (uri.collection === "app.bsky.graph.list") {
+      const list = await this.deps.listViews.view(uri.toString(), ctx);
+      return (
+        list && { $type: "app.bsky.graph.defs#listView" as const, ...list }
+      );
     }
     if (uri.collection === "app.bsky.feed.post" && depth < MAX_RECORD_DEPTH) {
       const [postgate, view] = await Promise.all([

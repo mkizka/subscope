@@ -22,6 +22,7 @@ import {
 import getTimeline from "@repo/client/app/bsky/feed/getTimeline";
 import postRecord from "@repo/client/app/bsky/feed/post";
 import searchPostsV2 from "@repo/client/app/bsky/feed/searchPostsV2";
+import { listView } from "@repo/client/app/bsky/graph/defs";
 import { link, mention, tag } from "@repo/client/app/bsky/richtext/facet";
 import getLocalTimeline from "@repo/client/me/subsco/server/getLocalTimeline";
 
@@ -133,13 +134,15 @@ function toImages(media: unknown) {
 }
 
 function toQuotedLink(quoted: unknown) {
-  if (!viewNotFound.matches(quoted)) return undefined;
+  if (!listView.matches(quoted) && !viewNotFound.matches(quoted)) {
+    return undefined;
+  }
   const { host, collection, rkey } = new AtUri(quoted.uri);
   const description = "Blueskyで見る";
   if (collection === "app.bsky.graph.list") {
     return {
       uri: `https://bsky.app/profile/${host}/lists/${rkey}`,
-      title: "リスト",
+      title: listView.matches(quoted) ? `リスト「${quoted.name}」` : "リスト",
       description,
     };
   }

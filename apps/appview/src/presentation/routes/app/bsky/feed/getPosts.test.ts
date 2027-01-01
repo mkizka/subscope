@@ -609,4 +609,29 @@ describe("app.bsky.feed.getPosts", () => {
       },
     });
   });
+
+  test("embed-5: 保存しているリストの引用は、listViewで返す", async ({
+    db,
+    seed,
+  }) => {
+    // arrange
+    const { client } = await setupApiTest(db);
+    const alice = await seed.account("alice");
+    const list = await alice.list("リスト");
+    const post = await alice.quote(list, "リストの引用");
+
+    // act
+    const res = await client.call(getPosts, uris(post));
+
+    // assert
+    expect(res.posts[0]?.embed).toMatchObject({
+      $type: "app.bsky.embed.record#view",
+      record: {
+        $type: "app.bsky.graph.defs#listView",
+        uri: list.uri,
+        name: "リスト",
+        creator: { did: alice.did },
+      },
+    });
+  });
 });
