@@ -145,7 +145,7 @@ export const di = await createRegistry()
   )
   .service(
     "oauthCallbackUseCase",
-    ["oauthClient", "subscopeFetcher", "subscopeWriter", "loggerManager"],
+    ["oauthClient", "subscopeWriter", "loggerManager"],
     oauthCallbackUseCaseFactory,
   )
   .service("backfillFetcher", ["env"], backfillFetcherFactory)

@@ -1,3 +1,5 @@
+import { asDid } from "@atproto/did";
+import { AtUri } from "@atproto/syntax";
 import registerAccount from "@repo/client/me/subsco/sync/registerAccount";
 import type { DatabaseClient } from "@repo/common/interface";
 import { test } from "@repo/common-dev/db";
@@ -13,6 +15,10 @@ const findRegistration = (db: DatabaseClient, did: string) =>
   });
 
 describe("me.subsco.sync.registerAccount", () => {
+  test.beforeEach(async ({ seed }) => {
+    await seed.admin("operator");
+  });
+
   test("registerAccount-1: 1つの招待コードは同時に使われても1人しか登録せず、他のリクエストには400を返す", async ({
     db,
     seed,
@@ -103,7 +109,7 @@ describe("me.subsco.sync.registerAccount", () => {
     const { client, loginAs } = await setupApiTest(db);
     await db
       .insert(schema.registrationPolicy)
-      .values({ mode: "memberLimit", maxMembers: 1 });
+      .values({ mode: "memberLimit", maxMembers: 2 });
     await seed.member("member");
     const admin = await seed.account("admin");
     await db
@@ -209,7 +215,7 @@ describe("me.subsco.sync.registerAccount", () => {
     const { client, loginAs } = await setupApiTest(db);
     await db
       .insert(schema.registrationPolicy)
-      .values({ mode: "memberLimit", maxMembers: 1 });
+      .values({ mode: "memberLimit", maxMembers: 2 });
     await seed.member("member");
     const account = await seed.account("account");
     loginAs(account.did);
@@ -232,7 +238,7 @@ describe("me.subsco.sync.registerAccount", () => {
     const { createClient, loginAs } = await setupApiTest(db);
     await db
       .insert(schema.registrationPolicy)
-      .values({ mode: "memberLimit", maxMembers: 1 });
+      .values({ mode: "memberLimit", maxMembers: 2 });
     const clients = await Promise.all(
       ["alice", "bob", "carol"].map(async (name) => {
         const account = await seed.account(name);
@@ -293,5 +299,65 @@ describe("me.subsco.sync.registerAccount", () => {
       where: eq(schema.inviteCodes.code, inviteCode.code),
     });
     expect(updated?.usedAt).toBeNull();
+  });
+});
+
+describe("me.subsco.sync.registerAccount(管理者がまだいないサーバー)", () => {
+  const requesterDid = asDid("did:plc:requester");
+
+  test("registerAccount-14: 管理者がまだいなければ、方式に関係なく、閲覧者を最初の管理者にしてメンバーにする", async ({
+    db,
+  }) => {
+    // arrange
+    const { client, loginAs } = await setupApiTest(db);
+    loginAs(requesterDid);
+
+    // act
+    await client.call(registerAccount, {});
+
+    // assert
+    const account = await db.query.accounts.findFirst({
+      where: eq(schema.accounts.did, requesterDid),
+    });
+    expect(account?.isAdmin).toBe(true);
+    expect(await findRegistration(db, requesterDid)).toMatchObject({
+      inviteCode: null,
+    });
+  });
+
+  test("registerAccount-15: 最初の管理者にした閲覧者のプロフィールを取得する", async ({
+    db,
+  }) => {
+    // arrange
+    const { client, loginAs, jobScheduler } = await setupApiTest(db);
+    loginAs(requesterDid);
+
+    // act
+    await client.call(registerAccount, {});
+
+    // assert
+    expect(jobScheduler.getFetchRecordJobs()).toEqual([
+      {
+        uri: AtUri.make(requesterDid, "app.bsky.actor.profile", "self"),
+        live: true,
+        depth: 0,
+      },
+    ]);
+  });
+
+  test("registerAccount-16: 最初の管理者にした閲覧者のハンドルが未取得なら、ハンドルを解決する", async ({
+    db,
+  }) => {
+    // arrange
+    const { client, loginAs, jobScheduler } = await setupApiTest(db);
+    loginAs(requesterDid);
+
+    // act
+    await client.call(registerAccount, {});
+
+    // assert
+    expect(jobScheduler.getResolveDidJobs()).toEqual([
+      { did: requesterDid, live: true },
+    ]);
   });
 });

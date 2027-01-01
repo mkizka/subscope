@@ -35,7 +35,11 @@ describe("lexRouter", () => {
     });
   });
 
-  test("registerAccountのユースケースエラーはエラー名を持つ400エラーになる", async () => {
+  test("registerAccountのユースケースエラーはエラー名を持つ400エラーになる", async ({
+    seed,
+  }) => {
+    await seed.admin("admin");
+
     const res = await fetch(`${baseUrl}/me.subsco.sync.registerAccount`, {
       method: "POST",
       headers: { ...auth, "content-type": "application/json" },
@@ -88,20 +92,6 @@ describe("lexRouter", () => {
       error: "Forbidden",
       message: "Admin access required",
     });
-  });
-
-  test("registerAdminのユースケースエラーはエラー名を持つ400エラーになる", async ({
-    seed,
-  }) => {
-    await seed.admin("admin");
-
-    const res = await fetch(`${baseUrl}/me.subsco.admin.registerAdmin`, {
-      method: "POST",
-      headers: auth,
-    });
-
-    expect(res.status).toBe(400);
-    expect(await res.json()).toMatchObject({ error: "AdminAlreadyExists" });
   });
 
   test("getListは存在しないリストに400エラーを返す", async () => {

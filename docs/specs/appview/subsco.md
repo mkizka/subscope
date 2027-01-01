@@ -94,6 +94,9 @@ qは大文字と小文字を区別しない。
 | registerAccount-11 | 最大人数制では、同時に登録されても最大人数を超えて登録しない                                   |
 | registerAccount-12 | 招待コード制でなければ、招待コードなしで登録する                                               |
 | registerAccount-13 | 招待コード制でなければ、招待コードを指定しても使用済みにしない                                 |
+| registerAccount-14 | 管理者がまだいなければ、方式に関係なく、閲覧者を最初の管理者にしてメンバーにする               |
+| registerAccount-15 | 最初の管理者にした閲覧者のプロフィールを取得する                                               |
+| registerAccount-16 | 最初の管理者にした閲覧者のハンドルが未取得なら、ハンドルを解決する                             |
 
 最大人数には、管理者を含む今のメンバーを数える。
 
@@ -140,18 +143,6 @@ qは大文字と小文字を区別しない。
 | -------------- | ------------------------------------------ |
 | verifyAccess-1 | 管理者ならstatusをauthorizedにする         |
 | verifyAccess-2 | 管理者でなければstatusをunauthorizedにする |
-
-## me.subsco.admin.registerAdmin
-
-管理者がまだいないとき、閲覧者を最初の管理者として登録する。認証が必要。
-
-| ID              | 仕様                                                         |
-| --------------- | ------------------------------------------------------------ |
-| registerAdmin-1 | 閲覧者を管理者にし、メンバーにする                           |
-| registerAdmin-2 | 既に管理者がいれば、400とAdminAlreadyExistsを返す            |
-| registerAdmin-3 | 閲覧者とその保存済みのフォロー先をTapに追加するジョブを積む  |
-| registerAdmin-4 | 閲覧者のプロフィールを取得するジョブを積む                   |
-| registerAdmin-5 | 閲覧者のハンドルが未取得なら、ハンドルを解決するジョブを積む |
 
 ## me.subsco.admin.listServerMembers
 
