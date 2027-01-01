@@ -81,7 +81,7 @@ export class PostViews {
       },
       threadgate,
       labels: [...toLabelViews(labels), ...toSelfLabelViews(record)],
-      indexedAt: toDatetimeString(post.indexedAt),
+      indexedAt: toDatetimeString(post.sortAt),
     };
   }
 

@@ -180,7 +180,7 @@ export class EmbedViews {
       quoteCount: stats?.quoteCount ?? 0,
       embeds: embed ? [embed] : [],
       labels: [...toLabelViews(labels), ...toSelfLabelViews(record)],
-      indexedAt: toDatetimeString(post.indexedAt),
+      indexedAt: toDatetimeString(post.sortAt),
     };
   }
 

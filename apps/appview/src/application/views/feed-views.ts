@@ -86,7 +86,7 @@ export class FeedViews {
     return {
       $type: "app.bsky.feed.defs#reasonRepost",
       by,
-      indexedAt: toDatetimeString(repost.indexedAt),
+      indexedAt: toDatetimeString(repost.sortAt),
     };
   }
 }

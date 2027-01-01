@@ -5,6 +5,5 @@ export type RepostDto = {
   uri: AtUriString;
   accountDid: Did;
   subjectUri: AtUriString;
-  indexedAt: Date;
   sortAt: Date;
 };

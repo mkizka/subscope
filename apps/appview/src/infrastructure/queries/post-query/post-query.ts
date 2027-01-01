@@ -67,7 +67,6 @@ const toPostDto = (post: SelectPost): PostDto => ({
   violatesThreadgate: post.violatesThreadgate,
   replyRootUri: post.replyRootUri,
   replyParentUri: post.replyParentUri,
-  indexedAt: post.indexedAt,
   sortAt: post.sortAt,
 });
 

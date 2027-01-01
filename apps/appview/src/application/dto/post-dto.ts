@@ -33,6 +33,5 @@ export type PostDto = {
   violatesThreadgate: boolean;
   replyRootUri: string | null;
   replyParentUri: string | null;
-  indexedAt: Date;
   sortAt: Date;
 };

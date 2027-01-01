@@ -11,7 +11,6 @@ const columns = {
   uri: schema.reposts.uri,
   accountDid: schema.reposts.accountDid,
   subjectUri: schema.reposts.subjectUri,
-  indexedAt: schema.reposts.indexedAt,
   sortAt: schema.reposts.sortAt,
 };
 
@@ -21,7 +20,6 @@ const toRepostDto = (
   uri: asAtUriString(row.uri),
   accountDid: asDid(row.accountDid),
   subjectUri: asAtUriString(row.subjectUri),
-  indexedAt: row.indexedAt,
   sortAt: row.sortAt,
 });
 
