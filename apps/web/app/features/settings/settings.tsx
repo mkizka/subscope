@@ -131,7 +131,7 @@ export function Settings({
           {(open) => (
             <Form
               method="post"
-              action="/oauth/logout"
+              action="/logout"
               onSubmit={(event) => {
                 event.preventDefault();
                 open();

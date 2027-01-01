@@ -19,7 +19,7 @@ type Props = {
 
 function LogoutForm() {
   return (
-    <Form method="post" action="/oauth/logout" className="flex flex-col">
+    <Form method="post" action="/logout" className="flex flex-col">
       <Button type="submit" variant="secondary">
         ログアウト
       </Button>

@@ -29,7 +29,7 @@ export function LoginForm({
   const readonly = readonlyInputProps?.checked;
   return (
     <Form
-      action="/oauth/login"
+      action="/login/handle"
       method="POST"
       className="flex flex-col gap-4"
       {...formProps}

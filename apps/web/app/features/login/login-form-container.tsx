@@ -56,7 +56,7 @@ export const LoginFormContainer = ({ allowReadonly, error }: Props) => {
       blueskyHref={`/login/bluesky${search}`}
       atPassportHref={`/login/atpassport${search}`}
       error={fields.identifier.errors?.[0] ?? error}
-      loading={navigation.formAction === "/oauth/login"}
+      loading={navigation.formAction === "/login/handle"}
     />
   );
 };
