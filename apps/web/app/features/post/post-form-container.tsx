@@ -27,7 +27,7 @@ import type { LinkCardDto } from "@/app/server/application/post/get-link-card-us
 import { DiscardPostDialog } from "./discard-post-dialog";
 import {
   COMPOSE_TITLES,
-  countGraphemes,
+  countPostLength,
   MAX_IMAGES,
   MAX_POST_LENGTH,
   PostForm,
@@ -53,7 +53,7 @@ export const postSchema = z
     text: z
       .string()
       .default("")
-      .refine((text) => countGraphemes(text) <= MAX_POST_LENGTH),
+      .refine((text) => countPostLength(text) <= MAX_POST_LENGTH),
     image: z.array(z.instanceof(File)).max(MAX_IMAGES).default([]),
     alt: z.array(z.string().default("")).default([]),
     type: z.enum(["reply", "quote"]).optional(),

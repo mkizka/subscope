@@ -110,6 +110,18 @@ export const PostFormTextLimit: Story = {
   },
 };
 
+export const PostFormUrlLength: Story = {
+  name: "postForm-s15: 本文の字数は、URLを短く縮めた長さで数える",
+  play: async ({ canvasElement }) => {
+    const page = main(canvasElement);
+
+    await userEvent.click(page.getByRole("textbox", { name: "投稿内容" }));
+    await userEvent.paste(`(https://example.com/${"a".repeat(400)}).`);
+    await expect(page.getByText("30/300")).toBeVisible();
+    await expect(page.getByRole("button", { name: /^投稿$/ })).toBeEnabled();
+  },
+};
+
 export const PostFormImageLimit: Story = {
   name: "postForm-s2: 画像は4枚まで添付できる",
   play: async ({ canvasElement }) => {
