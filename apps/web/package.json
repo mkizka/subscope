@@ -18,7 +18,7 @@
     "typecheck": "react-router typegen && tsc"
   },
   "dependencies": {
-    "@atpassport/client": "0.2.3",
+    "@atpassport/client": "1.0.3",
     "@atproto-labs/fetch-node": "0.7.0",
     "@atproto/api": "0.34.3",
     "@atproto/common-web": "0.5.23",
