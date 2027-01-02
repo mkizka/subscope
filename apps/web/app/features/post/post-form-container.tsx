@@ -53,6 +53,7 @@ export const postSchema = z
     text: z
       .string()
       .default("")
+      .transform((text) => text.replaceAll("\r\n", "\n").trimEnd())
       .refine((text) => countPostLength(text) <= MAX_POST_LENGTH),
     image: z.array(z.instanceof(File)).max(MAX_IMAGES).default([]),
     alt: z.array(z.string().default("")).default([]),
@@ -65,7 +66,7 @@ export const postSchema = z
     allow: z.array(z.enum(REPLY_RULES.map(({ rule }) => rule))).default([]),
     linkCard: linkCardUrlSchema.optional(),
   })
-  .refine(({ text, image }) => text.trim() !== "" || image.length > 0);
+  .refine(({ text, image }) => text !== "" || image.length > 0);
 
 type ComposeType = "reply" | "quote";
 

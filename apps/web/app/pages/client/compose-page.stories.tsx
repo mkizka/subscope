@@ -122,6 +122,18 @@ export const PostFormUrlLength: Story = {
   },
 };
 
+export const PostFormTrailingSpaceLength: Story = {
+  name: "postForm-s16: 本文の字数に、末尾の空白と改行を含めない",
+  play: async ({ canvasElement }) => {
+    const page = main(canvasElement);
+
+    await userEvent.click(page.getByRole("textbox", { name: "投稿内容" }));
+    await userEvent.paste(`${"a".repeat(300)} \n\n`);
+    await expect(page.getByText("300/300")).toBeVisible();
+    await expect(page.getByRole("button", { name: /^投稿$/ })).toBeEnabled();
+  },
+};
+
 export const PostFormImageLimit: Story = {
   name: "postForm-s2: 画像は4枚まで添付できる",
   play: async ({ canvasElement }) => {
