@@ -131,7 +131,9 @@ export const oauthClientFactory = async ({
         return { client: createAgent(session), state: parseState(state) };
       } catch (e) {
         if (!(e instanceof OAuthCallbackError)) throw e;
-        logger.error(e, "OAuth callback failed");
+        const level =
+          e.params.get("error") === "access_denied" ? "info" : "error";
+        logger[level](e, "OAuth callback failed");
         return { client: null, state: parseState(e.state) };
       }
     },
