@@ -40,7 +40,7 @@ export const atPassportFactory = ({
       const { atpstate, ...options } = parsed.data;
       try {
         const { handle } = client.parseCallback(url, atpstate);
-        return handle ? { handle, ...options } : null;
+        return { handle, ...options };
       } catch {
         return null;
       }

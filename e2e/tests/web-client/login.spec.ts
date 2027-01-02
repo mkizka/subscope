@@ -15,6 +15,9 @@ const createInviteCode = async (browser: Browser) => {
   return code;
 };
 
+const atPassportCallbackParams = (username: string) =>
+  `username=${username}&did=did:plc:example&pdsurl=https://pds.example.com`;
+
 test.describe("ログイン", () => {
   test("login-e15: 管理者がまだいないサーバーでは、ログインしていないときにトップページを開くとログイン画面に移動する", async ({
     page,
@@ -163,7 +166,7 @@ test.describe("ログイン", () => {
     ).searchParams.get("atpstate");
 
     await page.goto(
-      `/login/atpassport/callback?username=alice.test&atpstate=${atpstate}`,
+      `/login/atpassport/callback?${atPassportCallbackParams("alice.test")}&atpstate=${atpstate}`,
     );
 
     await expect(page.getByRole("textbox", { name: "Password" })).toBeVisible();
@@ -175,7 +178,24 @@ test.describe("ログイン", () => {
     await page.request.get("/login/atpassport", { maxRedirects: 0 });
 
     await page.goto(
-      "/login/atpassport/callback?username=alice.test&atpstate=forged",
+      `/login/atpassport/callback?${atPassportCallbackParams("alice.test")}&atpstate=forged`,
+    );
+
+    await expect(page).toHaveURL("/login");
+  });
+
+  test("login-e26: @passportでキャンセルすると、ログイン画面に戻す", async ({
+    page,
+  }) => {
+    const start = await page.request.get("/login/atpassport", {
+      maxRedirects: 0,
+    });
+    const atpstate = new URL(
+      start.headers()["location"] ?? "",
+    ).searchParams.get("atpstate");
+
+    await page.goto(
+      `/login/atpassport/callback?error=access_denied&atpstate=${atpstate}`,
     );
 
     await expect(page).toHaveURL("/login");
@@ -216,7 +236,7 @@ test.describe("ログイン", () => {
     ).searchParams.get("atpstate");
 
     await page.goto(
-      `/login/atpassport/callback?username=carol.test&atpstate=${atpstate}`,
+      `/login/atpassport/callback?${atPassportCallbackParams("carol.test")}&atpstate=${atpstate}`,
     );
     await authorize(page);
     await page.waitForURL("/");

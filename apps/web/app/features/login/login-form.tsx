@@ -1,4 +1,4 @@
-import { AtPassportIcon } from "@atpassport/client";
+import { AtPassportIcon } from "@atpassport/client/ui";
 import type { ComponentProps } from "react";
 import { Form } from "react-router";
 
