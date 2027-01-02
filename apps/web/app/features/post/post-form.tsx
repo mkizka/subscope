@@ -8,6 +8,7 @@ import { LoadingSpinner } from "@/app/components/loading-spinner";
 import { BackButton, PageHeader } from "@/app/components/page-header";
 import { Avatar } from "@/app/components/ui/avatar";
 import { Button, buttonClass } from "@/app/components/ui/button";
+import { shortenUrls } from "@/app/lib/short-url";
 import { useHydrated } from "@/app/lib/use-hydrated";
 import type { AccountDto } from "@/app/server/application/dto/account";
 
@@ -22,8 +23,8 @@ import {
 export const MAX_POST_LENGTH = 300;
 export const MAX_IMAGES = 4;
 
-export const countGraphemes = (text: string) =>
-  [...new Intl.Segmenter().segment(text)].length;
+export const countPostLength = (text: string) =>
+  [...new Intl.Segmenter().segment(shortenUrls(text))].length;
 
 export const REPLY_RULES = [
   { rule: "follower", label: "フォロワー" },
@@ -107,7 +108,7 @@ export function PostForm({
     onImageCountChange?.(value.length);
   };
   const [editingAlt, setEditingAlt] = useState<number>();
-  const length = countGraphemes(text);
+  const length = countPostLength(text);
   const [form] = useForm({
     onSubmit(e, { formData }) {
       e.preventDefault();

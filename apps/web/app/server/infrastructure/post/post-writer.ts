@@ -11,6 +11,7 @@ import type { IHandleResolver } from "@repo/common/interface";
 import { imageSize } from "image-size";
 
 import type { ReplyRule } from "@/app/features/post/post-form";
+import { toShortUrl } from "@/app/lib/short-url";
 import type { PostRef } from "@/app/server/application/dto/new-post";
 import type { ILinkCardFetcher } from "@/app/server/application/interfaces/link-card-fetcher";
 import type { IOAuthClient } from "@/app/server/application/interfaces/oauth-client";
@@ -26,6 +27,18 @@ const toStrongRef = ({ uri, cid }: PostRef) => ({
   uri: asAtUriString(uri),
   cid,
 });
+
+const shortenLinks = (richText: RichText) => {
+  for (const { index, features } of richText.facets ?? []) {
+    if (!AppBskyRichtextFacet.isLink(features[0])) continue;
+    const { byteStart, byteEnd } = index;
+    const shortUrl = toShortUrl(richText.unicodeText.slice(byteStart, byteEnd));
+    richText.insert(byteStart, shortUrl);
+    index.byteStart = byteStart;
+    index.byteEnd = byteStart + shortUrl.length;
+    richText.delete(index.byteEnd, byteEnd + shortUrl.length);
+  }
+};
 
 const getAspectRatio = (bytes: Uint8Array) => {
   const { width, height } = imageSize(bytes);
@@ -68,6 +81,7 @@ export const postWriterFactory = ({
       const uri = AtUri.make(did, "app.bsky.feed.post", rkey).toString();
       const richText = new RichText({ text });
       richText.detectFacetsWithoutResolution();
+      shortenLinks(richText);
       const resolved = await Promise.all(
         (richText.facets ?? []).map(async (f) => {
           const [feature] = f.features;
@@ -100,7 +114,7 @@ export const postWriterFactory = ({
         op.create(
           postRecord,
           {
-            text,
+            text: richText.text,
             facets: facets.length > 0 ? facets : undefined,
             langs,
             embed:

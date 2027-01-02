@@ -283,6 +283,67 @@ test.describe("投稿欄", () => {
     ]);
   });
 
+  test("postForm-e18: 本文の長いURLは短く縮めて投稿し、リンク先は元のURLのままにする", async ({
+    page,
+    request,
+  }) => {
+    const label = `postForm-e18: ${Date.now()} 日本語`;
+    const first = `https://example.com/${"a".repeat(400)}`;
+    const second = "http://example.com/b";
+    await page
+      .getByRole("textbox", { name: "投稿内容" })
+      .fill(`${label} ${first} ${second} #subscope`);
+    await page.getByRole("button", { name: "投稿", exact: true }).click();
+    await expect(
+      page.getByRole("textbox", { name: "投稿内容" }),
+    ).not.toBeVisible();
+
+    const did = await resolveHandle("alice.test");
+    const posts = await request.get(
+      `${PDS_URL}/xrpc/com.atproto.repo.listRecords`,
+      { params: { repo: did, collection: "app.bsky.feed.post", limit: 20 } },
+    );
+    const {
+      records,
+    }: {
+      records: {
+        value: {
+          text: string;
+          facets: {
+            index: { byteStart: number; byteEnd: number };
+            features: unknown[];
+          }[];
+        };
+      }[];
+    } = await posts.json();
+    const post = records.find((record) => record.value.text.startsWith(label));
+    const text = post?.value.text ?? "";
+    expect(text).toBe(
+      `${label} example.com/aaaaaaaaaaaa... example.com/b #subscope`,
+    );
+    expect(
+      post?.value.facets.map(({ index, features }) => ({
+        text: Buffer.from(text)
+          .subarray(index.byteStart, index.byteEnd)
+          .toString(),
+        features,
+      })),
+    ).toEqual([
+      {
+        text: "example.com/aaaaaaaaaaaa...",
+        features: [{ $type: "app.bsky.richtext.facet#link", uri: first }],
+      },
+      {
+        text: "example.com/b",
+        features: [{ $type: "app.bsky.richtext.facet#link", uri: second }],
+      },
+      {
+        text: "#subscope",
+        features: [{ $type: "app.bsky.richtext.facet#tag", tag: "subscope" }],
+      },
+    ]);
+  });
+
   test("postForm-e6: 本文の@ハンドルに、そのアカウントへのメンションのfacetsを付ける", async ({
     page,
     request,
@@ -341,8 +402,10 @@ test.describe("投稿欄", () => {
   }) => {
     const { server, url } = await serveOgpPage();
 
-    const text = `postForm-e7: ${Date.now()} ${url} https://example.com`;
-    await page.getByRole("textbox", { name: "投稿内容" }).fill(text);
+    const label = `postForm-e7: ${Date.now()}`;
+    await page
+      .getByRole("textbox", { name: "投稿内容" })
+      .fill(`${label} ${url} https://example.com`);
     await page.getByRole("button", { name: "投稿", exact: true }).click();
     await expect(
       page.getByRole("textbox", { name: "投稿内容" }),
@@ -358,7 +421,7 @@ test.describe("投稿欄", () => {
       records,
     }: { records: { value: { text: string; embed: unknown } }[] } =
       await posts.json();
-    const post = records.find((record) => record.value.text === text);
+    const post = records.find((record) => record.value.text.startsWith(label));
     expect(post?.value.embed).toEqual({
       $type: "app.bsky.embed.external",
       external: {
@@ -394,8 +457,10 @@ test.describe("投稿欄", () => {
   }) => {
     const { server, url } = await serveOgpPage();
 
-    const text = `postForm-e10: ${Date.now()} ${url}`;
-    await page.getByRole("textbox", { name: "投稿内容" }).fill(text);
+    const label = `postForm-e10: ${Date.now()}`;
+    await page
+      .getByRole("textbox", { name: "投稿内容" })
+      .fill(`${label} ${url}`);
     const main = page.getByRole("main");
     await expect(
       main.getByRole("link", { name: /カードのタイトル/ }),
@@ -419,7 +484,7 @@ test.describe("投稿欄", () => {
       records,
     }: { records: { value: { text: string; embed?: unknown } }[] } =
       await posts.json();
-    const post = records.find((record) => record.value.text === text);
+    const post = records.find((record) => record.value.text.startsWith(label));
     expect(post).toBeDefined();
     expect(post?.value.embed).toBeUndefined();
   });
