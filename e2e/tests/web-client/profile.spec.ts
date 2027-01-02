@@ -550,6 +550,41 @@ test.describe("プロフィール", () => {
     });
   });
 
+  test("profile-e22: 自己紹介は、改行を1字と数えて256字まで入力したまま保存する", async ({
+    page,
+    request,
+  }) => {
+    const prefix = `profile-e22: ${Date.now()}\n1つ目の改行\n\n2つ目の改行\n`;
+    const description = prefix.padEnd(256, "a");
+    await page.goto("/alice.test");
+    await page
+      .getByRole("main")
+      .getByRole("button", { name: "プロフィールを編集" })
+      .click();
+    const dialog = page.getByRole("dialog");
+    await dialog.getByLabel("自己紹介").fill(description);
+    await dialog.getByRole("button", { name: "保存する" }).click();
+    await expect(dialog).toBeHidden();
+
+    const res = await request.get(
+      `${PDS_URL}/xrpc/com.atproto.repo.getRecord`,
+      {
+        params: {
+          repo: await resolveHandle("alice.test"),
+          collection: "app.bsky.actor.profile",
+          rkey: "self",
+        },
+      },
+    );
+    const { value }: { value: { description: string } } = await res.json();
+    expect(value.description).toBe(description);
+    await putRecord("alice.test", {
+      collection: "app.bsky.actor.profile",
+      rkey: "self",
+      record: { displayName: "Alice" },
+    });
+  });
+
   test("profile-e21: プロフィールの編集に失敗すると、入力した内容を残したままエラーを表示する", async ({
     page,
   }) => {
