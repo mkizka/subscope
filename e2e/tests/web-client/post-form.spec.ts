@@ -344,6 +344,23 @@ test.describe("投稿欄", () => {
     ]);
   });
 
+  test("postForm-e19: 本文の末尾の空白と改行を取り除き、途中の改行は入力したまま投稿する", async ({
+    page,
+    request,
+  }) => {
+    const text = `postForm-e19: ${Date.now()}\n1つ目の改行\n\n2つ目の改行`;
+    await page
+      .getByRole("textbox", { name: "投稿内容" })
+      .fill(`${text} \n\n \n`);
+    await page.getByRole("button", { name: "投稿", exact: true }).click();
+    await expect(
+      page.getByRole("textbox", { name: "投稿内容" }),
+    ).not.toBeVisible();
+
+    const { value } = await getLatestPost(request);
+    expect(value.text).toBe(text);
+  });
+
   test("postForm-e6: 本文の@ハンドルに、そのアカウントへのメンションのfacetsを付ける", async ({
     page,
     request,

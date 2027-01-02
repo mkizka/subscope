@@ -24,7 +24,7 @@ export const MAX_POST_LENGTH = 300;
 export const MAX_IMAGES = 4;
 
 export const countPostLength = (text: string) =>
-  [...new Intl.Segmenter().segment(shortenUrls(text))].length;
+  [...new Intl.Segmenter().segment(shortenUrls(text.trimEnd()))].length;
 
 export const REPLY_RULES = [
   { rule: "follower", label: "フォロワー" },
