@@ -13,7 +13,11 @@ const imageFile = z
 
 export const profileSchema = z.object({
   displayName: z.string().trim().max(64).optional(),
-  description: z.string().max(256).optional(),
+  description: z
+    .string()
+    .overwrite((text) => text.replaceAll("\r\n", "\n"))
+    .max(256)
+    .optional(),
   avatar: imageFile,
   banner: imageFile,
 });
